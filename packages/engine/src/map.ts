@@ -24,6 +24,8 @@ export interface PositionMap {
   readonly hasPanelLines: boolean;
   /** Row of the sheet that row 0 of this map is. Only a band of a larger map has it other than 0. */
   readonly firstRow: number;
+  /** Of a band: the map it comes from, and which of its points is the first one here. */
+  readonly within?: { readonly map: PositionMap; readonly start: number };
   /** How many points there are. */
   readonly count: number;
   /** Texel of each point. */
@@ -122,6 +124,7 @@ export const bandOf = (map: PositionMap, from: number, to: number): PositionMap 
     metresPerTexel: map.metresPerTexel,
     hasPanelLines: map.hasPanelLines,
     firstRow: map.firstRow + from,
+    within: { map, start: a },
     count: b - a,
     texel,
     pointAt,

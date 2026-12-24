@@ -4,7 +4,9 @@ import { PanelLinesError } from '../panel-lines';
 import type { Platform } from '../platform';
 import type { Project } from '../project';
 import { CancelledError, type CancelSignal } from '../sheet';
-import type { Failure, Job, Port, Reply, Request } from './protocol';
+import type { Brush } from '../strokes';
+import type { Failure, Job, Patch, Port, Reply, Request } from './protocol';
+import { strokeSender } from './strokes-by-id';
 
 /** An AbortSignal, or anything that works like one. */
 export interface Cancellation extends CancelSignal {
@@ -24,6 +26,12 @@ export interface EngineClient {
   dropPanelLines(): Promise<void>;
   /** RGBA of the size of the map. Fails with a `CancelledError` when cancelled. */
   paint(map: string, project: Project, signal?: Cancellation): Promise<Uint8ClampedArray<ArrayBuffer>>;
+  /** Begins a stroke on a project that is already painted. The one before, if any, is forgotten. */
+  startStroke(project: Project, layer: string, brush: Brush): Promise<void>;
+  /** What the stroke changes on a map, given its whole path so far. */
+  drawStroke(map: string, path: readonly number[]): Promise<Patch>;
+  /** The paint on a texel, without the shade of its place. Null where there is no skin. */
+  colourAt(map: string, project: Project, column: number, row: number): Promise<string | null>;
   /** The `.tga`. */
   exportSheet(map: string, project: Project, onProgress?: (done: number) => void, signal?: Cancellation): Promise<Uint8Array<ArrayBuffer>>;
   /** Call it after stopping the worker: whatever was waiting fails as cancelled. */
@@ -44,6 +52,7 @@ const errorOf = ({ name, message, problem }: Failure): Error => {
 
 export const connectEngine = (port: Port): EngineClient => {
   const waiting = new Map<number, Waiting>();
+  const sender = strokeSender();
   let last = 0;
   let closed = false;
 
@@ -60,7 +69,8 @@ export const connectEngine = (port: Port): EngineClient => {
     else job.resolve(reply.result);
   });
 
-  const ask = async <T>(job: Job, options: { transfer?: ArrayBuffer[]; signal?: Cancellation | undefined; onProgress?: ((done: number) => void) | undefined } = {}): Promise<T> => {
+  /** `job` is made only if it is going to be sent. */
+  const ask = async <T>(job: Job | (() => Job), options: { transfer?: ArrayBuffer[]; signal?: Cancellation | undefined; onProgress?: ((done: number) => void) | undefined } = {}): Promise<T> => {
     const { signal, onProgress, transfer } = options;
     if (closed || signal?.aborted) throw new CancelledError();
     const id = ++last;
@@ -75,7 +85,7 @@ export const connectEngine = (port: Port): EngineClient => {
           reject(new CancelledError());
         };
         signal?.addEventListener('abort', cancel);
-        port.send({ id, job } satisfies Request, transfer);
+        port.send({ id, job: typeof job === 'function' ? job() : job } satisfies Request, transfer);
       });
     } finally {
       signal?.removeEventListener('abort', cancel);
@@ -83,14 +93,20 @@ export const connectEngine = (port: Port): EngineClient => {
   };
 
   return {
-    openPlatform: (platform) => ask({ kind: 'open platform', platform }),
+    openPlatform: (platform) => {
+      sender.forget();
+      return ask({ kind: 'open platform', platform });
+    },
     addMap: (map, rgba, width, height, options) => ask({ kind: 'add map', map, rgba, width, height, options }, { transfer: [rgba.buffer] }),
     dropMap: (map) => ask({ kind: 'drop map', map }),
     setArt: (id, art) => ask({ kind: 'set art', id, art }),
     readPanelLines: (tga, joints) => ask({ kind: 'read panel lines', tga, joints }, { transfer: [tga] }),
     dropPanelLines: () => ask({ kind: 'drop panel lines' }),
-    paint: (map, project, signal) => ask({ kind: 'paint', map, project }, { signal }),
-    exportSheet: (map, project, onProgress, signal) => ask({ kind: 'export', map, project }, { signal, onProgress }),
+    paint: (map, project, signal) => ask(() => ({ kind: 'paint', map, project: sender.pack(project) }), { signal }),
+    startStroke: (project, layer, brush) => ask(() => ({ kind: 'start stroke', project: sender.pack(project), layer, brush })),
+    drawStroke: (map, path) => ask({ kind: 'draw stroke', map, path }),
+    colourAt: (map, project, column, row) => ask(() => ({ kind: 'colour at', map, project: sender.pack(project), column, row })),
+    exportSheet: (map, project, onProgress, signal) => ask(() => ({ kind: 'export', map, project: sender.pack(project) }), { signal, onProgress }),
     dispose: () => {
       closed = true;
       for (const { reject } of waiting.values()) reject(new CancelledError());

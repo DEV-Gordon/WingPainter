@@ -15,15 +15,10 @@ import { ChangeDetectionStrategy, Component, type ElementRef, input, output, vie
     </div>`,
   styles: `
     .file { height: 30px; padding: 0 8px; border: 0; background: transparent; }
-    [popover] { position: fixed; inset: auto; margin: 0; padding: 4px 0; border: 1px solid var(--line2); border-radius: 2px; background: var(--panel); color: var(--ink); }
-    [popover] > * { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 24px; width: 100%; min-width: 210px; min-height: 32px; padding: 0 12px; border: 0; background: transparent; cursor: pointer; }
-    [popover] > *:is(:hover, :focus-visible, :focus-within) { background: var(--rowsel); }
-    label:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: -2px; }
-    input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
-    input::file-selector-button { cursor: pointer; }
-    kbd { font: inherit; color: var(--muted); }
-    @media (pointer: coarse) { .file, [popover] > * { min-height: 40px; } }
+    [popover] > * { min-width: 210px; }
+    @media (pointer: coarse) { .file { min-height: 40px; } }
   `,
+  styleUrl: './menu.css',
 })
 export class FileMenu {
   readonly disabled = input(false);

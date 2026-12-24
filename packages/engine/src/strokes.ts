@@ -1,15 +1,61 @@
 import { rgb, type Rgb } from './maths';
 import { inArea, type PositionMap } from './map';
-import type { FillStroke, PaintLayer, PathStroke, Stroke } from './project';
+import type { PaintLayer, PathStroke, Stroke } from './project';
 import { makeNoise, mulberry } from './random';
 import { TIPS } from './tips';
 
 /* Free painting. A stroke is a tool, a colour and a path of points on the skin. It keeps its shape at any resolution
    and crosses from one part to the next. */
 
-/** Side of the cells that say which strokes are near a point, in metres. */
-const CELL = 0.25;
-const cellOf = (x: number, y: number, z: number) => ((Math.floor(x / CELL) + 128) << 16) | ((Math.floor(y / CELL) + 128) << 8) | (Math.floor(z / CELL) + 128);
+/** A stroke without its path. */
+export type Brush = Omit<PathStroke, 'path'>;
+
+/** Sides of the cells where points are looked for, in metres: small ones for thin brushes. */
+const FINE = 1 / 16;
+const COARSE = 1 / 4;
+const THIN = 1 / 8;
+/** For cells whose numbers go from -512 to 511: 32 m each way with the small ones. */
+const keyOf = (i: number, j: number, l: number) => ((i + 512) << 20) | ((j + 512) << 10) | (l + 512);
+
+type Cells = ReadonlyMap<number, Int32Array>;
+const cellsFor = new WeakMap<PositionMap, Map<number, Cells>>();
+
+/** The points of a map in each cell, without those that are never painted. Kept with the map. */
+const cellsOf = (map: PositionMap, side: number): Cells => {
+  let sizes = cellsFor.get(map);
+  if (!sizes) cellsFor.set(map, (sizes = new Map()));
+  const kept = sizes.get(side);
+  if (kept) return kept;
+  const { count, fixed, position } = map;
+  const slotOf = new Int32Array(count).fill(-1);
+  const slots = new Map<number, number>();
+  const found: number[] = [];
+  let last = -1;
+  let slot = -1;
+  for (let k = 0; k < count; k++) {
+    if (fixed[k]) continue;
+    const key = keyOf(Math.floor(position[k * 3] / side), Math.floor(position[k * 3 + 1] / side), Math.floor(position[k * 3 + 2] / side));
+    /* Neighbours on the sheet are neighbours in space: most of the time it is the cell of the one before. */
+    if (key !== last) {
+      last = key;
+      slot = slots.get(key) ?? -1;
+      if (slot < 0) {
+        slots.set(key, (slot = found.length));
+        found.push(0);
+      }
+    }
+    slotOf[k] = slot;
+    found[slot]++;
+  }
+  const points = new Int32Array(count);
+  const next = new Int32Array(found.length);
+  for (let i = 1; i < found.length; i++) next[i] = next[i - 1] + found[i - 1];
+  const starts = next.slice();
+  for (let k = 0; k < count; k++) if (slotOf[k] >= 0) points[next[slotOf[k]]++] = k;
+  const cells = new Map([...slots].map(([key, i]) => [key, points.subarray(starts[i], next[i])]));
+  sizes.set(side, cells);
+  return cells;
+};
 
 const sprayGrain = makeNoise(mulberry(99));
 
@@ -36,8 +82,8 @@ const segmentsOf = ({ path: p, bothSides }: PathStroke): number[] => {
 /** How far to one side of the segment the last measured point lies. */
 let across = 0;
 
-/** Distance from a point to segment `e`. Leaves `across` ready. */
-const distanceTo = (S: Float32Array, e: number, x: number, y: number, z: number) => {
+/** Distance from a point to segment `e`, or `reach` if it is farther. Leaves `across` ready. */
+const distanceTo = (S: Float32Array, e: number, x: number, y: number, z: number, reach: number) => {
   const bx = S[e + 3] - S[e];
   const by = S[e + 4] - S[e + 1];
   const bz = S[e + 5] - S[e + 2];
@@ -46,10 +92,12 @@ const distanceTo = (S: Float32Array, e: number, x: number, y: number, z: number)
   const ex = x - S[e] - t * bx;
   const ey = y - S[e + 1] - t * by;
   const ez = z - S[e + 2] - t * bz;
+  const far = ex * ex + ey * ey + ez * ez;
+  if (far >= reach * reach) return reach;
   const ny = S[e + 6];
   const nz = S[e + 7];
   across = l > 1e-9 ? ((by * nz - bz * ny) * ex - bx * nz * ey + bx * ny * ez) / Math.sqrt(l) : Math.abs(ny) > Math.abs(nz) ? ez : ey;
-  return Math.hypot(ex, ey, ez);
+  return Math.sqrt(far);
 };
 
 const easeRim = (e: number) => {
@@ -58,7 +106,7 @@ const easeRim = (e: number) => {
 };
 
 /** How much a stroke covers a point at distance `d` from its path. `v` runs across the stroke, `w` across the airflow. */
-const coverAt = (q: PathStroke, step: number, d: number, x: number, y: number, z: number, v: number, w: number) => {
+const coverAt = (q: Brush, step: number, d: number, x: number, y: number, z: number, v: number, w: number) => {
   const r = q.radius;
   if (q.tool === 'airbrush') {
     const f = 1 - d / r;
@@ -73,72 +121,6 @@ const coverAt = (q: PathStroke, step: number, d: number, x: number, y: number, z
   return f * f * (3 - 2 * f);
 };
 
-/** Strokes in a row, ready to ask which ones are near a point. */
-interface StrokeRun {
-  readonly strokes: readonly (PathStroke | FillStroke)[];
-  readonly colors: readonly Rgb[];
-  readonly segments: Float32Array;
-  /** Stroke of each segment. */
-  readonly owner: readonly number[];
-  readonly cells: ReadonlyMap<number, readonly number[]>;
-  readonly fills: readonly number[];
-}
-
-interface MergedLayer {
-  readonly group: PaintPlan;
-  readonly strength: number;
-}
-
-export type PaintPlan = readonly (StrokeRun | MergedLayer)[];
-
-const indexRun = (strokes: readonly (PathStroke | FillStroke)[]): StrokeRun => {
-  const segments: number[] = [];
-  const owner: number[] = [];
-  const cells = new Map<number, number[]>();
-  const fills: number[] = [];
-  strokes.forEach((q, n) => {
-    if (q.tool === 'fill') {
-      fills.push(n);
-      return;
-    }
-    const g = segmentsOf(q);
-    for (let e = 0; e < g.length; e += SEGMENT) {
-      const id = owner.length;
-      owner.push(n);
-      for (let i = 0; i < SEGMENT; i++) segments.push(g[e + i]);
-      const low = (i: number) => Math.floor((Math.min(g[e + i], g[e + i + 3]) - q.radius) / CELL);
-      const high = (i: number) => Math.floor((Math.max(g[e + i], g[e + i + 3]) + q.radius) / CELL);
-      for (let x = low(0); x <= high(0); x++)
-        for (let y = low(1); y <= high(1); y++)
-          for (let z = low(2); z <= high(2); z++) {
-            const cell = cellOf((x + 0.5) * CELL, (y + 0.5) * CELL, (z + 0.5) * CELL);
-            const list = cells.get(cell);
-            if (list) list.push(id);
-            else cells.set(cell, [id]);
-          }
-    }
-  });
-  return { strokes, colors: strokes.map((q) => (q.color ? rgb(q.color) : [0, 0, 0])), segments: Float32Array.from(segments), owner, cells, fills };
-};
-
-/** Splits a list where a merged layer sits, and indexes each run once. */
-export const planStrokes = (strokes: readonly Stroke[]): PaintPlan => {
-  const plan: (StrokeRun | MergedLayer)[] = [];
-  let run: (PathStroke | FillStroke)[] = [];
-  const flush = () => {
-    if (run.length) plan.push(indexRun(run));
-    run = [];
-  };
-  for (const q of strokes) {
-    if (q.tool === 'group') {
-      flush();
-      plan.push({ group: planStrokes(q.strokes), strength: q.strength });
-    } else run.push(q);
-  }
-  flush();
-  return plan;
-};
-
 /**
  * What the strokes of a layer leave on each point of a map: red, green, blue and coverage, the colour already multiplied
  * by the coverage. Kept in steps of 1/256 of a level and rounded after every stroke, so adding strokes one by one gives
@@ -147,95 +129,267 @@ export const planStrokes = (strokes: readonly Stroke[]): PaintPlan => {
 export type StrokeBuffer = Uint16Array<ArrayBuffer>;
 export const LEVEL = 256;
 const FULL = 255 * LEVEL;
-export const emptyStrokes = (map: PositionMap): StrokeBuffer => new Uint16Array(map.count * 4);
+const emptyStrokes = (map: PositionMap): StrokeBuffer => new Uint16Array(map.count * 4);
 const round = (v: number) => (v + 0.5) | 0;
 
-const addGroup = (map: PositionMap, g: MergedLayer, buffer: StrokeBuffer) => {
-  const layer = rasterStrokes(map, g.group, emptyStrokes(map));
-  for (let i = 0; i < layer.length; i += 4) {
-    if (!layer[i + 3]) continue;
-    const f = 1 - (layer[i + 3] / FULL) * g.strength;
-    for (let c = 0; c < 4; c++) buffer[i + c] = round(buffer[i + c] * f + layer[i + c] * g.strength);
-  }
+/** Red, green, blue and coverage of the point being painted. */
+type Wet = [number, number, number, number];
+
+const lay = (wet: Wet, color: Rgb | null, v: number) => {
+  const w = 1 - v;
+  const adds = color ? v * LEVEL : 0;
+  wet[0] = round(wet[0] * w + (color ? color[0] * adds : 0));
+  wet[1] = round(wet[1] * w + (color ? color[1] * adds : 0));
+  wet[2] = round(wet[2] * w + (color ? color[2] * adds : 0));
+  wet[3] = round(wet[3] * w + 255 * adds);
 };
 
-const addRun = (map: PositionMap, run: StrokeRun, buffer: StrokeBuffer) => {
-  const { strokes, colors, segments, owner, cells, fills } = run;
-  let R = 0;
-  let G = 0;
-  let B = 0;
-  let A = 0;
-  const lay = (n: number, v: number) => {
-    const w = 1 - v;
-    const adds = strokes[n].tool === 'eraser' ? 0 : v * LEVEL;
-    const c = colors[n];
-    R = round(R * w + c[0] * adds);
-    G = round(G * w + c[1] * adds);
-    B = round(B * w + c[2] * adds);
-    A = round(A * w + 255 * adds);
-  };
-  for (let k = 0; k < map.count; k++) {
-    if (map.fixed[k]) continue;
-    const x = map.position[k * 3];
-    const y = map.position[k * 3 + 1];
-    const z = map.position[k * 3 + 2];
-    const near = cells.get(cellOf(x, y, z));
-    if (!near && !fills.length) continue;
-    const i = k * 4;
-    R = buffer[i];
-    G = buffer[i + 1];
-    B = buffer[i + 2];
-    A = buffer[i + 3];
+/** An eraser has none. */
+const inkOf = ({ tool, color }: Brush): Rgb | null => (tool === 'eraser' ? null : rgb(color ?? '#000000'));
 
-    /* Fills and paths take turns, in the order they were made. */
-    let f = 0;
-    const fillUpTo = (n: number) => {
-      for (; f < fills.length && fills[f] < n; f++) {
-        const fill = strokes[fills[f]] as FillStroke;
-        if (inArea(fill.area, map.part[k])) lay(fills[f], fill.strength);
+/** How much one stroke covers each point of a map, from 0 to 1: the most of its segments, so it never darkens itself. */
+class Coverage {
+  readonly at: Float64Array;
+  #changed: number[] = [];
+  /** 1 on the points in `#changed`. */
+  readonly #marked: Uint8Array;
+
+  constructor(private readonly map: PositionMap) {
+    this.at = new Float64Array(map.count);
+    this.#marked = new Uint8Array(map.count);
+  }
+
+  /** The points that changed since the last time this was asked. */
+  take(): readonly number[] {
+    const changed = this.#changed;
+    for (const k of changed) this.#marked[k] = 0;
+    this.#changed = [];
+    return changed;
+  }
+
+  add(stroke: PathStroke): void {
+    const { map, at } = this;
+    const { position, normalY, normalZ, metresPerTexel } = map;
+    const r = stroke.radius;
+    const side = r <= THIN ? FINE : COARSE;
+    const cells = cellsOf(map, side);
+    const segments = Float32Array.from(segmentsOf(stroke));
+    const box = new Int32Array(6);
+    let near: Int32Array[] = [];
+    for (let e = 0; e < segments.length; e += SEGMENT) {
+      let moved = !e;
+      for (let i = 0; i < 3; i++) {
+        const low = Math.floor((Math.min(segments[e + i], segments[e + i + 3]) - r) / side);
+        const high = Math.floor((Math.max(segments[e + i], segments[e + i + 3]) + r) / side);
+        moved ||= box[i] !== low || box[i + 3] !== high;
+        box[i] = low;
+        box[i + 3] = high;
       }
-    };
-    if (near) {
-      const ny = map.normalY[k];
-      const nz = map.normalZ[k];
-      const w = Math.abs(ny) > Math.abs(nz) ? z : y;
-      /* The coverage of a stroke is the largest of its segments, so it never darkens itself. */
-      let now = -1;
-      let most = 0;
-      for (const id of near) {
-        const n = owner[id];
-        if (n !== now) {
-          if (now >= 0 && most) lay(now, most * strokes[now].strength);
-          fillUpTo(n);
-          now = n;
-          most = 0;
+      if (moved) {
+        near = [];
+        for (let x = box[0]; x <= box[3]; x++)
+          for (let y = box[1]; y <= box[4]; y++)
+            for (let z = box[2]; z <= box[5]; z++) {
+              const points = cells.get(keyOf(x, y, z));
+              if (points) near.push(points);
+            }
+      }
+      for (const points of near)
+        for (let i = 0; i < points.length; i++) {
+          const k = points[i];
+          const was = at[k];
+          if (was >= 1) continue;
+          const ny = normalY[k];
+          const nz = normalZ[k];
+          if (ny * segments[e + 6] + nz * segments[e + 7] < FACES_AWAY) continue;
+          const x = position[k * 3];
+          const y = position[k * 3 + 1];
+          const z = position[k * 3 + 2];
+          const d = distanceTo(segments, e, x, y, z, r);
+          if (d >= r) continue;
+          const v = coverAt(stroke, metresPerTexel, d, x, y, z, across, Math.abs(ny) > Math.abs(nz) ? z : y);
+          if (v <= was) continue;
+          at[k] = v;
+          if (this.#marked[k]) continue;
+          this.#marked[k] = 1;
+          this.#changed.push(k);
         }
-        const e = id * SEGMENT;
-        if (ny * segments[e + 6] + nz * segments[e + 7] < FACES_AWAY) continue;
-        const q = strokes[n] as PathStroke;
-        const d = distanceTo(segments, e, x, y, z);
-        if (d >= q.radius) continue;
-        const v = coverAt(q, map.metresPerTexel, d, x, y, z, across, w);
-        if (v > most) most = v;
-      }
-      if (now >= 0 && most) lay(now, most * strokes[now].strength);
     }
-    fillUpTo(Infinity);
-    buffer[i] = R;
-    buffer[i + 1] = G;
-    buffer[i + 2] = B;
-    buffer[i + 3] = A;
   }
+}
+
+/** How much a stroke covers a point of the plane y = 0, seen from above. For small pictures. */
+export const coverFromAbove = (stroke: PathStroke, step: number): ((x: number, z: number) => number) => {
+  const segments = Float32Array.from(segmentsOf(stroke));
+  return (x, z) => {
+    let most = 0;
+    for (let e = 0; e < segments.length; e += SEGMENT) {
+      const d = distanceTo(segments, e, x, 0, z, stroke.radius);
+      if (d < stroke.radius) most = Math.max(most, coverAt(stroke, step, d, x, 0, z, across, z));
+    }
+    return most;
+  };
 };
 
-/** Adds the strokes to `buffer`, on top of what it has. */
-export const rasterStrokes = (map: PositionMap, plan: PaintPlan, buffer: StrokeBuffer): StrokeBuffer => {
-  for (const g of plan) {
-    if ('group' in g) addGroup(map, g, buffer);
-    else addRun(map, g, buffer);
+/** What a stroke covered up. */
+interface Covered {
+  readonly points: Int32Array;
+  readonly was: Uint16Array;
+}
+
+/** As many as the steps of the history, while they fit. */
+const MOST_COVERED = 60;
+const MOST_BYTES = 48 * 2 ** 20;
+
+/** The strokes of a layer on one map. It follows the list of the layer, and only does what is new or was taken back. */
+export class PaintedStrokes {
+  readonly buffer: StrokeBuffer;
+  #strokes: readonly Stroke[] = [];
+  /** Of the last strokes, to take them back. */
+  #covered: Covered[] = [];
+  #bytes = 0;
+  #coverage: Coverage | null = null;
+
+  constructor(private readonly map: PositionMap) {
+    this.buffer = emptyStrokes(map);
   }
-  return buffer;
+
+  /** How many strokes of a list are already here, if nothing has to be painted again to get to it. */
+  sharedWith(strokes: readonly Stroke[]): number {
+    const now = this.#strokes;
+    if (now === strokes) return now.length;
+    const most = Math.min(now.length, strokes.length);
+    let same = 0;
+    while (same < most && now[same] === strokes[same]) same++;
+    return now.length - same <= this.#covered.length ? same : 0;
+  }
+
+  follow(strokes: readonly Stroke[]): void {
+    if (strokes === this.#strokes) return;
+    const same = this.sharedWith(strokes);
+    if (this.#strokes.length - same <= this.#covered.length) for (let n = this.#strokes.length; n > same; n--) this.#takeBack();
+    else {
+      this.buffer.fill(0);
+      this.#covered = [];
+      this.#bytes = 0;
+    }
+    for (let n = same; n < strokes.length; n++) this.#add(strokes[n], strokes.length - n <= MOST_COVERED);
+    this.#coverage = null;
+    this.#strokes = strokes;
+  }
+
+  #takeBack(): void {
+    const { points, was } = this.#covered.pop()!;
+    this.#bytes -= points.byteLength + was.byteLength;
+    for (let i = 0; i < points.length; i++) for (let c = 0; c < 4; c++) this.buffer[points[i] * 4 + c] = was[i * 4 + c];
+  }
+
+  #add(stroke: Stroke, remember: boolean): void {
+    const { map, buffer } = this;
+    if (stroke.tool === 'group') {
+      const layer = new PaintedStrokes(map);
+      layer.follow(stroke.strokes);
+      const points = pointsWhere(map, (k) => layer.buffer[k * 4 + 3] > 0);
+      if (remember) this.#remember(points);
+      for (const k of points) {
+        const i = k * 4;
+        const f = 1 - (layer.buffer[i + 3] / FULL) * stroke.strength;
+        for (let c = 0; c < 4; c++) buffer[i + c] = round(buffer[i + c] * f + layer.buffer[i + c] * stroke.strength);
+      }
+      return;
+    }
+    let points: readonly number[];
+    let color: Rgb | null;
+    let at: Float64Array | null = null;
+    if (stroke.tool === 'fill') {
+      points = pointsWhere(map, (k) => !map.fixed[k] && inArea(stroke.area, map.part[k]));
+      color = rgb(stroke.color);
+    } else {
+      this.#coverage ??= new Coverage(map);
+      this.#coverage.add(stroke);
+      points = this.#coverage.take();
+      color = inkOf(stroke);
+      at = this.#coverage.at;
+    }
+    if (remember) this.#remember(points);
+    const wet: Wet = [0, 0, 0, 0];
+    for (const k of points) {
+      const i = k * 4;
+      for (let c = 0; c < 4; c++) wet[c] = buffer[i + c];
+      lay(wet, color, (at ? at[k] : 1) * stroke.strength);
+      for (let c = 0; c < 4; c++) buffer[i + c] = wet[c];
+      if (at) at[k] = 0;
+    }
+  }
+
+  #remember(points: readonly number[]): void {
+    const was = new Uint16Array(points.length * 4);
+    for (let i = 0; i < points.length; i++) for (let c = 0; c < 4; c++) was[i * 4 + c] = this.buffer[points[i] * 4 + c];
+    this.#covered.push({ points: Int32Array.from(points), was });
+    this.#bytes += points.length * 12;
+    while (this.#covered.length > MOST_COVERED || (this.#bytes > MOST_BYTES && this.#covered.length > 1)) this.#bytes -= this.#covered.shift()!.points.length * 12;
+  }
+}
+
+const pointsWhere = (map: PositionMap, test: (k: number) => boolean): number[] => {
+  const points: number[] = [];
+  for (let k = 0; k < map.count; k++) if (test(k)) points.push(k);
+  return points;
 };
+
+/**
+ * A stroke that is still being drawn, on one map. It leaves the same picture as the stroke once it is in its layer, but
+ * each time only looks at what is new in its path.
+ */
+export class LiveStroke {
+  readonly #ink: Rgb | null;
+  readonly #coverage: Coverage;
+  #path: readonly number[] = [];
+  /** Every point it covers. */
+  #touched = new Set<number>();
+  readonly #wet: Wet = [0, 0, 0, 0];
+
+  constructor(
+    map: PositionMap,
+    /** Id of the layer it will go to. */
+    readonly layer: string,
+    private readonly brush: Brush,
+  ) {
+    this.#ink = inkOf(brush);
+    this.#coverage = new Coverage(map);
+  }
+
+  /** Takes the whole path so far, longer than before or another one. Gives the points that changed. */
+  follow(path: readonly number[]): Int32Array {
+    const was = this.#path;
+    this.#path = path;
+    const goesOn = path.length >= was.length && was.every((v, i) => v === path[i]);
+    const added = path.slice(was.length);
+    /* A line of one point is a dot. When it grows, the dot goes away. */
+    const dotGrows = was.at(-1) === 1 && added[5] === 0;
+    let erased: ReadonlySet<number> | null = null;
+    if (goesOn && !dotGrows) {
+      if (added.length) this.#coverage.add({ ...this.brush, path: added[5] || !was.length ? added : [...was.slice(-6, -1), 1, ...added] });
+    } else {
+      erased = this.#touched;
+      for (const k of erased) this.#coverage.at[k] = 0;
+      this.#touched = new Set();
+      this.#coverage.add({ ...this.brush, path });
+    }
+    const changed = this.#coverage.take();
+    for (const k of changed) this.#touched.add(k);
+    return Int32Array.from(erased ? new Set([...erased, ...changed]) : changed);
+  }
+
+  /** The point `k` of the layer, with this stroke on top. */
+  over(buffer: StrokeBuffer, k: number): Readonly<Wet> {
+    const wet = this.#wet;
+    for (let c = 0; c < 4; c++) wet[c] = buffer[k * 4 + c];
+    const v = this.#coverage.at[k];
+    if (v) lay(wet, this.#ink, v * this.brush.strength);
+    return wet;
+  }
+}
 
 /** Merges a paint layer into the one below it. The result looks the same as the two of them. */
 export const mergePaint = (below: PaintLayer, above: PaintLayer): PaintLayer => {

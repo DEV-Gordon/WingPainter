@@ -2,7 +2,8 @@ import type { MapOptions } from '../map';
 import type { Artwork } from '../marks';
 import type { PanelLinesProblem } from '../panel-lines';
 import type { Platform } from '../platform';
-import type { Project } from '../project';
+import type { Brush } from '../strokes';
+import type { SentProject } from './strokes-by-id';
 
 /** A way to send messages to the other side: a worker, its own scope, or a MessagePort. */
 export interface Port {
@@ -18,8 +19,20 @@ export type Job =
   /** `joints` names the map where streaks look for joints. */
   | { readonly kind: 'read panel lines'; readonly tga: ArrayBuffer; readonly joints: string }
   | { readonly kind: 'drop panel lines' }
-  | { readonly kind: 'paint'; readonly map: string; readonly project: Project }
-  | { readonly kind: 'export'; readonly map: string; readonly project: Project };
+  | { readonly kind: 'paint'; readonly map: string; readonly project: SentProject }
+  | { readonly kind: 'export'; readonly map: string; readonly project: SentProject }
+  /** `layer` is the one that the stroke will go to. */
+  | { readonly kind: 'start stroke'; readonly project: SentProject; readonly layer: string; readonly brush: Brush }
+  | { readonly kind: 'draw stroke'; readonly map: string; readonly path: readonly number[] }
+  | { readonly kind: 'colour at'; readonly map: string; readonly project: SentProject; readonly column: number; readonly row: number };
+
+/** The texels of a picture that changed, and their colours: RGBA, one after another. */
+export interface Patch {
+  readonly texels: Int32Array<ArrayBuffer>;
+  readonly rgba: Uint8ClampedArray<ArrayBuffer>;
+}
+
+export type Result = Uint8Array<ArrayBuffer> | Uint8ClampedArray<ArrayBuffer> | Patch | string | null;
 
 export type Request = { readonly id: number; readonly job: Job } | { readonly cancel: number };
 
@@ -31,5 +44,5 @@ export interface Failure {
 
 export type Reply =
   | { readonly id: number; readonly progress: number }
-  | { readonly id: number; readonly result: Uint8Array | Uint8ClampedArray | null }
+  | { readonly id: number; readonly result: Result }
   | { readonly id: number; readonly failure: Failure };

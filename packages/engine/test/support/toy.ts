@@ -150,3 +150,5 @@ export const toyTga = (side: number, { bits = 32, height = side, flat = false, t
       }
   return bytes.buffer;
 };
+
+export const samePicture = (a: Uint8ClampedArray, b: Uint8ClampedArray): boolean => Buffer.compare(new Uint8Array(a), new Uint8Array(b)) === 0;

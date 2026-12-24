@@ -2,7 +2,7 @@ import { afterNextRender, ChangeDetectionStrategy, Component, DestroyRef, Direct
 import type { Picture } from '../engine/skin-painter';
 import type { Frame } from './frame';
 import type { Pick } from './shape';
-import { AircraftViewer, NoWebGlError, type FlatView, type PaneId, type SkinTool } from './viewer';
+import { AircraftViewer, NoWebGlError, type FlatView, type PaneId, type SkinBrush, type SkinTool } from './viewer';
 
 export type ViewMode = '3D' | 'Views' | 'Texture';
 
@@ -37,7 +37,7 @@ const VIEWS: readonly { readonly id: FlatView; readonly name: string }[] = [
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './aircraft-view.html',
   styleUrl: './aircraft-view.css',
-  host: { '[class.placing]': 'placing()' },
+  host: { '[class.placing]': 'placing() || !!brush()' },
 })
 export class AircraftView {
   /** Name of the aircraft, for those who cannot see it. */
@@ -49,6 +49,10 @@ export class AircraftView {
 
   /** Receives the mouse on the skin, and the keys, before the view does. */
   readonly tool = input<SkinTool | null>(null);
+  /** Paints with the left button. */
+  readonly brush = input<SkinBrush | null>(null);
+  /** Radius of the ring that follows the pointer, in metres. Zero shows none. */
+  readonly ring = input(0);
   /** A click will place something. */
   readonly placing = input(false);
   /** The mark that is selected. */
@@ -93,14 +97,16 @@ export class AircraftView {
     effect(() => this.viewer()?.showSheet(this.sheet()));
     effect(() => this.viewer()?.setOutlines(this.outlines()));
     effect(() => this.viewer()?.setFrame(this.frame()));
+    effect(() => this.viewer()?.setBrush(this.brush()));
+    effect(() => this.viewer()?.setRing(this.ring()));
     effect(() => {
       const viewer = this.viewer();
       if (viewer) viewer.tool = this.tool();
     });
   }
 
-  show({ texture, rgba, size }: Picture): void {
-    this.viewer()?.setPicture(texture, rgba, size);
+  show({ texture, rgba, size }: Picture, changed?: Int32Array): void {
+    this.viewer()?.setPicture(texture, rgba, size, changed);
   }
 
   resetView(): void {

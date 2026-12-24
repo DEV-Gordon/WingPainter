@@ -34,7 +34,7 @@
       "properties": {
         "id": { "type": "string" }, "name": { "type": "string", "maxLength": 40 },
         "axis": { "enum": ["side", "top", "bottom"] },
-        "x": { "type": "number", "minimum": -10, "maximum": 10 }, "y": { "type": "number", "minimum": -10, "maximum": 10 }, "z": { "type": "number", "minimum": -10, "maximum": 10 },
+        "x": { "type": "number", "minimum": -32, "maximum": 32 }, "y": { "type": "number", "minimum": -32, "maximum": 32 }, "z": { "type": "number", "minimum": -32, "maximum": 32 },
         "size": { "type": "number", "minimum": 0.2, "maximum": 5 }, "rotation": { "type": "number", "minimum": -180, "maximum": 180 },
         "bothSides": { "type": "boolean" }, "mirrored": { "type": "boolean" }
       }
@@ -103,7 +103,7 @@
             "tool": { "enum": ["brush", "airbrush", "eraser"] }, "color": { "$ref": "#/$defs/hex" },
             "tip": { "enum": ["Dry brush", "Sponge", "Splatter", "Chips", "Scratches", "Streaks", "Grime"], "description": "Absent means Round" }, "tipSeed": { "type": "integer", "minimum": 0, "maximum": 255 },
             "radius": { "type": "number", "minimum": 0.005, "maximum": 1 }, "softness": { "type": "number", "minimum": 0, "maximum": 1 }, "strength": { "type": "number", "minimum": 0, "maximum": 1 }, "bothSides": { "type": "boolean" },
-            "path": { "type": "array", "maxItems": 60000, "items": { "type": "number", "minimum": -10, "maximum": 10 }, "description": "Six numbers per point: x, y, z, normal y, normal z, and 1 if it starts a new line" }
+            "path": { "type": "array", "maxItems": 60000, "items": { "type": "number", "minimum": -32, "maximum": 32 }, "description": "Six numbers per point: x, y, z, normal y, normal z, and 1 if it starts a new line" }
           }
         },
         { "type": "object", "required": ["tool", "color", "area", "strength"], "properties": { "tool": { "const": "fill" }, "color": { "$ref": "#/$defs/hex" }, "area": { "$ref": "#/$defs/area" }, "strength": { "type": "number", "minimum": 0, "maximum": 1 } } },

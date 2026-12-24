@@ -3,9 +3,8 @@ import { markSampler } from './marks';
 import type { PositionMap } from './map';
 import { linesFor } from './panel-lines';
 import type { Platform } from './platform';
-import type { Stroke } from './project';
-import { planOf, type CamouflageStep, type MarksStep, type PaintStep, type Recipe, type WeatherStep } from './recipe';
-import { emptyStrokes, LEVEL, planStrokes, rasterStrokes, type StrokeBuffer } from './strokes';
+import type { CamouflageStep, MarksStep, PaintStep, Recipe, WeatherStep } from './recipe';
+import { LEVEL, PaintedStrokes, type LiveStroke, type StrokeBuffer } from './strokes';
 import { weatherLayer, type WeatherLayer, type WeatherPlan } from './weather';
 
 /** What was worked out for a map, so that the next repaint only redoes what changed. Goes away with the map. */
@@ -14,7 +13,8 @@ interface Kept {
   underside?: { readonly key: string; readonly samples: Samples };
   camouflage?: { readonly key: string; readonly samples: Samples };
   weather?: { readonly plan: WeatherPlan; readonly layer: WeatherLayer };
-  paint: Map<string, { readonly strokes: readonly Stroke[]; readonly buffer: StrokeBuffer }>;
+  /** By the id of their layer. */
+  readonly paint: Map<string, PaintedStrokes>;
 }
 const keptFor = new WeakMap<PositionMap, Kept>();
 
@@ -41,17 +41,36 @@ const weatherOf = (map: PositionMap, step: WeatherStep, kept: Kept): WeatherLaye
   return kept.weather.layer;
 };
 
-/** New strokes are added on top of what is already there. Anything else starts over. */
-const strokesOf = (map: PositionMap, step: PaintStep, kept: Kept): StrokeBuffer => {
-  const was = kept.paint.get(step.id);
-  if (was?.strokes === step.strokes) return was.buffer;
-  const grows = was && was.strokes.length <= step.strokes.length && was.strokes.every((stroke, i) => stroke === step.strokes[i]);
-  const buffer = grows
-    ? rasterStrokes(map, planStrokes(step.strokes.slice(was.strokes.length)), was.buffer)
-    : rasterStrokes(map, planOf(step.strokes), emptyStrokes(map));
-  kept.paint.set(step.id, { strokes: step.strokes, buffer });
-  return buffer;
+const paintedOn = (map: PositionMap, step: PaintStep, platform: Platform): PaintedStrokes => {
+  const { paint } = keptOf(map, platform);
+  let painted = paint.get(step.id);
+  if (!painted) paint.set(step.id, (painted = new PaintedStrokes(map)));
+  return painted;
 };
+
+/** A band shows its part of what is painted on the whole map: a stroke is looked for once, not once per band. */
+const strokesOf = (map: PositionMap, step: PaintStep, platform: Platform): StrokeBuffer => {
+  const { map: whole, start } = map.within ?? { map, start: 0 };
+  const painted = paintedOn(whole, step, platform);
+  painted.follow(step.strokes);
+  return map.within ? painted.buffer.subarray(start * 4, (start + map.count) * 4) : painted.buffer;
+};
+
+/** Strokes painted before letting others work. */
+const AT_ONCE = 50;
+
+/** Paints the strokes a map does not have yet, little by little: none of the picture is done yet. Then `paint` finds them done. */
+export function* paintStrokes(map: PositionMap, recipe: Recipe): Generator<0, void, void> {
+  for (const step of recipe.steps) {
+    if (step.kind !== 'paint' || !step.strokes.length) continue;
+    const painted = paintedOn(map, step, recipe.platform);
+    for (let n = painted.sharedWith(step.strokes) + AT_ONCE; n < step.strokes.length; n += AT_ONCE) {
+      painted.follow(step.strokes.slice(0, n));
+      yield 0;
+    }
+    painted.follow(step.strokes);
+  }
+}
 
 /** The colour of the point being painted. One object for the whole picture, to leave no garbage behind. */
 interface Ink {
@@ -94,8 +113,17 @@ const camouflageCoat = (samples: Samples, step: CamouflageStep, recipe: Recipe):
   };
 };
 
-const paintCoat = (buffer: StrokeBuffer, opacity: number): Coat => {
+const paintCoat = (buffer: StrokeBuffer, opacity: number, live?: LiveStroke): Coat => {
   const scale = opacity / LEVEL;
+  if (live)
+    return (ink, k) => {
+      const [r, g, b, a] = live.over(buffer, k);
+      if (!a) return;
+      const f = 1 - (a / 255) * scale;
+      ink.r = ink.r * f + r * scale;
+      ink.g = ink.g * f + g * scale;
+      ink.b = ink.b * f + b * scale;
+    };
   return (ink, k) => {
     const e = k * 4;
     if (!buffer[e + 3]) return;
@@ -157,26 +185,30 @@ const weatherCoat = (map: PositionMap, layer: WeatherLayer, step: WeatherStep, r
 
 /**
  * Paints a map into `out`: RGBA, four bytes per texel, rows from top to bottom. Alpha is the coverage of the map, and
- * texels that show nothing are left alone. With `only`, a list of points, it repaints just those.
+ * texels that show nothing are left alone. With `only`, a list of points, it repaints just those. `live` is a stroke
+ * that is not in its layer yet.
  */
-export const paint = (map: PositionMap, recipe: Recipe, out: Uint8ClampedArray, only?: Int32Array): void => {
+export const paint = (map: PositionMap, recipe: Recipe, out: Uint8ClampedArray, only?: Int32Array, live?: LiveStroke): void => {
   if (out.length !== map.width * map.height * 4) throw new RangeError('The picture to paint does not match the map.');
   const kept = keptOf(map, recipe.platform);
   const underside = undersideOf(map, recipe, kept);
-  const coats = recipe.steps.map((step): Coat => {
+  /* A layer without strokes takes no memory. */
+  const steps = recipe.steps.filter((step) => step.kind !== 'paint' || step.strokes.length || step.id === live?.layer);
+  const coats = steps.map((step): Coat => {
     switch (step.kind) {
       case 'camouflage':
         return camouflageCoat(camouflageOf(map, recipe, step, kept), step, recipe);
       case 'paint':
-        return paintCoat(strokesOf(map, step, kept), step.opacity);
+        return paintCoat(strokesOf(map, step, recipe.platform), step.opacity, live?.layer === step.id ? live : undefined);
       case 'marks':
         return marksCoat(map, step);
       case 'weathering':
         return weatherCoat(map, weatherOf(map, step, kept), step, recipe);
     }
   });
-  const used = new Set(recipe.steps.map((step) => (step.kind === 'paint' ? step.id : '')));
-  for (const id of kept.paint.keys()) if (!used.has(id)) kept.paint.delete(id);
+  const used = new Set(steps.map((step) => (step.kind === 'paint' ? step.id : '')));
+  const { paint: painted } = keptOf(map.within?.map ?? map, recipe.platform);
+  for (const id of painted.keys()) if (!used.has(id)) painted.delete(id);
 
   const { base, undersideColor: under } = recipe;
   const bare = same(NOTHING);

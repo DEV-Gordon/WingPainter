@@ -4,7 +4,6 @@ import type { PanelLines } from './panel-lines';
 import { defaultSeed, patternFn, PATTERNS, type PatternFn } from './patterns';
 import type { Platform } from './platform';
 import type { BaseLayer, CamouflageLayer, Layer, NumbersLayer, MarksLayer, PaintLayer, Place, Project, Stroke, Underside, WeatheringLayer } from './project';
-import { planStrokes, type PaintPlan } from './strokes';
 import { planWeather, type WeatherPlan } from './weather';
 
 /** What a project needs besides its own data. */
@@ -65,7 +64,6 @@ export interface Recipe {
 }
 
 const preparedArt = new WeakMap<Artwork, ReturnType<typeof prepareArt>>();
-const strokePlans = new WeakMap<readonly Stroke[], PaintPlan>();
 const weatherPlans = new WeakMap<Platform, WeatherPlan>();
 
 const remember = <K extends object, V>(kept: WeakMap<K, V>, key: K, make: () => V): V => {
@@ -73,9 +71,6 @@ const remember = <K extends object, V>(kept: WeakMap<K, V>, key: K, make: () => 
   if (value === undefined) kept.set(key, (value = make()));
   return value;
 };
-
-/** The index of a list of strokes. Lists never change once made, so each one is indexed once. */
-export const planOf = (strokes: readonly Stroke[]): PaintPlan => remember(strokePlans, strokes, () => planStrokes(strokes));
 
 const weatherPlan = (platform: Platform, seed: number, joints: Float32Array | null): WeatherPlan => {
   const kept = weatherPlans.get(platform);

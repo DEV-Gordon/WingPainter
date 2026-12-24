@@ -25,6 +25,7 @@
                 <wp-mark-picture [mark]="first" />
               }
             }
+            @case ('paint') { <wp-paint-picture [strokes]="layer.strokes" /> }
             @case ('weathering') { <wp-swatch [rgba]="wear" [width]="width" /> }
           }
         </span>

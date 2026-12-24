@@ -1,5 +1,5 @@
 import { bandOf, type PositionMap } from './map';
-import { paint } from './paint';
+import { paint, paintStrokes } from './paint';
 import type { Recipe } from './recipe';
 
 /** Rows painted at a time. Small enough to answer a cancellation soon and to keep memory low. */
@@ -59,6 +59,7 @@ const bandsOf = (map: PositionMap): readonly Band[] => {
 /** Like `paint`, band by band. Yields how much is done, from 0 to 1. */
 export function* paintBands(map: PositionMap, recipe: Recipe, picture: Uint8ClampedArray): Generator<number, void, void> {
   const row = map.width * 4;
+  yield* paintStrokes(map, recipe);
   for (const band of bandsOf(map)) {
     const rgba = new Uint8ClampedArray(row * band.map.height);
     paint(band.map, recipe, rgba);

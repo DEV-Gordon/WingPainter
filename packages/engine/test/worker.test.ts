@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { connectEngine, decodeMap, exportSheet, paint, prepare, serveEngine, type EngineClient, type Port } from '../src';
+import { connectEngine, decodeMap, exportSheet, paint, prepare, serveEngine, type EngineClient, type PaintLayer, type PathStroke, type Port, type Project, type Stroke } from '../src';
 import { MessageChannel, type MessagePort } from 'node:worker_threads';
-import { RANGE, SIDE, STEP, toyArt, toyMap, toyPlatform, toyProject, toyTga } from './support/toy';
+import { RANGE, samePicture, SIDE, STEP, toyArt, toyMap, toyPlatform, toyProject, toyStrokes, toyTga } from './support/toy';
 
 const portOf = (port: MessagePort): Port => ({ send: (message, transfer) => port.postMessage(message, transfer), listen: (receive) => void port.on('message', receive) });
 
@@ -59,5 +59,58 @@ describe('the engine in a worker', () => {
     const waiting = client.paint('sheet', toyProject());
     client.dispose();
     await expect(waiting).rejects.toMatchObject({ name: 'AbortError' });
+  });
+});
+
+describe('drawing in a worker', () => {
+  const layerOf = (strokes: readonly Stroke[]): PaintLayer => ({ kind: 'paint', id: 'p1', name: 'Paint 1', opacity: 85, strokes });
+  const having = (strokes: readonly Stroke[]): Project => ({ ...toyProject(), layers: toyProject().layers.map((l) => (l.kind === 'paint' ? layerOf(strokes) : l)) });
+  const { path, ...brush } = toyStrokes[0] as PathStroke;
+
+  it('AC-008-3 only sends what changed, and it is the picture the finished stroke leaves', async () => {
+    const client = await start();
+    const before = having(toyStrokes.slice(1, 3));
+    const picture = await client.paint('sheet', before);
+    await client.startStroke(before, 'p1', brush);
+    let sent = 0;
+    for (let end = 6; end <= path.length; end += 6) {
+      const { texels, rgba } = await client.drawStroke('sheet', path.slice(0, end));
+      texels.forEach((texel, i) => picture.set(rgba.subarray(i * 4, i * 4 + 4), texel * 4));
+      sent = Math.max(sent, texels.length);
+    }
+    expect(sent).toBeGreaterThan(50);
+    expect(sent).toBeLessThan((SIDE * SIDE) / 20);
+    const wanted = await client.paint('sheet', having([...before.layers.flatMap((l) => (l.kind === 'paint' ? l.strokes : [])), { ...brush, path }]));
+    expect(samePicture(picture, wanted)).toBe(true);
+    expect((await client.drawStroke('sheet', path)).texels).toHaveLength(0);
+  });
+
+  it('sends each stroke once, and paints the same as if it sent them all', async () => {
+    const { port1, port2 } = new MessageChannel();
+    const sizes: number[] = [];
+    const near = portOf(port1);
+    serveEngine(portOf(port2), () => new Promise((resolve) => setTimeout(resolve)));
+    const client = connectEngine({ ...near, send: (message, transfer) => { sizes.push(JSON.stringify(message).length); near.send(message, transfer); } });
+    stop = () => { client.dispose(); port1.close(); };
+    await client.openPlatform(toyPlatform);
+    await client.addMap('sheet', toyMap(), SIDE, SIDE * 3, { metresPerTexel: STEP, range: RANGE });
+    const long: PathStroke = { ...brush, path: Array.from({ length: 200 }, () => path).flat() };
+    await client.paint('sheet', having([long]));
+    const again = await client.paint('sheet', having([long, toyStrokes[4]]));
+    expect(sizes.at(-1)!).toBeLessThan(sizes.at(-2)! / 3);
+    const wanted = new Uint8ClampedArray(SIDE * SIDE * 4);
+    paint(map(), prepare(having([long, toyStrokes[4]]), toyPlatform), wanted);
+    expect(samePicture(again, wanted)).toBe(true);
+    expect(samePicture(await client.paint('sheet', having([])), await client.paint('sheet', having([])))).toBe(true);
+  });
+
+  it('takes the colour of the paint, without the shade of its place', async () => {
+    const client = await start();
+    const project = having([{ tool: 'fill', color: '#d3222a', area: 'Wings', strength: 1 }]);
+    const bare = { ...project, layers: project.layers.filter((l) => l.kind === 'paint' || l.kind === 'base').map((l) => (l.kind === 'paint' ? { ...l, opacity: 100 } : l)) };
+    const color = (await client.colourAt('sheet', bare, 60, 340))!;
+    const near = [1, 3, 5].map((i) => Math.abs(parseInt(color.slice(i, i + 2), 16) - parseInt('d3222a'.slice(i - 1, i + 1), 16)));
+    expect(Math.max(...near)).toBeLessThanOrEqual(1);
+    expect(await client.colourAt('sheet', bare, 300, 400)).toBeNull();
   });
 });

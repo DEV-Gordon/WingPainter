@@ -31,7 +31,9 @@ import {
   WebGLRenderer,
 } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { flatten, pickFlat } from './flat-skin';
 import { MarkFrame, type Frame } from './frame';
+import { BrushRing } from './ring';
 import { meshesOf, pickSkin, readShape, type Pick, type Shape } from './shape';
 
 export type FlatView = 'left' | 'right' | 'top' | 'bottom';
@@ -66,6 +68,25 @@ export interface SkinTool {
   key(event: KeyboardEvent): boolean;
 }
 
+/** A point of the skin, and how large it looks: metres in one pixel of the screen. */
+export interface Touch extends Pick {
+  readonly metresPerPixel: number;
+}
+
+/** What is under a point of the page, in the view where the gesture began. */
+export type Look = (x: number, y: number) => Touch | null;
+
+/** Has the left button for itself, also outside the aircraft. The right one moves the view. */
+export interface SkinBrush {
+  /** False if there is nothing to do until the next press. */
+  start(look: Look, x: number, y: number): boolean;
+  /** Every point the pointer went through since the last time. */
+  move(points: readonly (readonly [x: number, y: number])[]): void;
+  end(): void;
+  /** Forget it: the gesture was to move the view. */
+  cancel(): void;
+}
+
 interface Pane {
   readonly id: PaneId;
   readonly element: HTMLElement;
@@ -95,7 +116,25 @@ const paintTexture = (rgba: Uint8ClampedArray<ArrayBuffer>, size: number, anisot
   /* The first row of the sheet is v = 0, as in the model. */
   texture.flipY = false;
   texture.needsUpdate = true;
+  /* While all of it waits to be sent, there is no point in asking for some rows. */
+  texture.userData['whole'] = true;
+  texture.onUpdate = () => (texture.userData['whole'] = false);
   return texture;
+};
+
+/** Sends to the graphics card only the rows with something new, each from its first texel to its last. */
+const addRows = (texture: DataTexture, changed: Int32Array): void => {
+  if (texture.userData['whole']) return;
+  const { width } = texture.image;
+  const rows = new Map<number, [first: number, last: number]>();
+  for (const texel of changed) {
+    const row = Math.floor(texel / width);
+    const ends = rows.get(row);
+    if (!ends) rows.set(row, [texel, texel]);
+    else if (texel < ends[0]) ends[0] = texel;
+    else if (texel > ends[1]) ends[1] = texel;
+  }
+  for (const [first, last] of rows.values()) texture.addUpdateRange(first * 4, (last - first + 1) * 4);
 };
 
 /**
@@ -114,6 +153,14 @@ export class AircraftViewer {
   readonly #outlines = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial({ transparent: true, depthTest: false }));
   readonly #frame: LineLoop;
   readonly #selection = new MarkFrame();
+  readonly #ring = new BrushRing();
+  /** The sheet of each texture, to paint on it. Made when it is first needed. */
+  readonly #flats = new Map<number, Mesh>();
+  #hovered: Pick | null = null;
+  #ringRadius = 0;
+  #brush: SkinBrush | null = null;
+  /** Once a pen is used, fingers only move the view. */
+  #pen = false;
   readonly #resizes: ResizeObserver;
   readonly #panes = new Map<PaneId, Pane>();
   readonly #places = new Map<PaneId, Place>();
@@ -170,7 +217,7 @@ export class AircraftViewer {
     }
     this.#clearShape();
     this.#shape = shape;
-    for (const mesh of shape.paint) mesh.material = this.#selection.on(new MeshLambertMaterial({ color: BARE }));
+    for (const mesh of shape.paint) mesh.material = this.#ring.on(this.#selection.on(new MeshLambertMaterial({ color: BARE })));
     for (const mesh of shape.glass) mesh.material = this.#glass;
     for (const mesh of shape.dark) mesh.material = this.#metal;
     this.#box.makeEmpty();
@@ -189,12 +236,17 @@ export class AircraftViewer {
     this.requestFrame();
   }
 
-  /** Lays a painted sheet on its part of the aircraft. */
-  setPicture(texture: number, rgba: Uint8ClampedArray<ArrayBuffer>, size: number): void {
+  /** Lays a painted sheet on its part of the aircraft. With `changed`, only those texels are other than before. */
+  setPicture(texture: number, rgba: Uint8ClampedArray<ArrayBuffer>, size: number, changed?: Int32Array): void {
     const mesh = this.#shape?.paint[texture];
     if (!mesh) return;
     let picture = this.#textures[texture];
     if (picture?.image.width === size) {
+      if (changed && picture.image.data === rgba) addRows(picture, changed);
+      else {
+        picture.clearUpdateRanges();
+        picture.userData['whole'] = true;
+      }
       picture.image.data = rgba;
       picture.needsUpdate = true;
     } else {
@@ -216,6 +268,7 @@ export class AircraftViewer {
     material.map = this.#textures[texture] ?? null;
     material.color.set(material.map ? '#ffffff' : BARE);
     material.needsUpdate = true;
+    for (const [n, flat] of this.#flats) flat.visible = n === texture;
     this.requestFrame();
   }
 
@@ -242,6 +295,20 @@ export class AircraftViewer {
     this.requestFrame();
   }
 
+  /** Who has the left button, instead of the view. */
+  setBrush(brush: SkinBrush | null): void {
+    if (brush === this.#brush) return;
+    this.#brush = brush;
+    for (const pane of this.#panes.values()) this.#setButtons(pane);
+    this.#hover(null);
+  }
+
+  /** The size of the brush, in metres. Zero shows no ring. */
+  setRing(radius: number): void {
+    this.#ringRadius = radius;
+    this.#hover(this.#hovered);
+  }
+
   attach(id: PaneId, element: HTMLElement): void {
     this.detach(id);
     const camera = id === '3d' ? new PerspectiveCamera(FIELD_OF_VIEW, 1, 0.1, 500) : new OrthographicCamera(-1, 1, 1, -1, 0.1, 500);
@@ -250,8 +317,6 @@ export class AircraftViewer {
     controls.enableDamping = false;
     controls.enableRotate = id === '3d';
     if (id !== '3d') {
-      controls.mouseButtons = { LEFT: MOUSE.PAN, MIDDLE: MOUSE.DOLLY, RIGHT: MOUSE.PAN };
-      controls.touches = { ONE: TOUCH.PAN, TWO: TOUCH.DOLLY_PAN };
       controls.zoomToCursor = true;
       controls.minZoom = 0.5;
       controls.maxZoom = 40;
@@ -261,6 +326,7 @@ export class AircraftViewer {
     controls.addEventListener('start', () => (pane.moved = true));
     controls.addEventListener('change', () => this.requestFrame());
     this.#panes.set(id, pane);
+    this.#setButtons(pane);
     this.#listen(pane, stop.signal);
     this.#resizes.observe(element);
 
@@ -295,13 +361,24 @@ export class AircraftViewer {
     this.requestFrame();
   }
 
-  /** What is under a point of the page. The flat sheet has no point in space. */
-  pick(id: PaneId, clientX: number, clientY: number): Pick | null {
+  /** What is under a point of the page. */
+  pick(id: PaneId, clientX: number, clientY: number): Touch | null {
     const pane = this.#panes.get(id);
-    if (!pane || !this.#shape || id === 'texture') return null;
+    if (!pane || !this.#shape) return null;
+    const { camera, element } = pane;
     const ray = new Raycaster();
-    ray.setFromCamera(this.#onPane(pane, clientX, clientY), pane.camera);
-    return pickSkin(this.#shape, ray);
+    ray.setFromCamera(this.#onPane(pane, clientX, clientY), camera);
+    /* How much of what is in front fits in a pixel. */
+    const flatPixel = camera instanceof OrthographicCamera ? (camera.top - camera.bottom) / camera.zoom / (element.clientHeight || 1) : 0;
+    if (id === 'texture') {
+      const flat = this.#flat();
+      const hit = flat && pickFlat(flat, this.#shown, ray);
+      return hit && { ...hit, metresPerPixel: hit.metresPerUnit * flatPixel };
+    }
+    const hit = pickSkin(this.#shape, ray);
+    if (!hit) return null;
+    const far = camera.position.distanceTo(new Vector3(...hit.point));
+    return { ...hit, metresPerPixel: flatPixel || (2 * far * Math.tan((FIELD_OF_VIEW * Math.PI) / 360)) / (element.clientHeight || 1) };
   }
 
   requestFrame(): void {
@@ -324,6 +401,7 @@ export class AircraftViewer {
     }
     for (const { material } of [this.#sheet, this.#outlines]) material.dispose();
     (this.#frame.material as LineBasicMaterial).dispose();
+    this.#ring.flat.dispose();
     this.#glass.dispose();
     this.#metal.dispose();
     this.#sun.dispose();
@@ -332,7 +410,43 @@ export class AircraftViewer {
     this.#renderer.forceContextLoss();
   }
 
+  /** The sheet on screen, as a skin that can be picked. */
+  #flat(): Mesh | null {
+    const skin = this.#shape?.paint[this.#shown];
+    if (!skin) return null;
+    let flat = this.#flats.get(this.#shown);
+    if (!flat) {
+      flat = flatten(skin, this.#ring.flat);
+      flat.position.z = 0.15;
+      flat.updateMatrixWorld();
+      this.#flats.set(this.#shown, flat);
+      this.#sheetScene.add(flat);
+    }
+    return flat;
+  }
+
+  #hover(pick: Pick | null): void {
+    this.#hovered = pick;
+    const at = this.#brush && this.#ringRadius ? pick : null;
+    if (!at && !this.#ring.shown) return;
+    this.#ring.set(at, this.#ringRadius);
+    this.requestFrame();
+  }
+
+  #setButtons({ id, controls }: Pane): void {
+    const [mouse, finger] = id === '3d' ? [MOUSE.ROTATE, TOUCH.ROTATE] : [MOUSE.PAN, TOUCH.PAN];
+    const two = id === '3d' && this.#brush ? TOUCH.DOLLY_ROTATE : TOUCH.DOLLY_PAN;
+    controls.mouseButtons = { LEFT: this.#brush ? null : mouse, MIDDLE: MOUSE.DOLLY, RIGHT: this.#brush ? mouse : MOUSE.PAN };
+    controls.touches = { ONE: this.#brush && !this.#pen ? null : finger, TWO: two };
+  }
+
   #clearShape(): void {
+    for (const flat of this.#flats.values()) {
+      this.#sheetScene.remove(flat);
+      flat.geometry.boundsTree = undefined!;
+      flat.geometry.dispose();
+    }
+    this.#flats.clear();
     if (this.#shape) for (const mesh of meshesOf(this.#shape)) {
       this.#scene.remove(mesh);
       mesh.geometry.boundsTree = undefined!;
@@ -368,12 +482,14 @@ export class AircraftViewer {
     const { element, id } = pane;
     let down: { x: number; y: number } | null = null;
     let working = false;
+    const drawing = this.#listenBrush(pane, signal);
     /* The tool goes first: these run before those that move the view. */
     element.addEventListener(
       'pointerdown',
       (e) => {
         if (working) return e.stopImmediatePropagation();
-        const hit = this.tool && e.isPrimary && e.button === 0 && this.pick(id, e.clientX, e.clientY);
+        if (this.#brush) return drawing.press(e);
+        const hit = id !== 'texture' && this.tool && e.isPrimary && e.button === 0 && this.pick(id, e.clientX, e.clientY);
         if (!hit || !this.tool?.press(hit)) return;
         working = true;
         element.setPointerCapture(e.pointerId);
@@ -403,7 +519,7 @@ export class AircraftViewer {
     element.addEventListener(
       'pointerup',
       (e) => {
-        if (down && e.isPrimary && Math.hypot(e.clientX - down.x, e.clientY - down.y) < CLICK) this.onPick(this.pick(id, e.clientX, e.clientY));
+        if (down && e.isPrimary && id !== 'texture' && Math.hypot(e.clientX - down.x, e.clientY - down.y) < CLICK) this.onPick(this.pick(id, e.clientX, e.clientY));
         down = null;
       },
       { signal },
@@ -411,8 +527,8 @@ export class AircraftViewer {
     element.addEventListener(
       'dblclick',
       (e) => {
-        const hit = this.pick(id, e.clientX, e.clientY);
-        if (!hit || id !== '3d') return;
+        const hit = id === '3d' && !this.#brush && this.pick(id, e.clientX, e.clientY);
+        if (!hit) return;
         pane.moved = true;
         pane.controls.target.set(...hit.point);
         pane.controls.update();
@@ -432,6 +548,48 @@ export class AircraftViewer {
       },
       { signal },
     );
+  }
+
+  /** The view hears the same events: with a brush, its left button and its first finger do nothing. */
+  #listenBrush({ element, id }: Pane, signal: AbortSignal): { press(e: PointerEvent): void } {
+    /** The one that is drawing, and with which pointer. */
+    let at: { readonly brush: SkinBrush; readonly pointer: number } | null = null;
+    const look: Look = (x, y) => this.pick(id, x, y);
+    const finish = (how: 'end' | 'cancel') => {
+      const { brush } = at!;
+      at = null;
+      brush[how]();
+    };
+    element.addEventListener(
+      'pointermove',
+      (e) => {
+        if (at?.pointer === e.pointerId) {
+          const all = e.getCoalescedEvents();
+          at.brush.move((all.length ? all : [e]).map((each) => [each.clientX, each.clientY] as const));
+        }
+        if (this.#brush) this.#hover(at?.pointer === e.pointerId || (!e.buttons && e.pointerType !== 'touch') ? look(e.clientX, e.clientY) : null);
+      },
+      { signal },
+    );
+    element.addEventListener('pointerup', (e) => void (at?.pointer === e.pointerId && finish('end')), { signal });
+    element.addEventListener('pointercancel', (e) => void (at?.pointer === e.pointerId && finish('cancel')), { signal });
+    element.addEventListener('pointerleave', () => void (at || this.#hover(null)), { signal });
+    signal.addEventListener('abort', () => void (at && finish('cancel')));
+    return {
+      press: (e) => {
+        const touch = e.pointerType === 'touch';
+        if (e.pointerType === 'pen' && !this.#pen) {
+          this.#pen = true;
+          for (const pane of this.#panes.values()) this.#setButtons(pane);
+        }
+        /* A second finger: they wanted to move the view. */
+        if (at) return finish('cancel');
+        if (!this.#brush || !e.isPrimary || e.button !== 0 || (touch && this.#pen)) return;
+        if (!this.#brush.start(look, e.clientX, e.clientY)) return;
+        at = { brush: this.#brush, pointer: e.pointerId };
+        element.setPointerCapture(e.pointerId);
+      },
+    };
   }
 
   /** Arrows turn the aircraft, or move a flat view; plus and minus zoom. */

@@ -1,5 +1,5 @@
 import { test as base, expect, type Locator, type Page } from '@playwright/test';
-import type { Layer, Project } from '@wingpainter/engine';
+import type { Layer, PathStroke, Project } from '@wingpainter/engine';
 import sharp from 'sharp';
 import { toyFiles } from './toy-files';
 
@@ -111,4 +111,12 @@ export const kept = (page: Page) =>
     const found = { skins: await keys('skins'), images: await keys('images') };
     db.close();
     return found;
+  });
+
+/** Short strokes all over the wings of the invented aircraft. */
+export const manyStrokes = (count: number): PathStroke[] =>
+  Array.from({ length: count }, (_, i) => {
+    const [x, z] = [((i * 7) % 40) / 10 - 2, (i % 2 ? 1 : -1) * (1 + ((i * 13) % 38) / 10)];
+    const path = Array.from({ length: 24 }, (_, n) => [Math.round((x + n * 0.02) * 1000) / 1000 + 0, 0.15, z, 1, 0, n ? 0 : 1]).flat();
+    return { tool: i % 9 ? 'brush' : 'eraser', color: ['#d3222a', '#f5c400', '#26292b'][i % 3], radius: 0.05 + (i % 4) * 0.02, softness: 0.1, strength: 0.9, bothSides: false, path };
   });

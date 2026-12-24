@@ -14,6 +14,7 @@ import { packProject } from '../projects/project-zip';
 import { ProjectFiles, type OpenedFile } from '../projects/project-files';
 import { imagesOf, renameImages } from '../projects/project-store';
 import { AircraftView, type ViewMode } from '../viewer/aircraft-view';
+import { AddMenu } from './add-menu';
 import { BasePanel } from './base-panel';
 import { CamouflagePanel } from './camouflage-panel';
 import { FileMenu } from './file-menu';
@@ -22,11 +23,13 @@ import { Marks } from './marks';
 import { MarksPanel } from './marks-panel';
 import { NumbersPanel } from './numbers-panel';
 import { OpenSkin } from './open-skin';
+import { PaintPanel } from './paint-panel';
+import { Painting } from './painting';
 import { PanelFile } from './panel-file';
 import { WeatheringPanel } from './weathering-panel';
 
-/** Where the letter R writes instead of shuffling. */
-const WRITING = 'input:not([type=range], [type=checkbox]), select, textarea';
+/** Where letters write instead of shuffling. */
+const WRITING = 'input:not([type=range], [type=checkbox], [type=color]), select, textarea';
 
 /** Where the arrows and Delete already do something. */
 const TYPING = 'input, select, textarea';
@@ -63,8 +66,8 @@ const MARKS = [
 
 @Component({
   selector: 'wp-editor-page',
-  imports: [RouterLink, LookButton, AircraftView, BasePanel, CamouflagePanel, DownloadDialog, FileMenu, LayerList, MarksPanel, NumbersPanel, WeatheringPanel],
-  providers: [OpenSkin, SkinImages, SkinArt, Marks, PanelFile],
+  imports: [RouterLink, LookButton, AddMenu, AircraftView, BasePanel, CamouflagePanel, DownloadDialog, FileMenu, LayerList, MarksPanel, NumbersPanel, PaintPanel, WeatheringPanel],
+  providers: [OpenSkin, SkinImages, SkinArt, Marks, Painting, PanelFile],
   host: { '(document:keydown)': 'onKey($event)', '(document:dragover)': 'refuse($event)', '(document:drop)': 'refuse($event)' },
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './editor-page.html',
@@ -79,6 +82,7 @@ export class EditorPage {
   readonly #panelFile = inject(PanelFile);
   protected readonly skin = inject(OpenSkin);
   protected readonly marks = inject(Marks);
+  protected readonly painting = inject(Painting);
 
   /** Id of the platform, from the address. */
   readonly id = input.required<string>();
@@ -108,7 +112,16 @@ export class EditorPage {
   protected readonly outlines = signal<ImageBitmap | null>(null);
   protected readonly modes: readonly ViewMode[] = ['3D', 'Views', 'Texture'];
   protected readonly titleOf = titleOf;
-  protected readonly hints = computed(() => (this.mode() === 'Texture' || !this.marks.owner() ? HINTS[this.mode()] : this.marks.placing() ? PLACING : this.marks.owner()?.places.length ? MARKS : HINTS[this.mode()]));
+  protected readonly hints = computed(() => {
+    if (!this.painting.layer()) return this.#hints();
+    const tool = this.painting.tool();
+    if (tool === 'Pick color') return [{ key: 'Click the aircraft', does: 'take that color' }, ...this.#moving()];
+    if (tool === 'Fill') return [{ key: 'Click the aircraft', does: 'fill it' }, ...this.#moving()];
+    return [{ key: 'Drag on the aircraft', does: tool === 'Eraser' ? 'erase' : 'paint' }, { key: '[ and ]', does: 'brush size' }, ...this.#moving()];
+  });
+  /** With a brush, the left button is not for the view. */
+  readonly #moving = computed(() => [...(this.mode() === '3D' ? [{ key: 'Right drag', does: 'turn' }, { key: 'Shift and right drag', does: 'move' }] : [{ key: 'Right drag', does: 'move the view' }]), { key: 'Wheel', does: 'zoom' }]);
+  readonly #hints = computed(() => (this.mode() === 'Texture' || !this.marks.owner() ? HINTS[this.mode()] : this.marks.placing() ? PLACING : this.marks.owner()?.places.length ? MARKS : HINTS[this.mode()]));
   protected readonly sheets = computed(() => this.platform()?.variants[0].textures.map((_, n) => n) ?? []);
 
   protected readonly painter = signal<SkinPainter | null>(null);
@@ -159,6 +172,11 @@ export class EditorPage {
 
   protected onKey(event: KeyboardEvent): void {
     const key = event.key.toLowerCase();
+    /* In the middle of a stroke, the only key is the one that takes it back. */
+    if (this.painting.busy) {
+      this.painting.key(event);
+      return event.preventDefault();
+    }
     if ((event.ctrlKey || event.metaKey) && key === 'e') {
       event.preventDefault();
       this.download()?.start();
@@ -176,8 +194,10 @@ export class EditorPage {
       return;
     }
     if (!(event.target instanceof Element && event.target.matches(TYPING)) && this.marks.key(event)) return event.preventDefault();
+    if (!(event.target instanceof Element && event.target.matches(WRITING)) && this.painting.key(event)) return event.preventDefault();
     if (key !== 'r' || event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.target instanceof Element && event.target.matches(WRITING)) return;
+    if (this.painting.layer()) return;
     const seed = randomSeed();
     this.skin.edit(this.layer()?.kind === 'weathering' ? editWeathering({ seed }) : setSeed(seed));
   }
@@ -248,13 +268,14 @@ export class EditorPage {
         platform,
         (map) => this.#catalog.picture(id, map),
         this.#art.draw,
-        (picture) => {
-          this.view()?.show(picture);
+        (picture, changed) => {
+          this.view()?.show(picture, changed);
           this.painted.set(true);
         },
         (error) => this.fail(error),
       );
       this.painter.set(painter);
+      this.painting.painter.set(painter);
       const [shape, project] = await Promise.all([this.#catalog.shape(id), this.skin.lastOf(platform), this.#panelFile.open(platform, painter)]);
       if (this.id() !== id || this.#left) return;
       this.skin.open(project);
@@ -280,6 +301,8 @@ export class EditorPage {
 
   #close(): void {
     this.#panelFile.close();
+    this.painting.cancel();
+    this.painting.painter.set(null);
     untracked(this.painter)?.dispose();
     this.painter.set(null);
   }

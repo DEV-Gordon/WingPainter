@@ -4,6 +4,8 @@ import { patternFn, type PatternName } from './patterns';
 import type { EdgeShape } from './platform';
 import type { Underside } from './project';
 import { makeNoise, mulberry } from './random';
+import { coverFromAbove } from './strokes';
+import type { TipName } from './tips';
 
 /* Small pictures for the buttons of the editor. They use the same functions that paint the aircraft. */
 
@@ -72,4 +74,13 @@ export const weatherSwatch = (width: number, height: number): Uint8ClampedArray<
 export const edgeProfile = (edge: EdgeName, points: number): number[] => {
   const line = edgeLine(SIDE, { edge, height: 45, depth: 60, length: 170 }, makeNoise(mulberry(12)));
   return Array.from({ length: points }, (_, i) => Math.min(1, Math.max(0, 0.5 + (line((i / (points - 1)) * 8 - 4, 1) + 0.16) * 0.8)));
+};
+
+/** A short stroke of a brush tip; null is the round one. RGBA, transparent around it. */
+export const tipSwatch = (tip: TipName | null, width: number, height: number): Uint8ClampedArray<ArrayBuffer> => {
+  const path = [0.14, 0, 0.18, 1, 0, 1, 0.43, 0, 0.13, 1, 0, 0];
+  const coverOf = coverFromAbove({ tool: 'brush', radius: 0.13, softness: 0.06, strength: 1, bothSides: false, path, ...(tip && { tip, tipSeed: 7 }) }, 0.005);
+  const rgba = draw(width, height, () => [221, 225, 224]);
+  for (let y = 0, i = 3; y < height; y++) for (let x = 0; x < width; x++, i += 4) rgba[i] = 255 * coverOf((x / width) * 0.57, (y / width) * 0.57);
+  return rgba;
 };

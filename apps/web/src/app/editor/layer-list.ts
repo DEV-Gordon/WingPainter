@@ -7,13 +7,14 @@ import { labelOf } from '../projects/mark-edits';
 import { Swatch } from './controls';
 import { MarkPicture } from './mark-picture';
 import { OpenSkin } from './open-skin';
+import { PaintPicture } from './paint-picture';
 import { PanelFile } from './panel-file';
 
 const WIDTH = 88;
 const HEIGHT = 64;
 
 export const titleOf = (layer: Layer): string =>
-  layer.kind === 'paint' ? layer.name : { base: 'Base', camouflage: 'Camouflage', numbers: 'Numbers', marks: 'Images, text', weathering: 'Weathering' }[layer.kind];
+  layer.kind === 'paint' ? layer.name.trim() || 'Paint' : { base: 'Base', camouflage: 'Camouflage', numbers: 'Numbers', marks: 'Images, text', weathering: 'Weathering' }[layer.kind];
 
 const noteOf = (layer: Layer, hasLines: boolean): string => {
   switch (layer.kind) {
@@ -41,7 +42,7 @@ const noteOf = (layer: Layer, hasLines: boolean): string => {
 /** The layers, from top to bottom. */
 @Component({
   selector: 'wp-layer-list',
-  imports: [MarkPicture, Swatch],
+  imports: [MarkPicture, PaintPicture, Swatch],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './layer-list.html',
   styleUrl: './layer-list.css',

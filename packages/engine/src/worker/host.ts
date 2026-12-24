@@ -4,12 +4,37 @@ import { paint } from '../paint';
 import { findJoints, PanelLinesError, readPanelLines, type PanelLines } from '../panel-lines';
 import type { Platform } from '../platform';
 import type { Project } from '../project';
-import { prepare } from '../recipe';
+import { prepare, type Recipe } from '../recipe';
 import { CancelledError, paintBands, sheetBands } from '../sheet';
-import type { Failure, Job, Port, Reply, Request } from './protocol';
+import { LiveStroke, type Brush } from '../strokes';
+import type { Failure, Job, Patch, Port, Reply, Request, Result } from './protocol';
+import { strokeReceiver } from './strokes-by-id';
 
 /** Maps up to this many rows are painted in one go. Larger ones stop between bands to read messages. */
 const AT_ONCE = 1024;
+
+/** The stroke that is being drawn. */
+interface Drawing {
+  readonly recipe: Recipe;
+  readonly layer: string;
+  readonly brush: Brush;
+  readonly on: Map<PositionMap, LiveStroke>;
+}
+
+/** A point of the skin on a texel, or right next to it. */
+const pointNear = (map: PositionMap, column: number, row: number): number => {
+  for (const [x, y] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    const [u, v] = [column + x, row + y];
+    const k = u < 0 || v < 0 || u >= map.width || v >= map.height ? -1 : map.pointAt[v * map.width + u];
+    if (k >= 0 && !map.fixed[k]) return k;
+  }
+  return -1;
+};
+
+const buffersOf = (result: Result): ArrayBuffer[] => {
+  if (result === null || typeof result === 'string') return [];
+  return 'texels' in result ? [result.texels.buffer, result.rgba.buffer] : [result.buffer];
+};
 
 /**
  * Runs the engine at the far end of a port. `pause` must let waiting messages in before it resolves, for example with
@@ -24,6 +49,11 @@ export const serveEngine = (port: Port, pause: () => Promise<void>): void => {
   const cancelled = new Set<number>();
   const running = new Set<number>();
 
+  const received = strokeReceiver();
+  let drawing: Drawing | null = null;
+  /** Where the points that change are painted. As large as a picture, and kept with its map. */
+  const scratches = new WeakMap<PositionMap, Uint8ClampedArray>();
+
   const send = (reply: Reply, transfer?: ArrayBuffer[]) => port.send(reply, transfer);
   const mapCalled = (name: string) => {
     const map = maps.get(name);
@@ -34,18 +64,34 @@ export const serveEngine = (port: Port, pause: () => Promise<void>): void => {
     if (!platform) throw new Error('No platform is open.');
     return prepare(project, platform, { art, panelLines, joints });
   };
+  const paintSome = (map: PositionMap, recipe: Recipe, points: Int32Array, live?: LiveStroke): Patch => {
+    let scratch = scratches.get(map);
+    if (!scratch) scratches.set(map, (scratch = new Uint8ClampedArray(map.width * map.height * 4)));
+    paint(map, recipe, scratch, points, live);
+    const texels = new Int32Array(points.length);
+    const rgba = new Uint8ClampedArray(points.length * 4);
+    for (let i = 0; i < points.length; i++) {
+      const texel = map.texel[points[i]];
+      texels[i] = texel;
+      for (let c = 0; c < 4; c++) rgba[i * 4 + c] = scratch[texel * 4 + c];
+    }
+    return { texels, rgba };
+  };
   const breathe = async (id: number) => {
     await pause();
     if (cancelled.has(id)) throw new CancelledError();
   };
 
-  const run = async (id: number, job: Job): Promise<Uint8Array<ArrayBuffer> | Uint8ClampedArray<ArrayBuffer> | null> => {
+  const run = async (id: number, job: Job): Promise<Result> => {
+    /* Before anything can fail: the strokes that come with it are not sent again. */
+    const project = 'project' in job ? received.unpack(job.project) : null;
     switch (job.kind) {
       case 'open platform':
         platform = job.platform;
         maps.clear();
         art.clear();
-        panelLines = joints = null;
+        panelLines = joints = drawing = null;
+        received.forget();
         return null;
       case 'add map':
         maps.set(job.map, decodeMap(job.rgba, job.width, job.height, job.options));
@@ -69,15 +115,35 @@ export const serveEngine = (port: Port, pause: () => Promise<void>): void => {
         return null;
       case 'paint': {
         const map = mapCalled(job.map);
+        const recipe = recipeFor(project!);
         /* A newer project may have cancelled this one while it waited. */
         await breathe(id);
         const picture = new Uint8ClampedArray(map.width * map.height * 4);
-        if (map.height <= AT_ONCE) paint(map, recipeFor(job.project), picture);
-        else for (const done of paintBands(map, recipeFor(job.project), picture)) if (done < 1) await breathe(id);
+        if (map.height <= AT_ONCE) paint(map, recipe, picture);
+        else for (const done of paintBands(map, recipe, picture)) if (done < 1) await breathe(id);
         return picture;
       }
+      case 'start stroke':
+        drawing = { recipe: recipeFor(project!), layer: job.layer, brush: job.brush, on: new Map() };
+        return null;
+      case 'draw stroke': {
+        const map = mapCalled(job.map);
+        if (!drawing) throw new Error('No stroke has begun.');
+        const { recipe, layer, brush, on } = drawing;
+        let live = on.get(map);
+        if (!live) on.set(map, (live = new LiveStroke(map, layer, brush)));
+        return paintSome(map, recipe, live.follow(job.path), live);
+      }
+      case 'colour at': {
+        const recipe = recipeFor(project!);
+        const map = mapCalled(job.map);
+        const k = pointNear(map, job.column, job.row);
+        if (k < 0) return null;
+        const { rgba } = paintSome(map, recipe, Int32Array.of(k));
+        return `#${[...rgba.subarray(0, 3)].map((v) => Math.min(255, Math.round(v / (map.shade[k] || 1))).toString(16).padStart(2, '0')).join('')}`;
+      }
       case 'export': {
-        const bands = sheetBands(mapCalled(job.map), recipeFor(job.project));
+        const bands = sheetBands(mapCalled(job.map), recipeFor(project!));
         for (;;) {
           await breathe(id);
           const step = bands.next();
@@ -103,7 +169,7 @@ export const serveEngine = (port: Port, pause: () => Promise<void>): void => {
     running.add(id);
     run(id, job)
       .then(
-        (result) => send({ id, result }, result ? [result.buffer] : []),
+        (result) => send({ id, result }, buffersOf(result)),
         (error: unknown) => send({ id, failure: failureOf(error) }),
       )
       .finally(() => {

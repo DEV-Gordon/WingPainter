@@ -1,4 +1,4 @@
-import { connectEngine, type EngineClient, type Platform, type Project } from '@wingpainter/engine';
+import { connectEngine, type Brush, type EngineClient, type Platform, type Project } from '@wingpainter/engine';
 import { contentOf, drawnIn, type Drawn, type Drawable } from './art';
 import { PixelReader } from './pixels';
 
@@ -7,6 +7,19 @@ export interface Picture {
   readonly texture: number;
   readonly rgba: Uint8ClampedArray<ArrayBuffer>;
   readonly size: number;
+}
+
+/** A stroke that is being drawn, or that was finished and is not all on screen. */
+interface Live {
+  /** The project it began on. */
+  readonly before: Project;
+  readonly layer: string;
+  readonly brush: Brush;
+  begun: boolean;
+  path: readonly number[];
+  shown: readonly number[];
+  /** The project with the stroke in its layer. */
+  after: Project | null;
 }
 
 /** How long nothing must change before painting at full size. */
@@ -38,13 +51,23 @@ export class SkinPainter {
   #sharpening = new AbortController();
   #next: Project | null = null;
   #busy = false;
+  /** The last pictures at 1024, which strokes change as they grow. */
+  readonly #previews: Picture[] = [];
+  /** The oldest first. */
+  #lives: Live[] = [];
+  #drawing = false;
+  /** The project that is on screen, or on its way. */
+  #last: Project | null = null;
+  /** One that strokes already left on screen: there is nothing to paint when it arrives. */
+  #drawn: Project | null = null;
   #closed = false;
 
   constructor(
     private readonly platform: Platform,
     private readonly urlOf: (map: string) => string,
     private readonly artOf: (mark: Drawable) => Promise<Drawn | null>,
-    private readonly show: (picture: Picture) => void,
+    /** With `changed`, only those texels are other than in the picture before. */
+    private readonly show: (picture: Picture, changed?: Int32Array) => void,
     private readonly fail: (error: unknown) => void,
   ) {
     this.#engine = connectEngine({
@@ -62,9 +85,54 @@ export class SkinPainter {
    * skipped, so dragging a slider always shows something.
    */
   paint(project: Project): void {
+    const drawn = project === this.#drawn;
+    this.#drawn = null;
+    if (drawn) return;
+    this.#lives = [];
+    this.#last = project;
     this.#sharpening.abort();
     this.#next = project;
     if (!this.#busy) void this.#paintNext();
+  }
+
+  /** Begins a stroke on a layer. Until it ends, only what it changes is painted. */
+  startStroke(project: Project, layer: string, brush: Brush): void {
+    if (project !== this.#last) {
+      this.paint(project);
+      this.#drawn = project;
+    }
+    this.#sharpening.abort();
+    const path: readonly number[] = [];
+    this.#lives.push({ before: project, layer, brush, begun: false, path, shown: path, after: null });
+    void this.#draw();
+  }
+
+  /** The whole path so far. */
+  moveStroke(path: readonly number[]): void {
+    const live = this.#lives.at(-1);
+    if (!live || live.after) return;
+    live.path = path;
+    void this.#draw();
+  }
+
+  /** `project` is the one before with the stroke on top of its layer, exactly as it was drawn. */
+  endStroke(project: Project): void {
+    const live = this.#lives.at(-1);
+    if (!live || live.after) return;
+    live.after = this.#last = this.#drawn = project;
+    void this.#draw();
+  }
+
+  cancelStroke(): void {
+    const live = this.#lives.at(-1);
+    if (live && !live.after) this.paint(live.before);
+  }
+
+  /** The paint under a point of the sheet of 2048. Null where there is none. */
+  async colourAt(project: Project, texture: number, [column, row]: readonly [number, number]): Promise<string | null> {
+    await this.#ready;
+    const scale = (this.#previews[texture]?.size ?? 1024) / 2048;
+    return this.#engine.colourAt(preview(texture), project, Math.floor(column * scale), Math.floor(row * scale));
   }
 
   /**
@@ -86,13 +154,49 @@ export class SkinPainter {
         this.#next = null;
         await this.#lines;
         await this.#setArt(project);
-        await this.#paintAll(project, preview);
-        if (!this.#next) void this.#sharpen(project);
+        await this.#paintAll(project, preview, (picture) => (this.#previews[picture.texture] = picture));
+        if (!this.#next && !this.#lives.length) void this.#sharpen(project);
       }
     } catch (error) {
       if (!this.#closed) this.fail(error);
     } finally {
       this.#busy = false;
+      void this.#draw();
+    }
+  }
+
+  /** Shows what strokes leave, one after another, once the project they are on is on screen. */
+  async #draw(): Promise<void> {
+    if (this.#drawing || this.#busy) return;
+    this.#drawing = true;
+    try {
+      for (let live = this.#lives[0]; live && !this.#busy && !this.#closed; live = this.#lives[0]) {
+        if (!live.begun) {
+          live.begun = true;
+          /* They are what the stroke changes: the sharp ones go away. */
+          for (const picture of this.#previews) this.show(picture);
+          await this.#engine.startStroke(live.before, live.layer, live.brush);
+        } else if (live.path !== live.shown) {
+          const path = (live.shown = live.path);
+          const patches = await Promise.all(this.#textures.map((_, n) => this.#engine.drawStroke(preview(n), path)));
+          if (this.#lives[0] !== live) continue;
+          patches.forEach(({ texels, rgba }, n) => {
+            const picture = this.#previews[n];
+            if (!texels.length || !picture) return;
+            /* Four bytes at a time. */
+            const [to, from] = [new Uint32Array(picture.rgba.buffer), new Uint32Array(rgba.buffer)];
+            for (let i = 0; i < texels.length; i++) to[texels[i]] = from[i];
+            this.show(picture, texels);
+          });
+        } else if (live.after) {
+          this.#lives.shift();
+          if (!this.#lives.length) void this.#sharpen(live.after);
+        } else break;
+      }
+    } catch (error) {
+      if (!this.#closed) this.fail(error);
+    } finally {
+      this.#drawing = false;
     }
   }
 
@@ -127,11 +231,13 @@ export class SkinPainter {
     return this.platform.variants[0].textures;
   }
 
-  async #paintAll(project: Project, mapOf: (texture: number) => string, signal?: AbortSignal): Promise<void> {
+  async #paintAll(project: Project, mapOf: (texture: number) => string, keep: (picture: Picture) => void, signal?: AbortSignal): Promise<void> {
     await Promise.all(
       this.#textures.map(async (_, texture) => {
         const rgba = await this.#engine.paint(mapOf(texture), project, signal);
-        this.show({ texture, rgba, size: Math.sqrt(rgba.length / 4) });
+        const picture = { texture, rgba, size: Math.sqrt(rgba.length / 4) };
+        keep(picture);
+        this.show(picture);
       }),
     );
   }
@@ -143,7 +249,7 @@ export class SkinPainter {
     if (signal.aborted) return;
     try {
       await Promise.all(this.#textures.map(({ map }) => this.#openSheet(map)));
-      await this.#paintAll(project, (n) => this.#textures[n].map, signal);
+      await this.#paintAll(project, (n) => this.#textures[n].map, () => {}, signal);
     } catch (error) {
       if (this.#closed || isAbort(error)) return;
       console.warn('The full sheet could not be painted.', error);

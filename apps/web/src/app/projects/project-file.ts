@@ -1,11 +1,10 @@
 import { PATTERN_NAMES, PATTERNS, type Layer, type Mark, type PatternName, type Place, type Platform, type Project } from '@wingpainter/engine';
 import schema from '../../../../../schemas/project.schema.json';
 import { newProject } from './new-project';
+import { MOST_PAINTS } from './paint-edits';
 import { DAMAGED, NEWER, NOT_ONE, ProjectFileError } from './project-file-error';
 import { readAs, type Schema } from './schema';
 import { upgrade } from './version1';
-
-const MOST_PAINTS = 8;
 
 const fieldsOf = (json: unknown): Readonly<Record<string, unknown>> => (typeof json === 'object' && json !== null ? (json as Record<string, unknown>) : {});
 

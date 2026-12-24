@@ -1,0 +1,248 @@
+import { computed, inject, Injectable, signal } from '@angular/core';
+import type { AreaName, Brush, FillStroke, PaintLayer, PathStroke, TipName } from '@wingpainter/engine';
+import type { SkinPainter } from '../engine/skin-painter';
+import { addPaint, addStroke, copyPaint, dropPaint, LONGEST_PATH, mergeDown, mergeTarget, MOST_PAINTS, MOST_STROKES, paintsOf } from '../projects/paint-edits';
+import { StrokePath } from '../projects/stroke-path';
+import type { Look, SkinBrush, Touch } from '../viewer/viewer';
+import { OpenSkin } from './open-skin';
+
+export type ToolName = 'Brush' | 'Airbrush' | 'Line' | 'Eraser' | 'Fill' | 'Pick color';
+export const TOOL_KEYS: Readonly<Record<string, ToolName>> = { b: 'Brush', a: 'Airbrush', l: 'Line', e: 'Eraser', f: 'Fill', i: 'Pick color' };
+
+/** Pixels of the screen between two looks at the skin, and the most of them each time. */
+const STEP = 3;
+const MOST_LOOKS = 200;
+/** What a tip needs to show what it does. */
+const ROOMY = 60;
+
+interface Stroke {
+  readonly layer: string;
+  readonly brush: Brush;
+  readonly look: Look;
+  /** Where a straight line begins. Null for the rest. */
+  readonly from: readonly [number, number] | null;
+  at: readonly [number, number];
+  path: StrokePath;
+}
+
+/** The tools of the paint layers, and what they do on the aircraft. */
+@Injectable()
+export class Painting implements SkinBrush {
+  readonly #skin = inject(OpenSkin);
+
+  readonly painter = signal<SkinPainter | null>(null);
+  /** The layer whose settings show, if it is one of paint. */
+  readonly layer = computed((): PaintLayer | null => {
+    const layer = this.#skin.project()?.layers.find((l) => l.id === this.#skin.selected());
+    return layer?.kind === 'paint' ? layer : null;
+  });
+  readonly full = computed(() => {
+    const project = this.#skin.project();
+    return !!project && paintsOf(project).length >= MOST_PAINTS;
+  });
+  /** The one below, if both can become one. */
+  readonly target = computed(() => {
+    const project = this.#skin.project();
+    const layer = this.layer();
+    return project && layer ? mergeTarget(project, layer.id) : null;
+  });
+  readonly tooMany = computed(() => (this.layer()?.strokes.length ?? 0) >= MOST_STROKES);
+
+  readonly #tool = signal<ToolName>('Brush');
+  readonly tool = this.#tool.asReadonly();
+  /** The one that comes back after picking a colour. */
+  #before: ToolName = 'Brush';
+  readonly tip = signal<TipName | null>(null);
+  readonly color = signal('#d3222a');
+  /** Percentages, all of them. */
+  readonly size = signal(34);
+  readonly softness = signal(10);
+  readonly strength = signal(100);
+  readonly spray = signal(45);
+  readonly bothSides = signal(true);
+  readonly area = signal<AreaName>('Whole aircraft');
+
+  /** In metres: from an inch to six feet across. */
+  readonly radius = computed(() => 0.012 * 75 ** (this.size() / 100));
+  readonly hasTips = computed(() => ['Brush', 'Line', 'Eraser'].includes(this.tool()));
+  readonly draws = computed(() => !['Fill', 'Pick color'].includes(this.tool()));
+  readonly ring = computed(() => (this.layer() && !this.layer()!.hidden && this.draws() ? this.radius() : 0));
+
+  readonly #keeping = signal<ReadonlySet<string>>(new Set());
+  /** What the camouflage does to this layer, unless they said that it is fine. */
+  readonly camouflage = computed((): 'below' | 'above' | null => {
+    const project = this.#skin.project();
+    const layer = this.layer();
+    const at = project?.layers.findIndex((l) => l.kind === 'camouflage' && !l.hidden) ?? -1;
+    if (!project || !layer || layer.hidden || at < 0) return null;
+    if (at < project.layers.indexOf(layer)) return 'above';
+    return this.#keeping().has(project.id) ? null : 'below';
+  });
+
+  #stroke: Stroke | null = null;
+
+  choose(tool: ToolName): void {
+    this.cancel();
+    if (this.tool() !== 'Pick color') this.#before = this.tool();
+    this.#tool.set(tool);
+  }
+
+  chooseTip(tip: TipName | null): void {
+    if (tip && !this.tip() && this.size() < 55) this.size.set(ROOMY);
+    this.tip.set(tip);
+  }
+
+  keepCamouflage(): void {
+    const id = this.#skin.project()?.id;
+    if (id) this.#keeping.update((ids) => new Set(ids).add(id));
+  }
+
+  /* ---- Layers ---- */
+
+  addLayer(): void {
+    const id = crypto.randomUUID();
+    this.#skin.edit(addPaint(id, this.#skin.selected()), true);
+    this.#skin.selected.set(id);
+  }
+
+  duplicate(): void {
+    const layer = this.layer();
+    if (!layer || this.full()) return;
+    const id = crypto.randomUUID();
+    this.#skin.edit(copyPaint(layer.id, id), true);
+    this.#skin.selected.set(id);
+  }
+
+  merge(): void {
+    const layer = this.layer();
+    const target = this.target();
+    if (!layer || !target) return;
+    this.#skin.edit(mergeDown(layer.id), true);
+    this.#skin.selected.set(target.id);
+  }
+
+  /** The layer right below takes its place. */
+  remove(): void {
+    const layer = this.layer();
+    const layers = this.#skin.project()?.layers;
+    if (!layer || !layers) return;
+    const next = layers[layers.indexOf(layer) + 1];
+    this.#skin.edit(dropPaint(layer.id), true);
+    this.#skin.selected.set(next.id);
+  }
+
+  fill(): void {
+    const layer = this.layer();
+    if (!layer) return;
+    const stroke: FillStroke = { tool: 'fill', color: this.color(), area: this.area(), strength: this.strength() / 100 };
+    this.#skin.edit(addStroke(layer.id, stroke), true);
+  }
+
+  /* ---- On the aircraft ---- */
+
+  start(look: Look, x: number, y: number): boolean {
+    const layer = this.layer();
+    const project = this.#skin.project();
+    if (!layer || !project) return false;
+    const tool = this.tool();
+    if (tool === 'Pick color') {
+      const touch = look(x, y);
+      if (touch) void this.#pick(touch);
+      return false;
+    }
+    if (layer.hidden || this.tooMany()) return false;
+    if (tool === 'Fill') {
+      if (look(x, y)) this.fill();
+      return false;
+    }
+    const tip = this.hasTips() ? this.tip() : null;
+    const brush: Brush = {
+      tool: tool === 'Airbrush' ? 'airbrush' : tool === 'Eraser' ? 'eraser' : 'brush',
+      ...(tool !== 'Eraser' && { color: this.color() }),
+      ...(tip && { tip, tipSeed: 1 + Math.floor(Math.random() * 99) }),
+      radius: this.radius(),
+      softness: this.softness() / 100,
+      strength: (tool === 'Airbrush' ? this.spray() : this.strength()) / 100,
+      bothSides: this.bothSides(),
+    };
+    this.#stroke = { layer: layer.id, brush, look, from: tool === 'Line' ? [x, y] : null, at: [x, y], path: new StrokePath(brush.radius) };
+    this.painter()?.startStroke(project, layer.id, brush);
+    this.#stroke.path.add(look(x, y), 0);
+    this.#show();
+    return true;
+  }
+
+  move(points: readonly (readonly [x: number, y: number])[]): void {
+    const stroke = this.#stroke;
+    if (!stroke) return;
+    if (stroke.from) {
+      stroke.path = new StrokePath(stroke.brush.radius);
+      stroke.path.add(stroke.look(...stroke.from), 0);
+      this.#follow(stroke, stroke.from, points.at(-1)!);
+    } else
+      for (const point of points) {
+        this.#follow(stroke, stroke.at, point);
+        stroke.at = point;
+      }
+    this.#show();
+    /* No stroke may be longer: another one goes on from here. */
+    if (stroke.path.numbers.length < LONGEST_PATH - MOST_LOOKS * 6 * 2) return;
+    this.end();
+    this.start(stroke.look, ...stroke.at);
+  }
+
+  end(): void {
+    const stroke = this.#stroke;
+    this.#stroke = null;
+    if (!stroke) return;
+    const path = stroke.path.numbers;
+    if (!path.length) return this.painter()?.cancelStroke();
+    this.#skin.edit(addStroke(stroke.layer, { ...stroke.brush, path } satisfies PathStroke), true);
+    this.painter()?.endStroke(this.#skin.project()!);
+  }
+
+  cancel(): void {
+    if (!this.#stroke) return;
+    this.#stroke = null;
+    this.painter()?.cancelStroke();
+  }
+
+  /** True while the button is down: nothing else may change the skin. */
+  get busy(): boolean {
+    return !!this.#stroke;
+  }
+
+  key({ key, ctrlKey, metaKey, altKey }: KeyboardEvent): boolean {
+    if (!this.layer() || ctrlKey || metaKey || altKey) return false;
+    if (key === 'Escape' && this.#stroke) this.cancel();
+    else if (this.#stroke) return false;
+    else if (key === '[' || key === ']') this.size.update((size) => Math.min(100, Math.max(0, size + (key === '[' ? -5 : 5))));
+    else if (TOOL_KEYS[key.toLowerCase()]) this.choose(TOOL_KEYS[key.toLowerCase()]);
+    else return false;
+    return true;
+  }
+
+  /** Looks at the skin all along the way: far points joined by a straight line would go through it. */
+  #follow({ look, path }: Stroke, [x, y]: readonly [number, number], [toX, toY]: readonly [number, number]): void {
+    const far = Math.hypot(toX - x, toY - y);
+    const looks = Math.min(MOST_LOOKS, Math.ceil(far / STEP));
+    for (let i = 1; i <= looks; i++) path.add(look(x + ((toX - x) * i) / looks, y + ((toY - y) * i) / looks), far / looks);
+  }
+
+  #show(): void {
+    this.painter()?.moveStroke([...this.#stroke!.path.numbers]);
+  }
+
+  async #pick(touch: Touch): Promise<void> {
+    const project = this.#skin.project();
+    if (!project) return;
+    try {
+      const color = await this.painter()?.colourAt(project, touch.texture, touch.texel);
+      if (!color) return;
+      this.color.set(color);
+      if (this.tool() === 'Pick color') this.#tool.set(this.#before);
+    } catch (error) {
+      console.warn('No color.', error);
+    }
+  }
+}

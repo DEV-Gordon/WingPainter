@@ -1,0 +1,25 @@
+.notice { background: var(--tint); }
+.answers { display: flex; gap: 8px; }
+.answers .button { height: 28px; }
+.answers .yes { background: var(--sel); color: var(--selink); }
+.bad { color: var(--bad); }
+.tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.tools .button { flex-direction: column; gap: 2px; height: 48px; padding: 0; }
+.tools svg { stroke-linecap: round; stroke-linejoin: round; }
+.tools [aria-pressed='true'] { background: var(--sel); color: var(--selink); }
+.choices { gap: 6px; }
+.choice { font-size: 11px; white-space: nowrap; }
+.choice > :first-child { height: 34px; background: #3a4245; }
+.quick { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.quick button { height: 24px; padding: 0; border: 1px solid var(--line2); }
+.quick button[aria-pressed='true'] { border: 2px solid var(--accent); }
+.area { grid-template-columns: 64px minmax(0, 1fr) auto; }
+.area .button { height: 28px; }
+.acts { display: flex; gap: 6px; }
+.acts .button { width: 32px; height: 28px; padding: 0; }
+.name { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.name .field, .name .button { height: 28px; }
+
+@media (pointer: coarse) {
+  .quick button { height: 36px; }
+}

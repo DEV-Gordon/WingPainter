@@ -22,7 +22,7 @@ export interface Schema {
 type Fields = Readonly<Record<string, unknown>>;
 
 /** Deeper than any real project. It stops a file made to exhaust the browser. */
-const DEEPEST = 60;
+const DEEPEST = 120;
 
 class Mismatch extends Error {}
 
