@@ -1,5 +1,5 @@
-import type { EdgeName, PatternName, Place, Platform, Project } from '@wingpainter/engine';
-import schemes from '../../../../../data/schemes.json';
+import type { Place, Platform, Project } from '@wingpainter/engine';
+import { SCHEMES } from './schemes';
 
 const SEED = 1482;
 
@@ -12,10 +12,9 @@ const nose = (platform: Platform): Place => {
 /** The skin every aircraft opens with. */
 export const newProject = (platform: Platform): Project => {
   const { start, side } = platform;
-  const scheme = schemes.find((s) => s.name === start.scheme && s.side === side);
+  const scheme = SCHEMES.find((s) => s.name === start.scheme && s.side === side);
   if (!scheme) throw new Error(`${platform.name} starts with ${start.scheme}, which is not an ${side}ern scheme.`);
-  const pattern = scheme.pattern as PatternName;
-  const belly: { shape?: string; height?: number; depth?: number; length?: number; soft?: number; cover?: boolean } = scheme.belly;
+  const { pattern } = scheme;
   return {
     format: 'wingpainter',
     version: 2,
@@ -35,22 +34,13 @@ export const newProject = (platform: Platform): Project => {
         colors: { [pattern]: start.colors ?? scheme.colors },
         size: scheme.size,
         area: 'Whole aircraft',
-        coversUnderside: belly.cover ?? false,
+        coversUnderside: scheme.coversUnderside,
       },
       {
         kind: 'base',
         id: 'base',
         color: side === 'East' ? '#b09e78' : '#8b9294',
-        underside: {
-          on: true,
-          color: start.under ?? scheme.under,
-          edge: (belly.shape ?? 'Straight') as EdgeName,
-          height: belly.height ?? 32,
-          depth: belly.depth ?? 40,
-          length: belly.length ?? 100,
-          softness: belly.soft ?? 0,
-          seed: SEED,
-        },
+        underside: { ...scheme.underside, color: start.under ?? scheme.underside.color, seed: SEED },
       },
     ],
   };

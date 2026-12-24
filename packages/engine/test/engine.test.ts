@@ -83,7 +83,7 @@ describe('the .tga', () => {
     const seen: number[] = [];
     const signal = { get aborted() { return seen.length === 2; } };
     expect(() => exportSheet(openMap(), prepare(toyProject(), toyPlatform), (done) => seen.push(done), signal)).toThrow(CancelledError);
-    expect(seen).toEqual([0.25, 0.5]);
+    expect(seen).toEqual([1 / 16, 2 / 16]);
   });
 });
 

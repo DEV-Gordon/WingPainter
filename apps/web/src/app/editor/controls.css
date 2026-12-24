@@ -1,0 +1,18 @@
+:host { display: block; }
+:host:is(wp-slider, wp-variation) { display: grid; grid-template-columns: 64px minmax(0, 1fr) 40px; align-items: center; gap: 8px; }
+output { text-align: right; }
+input[type='range'] { width: 100%; margin: 0; accent-color: var(--ctl); }
+.button { width: 32px; height: 28px; padding: 0; justify-self: end; }
+.field { height: 28px; }
+label:has([type='color']) { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+[type='color'] { flex: none; width: 48px; height: 24px; padding: 2px; border: 1px solid var(--line2); border-radius: 0; background: var(--btn); cursor: pointer; }
+[type='color']::-webkit-color-swatch-wrapper { padding: 0; }
+[type='color']::-webkit-color-swatch { border: 0; }
+span { flex: 1; }
+code { font: inherit; color: var(--muted); }
+
+@media (pointer: coarse) {
+  [type='color'] { height: 36px; }
+  .button { width: 40px; }
+  input[type='range'] { height: 36px; }
+}

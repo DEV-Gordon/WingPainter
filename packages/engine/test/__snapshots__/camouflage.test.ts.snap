@@ -1,0 +1,29 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`AC-003-1 the same scheme, seed and size give the same aircraft > every edge 1`] = `
+{
+  "Curved": "ef5e3a739b64",
+  "Ragged": "a27b2bde02e6",
+  "Stepped": "6e121930fb00",
+  "Straight": "b10c8285e375",
+  "Wavy": "a62fcfc2132b",
+  "Zigzag": "8e12afa80de7",
+}
+`;
+
+exports[`AC-003-1 the same scheme, seed and size give the same aircraft > every pattern 1`] = `
+{
+  "Blotches": "4865f5344cf0",
+  "Digital": "c90d1e76deb7",
+  "Hexagon": "ec18a30cfcdc",
+  "Mottle": "4c3248d230c7",
+  "Solid": "dc889120a291",
+  "Speckle": "ac850fcec650",
+  "Splinter": "bb6496227b81",
+  "Stripes": "9be3a4f09dfb",
+  "Tiger": "22e2ecbf7981",
+  "Two-tone": "694f2db13500",
+  "Waves": "509a380dd110",
+  "Woodland": "793716985602",
+}
+`;

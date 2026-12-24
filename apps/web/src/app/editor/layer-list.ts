@@ -1,0 +1,76 @@
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { patternSwatch, type Layer } from '@wingpainter/engine';
+import { colorsOf, flipHidden, moveLayer, seedOf } from '../projects/edits';
+import { BASE_COLORS } from './base-colors';
+import { Swatch } from './controls';
+import { OpenSkin } from './open-skin';
+
+const WIDTH = 88;
+const HEIGHT = 64;
+
+export const titleOf = (layer: Layer): string =>
+  layer.kind === 'paint' ? layer.name : { base: 'Base', camouflage: 'Camouflage', numbers: 'Numbers', marks: 'Images, text', weathering: 'Weathering' }[layer.kind];
+
+const noteOf = (layer: Layer): string => {
+  switch (layer.kind) {
+    case 'base':
+      return BASE_COLORS.find(({ hex }) => hex === layer.color)?.name ?? layer.color;
+    case 'camouflage':
+      return layer.pattern;
+    case 'numbers': {
+      const { places } = layer;
+      return `${layer.text}, ${places.length === 0 ? 'not placed' : places.length === 1 ? places[0].name.toLowerCase() : `${places.length} places`}`;
+    }
+    case 'marks': {
+      const [first] = layer.items;
+      return !first ? 'Empty' : layer.items.length > 1 ? `${layer.items.length} items` : (first.text?.value.trim().split('\n')[0] ?? first.name ?? 'Image');
+    }
+    case 'weathering': {
+      const names = (['soot', 'fading', 'dirt'] as const).filter((name) => layer[name]).join(', ');
+      return names ? names[0].toUpperCase() + names.slice(1) : 'Off';
+    }
+    case 'paint':
+      return layer.strokes.length ? 'Free painting' : 'Empty';
+  }
+};
+
+/** The layers, from top to bottom. */
+@Component({
+  selector: 'wp-layer-list',
+  imports: [Swatch],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './layer-list.html',
+  styleUrl: './layer-list.css',
+})
+export class LayerList {
+  protected readonly skin = inject(OpenSkin);
+  protected readonly layers = computed(() => this.skin.project()?.layers ?? []);
+  readonly #camouflage = computed(() => this.layers().find((l) => l.kind === 'camouflage') ?? null);
+  protected readonly pattern = computed(() => {
+    const layer = this.#camouflage();
+    return layer && patternSwatch(layer.pattern, seedOf(layer, layer.pattern), colorsOf(layer, layer.pattern), WIDTH, HEIGHT);
+  });
+
+  protected readonly width = WIDTH;
+  protected readonly titleOf = titleOf;
+  protected readonly noteOf = noteOf;
+  protected readonly flipHidden = flipHidden;
+  protected readonly moveLayer = moveLayer;
+  #dragged = '';
+
+  protected drag(event: DragEvent, layer: Layer): void {
+    this.#dragged = layer.id;
+    /* Firefox drags nothing without data. */
+    event.dataTransfer?.setData('text/plain', titleOf(layer));
+  }
+
+  protected over(event: DragEvent, layer: Layer): void {
+    if (this.#dragged && layer.kind !== 'base') event.preventDefault();
+  }
+
+  protected drop(event: DragEvent, at: number): void {
+    event.preventDefault();
+    this.skin.edit(moveLayer(this.#dragged, at));
+    this.#dragged = '';
+  }
+}

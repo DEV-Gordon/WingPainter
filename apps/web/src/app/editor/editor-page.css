@@ -9,7 +9,8 @@ header { flex: none; display: flex; align-items: center; gap: 12px; min-height: 
 section { min-width: 0; display: flex; flex-direction: column; overflow-y: auto; }
 .layers { border-right: 1px solid var(--line); }
 .settings { border-left: 1px solid var(--line); }
-h2 { display: flex; align-items: center; height: 36px; padding: 0 12px; border-bottom: 1px solid var(--line); font-size: 12px; }
+h2 { flex: none; display: flex; align-items: center; height: 36px; padding: 0 12px; border-bottom: 1px solid var(--line); font-size: 12px; }
+.soon { padding: 12px 12px 0; color: var(--muted); }
 .aircraft { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px; border-top: 1px solid var(--line); }
 .aircraft strong { display: block; }
 main { min-width: 0; display: flex; flex-direction: column; }

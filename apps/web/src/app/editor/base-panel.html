@@ -1,0 +1,42 @@
+<div class="part">
+  <div class="paints" role="group" aria-label="Base color">
+    @for (paint of paints; track paint.hex) {
+      <button type="button" [style.background]="paint.hex" [attr.aria-pressed]="layer().color === paint.hex" [attr.aria-label]="paint.name" [title]="paint.name" (click)="skin.edit(editBase({ color: paint.hex }))"></button>
+    }
+  </div>
+</div>
+<div class="part">
+  <wp-color label="Your own color" [color]="layer().color" (changed)="skin.edit(editBase({ color: $event }))" />
+</div>
+<div class="part">
+  <label class="check">
+    <input #on type="checkbox" [checked]="underside().on" (change)="edit({ on: on.checked })" />
+    <strong>Underside in its own color</strong>
+  </label>
+  @if (underside().on) {
+    <div class="head">
+      <wp-color label="Underside color" [quiet]="true" [color]="underside().color" (changed)="edit({ color: $event })" />
+      <button type="button" class="button" [disabled]="original()" title="Back to the original underside" (click)="reset()">Reset</button>
+    </div>
+    <div class="choices" role="group" aria-label="Underside edge">
+      @for (edge of edges; track edge.name) {
+        <button type="button" class="choice" [attr.aria-pressed]="underside().edge === edge.name" (click)="edit({ edge: edge.name })">
+          <svg aria-hidden="true" viewBox="0 0 72 40" preserveAspectRatio="none" [style.background]="layer().color"><path [attr.d]="edge.path" [attr.fill]="underside().color" /></svg>
+          <span>{{ edge.name }}</span>
+        </button>
+      }
+    </div>
+    <wp-slider label="Height" [value]="underside().height" (changed)="edit({ height: $event })" />
+    @if (hasDepth()) {
+      <wp-slider label="Depth" [value]="underside().depth" (changed)="edit({ depth: $event })" />
+    }
+    @if (varies()) {
+      <wp-slider label="Length" [min]="30" [max]="300" [value]="underside().length" (changed)="edit({ length: $event })" />
+    }
+    <wp-slider label="Soft edge" [value]="underside().softness" (changed)="edit({ softness: $event })" />
+    @if (varies()) {
+      <wp-variation [seed]="underside().seed" shuffle="Shuffle underside edge" (changed)="edit({ seed: $event })" />
+    }
+  }
+</div>
+<p class="part quiet">The base covers the whole aircraft. It shows wherever the layers above don't reach.</p>

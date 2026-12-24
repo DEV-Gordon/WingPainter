@@ -10,6 +10,7 @@ export type * from './project';
 export { prepare, type Assets, type Recipe } from './recipe';
 export { CancelledError, exportSheet, type CancelSignal } from './sheet';
 export { mergePaint } from './strokes';
+export { edgeProfile, patternSwatch, schemeSwatch, type SchemeColours } from './swatches';
 export { TIPS, type TipName } from './tips';
 export { connectEngine, type Cancellation, type EngineClient } from './worker/client';
 export { serveEngine } from './worker/host';

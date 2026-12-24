@@ -15,10 +15,7 @@ const SETTLED = 500;
 const preview = (texture: number) => (texture ? `texture-${texture + 1}` : 'texture');
 const isAbort = (error: unknown) => error instanceof Error && error.name === 'AbortError';
 
-/**
- * Paints the open skin in a worker: at 1024 at once, and at 2048 when the user stops. A new project replaces the one
- * being painted.
- */
+/** Paints the open skin in a worker: at 1024 at once, and at 2048 when the user stops. */
 export class SkinPainter {
   readonly #worker = new Worker(new URL('./engine.worker', import.meta.url), { type: 'module' });
   readonly #engine: EngineClient;
@@ -26,7 +23,9 @@ export class SkinPainter {
   readonly #ready: Promise<unknown>;
   #full: Promise<unknown> | null = null;
   #letters = '';
-  #latest = new AbortController();
+  #sharpening = new AbortController();
+  #next: Project | null = null;
+  #busy = false;
   #closed = false;
 
   constructor(
@@ -45,24 +44,37 @@ export class SkinPainter {
     this.#ready.catch(() => {});
   }
 
-  /** Paints a project. Fails quietly when a newer one takes its place. */
-  async paint(project: Project): Promise<void> {
-    this.#latest.abort();
-    const { signal } = (this.#latest = new AbortController());
+  /**
+   * Shows a project as soon as it can. While one is being painted only the last one waits: the ones in between are
+   * skipped, so dragging a slider always shows something.
+   */
+  paint(project: Project): void {
+    this.#sharpening.abort();
+    this.#next = project;
+    if (!this.#busy) void this.#paintNext();
+  }
+
+  async #paintNext(): Promise<void> {
+    this.#busy = true;
     try {
       await this.#ready;
-      await this.#setLetters(project);
-      await this.#paintAll(project, preview, signal);
-      await new Promise((resolve) => setTimeout(resolve, SETTLED));
-      if (!signal.aborted) await this.#sharpen(project, signal);
+      while (this.#next) {
+        const project = this.#next;
+        this.#next = null;
+        await this.#setLetters(project);
+        await this.#paintAll(project, preview);
+        if (!this.#next) void this.#sharpen(project);
+      }
     } catch (error) {
-      if (!this.#closed && !isAbort(error)) this.fail(error);
+      if (!this.#closed) this.fail(error);
+    } finally {
+      this.#busy = false;
     }
   }
 
   dispose(): void {
     this.#closed = true;
-    this.#latest.abort();
+    this.#sharpening.abort();
     this.#worker.terminate();
     this.#engine.dispose();
     this.#pixels.dispose();
@@ -73,7 +85,7 @@ export class SkinPainter {
     return this.platform.variants[0].textures;
   }
 
-  async #paintAll(project: Project, mapOf: (texture: number) => string, signal: AbortSignal): Promise<void> {
+  async #paintAll(project: Project, mapOf: (texture: number) => string, signal?: AbortSignal): Promise<void> {
     await Promise.all(
       this.#textures.map(async (_, texture) => {
         const rgba = await this.#engine.paint(mapOf(texture), project, signal);
@@ -82,8 +94,11 @@ export class SkinPainter {
     );
   }
 
-  /** Swaps the preview for the real sheet. Without it the skin still shows, only softer. */
-  async #sharpen(project: Project, signal: AbortSignal): Promise<void> {
+  /** When the user stops, swaps the preview for the real sheet. Without it the skin still shows, only softer. */
+  async #sharpen(project: Project): Promise<void> {
+    const { signal } = (this.#sharpening = new AbortController());
+    await new Promise((resolve) => setTimeout(resolve, SETTLED));
+    if (signal.aborted) return;
     try {
       this.#full ??= Promise.all(this.#textures.map(({ map }, n) => this.#addMap(map, n, this.platform.step.sheet)));
       await this.#full;

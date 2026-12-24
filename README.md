@@ -49,7 +49,9 @@ There is no server. Your images, your projects and the files of your game never 
 | Specs for the app | Written |
 | Engine (`packages/engine`) | Done, checked against the prototype |
 | Choosing an aircraft and turning it in 3D (`apps/web`) | Done |
-| Editor: camouflage, numbers, images, download | Next |
+| Camouflage, base and layers | Done |
+| Download | Next |
+| Numbers, images, weathering, free painting | Not started |
 | Public site | Waits for permission to use the shapes of the aircraft |
 
 The order of work is in [`specs/000-roadmap.md`](specs/000-roadmap.md).

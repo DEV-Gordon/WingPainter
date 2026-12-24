@@ -32,7 +32,7 @@ describe('the engine in a worker', () => {
     expect(Buffer.compare(new Uint8Array(await client.paint('sheet', toyProject())), new Uint8Array(wanted))).toBe(0);
     const progress: number[] = [];
     expect(Buffer.compare(await client.exportSheet('sheet', toyProject(), (done) => progress.push(done)), exportSheet(map(), recipe()))).toBe(0);
-    expect(progress).toEqual([0.25, 0.5, 0.75, 1]);
+    expect(progress).toEqual(Array.from({ length: 16 }, (_, i) => (i + 1) / 16));
   });
 
   it('stops an export in the middle and goes on working', async () => {
@@ -41,7 +41,7 @@ describe('the engine in a worker', () => {
     const progress: number[] = [];
     const sheet = client.exportSheet('sheet', toyProject(), (done) => { progress.push(done); abort.abort(); }, abort.signal);
     await expect(sheet).rejects.toMatchObject({ name: 'AbortError' });
-    expect(progress).toEqual([0.25]);
+    expect(progress).toEqual([1 / 16]);
     expect(await client.paint('sheet', toyProject())).toHaveLength(SIDE * SIDE * 4);
   });
 

@@ -1,0 +1,80 @@
+import { defaultSeed, PATTERNS, type BaseLayer, type CamouflageLayer, type Layer, type PatternName, type Project, type Underside } from '@wingpainter/engine';
+import { SCHEMES, type Scheme } from './schemes';
+
+/* Changes to a project. Each one gives a new project and leaves the old one as it was. */
+
+export type Edit = (project: Project) => Project;
+type LayerOf<K extends Layer['kind']> = Extract<Layer, { kind: K }>;
+
+export const MAX_SEED = 99999;
+export const randomSeed = () => 1 + Math.floor(Math.random() * 9998);
+
+export const findLayer = <K extends Layer['kind']>(project: Project, kind: K): LayerOf<K> | null => project.layers.find((l): l is LayerOf<K> => l.kind === kind) ?? null;
+
+const editKind =
+  <K extends 'base' | 'camouflage'>(kind: K, change: (layer: LayerOf<K>) => Partial<LayerOf<K>>): Edit =>
+  (project) => ({ ...project, layers: project.layers.map((l) => (l.kind === kind ? { ...l, ...change(l as LayerOf<K>) } : l)) });
+
+export const editBase = (change: Partial<BaseLayer>): Edit => editKind('base', () => change);
+export const editUnderside = (change: Partial<Underside>): Edit => editKind('base', ({ underside }) => ({ underside: { ...underside, ...change } }));
+export const editCamouflage = (change: Partial<CamouflageLayer>): Edit => editKind('camouflage', () => change);
+
+export const setOpacity =
+  (id: string, opacity: number): Edit =>
+  (project) => ({ ...project, layers: project.layers.map((l) => (l.id === id ? { ...l, opacity } : l)) });
+
+/** The base always shows. */
+export const flipHidden =
+  (id: string): Edit =>
+  (project) => ({ ...project, layers: project.layers.map((l) => (l.id === id && l.kind !== 'base' ? { ...l, hidden: !l.hidden } : l)) });
+
+/** Puts a layer where another one is. The base never moves, and nothing goes below it. */
+export const moveLayer =
+  (id: string, to: number): Edit =>
+  (project) => {
+    const layer = project.layers.find((l) => l.id === id);
+    if (!layer || layer.kind === 'base' || to < 0 || to >= project.layers.length - 1) return project;
+    return { ...project, layers: project.layers.filter((l) => l !== layer).toSpliced(to, 0, layer) };
+  };
+
+/* ---- Camouflage ---- */
+
+export const seedOf = (layer: CamouflageLayer, pattern: PatternName) => layer.seeds[pattern] ?? defaultSeed(pattern);
+export const colorsOf = (layer: CamouflageLayer, pattern: PatternName) => layer.colors[pattern] ?? PATTERNS[pattern].colors;
+
+export const setSeed = (seed: number): Edit => editKind('camouflage', ({ pattern, seeds }) => ({ seeds: { ...seeds, [pattern]: seed } }));
+
+/** The first time gives a random variation, and so does choosing it again. Going back to one finds it as it was. */
+export const choosePattern = (name: PatternName): Edit =>
+  editKind('camouflage', ({ pattern, seeds }) => ({ pattern: name, seeds: name !== pattern && name in seeds ? seeds : { ...seeds, [name]: randomSeed() } }));
+
+export const setColor = (index: number, color: string): Edit =>
+  editKind('camouflage', (layer) => ({ colors: { ...layer.colors, [layer.pattern]: colorsOf(layer, layer.pattern).with(index, color) } }));
+
+/** The colours of the last scheme if it has this pattern, or else those of the pattern. */
+export const originalColors = ({ scheme, pattern }: CamouflageLayer): readonly string[] => SCHEMES.find((s) => s.name === scheme && s.pattern === pattern)?.colors ?? PATTERNS[pattern].colors;
+
+export const resetColors: Edit = editKind('camouflage', (layer) => ({ colors: { ...layer.colors, [layer.pattern]: originalColors(layer) } }));
+
+/** Sets the camouflage and the underside together. Everything else on the aircraft stays. */
+export const applyScheme =
+  ({ name, pattern, colors, size, coversUnderside, underside }: Scheme): Edit =>
+  (project) => {
+    const camouflage = editKind('camouflage', (layer) => ({
+      scheme: name,
+      pattern,
+      seeds: { ...layer.seeds, [pattern]: seedOf(layer, pattern) },
+      colors: { ...layer.colors, [pattern]: colors },
+      size,
+      coversUnderside,
+      area: 'Whole aircraft',
+      opacity: 100,
+      hidden: false,
+    }));
+    return editUnderside(underside)(camouflage(project));
+  };
+
+export const sameColors = (a: readonly string[], b: readonly string[]) => a.join() === b.join();
+
+export const wearsScheme = (scheme: Scheme, layer: CamouflageLayer, underside: Underside) =>
+  layer.pattern === scheme.pattern && underside.color === scheme.underside.color && sameColors(colorsOf(layer, layer.pattern), scheme.colors);

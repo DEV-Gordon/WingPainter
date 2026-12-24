@@ -1,0 +1,59 @@
+<div class="part">
+  <div class="head">
+    <h3>Schemes</h3>
+    <div class="segments" role="group" aria-label="Scheme origin">
+      @for (each of sides; track each.id) {
+        <button type="button" [attr.aria-pressed]="side() === each.id" (click)="side.set(each.id)">{{ each.name }}</button>
+      }
+    </div>
+  </div>
+  <div class="choices" role="group" aria-label="Schemes">
+    @for (each of schemes(); track each.scheme.name) {
+      <button type="button" class="choice" [attr.aria-pressed]="wearsScheme(each.scheme, layer(), underside())" (click)="skin.edit(applyScheme(each.scheme))">
+        <wp-swatch [rgba]="each.rgba" [width]="width" />
+        <span>{{ each.scheme.name }}</span>
+      </button>
+    }
+  </div>
+</div>
+<div class="part">
+  <h3>Pattern</h3>
+  <div class="choices" role="group" aria-label="Pattern">
+    @for (each of patterns; track each.name) {
+      <button type="button" class="choice" [attr.aria-pressed]="layer().pattern === each.name" [title]="each.name === 'Solid' ? 'One color' : 'Click again for another one'" (click)="skin.edit(choosePattern(each.name))">
+        <wp-swatch [rgba]="each.rgba()" [width]="width" />
+        <span>{{ each.name }}</span>
+      </button>
+    }
+  </div>
+</div>
+<div class="part">
+  <wp-variation [seed]="seed()" shuffle="Shuffle pattern" hint=" (R)" (changed)="skin.edit(setSeed($event))" />
+  <wp-slider label="Size" [min]="40" [max]="250" [value]="layer().size" (changed)="skin.edit(editCamouflage({ size: $event }))" />
+</div>
+<div class="part">
+  <div class="head">
+    <h3>Colors</h3>
+    <button type="button" class="button" [disabled]="original()" title="Back to the original colors" (click)="skin.edit(resetColors)">Reset</button>
+  </div>
+  @for (color of colors(); track $index) {
+    <wp-color [label]="'Color ' + ($index + 1)" [color]="color" (changed)="skin.edit(setColor($index, $event))" />
+  }
+</div>
+<div class="part">
+  <label class="check">
+    <input #cover type="checkbox" [checked]="layer().coversUnderside" [disabled]="!underside().on" (change)="skin.edit(editCamouflage({ coversUnderside: cover.checked }))" />
+    Cover the underside too
+  </label>
+</div>
+<div class="part">
+  <label class="row">
+    Area
+    <select #area class="field" [value]="layer().area" (change)="setArea(area.value)">
+      @for (name of areas; track name) {
+        <option [value]="name" [selected]="layer().area === name">{{ name }}</option>
+      }
+    </select>
+  </label>
+  <wp-slider label="Opacity" [value]="layer().opacity ?? 100" (changed)="skin.edit(setOpacity(layer().id, $event))" />
+</div>

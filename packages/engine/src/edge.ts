@@ -32,6 +32,9 @@ export const edgeLine = (shape: EdgeShape, o: Pick<Underside, 'edge' | 'height' 
   }
 };
 
+/** Skin with a normal more upright than this is seen from above. */
+const FACES_UP = 0.5;
+
 export type PointTest = (k: number, x: number, y: number, z: number) => boolean;
 
 /**
@@ -46,6 +49,7 @@ export const undersideTest = (map: PositionMap, shape: EdgeShape, o: Underside):
   const blur = (x: number, y: number, z: number) =>
     soft ? (grain.hash(Math.floor(x * 125), Math.floor(y * 125), Math.floor(z * 125)) / 255 - 0.5) * soft : 0;
   return (k, x, y, z) =>
-    map.below[k] === SEEN_FROM_BELOW ||
+    /* The map marks a few loose points that face up as seen from below. The prototype painted them; they showed as specks. */
+    (map.below[k] === SEEN_FROM_BELOW && map.normalY[k] <= FACES_UP) ||
     (map.below[k] === NOT_BELOW && y < 0.7 && Math.abs(z) < shape.half && map.normalY[k] < 0.45 && y < line(x, z) + blur(x, y, z));
 };

@@ -3,8 +3,8 @@
   <div class="name">
     @if (project(); as project) {
       <input #name type="text" class="field" aria-label="Skin name" placeholder="Name your skin" maxlength="40" [value]="project.name" (input)="rename(name.value)" />
-      <span role="status" [class.bad]="note() === 'not saved'">
-        @switch (note()) {
+      <span role="status" [class.bad]="skin.note() === 'not saved'">
+        @switch (skin.note()) {
           @case ('saved') { Saved in this browser }
           @case ('not saved') { This browser does not let it be saved }
         }
@@ -16,6 +16,7 @@
 <div class="work">
   <section class="layers" aria-label="Layers">
     <h2>Layers</h2>
+    <wp-layer-list />
     <div class="aircraft">
       <span>
         <strong>{{ platform()?.name }}</strong>
@@ -59,5 +60,21 @@
     </div>
   </main>
 
-  <section class="settings" aria-label="Layer settings"></section>
+  <section class="settings" aria-label="Layer settings">
+    @if (layer(); as layer) {
+      <h2>{{ titleOf(layer) }}</h2>
+      @switch (layer.kind) {
+        @case ('camouflage') {
+          <wp-camouflage-panel [layer]="layer" [underside]="base()!.underside" [home]="platform()!.side" />
+        }
+        @case ('base') {
+          <wp-base-panel [layer]="layer" [platform]="platform()!" />
+        }
+        @default {
+          <p class="soon">The settings of this layer are not ready yet. You can hide it and move it.</p>
+          <wp-slider class="soon" label="Opacity" [value]="layer.opacity ?? 100" (changed)="skin.edit(setOpacity(layer.id, $event))" />
+        }
+      }
+    }
+  </section>
 </div>

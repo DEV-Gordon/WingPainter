@@ -3,7 +3,7 @@ import { paint } from './paint';
 import type { Recipe } from './recipe';
 
 /** Rows painted at a time. Small enough to answer a cancellation soon and to keep memory low. */
-const BAND = 128;
+const BAND = 32;
 const HEADER = 18;
 
 /** Enough of an AbortSignal to stop. */
