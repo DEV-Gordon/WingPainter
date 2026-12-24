@@ -49,6 +49,11 @@ readPanelLines(tga: ArrayBuffer): PanelLines          // throws typed errors
 ```
 Images and lettering arrive already drawn, as RGBA with their size. The engine never draws text.
 
+Settled while building it:
+- Strokes are kept in 16 bits and rounded after each one. The prototype rounded to 8 bits, so a layer painted stroke by stroke could end up 2 levels away from the same layer painted at once.
+- `decodeMap` takes `hasPanelLines: false` for the second and later textures.
+- `connectEngine` and `serveEngine` are the two ends of the worker. They take a `Port`, so the same code runs over a worker or, in the tests, over a Node channel.
+
 ## Tasks
 1. Workspaces, strict TypeScript, lint, Vitest, CI script.
 2. Noise, hash and random generator. 3. Decode the map. 4. Patterns, areas, underside edge.

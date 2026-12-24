@@ -33,8 +33,10 @@ Carlos talks in Spanish; answer him in Spanish. Everything in the repository is 
 - npm workspaces: `packages/engine` (pure TypeScript, no Angular, no DOM) and `apps/web`.
 - Check current versions before installing. If a peer dependency complains, fix the version; never use `--force`.
 
-## Commands to set up in spec 001
-`npm run dev` · `npm run test` · `npm run test:e2e` · `npm run lint` · `npm run build` (static files only)
+## Commands
+`npm run test` · `npm run lint` · `npm run typecheck` · `npm run ci` (the three together)
+
+To set up in spec 002, with the web app: `npm run dev` · `npm run test:e2e` · `npm run build` (static files only)
 
 ## Aircraft
 They are data in `public/platforms/`: `index.json`, and for each platform a `platform.json` (see `schemas/platform.schema.json`) and a `maps/` folder. The app only reads them. Never edit them here.

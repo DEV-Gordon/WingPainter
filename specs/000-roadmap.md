@@ -4,7 +4,7 @@ Each spec ends in something Carlos can try. Do not start one before the one abov
 
 | Spec | Result | Checked in the game | Done |
 |---|---|---|---|
-| 001 Engine | The painter, tested against the prototype, without a screen | | |
+| 001 Engine | The painter, tested against the prototype, without a screen |  2026-12-24 |
 | 002 Shell and viewer | Choose an aircraft and turn it in 3D | | |
 | 003 Base and camouflage | Schemes, patterns, colours, underside | | |
 | 004 Download | A skin that flies. **First complete version** | Yes | |

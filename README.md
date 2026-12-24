@@ -47,7 +47,8 @@ There is no server. Your images, your projects and the files of your game never 
 |---|---|
 | Prototype: paints and downloads | Works. Checked in the game with the Su-25, the F/A-18A and the F-35A |
 | Specs for the app | Written |
-| Engine, viewer and editor in Angular | Not started |
+| Engine (`packages/engine`) | Done, checked against the prototype |
+| Viewer and editor in Angular | Not started |
 | Public site | Waits for permission to use the shapes of the aircraft |
 
 The order of work is in [`specs/000-roadmap.md`](specs/000-roadmap.md).
@@ -62,6 +63,7 @@ Angular 22 and TypeScript, Three.js for the viewer, and a painting engine with n
 | Folder | What it holds |
 |---|---|
 | `docs/` | [Rules](docs/constitution.md), [decisions](docs/decisions.md), [design](docs/design.md) and [legal notes](docs/legal.md) |
+| `packages/engine/` | The painter, in TypeScript: position map in, coloured sheet out |
 | `specs/` | What to build, in order |
 | `own-models/` | Our own aircraft models, drawn from plans |
 | `reference/` | The code of the prototype |

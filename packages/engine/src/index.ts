@@ -1,0 +1,16 @@
+export { EDGES, type EdgeName } from './edge';
+export { decodeMap, type AreaName, type MapOptions, type PositionMap } from './map';
+export type { Artwork } from './marks';
+export { paint } from './paint';
+export { findJoints, PanelLinesError, readPanelLines, type PanelLines, type PanelLinesProblem } from './panel-lines';
+export { defaultSeed, PATTERN_NAMES, PATTERNS, type PatternName } from './patterns';
+export { blkFile, textureFile } from './platform';
+export type * from './platform';
+export type * from './project';
+export { prepare, type Assets, type Recipe } from './recipe';
+export { CancelledError, exportSheet, type CancelSignal } from './sheet';
+export { mergePaint } from './strokes';
+export { TIPS, type TipName } from './tips';
+export { connectEngine, type Cancellation, type EngineClient } from './worker/client';
+export { serveEngine } from './worker/host';
+export type { Port } from './worker/protocol';
