@@ -1,0 +1,204 @@
+[
+ {
+  "side": "East",
+  "name": "Tactical",
+  "pattern": "Woodland",
+  "colors": [
+   "#b39e78",
+   "#66724f",
+   "#54483a",
+   "#54483a"
+  ],
+  "under": "#8fb0be",
+  "size": 150,
+  "belly": {
+   "shape": "Wavy",
+   "height": 34,
+   "depth": 30,
+   "length": 170
+  }
+ },
+ {
+  "side": "East",
+  "name": "Desert",
+  "pattern": "Blotches",
+  "colors": [
+   "#c4ab7e",
+   "#7c7a55",
+   "#6a5540"
+  ],
+  "under": "#9db8c2",
+  "size": 120,
+  "belly": {
+   "shape": "Straight",
+   "height": 30
+  }
+ },
+ {
+  "side": "East",
+  "name": "Dark grey",
+  "pattern": "Solid",
+  "colors": [
+   "#4b5459"
+  ],
+  "under": "#86a0ac",
+  "size": 100,
+  "belly": {
+   "shape": "Curved",
+   "height": 36,
+   "depth": 40
+  }
+ },
+ {
+  "side": "East",
+  "name": "Sky blue",
+  "pattern": "Splinter",
+  "colors": [
+   "#a7bac3",
+   "#7f9baa",
+   "#5d7888"
+  ],
+  "under": "#b2c3ca",
+  "size": 130,
+  "belly": {
+   "shape": "Zigzag",
+   "height": 34,
+   "depth": 35,
+   "length": 160
+  }
+ },
+ {
+  "side": "East",
+  "name": "Digital grey",
+  "pattern": "Digital",
+  "colors": [
+   "#b6bcbd",
+   "#929b9e",
+   "#6f797e",
+   "#525c62"
+  ],
+  "under": "#a9b5ba",
+  "size": 110,
+  "belly": {
+   "shape": "Stepped",
+   "height": 32,
+   "depth": 45,
+   "length": 100
+  }
+ },
+ {
+  "side": "East",
+  "name": "Winter",
+  "pattern": "Blotches",
+  "colors": [
+   "#dfe2e0",
+   "#8d979a",
+   "#474e50"
+  ],
+  "under": "#a3b6bd",
+  "size": 110,
+  "belly": {
+   "shape": "Ragged",
+   "height": 32,
+   "depth": 35,
+   "length": 130
+  }
+ },
+ {
+  "side": "West",
+  "name": "Ghost grey",
+  "pattern": "Solid",
+  "colors": [
+   "#8a9297"
+  ],
+  "under": "#a3abaf",
+  "size": 100,
+  "belly": {
+   "shape": "Curved",
+   "height": 40,
+   "depth": 35,
+   "soft": 70
+  }
+ },
+ {
+  "side": "West",
+  "name": "Two-tone grey",
+  "pattern": "Blotches",
+  "colors": [
+   "#a3abaf",
+   "#8a9297",
+   "#8a9297"
+  ],
+  "under": "#a3abaf",
+  "size": 230,
+  "belly": {
+   "cover": true
+  }
+ },
+ {
+  "side": "West",
+  "name": "Southeast Asia",
+  "pattern": "Woodland",
+  "colors": [
+   "#a08665",
+   "#626b49",
+   "#454d3f",
+   "#454d3f"
+  ],
+  "under": "#c6c6bd",
+  "size": 160,
+  "belly": {
+   "shape": "Wavy",
+   "height": 30,
+   "depth": 30,
+   "length": 200
+  }
+ },
+ {
+  "side": "West",
+  "name": "European",
+  "pattern": "Woodland",
+  "colors": [
+   "#5f6848",
+   "#414d45",
+   "#4c5153",
+   "#4c5153"
+  ],
+  "under": "#4c5153",
+  "size": 160,
+  "belly": {
+   "cover": true
+  }
+ },
+ {
+  "side": "West",
+  "name": "Splinter grey",
+  "pattern": "Splinter",
+  "colors": [
+   "#b3b6b1",
+   "#7f878a",
+   "#5f737f"
+  ],
+  "under": "#b3b6b1",
+  "size": 190,
+  "belly": {
+   "cover": true
+  }
+ },
+ {
+  "side": "West",
+  "name": "Adversary",
+  "pattern": "Two-tone",
+  "colors": [
+   "#8ea5b1",
+   "#566f80"
+  ],
+  "under": "#b4c0c5",
+  "size": 90,
+  "belly": {
+   "shape": "Curved",
+   "height": 34,
+   "depth": 35
+  }
+ }
+]

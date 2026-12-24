@@ -1,0 +1,20 @@
+# Roadmap
+
+Each spec ends in something Carlos can try. Do not start one before the one above it is accepted. **Done** holds the date; it stays empty until the tests pass in the new code, even if the prototype already does it.
+
+| Spec | Result | Checked in the game | Done |
+|---|---|---|---|
+| 001 Engine | The painter, tested against the prototype, without a screen | | |
+| 002 Shell and viewer | Choose an aircraft and turn it in 3D | | |
+| 003 Base and camouflage | Schemes, patterns, colours, underside | | |
+| 004 Download | A skin that flies. **First complete version** | Yes | |
+| 005 Numbers, images and text | Marks that cross parts | Yes | |
+| 006 Projects | Saved by itself, undo, project files | | |
+| 007 Weathering | Soot, dirt, fading, panel lines | Yes | |
+| 008 Free painting | Paint layers and brushes | Yes | |
+| 009 Tablets and access | Fingers, pen, keyboard, screen reader | | |
+| 010 Release | Permission, public site | | |
+| 011 Adding aircraft | New aircraft appear in the app as data, any time after 004 | Yes | |
+
+## Out of the first release
+Mask tape, stamping images with the brush, turning the camouflage into paint, gloss and metal, tanks and ships, gallery, accounts, desktop app. Keep the door open; do not build them.

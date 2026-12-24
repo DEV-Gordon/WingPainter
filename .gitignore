@@ -1,0 +1,30 @@
+node_modules/
+dist/
+.angular/
+coverage/
+test-results/
+playwright-report/
+.env*
+.DS_Store
+Thumbs.db
+
+# Measured on or taken from the game. Never publish.
+public/platforms/
+tests/golden/*.sheet.webp
+tests/golden/map-decode.json
+tests/golden/geometry.json
+reference/screens/
+*.tga
+*.glb
+# Our own models, drawn from plans
+!own-models/*.glb
+own-models/LEEME.txt
+raster.so
+raster.dll
+__pycache__/
+*.grp
+*.dds
+
+# Source not checked yet: see docs/legal.md
+public/img/f16.webp
+reference/prototype/img/f16.webp

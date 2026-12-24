@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "wingpainter-project-2",
+  "title": "WingPainter project, version 2",
+  "description": "Version 1 is the prototype's. See specs/006-projects.md for how to read it.",
+  "type": "object",
+  "required": ["format", "version", "id", "platform", "name", "layers"],
+  "additionalProperties": false,
+  "properties": {
+    "format": { "const": "wingpainter" },
+    "version": { "const": 2 },
+    "id": { "type": "string", "format": "uuid" },
+    "platform": { "type": "string", "examples": ["su-25", "fa-18a"] },
+    "name": { "type": "string", "maxLength": 40 },
+    "variants": { "type": "array", "items": { "type": "string" }, "description": "Variants chosen the last time it was downloaded" },
+    "layers": {
+      "type": "array",
+      "description": "From top to bottom. The last one is always the base. At most one of each kind, except paint: up to 8.",
+      "items": { "oneOf": [{ "$ref": "#/$defs/base" }, { "$ref": "#/$defs/camouflage" }, { "$ref": "#/$defs/numbers" }, { "$ref": "#/$defs/marks" }, { "$ref": "#/$defs/weathering" }, { "$ref": "#/$defs/paint" }] }
+    }
+  },
+  "$defs": {
+    "hex": { "type": "string", "pattern": "^#[0-9a-f]{6}$" },
+    "percent": { "type": "number", "minimum": 0, "maximum": 100 },
+    "seed": { "type": "integer", "minimum": 0, "maximum": 99999 },
+    "area": { "enum": ["Whole aircraft", "Wings", "Fuselage", "Tail"] },
+    "font": { "enum": ["Condensed", "Slim", "Stencil", "Field", "Angular", "Cockpit", "Marker", "Script", "Highway", "Eastern", "Poster", "Slab"] },
+    "common": { "type": "object", "required": ["id"], "properties": { "id": { "type": "string" }, "hidden": { "type": "boolean", "default": false }, "opacity": { "$ref": "#/$defs/percent", "default": 100 } } },
+    "lettering": { "type": "object", "required": ["font", "ink", "edge", "outline"], "properties": { "font": { "$ref": "#/$defs/font" }, "ink": { "$ref": "#/$defs/hex" }, "edge": { "$ref": "#/$defs/hex" }, "outline": { "$ref": "#/$defs/percent" } } },
+    "place": {
+      "type": "object",
+      "description": "Where a mark sits. Metres: x forward, y up, z right.",
+      "required": ["id", "name", "axis", "x", "y", "z", "size", "rotation", "bothSides", "mirrored"],
+      "properties": {
+        "id": { "type": "string" }, "name": { "type": "string", "maxLength": 40 },
+        "axis": { "enum": ["side", "top", "bottom"] },
+        "x": { "type": "number", "minimum": -10, "maximum": 10 }, "y": { "type": "number", "minimum": -10, "maximum": 10 }, "z": { "type": "number", "minimum": -10, "maximum": 10 },
+        "size": { "type": "number", "minimum": 0.2, "maximum": 5 }, "rotation": { "type": "number", "minimum": -180, "maximum": 180 },
+        "bothSides": { "type": "boolean" }, "mirrored": { "type": "boolean" }
+      }
+    },
+    "base": {
+      "allOf": [{ "$ref": "#/$defs/common" }],
+      "type": "object", "required": ["kind", "color", "underside"],
+      "properties": {
+        "kind": { "const": "base" }, "color": { "$ref": "#/$defs/hex" },
+        "underside": {
+          "type": "object", "required": ["on", "color", "edge", "height", "depth", "length", "softness", "seed"],
+          "properties": { "on": { "type": "boolean" }, "color": { "$ref": "#/$defs/hex" }, "edge": { "enum": ["Straight", "Curved", "Wavy", "Zigzag", "Stepped", "Ragged"] }, "height": { "$ref": "#/$defs/percent" }, "depth": { "$ref": "#/$defs/percent" }, "length": { "type": "number", "minimum": 30, "maximum": 300 }, "softness": { "$ref": "#/$defs/percent" }, "seed": { "$ref": "#/$defs/seed" } }
+        }
+      }
+    },
+    "camouflage": {
+      "allOf": [{ "$ref": "#/$defs/common" }],
+      "type": "object", "required": ["kind", "pattern", "seeds", "colors", "size", "area", "coversUnderside"],
+      "properties": {
+        "kind": { "const": "camouflage" }, "scheme": { "type": "string", "description": "Last scheme applied. Reset goes back to its colours." },
+        "pattern": { "enum": ["Solid", "Two-tone", "Blotches", "Woodland", "Stripes", "Tiger", "Splinter", "Digital", "Speckle", "Hexagon", "Waves", "Mottle"] },
+        "seeds": { "type": "object", "additionalProperties": { "$ref": "#/$defs/seed" }, "description": "One per pattern, so going back to a pattern finds it as it was" },
+        "colors": { "type": "object", "additionalProperties": { "type": "array", "items": { "$ref": "#/$defs/hex" }, "minItems": 1, "maxItems": 4 } },
+        "size": { "type": "number", "minimum": 40, "maximum": 250 }, "area": { "$ref": "#/$defs/area" }, "coversUnderside": { "type": "boolean" }
+      }
+    },
+    "numbers": {
+      "allOf": [{ "$ref": "#/$defs/common" }, { "$ref": "#/$defs/lettering" }],
+      "type": "object", "required": ["kind", "text", "places"],
+      "properties": { "kind": { "const": "numbers" }, "text": { "type": "string", "maxLength": 6 }, "places": { "type": "array", "maxItems": 60, "items": { "$ref": "#/$defs/place" } } }
+    },
+    "marks": {
+      "allOf": [{ "$ref": "#/$defs/common" }],
+      "type": "object", "required": ["kind", "items"],
+      "properties": {
+        "kind": { "const": "marks" },
+        "items": {
+          "type": "array", "maxItems": 60, "description": "From top to bottom",
+          "items": {
+            "type": "object", "required": ["id", "places"],
+            "properties": {
+              "id": { "type": "string" }, "name": { "type": "string", "maxLength": 40 }, "hidden": { "type": "boolean" }, "opacity": { "$ref": "#/$defs/percent" }, "places": { "type": "array", "maxItems": 60, "items": { "$ref": "#/$defs/place" } },
+              "image": { "type": "object", "required": ["source", "shape"], "properties": { "source": { "type": "string", "pattern": "^(sample:(roundel|star|chevron|hazard)|file:[a-z0-9-]+)$", "description": "file:<id> is images/<id>.png inside the project file" }, "shape": { "enum": ["Original", "Square", "Circle"] }, "softness": { "$ref": "#/$defs/percent" }, "border": { "type": "number", "minimum": 0, "maximum": 30 }, "borderColor": { "$ref": "#/$defs/hex" }, "flipped": { "type": "boolean" } } },
+              "text": { "allOf": [{ "$ref": "#/$defs/lettering" }], "type": "object", "required": ["value"], "properties": { "value": { "type": "string", "maxLength": 160 } } }
+            },
+            "oneOf": [{ "required": ["image"] }, { "required": ["text"] }]
+          }
+        }
+      }
+    },
+    "weathering": {
+      "allOf": [{ "$ref": "#/$defs/common" }],
+      "type": "object", "required": ["kind", "lines", "soot", "fading", "dirt", "seed"],
+      "properties": { "kind": { "const": "weathering" }, "lines": { "type": "number", "minimum": 0, "maximum": 150 }, "soot": { "$ref": "#/$defs/percent" }, "fading": { "$ref": "#/$defs/percent" }, "dirt": { "$ref": "#/$defs/percent" }, "seed": { "$ref": "#/$defs/seed" } }
+    },
+    "paint": {
+      "allOf": [{ "$ref": "#/$defs/common" }],
+      "type": "object", "required": ["kind", "name", "strokes"],
+      "properties": { "kind": { "const": "paint" }, "name": { "type": "string", "maxLength": 40 }, "strokes": { "type": "array", "maxItems": 5000, "items": { "$ref": "#/$defs/stroke" } } }
+    },
+    "stroke": {
+      "oneOf": [
+        {
+          "type": "object", "required": ["tool", "radius", "softness", "strength", "bothSides", "path"],
+          "properties": {
+            "tool": { "enum": ["brush", "airbrush", "eraser"] }, "color": { "$ref": "#/$defs/hex" },
+            "tip": { "enum": ["Dry brush", "Sponge", "Splatter", "Chips", "Scratches", "Streaks", "Grime"], "description": "Absent means Round" }, "tipSeed": { "type": "integer", "minimum": 0, "maximum": 255 },
+            "radius": { "type": "number", "minimum": 0.005, "maximum": 1 }, "softness": { "type": "number", "minimum": 0, "maximum": 1 }, "strength": { "type": "number", "minimum": 0, "maximum": 1 }, "bothSides": { "type": "boolean" },
+            "path": { "type": "array", "items": { "type": "number", "minimum": -10, "maximum": 10 }, "description": "Six numbers per point: x, y, z, normal y, normal z, and 1 if it starts a new line" }
+          }
+        },
+        { "type": "object", "required": ["tool", "color", "area", "strength"], "properties": { "tool": { "const": "fill" }, "color": { "$ref": "#/$defs/hex" }, "area": { "$ref": "#/$defs/area" }, "strength": { "type": "number", "minimum": 0, "maximum": 1 } } },
+        { "type": "object", "required": ["tool", "strength", "strokes"], "properties": { "tool": { "const": "group" }, "strength": { "type": "number", "minimum": 0, "maximum": 1 }, "strokes": { "type": "array", "items": { "$ref": "#/$defs/stroke" } } } }
+      ]
+    }
+  }
+}

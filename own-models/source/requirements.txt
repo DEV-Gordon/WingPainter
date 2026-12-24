@@ -1,0 +1,7 @@
+numpy
+scipy
+scikit-image
+opencv-python-headless
+trimesh
+open3d
+fast-simplification

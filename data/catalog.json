@@ -1,0 +1,3795 @@
+{
+ "source": "War-Thunder-Datamine 2.63.0.41",
+ "minRank": 6,
+ "platforms": [
+  {
+   "platform": "A-10",
+   "category": "attacker",
+   "aircraft": [
+    {
+     "name": "A-10A Late",
+     "country": "USA",
+     "operator": null,
+     "rank": 7,
+     "file": "a_10a_late"
+    },
+    {
+     "name": "A-10C",
+     "country": "USA",
+     "operator": null,
+     "rank": 7,
+     "file": "a_10c"
+    },
+    {
+     "name": "A-10A",
+     "country": "USA",
+     "operator": null,
+     "rank": 6,
+     "file": "a_10a_early"
+    }
+   ]
+  },
+  {
+   "platform": "A-4 early, without hump",
+   "category": "attacker",
+   "aircraft": [
+    {
+     "name": "A-4B",
+     "country": "USA",
+     "operator": null,
+     "rank": 6,
+     "file": "a_4b"
+    },
+    {
+     "name": "A-4E Early",
+     "country": "USA",
+     "operator": null,
+     "rank": 6,
+     "file": "a_4e_early"
+    },
+    {
+     "name": "A-4H",
+     "country": "Israel",
+     "operator": null,
+     "rank": 6,
+     "file": "a_4h"
+    }
+   ]
+  },
+  {
+   "platform": "A-4 late, with hump",
+   "category": "attacker",
+   "aircraft": [
+    {
+     "name": "A-4E",
+     "country": "Israel",
+     "operator": null,
+     "rank": 6,
+     "file": "a_4e_late_iaf"
+    },
+    {
+     "name": "A-4E Early (M)",
+     "country": "Israel",
+     "operator": null,
+     "rank": 6,
+     "file": "a_4e_early_iaf"
+    },
+    {
+     "name": "Ayit",
+     "country": "Israel",
+     "operator": null,
+     "rank": 6,
+     "file": "a_4n"
+    }
+   ]
+  },
+  {
+   "platform": "A-4PTM",
+   "category": "attacker",
+   "aircraft": [
+    {
+     "name": "A-4PTM",
+     "country": "Japan",
+     "operator": "Malaysia",
+     "rank": 6,
+     "file": "a_4ptm_malaysia"
+    }
+   ]
+  },
+  {
+   "platform": "A-6",
+   "category": "attacker",
+   "aircraft": [
+    {
+     "name": "A-6E TRAM",
+     "country": "USA",
+     "operator": null,
+     "rank": 7,
+     "file": "a_6e_tram"
+    }
+   ]
+  },
+  {
+   "platform": "A-7",
+   "category": "attacker",
+   "aircraft": [
+    {
+     "name": "A-7D",
+     "country": "USA",
+     "operator": null,
+     "rank": 7,
+     "file": "a_7d"
+    },
+    {
+     "name": "A-7E",
+     "country": "USA",
+     "operator": null,
+     "rank": 7,
+     "file": "a_7e"
+    },
+    {
+     "name": "A-7E",
+     "country": "Japan",
+     "operator": "Thailand",
+     "rank": 7,
+     "file": "a_7e_thailand"
+    },
+    {
+     "name": "A-7E",
+     "country": "Israel",
+     "operator": "Greece",
+     "rank": 7,
+     "file": "a_7e_greece"
+    },
+    {
+     "name": "A-7H",
+     "country": "Israel",
+     "operator": "Greece",
+     "rank": 7,
+     "file": "a_7h_greece"
+    }
+   ]
+  },
+  {
+   "platform": "A-7K, two seats",
+   "category": "attacker",
+   "aircraft": [
+    {
+     "name": "A-7K",
+     "country": "USA",
+     "operator": null,
+     "rank": 7,
+     "file": "a_7k"
+    }
+   ]
+  },
+  {
+   "platform": "Alpha Jet",
+   "category": "attacker",
+   "aircraft": [
+    {
+     "name": "Alpha Jet A",
+     "country": "Germany",
+     "operator": null,
+     "rank": 6,
+     "file": "alpha_jet_a"
+    },
+    {
+     "name": "Alpha Jet A (JaboG 41)",
+     "country": "Germany",
+     "operator": null,
+     "rank": 6,
+     "file": "alpha_jet_a_jabog41"
+    },
+    {
+     "name": "Alpha Jet A",
+     "country": "Japan",
+     "operator": "Thailand",
+     "rank": 6,
+     "file": "alpha_jet_a_thailand"
+    },
+    {
+     "name": "Alpha Jet TH",
+     "country": "Japan",
+     "operator": "Thailand",
+     "rank": 6,
+     "file": "alpha_jet_th_phase_1"
+    },
+    {
+     "name": "Alpha Jet E",
+     "country": "France",
+     "operator": null,
+     "rank": 6,
+     "file": "alpha_jet_e"
+    }
+   ]
+  },
+  {
+   "platform": "AMX",
+   "category": "attacker",
+   "aircraft": [
+    {
+     "name": "AMX",
+     "country": "Italy",
+     "operator": null,
+     "rank": 7,
+     "file": "amx"
+    },
+    {
+     "name": "AMX A-1A",
+     "country": "Italy",
+     "operator": "Brazil",
+     "rank": 7,
+     "file": "amx_a_1a_brazil"
+    }
+   ]
+  },
+  {
+   "platform": "Ariete and Sagittario",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "Ariete",
+     "country": "Italy",
+     "operator": null,
+     "rank": 6,
+     "file": "ariete"
+    },
+    {
+     "name": "Sagittario 2",
+     "country": "Italy",
+     "operator": null,
+     "rank": 6,
+     "file": "sagittario_2"
+    }
+   ]
+  },
+  {
+   "platform": "AV-8A, AV-8C and Harrier GR.1",
+   "category": "attacker",
+   "aircraft": [
+    {
+     "name": "AV-8S Late",
+     "country": "Japan",
+     "operator": "Thailand",
+     "rank": 7,
+     "file": "av_8s_late_thailand"
+    },
+    {
+     "name": "AV-8A",
+     "country": "USA",
+     "operator": null,
+     "rank": 6,
+     "file": "av_8a"
+    },
+    {
+     "name": "AV-8C",
+     "country": "USA",
+     "operator": null,
+     "rank": 6,
+     "file": "av_8c"
+    },
+    {
+     "name": "Harrier GR.1",
+     "country": "Great Britain",
+     "operator": null,
+     "rank": 6,
+     "file": "harrier_gr1"
+    },
+    {
+     "name": "AV-8S",
+     "country": "Japan",
+     "operator": "Thailand",
+     "rank": 6,
+     "file": "av_8s_thailand"
+    }
+   ]
+  },
+  {
+   "platform": "AV-8B Night Attack and Harrier GR.7",
+   "category": "attacker",
+   "aircraft": [
+    {
+     "name": "Harrier GR.7",
+     "country": "Great Britain",
+     "operator": null,
+     "rank": 8,
+     "file": "harrier_gr7"
+    },
+    {
+     "name": "AV-8B (NA)",
+     "country": "USA",
+     "operator": null,
+     "rank": 7,
+     "file": "av_8b_na"
+    }
+   ]
+  },
+  {
+   "platform": "AV-8B Plus",
+   "category": "attacker",
+   "aircraft": [
+    {
+     "name": "AV-8B Plus",
+     "country": "USA",
+     "operator": null,
+     "rank": 8,
+     "file": "av_8b_plus"
+    },
+    {
+     "name": "AV-8B Plus",
+     "country": "Italy",
+     "operator": null,
+     "rank": 8,
+     "file": "av_8b_plus_italy"
+    }
+   ]
+  },
+  {
+   "platform": "B-52",
+   "category": "bomber",
+   "aircraft": [
+    {
+     "name": "B-52H",
+     "country": "USA",
+     "operator": null,
+     "rank": 6,
+     "file": "b_52h"
+    }
+   ]
+  },
+  {
+   "platform": "B-66",
+   "category": "bomber",
+   "aircraft": [
+    {
+     "name": "B-66B",
+     "country": "USA",
+     "operator": null,
+     "rank": 6,
+     "file": "b_66b"
+    }
+   ]
+  },
+  {
+   "platform": "Buccaneer S.1",
+   "category": "attacker",
+   "aircraft": [
+    {
+     "name": "Buccaneer S.1",
+     "country": "Great Britain",
+     "operator": null,
+     "rank": 6,
+     "file": "buccaneer_s1"
+    }
+   ]
+  },
+  {
+   "platform": "Buccaneer S.2",
+   "category": "attacker",
+   "aircraft": [
+    {
+     "name": "Buccaneer S.2B",
+     "country": "Great Britain",
+     "operator": null,
+     "rank": 7,
+     "file": "buccaneer_s2b"
+    },
+    {
+     "name": "Buccaneer S.2",
+     "country": "Great Britain",
+     "operator": null,
+     "rank": 6,
+     "file": "buccaneer_s2"
+    }
+   ]
+  },
+  {
+   "platform": "CA-27 Sabre",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "CA-27 Mk.32",
+     "country": "Great Britain",
+     "operator": "Australia",
+     "rank": 6,
+     "file": "ca_27_mk32_raaf"
+    },
+    {
+     "name": "CA-27 Mk.32",
+     "country": "Japan",
+     "operator": "Malaysia",
+     "rank": 6,
+     "file": "ca_27_mk32_malaysia"
+    }
+   ]
+  },
+  {
+   "platform": "CL-13B Mk.6 Sabre",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "CL-13B Mk.6",
+     "country": "Germany",
+     "operator": null,
+     "rank": 6,
+     "file": "f-86_cl_13b_mk6"
+    }
+   ]
+  },
+  {
+   "platform": "Eurofighter Typhoon",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "EF-2000",
+     "country": "Germany",
+     "operator": null,
+     "rank": 9,
+     "file": "ef_2000_block_10"
+    },
+    {
+     "name": "EF-2000 (AESA)",
+     "country": "Germany",
+     "operator": null,
+     "rank": 9,
+     "file": "ef_2000_aesa"
+    },
+    {
+     "name": "Typhoon FGR.4",
+     "country": "Great Britain",
+     "operator": null,
+     "rank": 9,
+     "file": "ef_2000_fgr4"
+    },
+    {
+     "name": "Typhoon (AESA)",
+     "country": "Great Britain",
+     "operator": null,
+     "rank": 9,
+     "file": "ef_2000_typhoon_aesa"
+    },
+    {
+     "name": "F-2000A",
+     "country": "Italy",
+     "operator": null,
+     "rank": 9,
+     "file": "ef_2000a"
+    },
+    {
+     "name": "F-2000A (AESA)",
+     "country": "Italy",
+     "operator": null,
+     "rank": 9,
+     "file": "ef_2000a_aesa"
+    }
+   ]
+  },
+  {
+   "platform": "F-100, single seat",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "F-100D",
+     "country": "USA",
+     "operator": null,
+     "rank": 6,
+     "file": "f-100d"
+    },
+    {
+     "name": "F-100A",
+     "country": "China",
+     "operator": "Taiwan",
+     "rank": 6,
+     "file": "f-100a_china"
+    },
+    {
+     "name": "F-100D",
+     "country": "France",
+     "operator": null,
+     "rank": 6,
+     "file": "f-100d_france"
+    }
+   ]
+  },
+  {
+   "platform": "F-100F, two seats",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "F-100F",
+     "country": "China",
+     "operator": "Taiwan",
+     "rank": 6,
+     "file": "f_100f_china"
+    }
+   ]
+  },
+  {
+   "platform": "F-101",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "F-101C",
+     "country": "USA",
+     "operator": null,
+     "rank": 6,
+     "file": "f_101c"
+    }
+   ]
+  },
+  {
+   "platform": "F-102",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "F-102A",
+     "country": "USA",
+     "operator": null,
+     "rank": 6,
+     "file": "f_102a_late"
+    },
+    {
+     "name": "F-102A",
+     "country": "Israel",
+     "operator": "Greece",
+     "rank": 6,
+     "file": "f_102a_greece"
+    }
+   ]
+  },
+  {
+   "platform": "F-104A and C",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "F-104A",
+     "country": "USA",
+     "operator": null,
+     "rank": 6,
+     "file": "f-104a"
+    },
+    {
+     "name": "F-104C",
+     "country": "USA",
+     "operator": null,
+     "rank": 6,
+     "file": "f-104c"
+    },
+    {
+     "name": "F-104A",
+     "country": "China",
+     "operator": "Taiwan",
+     "rank": 6,
+     "file": "f-104a_china"
+    }
+   ]
+  },
+  {
+   "platform": "F-104G, J and S",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "F-104G",
+     "country": "Germany",
+     "operator": null,
+     "rank": 7,
+     "file": "f-104g"
+    },
+    {
+     "name": "F-104G",
+     "country": "China",
+     "operator": "Taiwan",
+     "rank": 7,
+     "file": "f-104g_china"
+    },
+    {
+     "name": "F-104S",
+     "country": "Italy",
+     "operator": null,
+     "rank": 7,
+     "file": "f-104s"
+    },
+    {
+     "name": "F-104S TAF",
+     "country": "Italy",
+     "operator": "Turkey",
+     "rank": 7,
+     "file": "f-104s_cb"
+    },
+    {
+     "name": "F-104S.ASA",
+     "country": "Italy",
+     "operator": null,
+     "rank": 7,
+     "file": "f-104s_asa"
+    },
+    {
+     "name": "F-104G",
+     "country": "France",
+     "operator": "Belgium",
+     "rank": 7,
+     "file": "f-104g_belgium"
+    },
+    {
+     "name": "F-104J",
+     "country": "Japan",
+     "operator": null,
+     "rank": 6,
+     "file": "f-104j"
+    },
+    {
+     "name": "F-104G",
+     "country": "Italy",
+     "operator": null,
+     "rank": 6,
+     "file": "f-104g_italy"
+    }
+   ]
+  },
+  {
+   "platform": "F-105",
+   "category": "attacker",
+   "aircraft": [
+    {
+     "name": "F-105D",
+     "country": "USA",
+     "operator": null,
+     "rank": 7,
+     "file": "f-105d"
+    }
+   ]
+  },
+  {
+   "platform": "F-106",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "F-106A",
+     "country": "USA",
+     "operator": null,
+     "rank": 6,
+     "file": "f_106a_1972"
+    }
+   ]
+  },
+  {
+   "platform": "F-111",
+   "category": "attacker",
+   "aircraft": [
+    {
+     "name": "F-111A",
+     "country": "USA",
+     "operator": null,
+     "rank": 7,
+     "file": "f_111a"
+    },
+    {
+     "name": "F-111F",
+     "country": "USA",
+     "operator": null,
+     "rank": 7,
+     "file": "f_111f"
+    }
+   ]
+  },
+  {
+   "platform": "F-111C, long wings",
+   "category": "attacker",
+   "aircraft": [
+    {
+     "name": "F-111C",
+     "country": "Great Britain",
+     "operator": "Australia",
+     "rank": 7,
+     "file": "f_111c_raaf"
+    }
+   ]
+  },
+  {
+   "platform": "F-117",
+   "category": "attacker",
+   "aircraft": [
+    {
+     "name": "F-117",
+     "country": "USA",
+     "operator": null,
+     "rank": 6,
+     "file": "f_117"
+    }
+   ]
+  },
+  {
+   "platform": "F-14",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "F-14A Early",
+     "country": "USA",
+     "operator": null,
+     "rank": 8,
+     "file": "f_14a_early"
+    },
+    {
+     "name": "F-14B",
+     "country": "USA",
+     "operator": null,
+     "rank": 8,
+     "file": "f_14b"
+    },
+    {
+     "name": "F-14D",
+     "country": "USA",
+     "operator": null,
+     "rank": 8,
+     "file": "f_14d"
+    },
+    {
+     "name": "F-14D (VF-11)",
+     "country": "USA",
+     "operator": null,
+     "rank": 8,
+     "file": "f_14d_vf_11"
+    },
+    {
+     "name": "F-14A IRIAF",
+     "country": "USA",
+     "operator": "Iran",
+     "rank": 8,
+     "file": "f_14a_iriaf"
+    }
+   ]
+  },
+  {
+   "platform": "F-15A, C and J",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "F-15C Golden Eagle",
+     "country": "USA",
+     "operator": null,
+     "rank": 9,
+     "file": "f_15c_golden_eagle"
+    },
+    {
+     "name": "F-15A",
+     "country": "USA",
+     "operator": null,
+     "rank": 8,
+     "file": "f_15a"
+    },
+    {
+     "name": "F-15C MSIP II",
+     "country": "USA",
+     "operator": null,
+     "rank": 8,
+     "file": "f_15c_msip2"
+    },
+    {
+     "name": "F-15J",
+     "country": "Japan",
+     "operator": null,
+     "rank": 8,
+     "file": "f_15j"
+    },
+    {
+     "name": "F-15J(M)",
+     "country": "Japan",
+     "operator": null,
+     "rank": 8,
+     "file": "f_15j_kai"
+    },
+    {
+     "name": "Baz",
+     "country": "Israel",
+     "operator": null,
+     "rank": 8,
+     "file": "f_15a_iaf"
+    },
+    {
+     "name": "Baz Meshupar",
+     "country": "Israel",
+     "operator": null,
+     "rank": 8,
+     "file": "f_15c_baz_msip"
+    }
+   ]
+  },
+  {
+   "platform": "F-15E, I and EX, two seats",
+   "category": "attacker",
+   "aircraft": [
+    {
+     "name": "F-15EX",
+     "country": "USA",
+     "operator": null,
+     "rank": 9,
+     "file": "f_15ex"
+    },
+    {
+     "name": "F-15IA Raam II",
+     "country": "Israel",
+     "operator": null,
+     "rank": 9,
+     "file": "f_15ia"
+    },
+    {
+     "name": "F-15E",
+     "country": "USA",
+     "operator": null,
+     "rank": 8,
+     "file": "f_15e"
+    },
+    {
+     "name": "F-15I Raam",
+     "country": "Israel",
+     "operator": null,
+     "rank": 8,
+     "file": "f_15i_raam"
+    }
+   ]
+  },
+  {
+   "platform": "F-16A, large tail",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "F-16V",
+     "country": "China",
+     "operator": "Taiwan",
+     "rank": 9,
+     "file": "f_16a_block_72v_china"
+    },
+    {
+     "name": "F-16A ADF",
+     "country": "USA",
+     "operator": null,
+     "rank": 8,
+     "file": "f_16a_block_15_adf"
+    },
+    {
+     "name": "F-16A OCU",
+     "country": "Japan",
+     "operator": "Thailand",
+     "rank": 8,
+     "file": "f_16a_block_15_ocu_thailand"
+    },
+    {
+     "name": "F-16A MLU",
+     "country": "China",
+     "operator": "Taiwan",
+     "rank": 8,
+     "file": "f_16a_block_20_mlu"
+    },
+    {
+     "name": "F-16A ADF",
+     "country": "Italy",
+     "operator": null,
+     "rank": 8,
+     "file": "f_16a_block_15_adf_italy"
+    },
+    {
+     "name": "F-16A",
+     "country": "France",
+     "operator": "Belgium",
+     "rank": 8,
+     "file": "f_16a_block_15_belgium"
+    },
+    {
+     "name": "F-16A OCU",
+     "country": "France",
+     "operator": "Belgium",
+     "rank": 8,
+     "file": "f_16a_block_15_ocu_belgium"
+    },
+    {
+     "name": "F-16AM",
+     "country": "France",
+     "operator": "Belgium",
+     "rank": 8,
+     "file": "f_16am_block_15_mlu_belgium"
+    },
+    {
+     "name": "F-16AM",
+     "country": "France",
+     "operator": "Netherlands",
+     "rank": 8,
+     "file": "f_16am_block_20_mlu_netherlands"
+    },
+    {
+     "name": "F-16AM",
+     "country": "Sweden",
+     "operator": "Norway",
+     "rank": 8,
+     "file": "f_16am_block_20_mlu_norway"
+    }
+   ]
+  },
+  {
+   "platform": "F-16A, small tail",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "F-16A",
+     "country": "USA",
+     "operator": null,
+     "rank": 8,
+     "file": "f_16a_block_10"
+    },
+    {
+     "name": "F-16AJ",
+     "country": "Japan",
+     "operator": null,
+     "rank": 8,
+     "file": "f_16aj"
+    },
+    {
+     "name": "F-16A",
+     "country": "France",
+     "operator": "Netherlands",
+     "rank": 8,
+     "file": "f_16a_block_5_netherlands"
+    },
+    {
+     "name": "F-16A",
+     "country": "Sweden",
+     "operator": "Norway",
+     "rank": 8,
+     "file": "f_16a_block_10_norway"
+    },
+    {
+     "name": "Netz",
+     "country": "Israel",
+     "operator": null,
+     "rank": 8,
+     "file": "f_16a_block_10_iaf"
+    },
+    {
+     "name": "Netz (Mod)",
+     "country": "Israel",
+     "operator": null,
+     "rank": 8,
+     "file": "f_16a_block_10_netz_mod"
+    }
+   ]
+  },
+  {
+   "platform": "F-16B, two seats",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "F-16BM",
+     "country": "Japan",
+     "operator": "Indonesia",
+     "rank": 8,
+     "file": "f_16bm_indonesia"
+    }
+   ]
+  },
+  {
+   "platform": "F-16C",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "F-16CM PoBIT",
+     "country": "USA",
+     "operator": null,
+     "rank": 9,
+     "file": "f_16c_block_52_aesa"
+    },
+    {
+     "name": "F-16CM",
+     "country": "USA",
+     "operator": null,
+     "rank": 8,
+     "file": "f_16c_block_50"
+    },
+    {
+     "name": "F-16C Barak II",
+     "country": "Israel",
+     "operator": null,
+     "rank": 8,
+     "file": "f_16c_block_40_barak_2"
+    }
+   ]
+  },
+  {
+   "platform": "F-16D and I, with spine, two seats",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "F-16D Barak II",
+     "country": "Israel",
+     "operator": null,
+     "rank": 8,
+     "file": "f_16d_block_40_barak_2"
+    },
+    {
+     "name": "F-16I Sufa",
+     "country": "Israel",
+     "operator": null,
+     "rank": 8,
+     "file": "f_16i_sufa"
+    }
+   ]
+  },
+  {
+   "platform": "F-16XL",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "F-16XL",
+     "country": "USA",
+     "operator": null,
+     "rank": 8,
+     "file": "f_16xl"
+    }
+   ]
+  },
+  {
+   "platform": "F-2",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "F-2A ADTW",
+     "country": "Japan",
+     "operator": null,
+     "rank": 8,
+     "file": "f_2a_adtw"
+    },
+    {
+     "name": "F-2A",
+     "country": "Japan",
+     "operator": null,
+     "rank": 8,
+     "file": "f_2a"
+    }
+   ]
+  },
+  {
+   "platform": "F-20",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "F-20A",
+     "country": "USA",
+     "operator": null,
+     "rank": 8,
+     "file": "f_20a"
+    }
+   ]
+  },
+  {
+   "platform": "F-35A",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "F-35A",
+     "country": "USA",
+     "operator": null,
+     "rank": 9,
+     "file": "f_35a"
+    },
+    {
+     "name": "F-35A",
+     "country": "Germany",
+     "operator": null,
+     "rank": 9,
+     "file": "f_35a_germany"
+    },
+    {
+     "name": "F-35A",
+     "country": "Great Britain",
+     "operator": "Australia",
+     "rank": 9,
+     "file": "f_35a_raaf"
+    },
+    {
+     "name": "F-35A",
+     "country": "Japan",
+     "operator": null,
+     "rank": 9,
+     "file": "f_35a_japan"
+    },
+    {
+     "name": "F-35A",
+     "country": "Italy",
+     "operator": null,
+     "rank": 9,
+     "file": "f_35a_italy"
+    },
+    {
+     "name": "F-35A",
+     "country": "France",
+     "operator": "Netherlands",
+     "rank": 9,
+     "file": "f_35a_netherlands"
+    },
+    {
+     "name": "F-35A",
+     "country": "Sweden",
+     "operator": "Finland",
+     "rank": 9,
+     "file": "f_35a_finland"
+    },
+    {
+     "name": "F-35I",
+     "country": "Israel",
+     "operator": null,
+     "rank": 9,
+     "file": "f_35i_adir"
+    }
+   ]
+  },
+  {
+   "platform": "F-4C, J and S, short nose",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "F-4C Phantom II",
+     "country": "USA",
+     "operator": null,
+     "rank": 7,
+     "file": "f-4c"
+    },
+    {
+     "name": "F-4J Phantom II",
+     "country": "USA",
+     "operator": null,
+     "rank": 7,
+     "file": "f-4j"
+    },
+    {
+     "name": "F-4S Phantom II",
+     "country": "USA",
+     "operator": null,
+     "rank": 7,
+     "file": "f-4s"
+    },
+    {
+     "name": "F-4J(UK) Phantom II",
+     "country": "Great Britain",
+     "operator": null,
+     "rank": 7,
+     "file": "f-4jk"
+    }
+   ]
+  },
+  {
+   "platform": "F-4E, EJ and F, long nose",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "F-4F KWS LV",
+     "country": "Germany",
+     "operator": null,
+     "rank": 8,
+     "file": "f-4f_kws_lv"
+    },
+    {
+     "name": "F-4F KWS LV WTD61",
+     "country": "Germany",
+     "operator": null,
+     "rank": 8,
+     "file": "f_4f_kws_lv_wtd61"
+    },
+    {
+     "name": "F-4EJ Kai Phantom II",
+     "country": "Japan",
+     "operator": null,
+     "rank": 8,
+     "file": "f-4ej_kai"
+    },
+    {
+     "name": "Kurnass 2000",
+     "country": "Israel",
+     "operator": null,
+     "rank": 8,
+     "file": "f-4e_kurnass_2000"
+    },
+    {
+     "name": "F-4E AUP Phantom II",
+     "country": "Israel",
+     "operator": "Greece",
+     "rank": 8,
+     "file": "f_4e_aup_greece"
+    },
+    {
+     "name": "F-4E Phantom II",
+     "country": "USA",
+     "operator": null,
+     "rank": 7,
+     "file": "f-4e"
+    },
+    {
+     "name": "F-4E Phantom II",
+     "country": "USA",
+     "operator": null,
+     "rank": 7,
+     "file": "f_4e_event"
+    },
+    {
+     "name": "F-4F Early",
+     "country": "Germany",
+     "operator": null,
+     "rank": 7,
+     "file": "f-4f"
+    },
+    {
+     "name": "F-4F",
+     "country": "Germany",
+     "operator": null,
+     "rank": 7,
+     "file": "f-4f_late"
+    },
+    {
+     "name": "F-4EJ ADTW",
+     "country": "Japan",
+     "operator": null,
+     "rank": 7,
+     "file": "f-4ej_adtw"
+    },
+    {
+     "name": "F-4EJ Phantom II",
+     "country": "Japan",
+     "operator": null,
+     "rank": 7,
+     "file": "f-4ej"
+    },
+    {
+     "name": "Kurnass",
+     "country": "Israel",
+     "operator": null,
+     "rank": 7,
+     "file": "f-4e_iaf"
+    }
+   ]
+  },
+  {
+   "platform": "F-4K and M, Spey engines",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "Phantom FG.1",
+     "country": "Great Britain",
+     "operator": null,
+     "rank": 7,
+     "file": "f-4k"
+    },
+    {
+     "name": "Phantom FGR.2",
+     "country": "Great Britain",
+     "operator": null,
+     "rank": 7,
+     "file": "f-4m_fgr2"
+    }
+   ]
+  },
+  {
+   "platform": "F-5A",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "F-5A",
+     "country": "USA",
+     "operator": null,
+     "rank": 7,
+     "file": "f-5a"
+    },
+    {
+     "name": "F-5C",
+     "country": "USA",
+     "operator": null,
+     "rank": 7,
+     "file": "f-5c"
+    },
+    {
+     "name": "F-5A",
+     "country": "Japan",
+     "operator": "Thailand",
+     "rank": 7,
+     "file": "f-5a_thailand"
+    },
+    {
+     "name": "F-5A",
+     "country": "China",
+     "operator": "Taiwan",
+     "rank": 7,
+     "file": "f-5a_china"
+    },
+    {
+     "name": "NF-5A",
+     "country": "France",
+     "operator": "Netherlands",
+     "rank": 7,
+     "file": "nf_5a_netherlands"
+    },
+    {
+     "name": "F-5A(G)",
+     "country": "Sweden",
+     "operator": "Norway",
+     "rank": 7,
+     "file": "f-5ag_norway"
+    }
+   ]
+  },
+  {
+   "platform": "F-5E",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "F-5TH TCU",
+     "country": "Japan",
+     "operator": "Thailand",
+     "rank": 8,
+     "file": "f-5th_thailand"
+    },
+    {
+     "name": "F-5E",
+     "country": "USA",
+     "operator": null,
+     "rank": 7,
+     "file": "f-5e"
+    },
+    {
+     "name": "F-5E",
+     "country": "Germany",
+     "operator": "Switzerland",
+     "rank": 7,
+     "file": "f-5e_switzerland"
+    },
+    {
+     "name": "F-5E FCU",
+     "country": "Japan",
+     "operator": "Thailand",
+     "rank": 7,
+     "file": "f-5e_fcu_thailand"
+    },
+    {
+     "name": "F-5T SCU",
+     "country": "Japan",
+     "operator": "Thailand",
+     "rank": 7,
+     "file": "f-5t_thailand"
+    },
+    {
+     "name": "F-5E",
+     "country": "China",
+     "operator": "Taiwan",
+     "rank": 7,
+     "file": "f-5e_aidc"
+    }
+   ]
+  },
+  {
+   "platform": "F-8 Crusader",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "F-8E",
+     "country": "USA",
+     "operator": null,
+     "rank": 7,
+     "file": "f-8e"
+    },
+    {
+     "name": "F-8E(FN)",
+     "country": "France",
+     "operator": null,
+     "rank": 7,
+     "file": "f-8e_fn"
+    },
+    {
+     "name": "F8U-2",
+     "country": "USA",
+     "operator": null,
+     "rank": 6,
+     "file": "f8u-2"
+    }
+   ]
+  },
+  {
+   "platform": "F-84F",
+   "category": "attacker",
+   "aircraft": [
+    {
+     "name": "F-84F",
+     "country": "Germany",
+     "operator": null,
+     "rank": 6,
+     "file": "f-84f_germany"
+    },
+    {
+     "name": "F-84F",
+     "country": "Italy",
+     "operator": null,
+     "rank": 6,
+     "file": "f-84f_italy"
+    },
+    {
+     "name": "F-84F",
+     "country": "France",
+     "operator": null,
+     "rank": 6,
+     "file": "f-84f_france"
+    },
+    {
+     "name": "F-84F IAF",
+     "country": "France",
+     "operator": "Israel",
+     "rank": 6,
+     "file": "f-84f_iaf"
+    },
+    {
+     "name": "F-84F",
+     "country": "Israel",
+     "operator": null,
+     "rank": 6,
+     "file": "f-84f_israel_iaf"
+    }
+   ]
+  },
+  {
+   "platform": "F-86A, E and F",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "F-86F-2",
+     "country": "USA",
+     "operator": null,
+     "rank": 6,
+     "file": "f-86f-2"
+    },
+    {
+     "name": "CL-13A Mk 5",
+     "country": "Germany",
+     "operator": null,
+     "rank": 6,
+     "file": "f-86_canadair_german"
+    },
+    {
+     "name": "F-86E(M)",
+     "country": "Israel",
+     "operator": "Greece",
+     "rank": 6,
+     "file": "f_86em_greece"
+    }
+   ]
+  },
+  {
+   "platform": "F-86K",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "F-86K",
+     "country": "Germany",
+     "operator": null,
+     "rank": 6,
+     "file": "f-86k_late_german"
+    },
+    {
+     "name": "F-86K",
+     "country": "Italy",
+     "operator": null,
+     "rank": 6,
+     "file": "f-86k_late_italy"
+    },
+    {
+     "name": "F-86K",
+     "country": "France",
+     "operator": null,
+     "rank": 6,
+     "file": "f-86k_late"
+    }
+   ]
+  },
+  {
+   "platform": "F/A-18 Hornet, single seat",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "F/A-18A",
+     "country": "USA",
+     "operator": null,
+     "rank": 8,
+     "file": "fa_18a"
+    },
+    {
+     "name": "F/A-18C Early",
+     "country": "USA",
+     "operator": null,
+     "rank": 8,
+     "file": "fa_18c_early"
+    },
+    {
+     "name": "F/A-18C Late",
+     "country": "USA",
+     "operator": null,
+     "rank": 8,
+     "file": "fa_18c_late"
+    },
+    {
+     "name": "F/A-18C",
+     "country": "Germany",
+     "operator": "Switzerland",
+     "rank": 8,
+     "file": "fa_18c_switzerland"
+    },
+    {
+     "name": "F/A-18C Late",
+     "country": "Germany",
+     "operator": "Switzerland",
+     "rank": 8,
+     "file": "fa_18c_late_switzerland"
+    },
+    {
+     "name": "F/A-18A",
+     "country": "Great Britain",
+     "operator": "Australia",
+     "rank": 8,
+     "file": "fa_18a_raaf"
+    },
+    {
+     "name": "CF-188A",
+     "country": "Great Britain",
+     "operator": "Canada",
+     "rank": 8,
+     "file": "cf_188a_canada"
+    },
+    {
+     "name": "AF/A-18A Late",
+     "country": "Great Britain",
+     "operator": "Australia",
+     "rank": 8,
+     "file": "fa_18a_hug_2_raaf"
+    },
+    {
+     "name": "F-18C",
+     "country": "Sweden",
+     "operator": "Finland",
+     "rank": 8,
+     "file": "fa_18c_finland"
+    },
+    {
+     "name": "F/A-18C MLU 2",
+     "country": "Sweden",
+     "operator": "Finland",
+     "rank": 8,
+     "file": "fa_18c_mlu_2_finland"
+    }
+   ]
+  },
+  {
+   "platform": "F/A-18D Hornet, two seats",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "F/A-18D",
+     "country": "USA",
+     "operator": null,
+     "rank": 8,
+     "file": "fa_18d_late"
+    },
+    {
+     "name": "F/A-18D Late",
+     "country": "Japan",
+     "operator": "Malaysia",
+     "rank": 8,
+     "file": "fa_18d_late_malaysia"
+    }
+   ]
+  },
+  {
+   "platform": "F/A-18E Super Hornet",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "F/A-18E",
+     "country": "USA",
+     "operator": null,
+     "rank": 9,
+     "file": "fa_18e_block_2"
+    }
+   ]
+  },
+  {
+   "platform": "F/A-18F Super Hornet, two seats",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "F/A-18F",
+     "country": "Great Britain",
+     "operator": "Australia",
+     "rank": 9,
+     "file": "fa_18f_block_2_raaf"
+    }
+   ]
+  },
+  {
+   "platform": "F11F Tiger",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "F11F-1",
+     "country": "USA",
+     "operator": null,
+     "rank": 6,
+     "file": "f11f_1_late"
+    }
+   ]
+  },
+  {
+   "platform": "F3H Demon",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "F3H-2",
+     "country": "USA",
+     "operator": null,
+     "rank": 6,
+     "file": "f3h-2"
+    }
+   ]
+  },
+  {
+   "platform": "F4D Skyray",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "F4D-1",
+     "country": "USA",
+     "operator": null,
+     "rank": 6,
+     "file": "f4d_1"
+    }
+   ]
+  },
+  {
+   "platform": "FJ-4B Fury",
+   "category": "attacker",
+   "aircraft": [
+    {
+     "name": "FJ-4B",
+     "country": "USA",
+     "operator": null,
+     "rank": 6,
+     "file": "fj_4b"
+    },
+    {
+     "name": "FJ-4B VMF-232",
+     "country": "USA",
+     "operator": null,
+     "rank": 6,
+     "file": "fj_4b_agm_12b"
+    }
+   ]
+  },
+  {
+   "platform": "G.91 R and PS",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "G.91 R/3",
+     "country": "Germany",
+     "operator": null,
+     "rank": 6,
+     "file": "fiat_g91_r3"
+    }
+   ]
+  },
+  {
+   "platform": "G.91 Y",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "G.91 Y",
+     "country": "Italy",
+     "operator": null,
+     "rank": 6,
+     "file": "fiat_g91_y"
+    },
+    {
+     "name": "G.91 YS",
+     "country": "Italy",
+     "operator": null,
+     "rank": 6,
+     "file": "fiat_g91_ys"
+    }
+   ]
+  },
+  {
+   "platform": "Gripen A and C",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "JAS39C",
+     "country": "Great Britain",
+     "operator": "South Africa",
+     "rank": 8,
+     "file": "saab_jas39c_south_africa"
+    },
+    {
+     "name": "JAS39C",
+     "country": "Japan",
+     "operator": "Thailand",
+     "rank": 8,
+     "file": "saab_jas39c_thailand"
+    },
+    {
+     "name": "JAS39EBS HU C",
+     "country": "Italy",
+     "operator": "Hungary",
+     "rank": 8,
+     "file": "saab_jas39c_hungary"
+    },
+    {
+     "name": "JAS39-5",
+     "country": "Sweden",
+     "operator": null,
+     "rank": 8,
+     "file": "saab_jas39_pre_serie"
+    },
+    {
+     "name": "JAS39A",
+     "country": "Sweden",
+     "operator": null,
+     "rank": 8,
+     "file": "saab_jas39a"
+    },
+    {
+     "name": "JAS39C",
+     "country": "Sweden",
+     "operator": null,
+     "rank": 8,
+     "file": "saab_jas39c"
+    }
+   ]
+  },
+  {
+   "platform": "Gripen D, two seats",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "JAS39D",
+     "country": "Sweden",
+     "operator": null,
+     "rank": 8,
+     "file": "saab_jas39d"
+    }
+   ]
+  },
+  {
+   "platform": "Gripen E",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "JAS39E",
+     "country": "Sweden",
+     "operator": null,
+     "rank": 9,
+     "file": "saab_jas39e"
+    }
+   ]
+  },
+  {
+   "platform": "Harrier GR.3",
+   "category": "attacker",
+   "aircraft": [
+    {
+     "name": "Harrier GR.3",
+     "country": "Great Britain",
+     "operator": null,
+     "rank": 6,
+     "file": "harrier_gr3"
+    }
+   ]
+  },
+  {
+   "platform": "Harrier T.10, two seats",
+   "category": "attacker",
+   "aircraft": [
+    {
+     "name": "Harrier T.10",
+     "country": "Great Britain",
+     "operator": null,
+     "rank": 7,
+     "file": "harrier_t10"
+    }
+   ]
+  },
+  {
+   "platform": "Hawk 200",
+   "category": "attacker",
+   "aircraft": [
+    {
+     "name": "Hawk 200",
+     "country": "Great Britain",
+     "operator": null,
+     "rank": 7,
+     "file": "hawk_200"
+    },
+    {
+     "name": "Hawk 200 RDA",
+     "country": "Great Britain",
+     "operator": null,
+     "rank": 7,
+     "file": "hawk_200_rda"
+    },
+    {
+     "name": "Hawk 209",
+     "country": "Japan",
+     "operator": "Indonesia",
+     "rank": 7,
+     "file": "hawk_209_indonesia"
+    }
+   ]
+  },
+  {
+   "platform": "Hunter",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "Hunter F.58A (1971)",
+     "country": "Germany",
+     "operator": "Switzerland",
+     "rank": 6,
+     "file": "hunter_f58a_1971_switzerland"
+    },
+    {
+     "name": "Hunter F.58",
+     "country": "Germany",
+     "operator": "Switzerland",
+     "rank": 6,
+     "file": "hunter_f58_switzerland"
+    },
+    {
+     "name": "Hunter F.1",
+     "country": "Great Britain",
+     "operator": null,
+     "rank": 6,
+     "file": "hunter_f1"
+    },
+    {
+     "name": "Hunter FGA.9",
+     "country": "Great Britain",
+     "operator": null,
+     "rank": 6,
+     "file": "hunter_f9_rhodesia"
+    },
+    {
+     "name": "Hunter F.6",
+     "country": "Great Britain",
+     "operator": null,
+     "rank": 6,
+     "file": "hunter_f6"
+    },
+    {
+     "name": "Hunter F.6",
+     "country": "France",
+     "operator": "Netherlands",
+     "rank": 6,
+     "file": "hunter_f6_holland"
+    },
+    {
+     "name": "J34",
+     "country": "Sweden",
+     "operator": null,
+     "rank": 6,
+     "file": "hunter_f50_sweden"
+    }
+   ]
+  },
+  {
+   "platform": "J-10A",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "J-10A",
+     "country": "China",
+     "operator": null,
+     "rank": 8,
+     "file": "j_10a"
+    }
+   ]
+  },
+  {
+   "platform": "J-10C",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "J-10C",
+     "country": "China",
+     "operator": null,
+     "rank": 9,
+     "file": "j_10c"
+    }
+   ]
+  },
+  {
+   "platform": "J-16",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "J-16",
+     "country": "China",
+     "operator": null,
+     "rank": 9,
+     "file": "j_16"
+    }
+   ]
+  },
+  {
+   "platform": "J-22 Orao and IAR-93",
+   "category": "attacker",
+   "aircraft": [
+    {
+     "name": "J-22M1A",
+     "country": "USSR",
+     "operator": "Serbia",
+     "rank": 6,
+     "file": "j_22m1a"
+    },
+    {
+     "name": "IAR-93B",
+     "country": "Italy",
+     "operator": "Romania",
+     "rank": 6,
+     "file": "iar_93b"
+    }
+   ]
+  },
+  {
+   "platform": "J-35",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "J-35",
+     "country": "China",
+     "operator": null,
+     "rank": 9,
+     "file": "j_35"
+    }
+   ]
+  },
+  {
+   "platform": "J-7D",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "J-7D",
+     "country": "China",
+     "operator": null,
+     "rank": 7,
+     "file": "j_7d"
+    }
+   ]
+  },
+  {
+   "platform": "J-7E",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "J-7E",
+     "country": "China",
+     "operator": null,
+     "rank": 7,
+     "file": "j_7e"
+    }
+   ]
+  },
+  {
+   "platform": "J-8B",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "J-8B",
+     "country": "China",
+     "operator": null,
+     "rank": 7,
+     "file": "j_8b"
+    }
+   ]
+  },
+  {
+   "platform": "J-8F",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "J-8F",
+     "country": "China",
+     "operator": null,
+     "rank": 8,
+     "file": "j_8f"
+    }
+   ]
+  },
+  {
+   "platform": "Jaguar E, two seats",
+   "category": "attacker",
+   "aircraft": [
+    {
+     "name": "Jaguar E",
+     "country": "France",
+     "operator": null,
+     "rank": 7,
+     "file": "jaguar_e"
+    }
+   ]
+  },
+  {
+   "platform": "Jaguar, single seat",
+   "category": "attacker",
+   "aircraft": [
+    {
+     "name": "Jaguar GR.1A",
+     "country": "Great Britain",
+     "operator": null,
+     "rank": 7,
+     "file": "jaguar_gr1a"
+    },
+    {
+     "name": "Jaguar IS",
+     "country": "Great Britain",
+     "operator": "India",
+     "rank": 7,
+     "file": "jaguar_is"
+    },
+    {
+     "name": "Jaguar A",
+     "country": "France",
+     "operator": null,
+     "rank": 7,
+     "file": "jaguar_a"
+    },
+    {
+     "name": "Jaguar GR.1",
+     "country": "Great Britain",
+     "operator": null,
+     "rank": 6,
+     "file": "jaguar_gr1"
+    }
+   ]
+  },
+  {
+   "platform": "Javelin",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "Javelin F.(A.W.) Mk.9",
+     "country": "Great Britain",
+     "operator": null,
+     "rank": 6,
+     "file": "javelin_fmk9"
+    }
+   ]
+  },
+  {
+   "platform": "JF-17",
+   "category": "attacker",
+   "aircraft": [
+    {
+     "name": "JF-17",
+     "country": "China",
+     "operator": "Pakistan",
+     "rank": 8,
+     "file": "jf_17"
+    }
+   ]
+  },
+  {
+   "platform": "JH-7",
+   "category": "attacker",
+   "aircraft": [
+    {
+     "name": "JH-7A",
+     "country": "China",
+     "operator": null,
+     "rank": 8,
+     "file": "jh_7a"
+    },
+    {
+     "name": "JH-7A Prototype",
+     "country": "China",
+     "operator": null,
+     "rank": 8,
+     "file": "jh_7a_prototype"
+    },
+    {
+     "name": "JH-7A2",
+     "country": "China",
+     "operator": null,
+     "rank": 8,
+     "file": "jh_7a2"
+    },
+    {
+     "name": "JH-7",
+     "country": "China",
+     "operator": null,
+     "rank": 7,
+     "file": "jh_7"
+    }
+   ]
+  },
+  {
+   "platform": "Kfir C.10",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "Kfir C.10",
+     "country": "Israel",
+     "operator": "Colombia",
+     "rank": 8,
+     "file": "kfir_c10_colombia"
+    }
+   ]
+  },
+  {
+   "platform": "Kfir C.2 and C.7",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "Kfir Canard",
+     "country": "Israel",
+     "operator": null,
+     "rank": 7,
+     "file": "kfir_canard"
+    },
+    {
+     "name": "Kfir C.2",
+     "country": "Israel",
+     "operator": null,
+     "rank": 7,
+     "file": "kfir_c2"
+    },
+    {
+     "name": "Kfir C.7",
+     "country": "Israel",
+     "operator": null,
+     "rank": 7,
+     "file": "kfir_c7"
+    }
+   ]
+  },
+  {
+   "platform": "Lightning",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "Lightning F.53",
+     "country": "Great Britain",
+     "operator": "Saudi Arabia",
+     "rank": 6,
+     "file": "lightning_f53"
+    },
+    {
+     "name": "Lightning F.6",
+     "country": "Great Britain",
+     "operator": null,
+     "rank": 6,
+     "file": "lightning_f6"
+    }
+   ]
+  },
+  {
+   "platform": "M-346",
+   "category": "attacker",
+   "aircraft": [
+    {
+     "name": "M-346FA",
+     "country": "Italy",
+     "operator": null,
+     "rank": 8,
+     "file": "m_346fa"
+    }
+   ]
+  },
+  {
+   "platform": "MiG-17",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "MiG-17",
+     "country": "USSR",
+     "operator": null,
+     "rank": 6,
+     "file": "mig-17"
+    },
+    {
+     "name": "MiG-17AS",
+     "country": "USSR",
+     "operator": "Cuba",
+     "rank": 6,
+     "file": "mig-17_cuba"
+    },
+    {
+     "name": "Shenyang F-5",
+     "country": "China",
+     "operator": "North Korea",
+     "rank": 6,
+     "file": "mig-17_f5"
+    }
+   ]
+  },
+  {
+   "platform": "MiG-17PF and Lim-5P, radar nose",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "Lim-5P",
+     "country": "Germany",
+     "operator": "East Germany",
+     "rank": 6,
+     "file": "mig-17p_lim_5p"
+    },
+    {
+     "name": "MiG-17PF",
+     "country": "Italy",
+     "operator": "Hungary",
+     "rank": 6,
+     "file": "mig-17pf_hungary"
+    }
+   ]
+  },
+  {
+   "platform": "MiG-19PT and J-6A, radar nose",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "MiG-19PT",
+     "country": "USSR",
+     "operator": null,
+     "rank": 6,
+     "file": "mig-19pt"
+    },
+    {
+     "name": "J-6A",
+     "country": "China",
+     "operator": null,
+     "rank": 6,
+     "file": "mig-19j_6a"
+    }
+   ]
+  },
+  {
+   "platform": "MiG-19S and F-6C",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "MiG-19S",
+     "country": "Germany",
+     "operator": "East Germany",
+     "rank": 6,
+     "file": "mig-19s"
+    },
+    {
+     "name": "F-6C",
+     "country": "China",
+     "operator": "Pakistan",
+     "rank": 6,
+     "file": "f_6c_pakistan"
+    }
+   ]
+  },
+  {
+   "platform": "MiG-21bis, Bison and 2000",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "MiG-21 Bison",
+     "country": "Great Britain",
+     "operator": "India",
+     "rank": 8,
+     "file": "mig-21_bison"
+    },
+    {
+     "name": "MiG-21 \"Lazur-M\"",
+     "country": "Germany",
+     "operator": "East Germany",
+     "rank": 7,
+     "file": "mig-21_bis_lazur"
+    },
+    {
+     "name": "MiG-21bis-SAU",
+     "country": "Germany",
+     "operator": "East Germany",
+     "rank": 7,
+     "file": "mig-21_bis_sau"
+    },
+    {
+     "name": "MiG-21bis",
+     "country": "USSR",
+     "operator": null,
+     "rank": 7,
+     "file": "mig-21_bis"
+    },
+    {
+     "name": "MiG-21bis",
+     "country": "USSR",
+     "operator": null,
+     "rank": 7,
+     "file": "mig-21_bis_event"
+    },
+    {
+     "name": "MiG-21bis-SAU",
+     "country": "Italy",
+     "operator": "Hungary",
+     "rank": 7,
+     "file": "mig-21_bis_sau_hungary"
+    },
+    {
+     "name": "MiG-21bis",
+     "country": "Sweden",
+     "operator": "Finland",
+     "rank": 7,
+     "file": "mig_21_bis_finland"
+    },
+    {
+     "name": "MiG-21 2000",
+     "country": "Israel",
+     "operator": null,
+     "rank": 7,
+     "file": "mig_21_2000_iaf"
+    }
+   ]
+  },
+  {
+   "platform": "MiG-21F-13 and J-7 II",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "MiG-21F-13",
+     "country": "USSR",
+     "operator": null,
+     "rank": 6,
+     "file": "mig-21_f13"
+    },
+    {
+     "name": "J-7II",
+     "country": "China",
+     "operator": null,
+     "rank": 6,
+     "file": "j_7_mk2"
+    }
+   ]
+  },
+  {
+   "platform": "MiG-21PFM and SPS-K",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "MiG-21 SPS-K",
+     "country": "Germany",
+     "operator": null,
+     "rank": 6,
+     "file": "mig-21_sps_k"
+    },
+    {
+     "name": "MiG-21PFM",
+     "country": "USSR",
+     "operator": null,
+     "rank": 6,
+     "file": "mig-21_pfm"
+    }
+   ]
+  },
+  {
+   "platform": "MiG-21S and MF",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "MiG-21MF",
+     "country": "Germany",
+     "operator": "East Germany",
+     "rank": 7,
+     "file": "mig-21_mf"
+    },
+    {
+     "name": "MiG-21MF",
+     "country": "Italy",
+     "operator": "Hungary",
+     "rank": 7,
+     "file": "mig-21_mf_hungary"
+    },
+    {
+     "name": "MiG-21S (R-13-300)",
+     "country": "USSR",
+     "operator": null,
+     "rank": 6,
+     "file": "mig-21_s"
+    }
+   ]
+  },
+  {
+   "platform": "MiG-21SMT",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "MiG-21SMT",
+     "country": "USSR",
+     "operator": null,
+     "rank": 7,
+     "file": "mig-21_smt"
+    }
+   ]
+  },
+  {
+   "platform": "MiG-23BN",
+   "category": "attacker",
+   "aircraft": [
+    {
+     "name": "MiG-23BN",
+     "country": "Germany",
+     "operator": "East Germany",
+     "rank": 6,
+     "file": "mig_23bn"
+    }
+   ]
+  },
+  {
+   "platform": "MiG-23M and MF",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "MiG-23MF",
+     "country": "Germany",
+     "operator": "East Germany",
+     "rank": 7,
+     "file": "mig_23mf_germany"
+    },
+    {
+     "name": "MiG-23M",
+     "country": "USSR",
+     "operator": null,
+     "rank": 7,
+     "file": "mig_23m"
+    },
+    {
+     "name": "MiG-23MF",
+     "country": "Italy",
+     "operator": "Hungary",
+     "rank": 7,
+     "file": "mig_23mf_hungary"
+    }
+   ]
+  },
+  {
+   "platform": "MiG-23ML, MLA and MLD",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "MiG-23MLA",
+     "country": "Germany",
+     "operator": "East Germany",
+     "rank": 7,
+     "file": "mig_23mla"
+    },
+    {
+     "name": "MiG-23ML",
+     "country": "USSR",
+     "operator": null,
+     "rank": 7,
+     "file": "mig_23ml"
+    },
+    {
+     "name": "MiG-23MLD",
+     "country": "USSR",
+     "operator": null,
+     "rank": 7,
+     "file": "mig_23mld"
+    }
+   ]
+  },
+  {
+   "platform": "MiG-25",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "MiG-25PD",
+     "country": "USSR",
+     "operator": null,
+     "rank": 7,
+     "file": "mig_25pd"
+    }
+   ]
+  },
+  {
+   "platform": "MiG-27",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "MiG-27K",
+     "country": "USSR",
+     "operator": null,
+     "rank": 7,
+     "file": "mig_27k"
+    },
+    {
+     "name": "MiG-27M",
+     "country": "USSR",
+     "operator": null,
+     "rank": 7,
+     "file": "mig_27m"
+    }
+   ]
+  },
+  {
+   "platform": "MiG-29 9-12",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "MiG-29 (9-12A)",
+     "country": "Germany",
+     "operator": "East Germany",
+     "rank": 8,
+     "file": "mig_29_9_12_germany"
+    },
+    {
+     "name": "MiG-29G",
+     "country": "Germany",
+     "operator": null,
+     "rank": 8,
+     "file": "mig_29_9_12g"
+    },
+    {
+     "name": "MiG-29 (9-12)",
+     "country": "USSR",
+     "operator": null,
+     "rank": 8,
+     "file": "mig_29_9_12"
+    },
+    {
+     "name": "MiG-29N",
+     "country": "Japan",
+     "operator": "Malaysia",
+     "rank": 8,
+     "file": "mig_29n"
+    },
+    {
+     "name": "MiG-29 (9-12B)",
+     "country": "Italy",
+     "operator": "Hungary",
+     "rank": 8,
+     "file": "mig_29_9_12b_hungary"
+    },
+    {
+     "name": "MiG-29 Sniper",
+     "country": "Italy",
+     "operator": "Romania",
+     "rank": 8,
+     "file": "mig_29_9_12_sniper"
+    }
+   ]
+  },
+  {
+   "platform": "MiG-29 9-13 and SMT, with spine",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "MiG-29 (9-13)",
+     "country": "USSR",
+     "operator": null,
+     "rank": 8,
+     "file": "mig_29_9_13"
+    },
+    {
+     "name": "MiG-29SMT (9-19)",
+     "country": "USSR",
+     "operator": null,
+     "rank": 8,
+     "file": "mig_29smt_9_19"
+    }
+   ]
+  },
+  {
+   "platform": "MiG-29K and MiG-35",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "MiG-35",
+     "country": "USSR",
+     "operator": null,
+     "rank": 9,
+     "file": "mig_35"
+    },
+    {
+     "name": "MiG-29KR (9-41R)",
+     "country": "USSR",
+     "operator": null,
+     "rank": 8,
+     "file": "mig_29kr_9_41r"
+    },
+    {
+     "name": "MiG-29K",
+     "country": "Great Britain",
+     "operator": "India",
+     "rank": 8,
+     "file": "mig_29k_india"
+    }
+   ]
+  },
+  {
+   "platform": "MiG-29M 9-15",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "MiG-29M (9-15)",
+     "country": "USSR",
+     "operator": null,
+     "rank": 8,
+     "file": "mig_29m_9_15"
+    }
+   ]
+  },
+  {
+   "platform": "MiG-29M2, two seats",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "MiG-29M2",
+     "country": "USSR",
+     "operator": "Egypt",
+     "rank": 8,
+     "file": "mig_29m2_egypt"
+    }
+   ]
+  },
+  {
+   "platform": "Mirage 2000, single seat",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "Mirage 2000-5Ei",
+     "country": "China",
+     "operator": "Taiwan",
+     "rank": 8,
+     "file": "mirage_2000_5ei"
+    },
+    {
+     "name": "Mirage 2000C-S4",
+     "country": "France",
+     "operator": null,
+     "rank": 8,
+     "file": "mirage_2000c_s4"
+    },
+    {
+     "name": "Mirage 2000C-S5",
+     "country": "France",
+     "operator": null,
+     "rank": 8,
+     "file": "mirage_2000c_s5"
+    },
+    {
+     "name": "Mirage 2000-5F",
+     "country": "France",
+     "operator": null,
+     "rank": 8,
+     "file": "mirage_2000_5f"
+    },
+    {
+     "name": "Mirage 2000-9EAD",
+     "country": "France",
+     "operator": "UAE",
+     "rank": 8,
+     "file": "mirage_2000_9ead_uae"
+    },
+    {
+     "name": "Mirage 2000-5EG",
+     "country": "Israel",
+     "operator": "Greece",
+     "rank": 8,
+     "file": "mirage_2000_5eg_mk2_greece"
+    }
+   ]
+  },
+  {
+   "platform": "Mirage 2000D, two seats",
+   "category": "attacker",
+   "aircraft": [
+    {
+     "name": "Mirage 2000D-R1",
+     "country": "France",
+     "operator": null,
+     "rank": 8,
+     "file": "mirage_2000d_r1"
+    },
+    {
+     "name": "Mirage 2000D-RMV",
+     "country": "France",
+     "operator": null,
+     "rank": 8,
+     "file": "mirage_2000d_rmv"
+    }
+   ]
+  },
+  {
+   "platform": "Mirage 4000",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "Mirage 4000",
+     "country": "France",
+     "operator": null,
+     "rank": 8,
+     "file": "mirage_4000"
+    }
+   ]
+  },
+  {
+   "platform": "Mirage 5 and Nesher",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "Mirage 5F",
+     "country": "France",
+     "operator": null,
+     "rank": 7,
+     "file": "mirage_5f"
+    },
+    {
+     "name": "Mirage 5BA",
+     "country": "France",
+     "operator": "Belgium",
+     "rank": 7,
+     "file": "mirage_5ba"
+    },
+    {
+     "name": "Nesher",
+     "country": "Israel",
+     "operator": null,
+     "rank": 7,
+     "file": "nesher"
+    }
+   ]
+  },
+  {
+   "platform": "Mirage F1",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "Mirage F1C",
+     "country": "France",
+     "operator": null,
+     "rank": 7,
+     "file": "mirage_f1c"
+    },
+    {
+     "name": "Mirage F1C-200",
+     "country": "France",
+     "operator": null,
+     "rank": 7,
+     "file": "mirage_f1c_200"
+    },
+    {
+     "name": "Mirage F1CT",
+     "country": "France",
+     "operator": null,
+     "rank": 7,
+     "file": "mirage_f1ct"
+    },
+    {
+     "name": "Mirage F1CG",
+     "country": "Israel",
+     "operator": "Greece",
+     "rank": 7,
+     "file": "mirage_f1cg_greece"
+    }
+   ]
+  },
+  {
+   "platform": "Mirage IIIC",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "Mirage IIIC",
+     "country": "France",
+     "operator": null,
+     "rank": 7,
+     "file": "mirage_3c"
+    },
+    {
+     "name": "Shahak",
+     "country": "Israel",
+     "operator": null,
+     "rank": 7,
+     "file": "mirage_3cj"
+    }
+   ]
+  },
+  {
+   "platform": "Mirage IIIE and IIIS",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "Mirage IIIS C.70",
+     "country": "Germany",
+     "operator": "Switzerland",
+     "rank": 7,
+     "file": "mirage_3s_c70_switzerland"
+    },
+    {
+     "name": "Mirage IIIE",
+     "country": "France",
+     "operator": null,
+     "rank": 7,
+     "file": "mirage_3e"
+    }
+   ]
+  },
+  {
+   "platform": "Mirage Milan",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "Milan",
+     "country": "France",
+     "operator": null,
+     "rank": 6,
+     "file": "mirage_milan"
+    }
+   ]
+  },
+  {
+   "platform": "Mitsubishi F-1",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "F-1",
+     "country": "Japan",
+     "operator": null,
+     "rank": 6,
+     "file": "f1"
+    }
+   ]
+  },
+  {
+   "platform": "Mitsubishi T-2, two seats",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "T-2",
+     "country": "Japan",
+     "operator": null,
+     "rank": 6,
+     "file": "t2"
+    },
+    {
+     "name": "T-2 Early",
+     "country": "Japan",
+     "operator": null,
+     "rank": 6,
+     "file": "t2_early"
+    }
+   ]
+  },
+  {
+   "platform": "Mystère IV",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "Mystere IVA",
+     "country": "France",
+     "operator": null,
+     "rank": 6,
+     "file": "md_454_mystere_4a"
+    },
+    {
+     "name": "Mystere IVA",
+     "country": "Israel",
+     "operator": null,
+     "rank": 6,
+     "file": "md_454_mystere_4a_iaf"
+    }
+   ]
+  },
+  {
+   "platform": "P-16",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "FFA P-16",
+     "country": "Germany",
+     "operator": "Switzerland",
+     "rank": 6,
+     "file": "ffa_p16"
+    }
+   ]
+  },
+  {
+   "platform": "Q-5 and A-5C",
+   "category": "attacker",
+   "aircraft": [
+    {
+     "name": "Q-5L",
+     "country": "China",
+     "operator": null,
+     "rank": 7,
+     "file": "q_5l"
+    },
+    {
+     "name": "A-5C",
+     "country": "China",
+     "operator": "Pakistan",
+     "rank": 7,
+     "file": "a_5c"
+    },
+    {
+     "name": "Q-5 early",
+     "country": "China",
+     "operator": null,
+     "rank": 6,
+     "file": "q_5_early"
+    },
+    {
+     "name": "Q-5A",
+     "country": "China",
+     "operator": null,
+     "rank": 6,
+     "file": "q_5a"
+    },
+    {
+     "name": "Q-5D",
+     "country": "China",
+     "operator": null,
+     "rank": 6,
+     "file": "q_5d"
+    }
+   ]
+  },
+  {
+   "platform": "Rafale, single seat",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "Rafale C F3",
+     "country": "France",
+     "operator": null,
+     "rank": 9,
+     "file": "rafale_c_f3"
+    },
+    {
+     "name": "Rafale M F3-R",
+     "country": "France",
+     "operator": null,
+     "rank": 9,
+     "file": "rafale_m_f3r"
+    },
+    {
+     "name": "Rafale EG",
+     "country": "Israel",
+     "operator": "Greece",
+     "rank": 9,
+     "file": "rafale_eg_greece"
+    }
+   ]
+  },
+  {
+   "platform": "Sa'ar",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "Sa'ar",
+     "country": "Israel",
+     "operator": null,
+     "rank": 6,
+     "file": "md_460_saar"
+    }
+   ]
+  },
+  {
+   "platform": "Saab A 32 Lansen",
+   "category": "attacker",
+   "aircraft": [
+    {
+     "name": "A32A",
+     "country": "Sweden",
+     "operator": null,
+     "rank": 6,
+     "file": "saab_a32a"
+    },
+    {
+     "name": "A32A Röd Adam",
+     "country": "Sweden",
+     "operator": null,
+     "rank": 6,
+     "file": "saab_a32a_red_adam"
+    }
+   ]
+  },
+  {
+   "platform": "Saab AJ 37 Viggen",
+   "category": "attacker",
+   "aircraft": [
+    {
+     "name": "AJ37",
+     "country": "Sweden",
+     "operator": null,
+     "rank": 7,
+     "file": "saab_aj37"
+    },
+    {
+     "name": "AJS37",
+     "country": "Sweden",
+     "operator": null,
+     "rank": 7,
+     "file": "saab_ajs37"
+    },
+    {
+     "name": "AJS37 (Early)",
+     "country": "Sweden",
+     "operator": null,
+     "rank": 7,
+     "file": "saab_ajs37_early"
+    }
+   ]
+  },
+  {
+   "platform": "Saab J 29 Tunnan",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "J29F",
+     "country": "Sweden",
+     "operator": null,
+     "rank": 6,
+     "file": "saab_j29f"
+    }
+   ]
+  },
+  {
+   "platform": "Saab J 32B Lansen",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "J32B",
+     "country": "Sweden",
+     "operator": null,
+     "rank": 6,
+     "file": "saab_j32b"
+    }
+   ]
+  },
+  {
+   "platform": "Saab J 35A Draken",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "J35A",
+     "country": "Sweden",
+     "operator": null,
+     "rank": 6,
+     "file": "saab_j35a"
+    }
+   ]
+  },
+  {
+   "platform": "Saab J 35D, J and F-35 Draken",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "Saab F-35",
+     "country": "Sweden",
+     "operator": "Denmark",
+     "rank": 7,
+     "file": "saab_f35_wdns"
+    },
+    {
+     "name": "J35D",
+     "country": "Sweden",
+     "operator": null,
+     "rank": 7,
+     "file": "saab_j35d"
+    },
+    {
+     "name": "J35J",
+     "country": "Sweden",
+     "operator": null,
+     "rank": 7,
+     "file": "saab_j35j"
+    },
+    {
+     "name": "Saab J35XS",
+     "country": "Sweden",
+     "operator": "Finland",
+     "rank": 7,
+     "file": "saab_j35xs"
+    }
+   ]
+  },
+  {
+   "platform": "Saab JA 37 Viggen",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "JA37D",
+     "country": "Sweden",
+     "operator": null,
+     "rank": 8,
+     "file": "saab_ja37d"
+    },
+    {
+     "name": "JA37DI",
+     "country": "Sweden",
+     "operator": null,
+     "rank": 8,
+     "file": "saab_ja37di"
+    },
+    {
+     "name": "JA37DI F21",
+     "country": "Sweden",
+     "operator": null,
+     "rank": 8,
+     "file": "saab_ja37di_f21"
+    },
+    {
+     "name": "JA37C",
+     "country": "Sweden",
+     "operator": null,
+     "rank": 7,
+     "file": "saab_ja37"
+    }
+   ]
+  },
+  {
+   "platform": "Scimitar",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "Scimitar F Mk.1",
+     "country": "Great Britain",
+     "operator": null,
+     "rank": 6,
+     "file": "scimitar_f1"
+    }
+   ]
+  },
+  {
+   "platform": "Sea Harrier FA.2",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "Sea Harrier FA 2",
+     "country": "Great Britain",
+     "operator": null,
+     "rank": 8,
+     "file": "sea_harrier_fa2"
+    }
+   ]
+  },
+  {
+   "platform": "Sea Harrier FRS.1",
+   "category": "attacker",
+   "aircraft": [
+    {
+     "name": "Sea Harrier FRS.1 (e)",
+     "country": "Great Britain",
+     "operator": null,
+     "rank": 7,
+     "file": "harrier_frs1_early"
+    },
+    {
+     "name": "Sea Harrier FRS.1",
+     "country": "Great Britain",
+     "operator": null,
+     "rank": 7,
+     "file": "harrier_frs1"
+    }
+   ]
+  },
+  {
+   "platform": "Su-15",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "Su-15TM",
+     "country": "USSR",
+     "operator": null,
+     "rank": 6,
+     "file": "su_15tm"
+    }
+   ]
+  },
+  {
+   "platform": "Su-17M2",
+   "category": "attacker",
+   "aircraft": [
+    {
+     "name": "Su-17M2",
+     "country": "USSR",
+     "operator": null,
+     "rank": 7,
+     "file": "su_17m2"
+    }
+   ]
+  },
+  {
+   "platform": "Su-17M4, Su-22M3 and M4",
+   "category": "attacker",
+   "aircraft": [
+    {
+     "name": "Su-22M4",
+     "country": "Germany",
+     "operator": "East Germany",
+     "rank": 7,
+     "file": "su_22m4"
+    },
+    {
+     "name": "Su-22M4 WTD61",
+     "country": "Germany",
+     "operator": null,
+     "rank": 7,
+     "file": "su_22m4_de_wtd61"
+    },
+    {
+     "name": "Su-17M4",
+     "country": "USSR",
+     "operator": null,
+     "rank": 7,
+     "file": "su_17m4"
+    },
+    {
+     "name": "Su-22M3",
+     "country": "USSR",
+     "operator": "Syria",
+     "rank": 7,
+     "file": "su_22m3"
+    },
+    {
+     "name": "Su-22M4",
+     "country": "USSR",
+     "operator": "Iran",
+     "rank": 7,
+     "file": "su_22m4_iriaf"
+    },
+    {
+     "name": "Su-22M3",
+     "country": "Italy",
+     "operator": "Hungary",
+     "rank": 7,
+     "file": "su_22m3_hungary"
+    }
+   ]
+  },
+  {
+   "platform": "Su-22UM3K, two seats",
+   "category": "attacker",
+   "aircraft": [
+    {
+     "name": "Su-22UM3K",
+     "country": "Germany",
+     "operator": "East Germany",
+     "rank": 7,
+     "file": "su_22um3k"
+    }
+   ]
+  },
+  {
+   "platform": "Su-24",
+   "category": "attacker",
+   "aircraft": [
+    {
+     "name": "Su-24M",
+     "country": "USSR",
+     "operator": null,
+     "rank": 7,
+     "file": "su_24m"
+    }
+   ]
+  },
+  {
+   "platform": "Su-25",
+   "category": "attacker",
+   "aircraft": [
+    {
+     "name": "Su-25SM3",
+     "country": "USSR",
+     "operator": null,
+     "rank": 8,
+     "file": "su_25sm3"
+    },
+    {
+     "name": "Su-25BM",
+     "country": "USSR",
+     "operator": "Kazakhstan",
+     "rank": 7,
+     "file": "su_25_558arz"
+    },
+    {
+     "name": "Su-25",
+     "country": "USSR",
+     "operator": null,
+     "rank": 6,
+     "file": "su_25"
+    },
+    {
+     "name": "Su-25K",
+     "country": "USSR",
+     "operator": "Czech Republic",
+     "rank": 6,
+     "file": "su_25k"
+    }
+   ]
+  },
+  {
+   "platform": "Su-25T and Su-39",
+   "category": "attacker",
+   "aircraft": [
+    {
+     "name": "Su-25T",
+     "country": "USSR",
+     "operator": null,
+     "rank": 7,
+     "file": "su_25t"
+    },
+    {
+     "name": "Su-39",
+     "country": "USSR",
+     "operator": null,
+     "rank": 7,
+     "file": "su_25tm"
+    }
+   ]
+  },
+  {
+   "platform": "Su-27 and J-11",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "Su-27",
+     "country": "USSR",
+     "operator": null,
+     "rank": 8,
+     "file": "su_27"
+    },
+    {
+     "name": "Su-27SM",
+     "country": "USSR",
+     "operator": null,
+     "rank": 8,
+     "file": "su_27sm"
+    },
+    {
+     "name": "J-11",
+     "country": "China",
+     "operator": null,
+     "rank": 8,
+     "file": "j_11"
+    },
+    {
+     "name": "J-11A",
+     "country": "China",
+     "operator": null,
+     "rank": 8,
+     "file": "j_11a"
+    },
+    {
+     "name": "J-11B",
+     "country": "China",
+     "operator": null,
+     "rank": 8,
+     "file": "j_11b"
+    }
+   ]
+  },
+  {
+   "platform": "Su-30MK2 and MKK",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "Su-30MK2 AMV",
+     "country": "USSR",
+     "operator": "Venezuela",
+     "rank": 8,
+     "file": "su_30mk2v_venezuela"
+    },
+    {
+     "name": "Su-30MKK",
+     "country": "China",
+     "operator": null,
+     "rank": 8,
+     "file": "su_30mkk"
+    }
+   ]
+  },
+  {
+   "platform": "Su-30SM and MKM, with canards",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "Su-30SM",
+     "country": "USSR",
+     "operator": null,
+     "rank": 9,
+     "file": "su_30sm"
+    },
+    {
+     "name": "Su-30SM2",
+     "country": "USSR",
+     "operator": null,
+     "rank": 9,
+     "file": "su_30sm2"
+    },
+    {
+     "name": "Su-30MKM",
+     "country": "Japan",
+     "operator": "Malaysia",
+     "rank": 9,
+     "file": "su_30mkm"
+    }
+   ]
+  },
+  {
+   "platform": "Su-33 and J-15",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "J-15T",
+     "country": "China",
+     "operator": null,
+     "rank": 9,
+     "file": "j_15t"
+    },
+    {
+     "name": "Su-33",
+     "country": "USSR",
+     "operator": null,
+     "rank": 8,
+     "file": "su_33"
+    },
+    {
+     "name": "J-15",
+     "country": "China",
+     "operator": null,
+     "rank": 8,
+     "file": "j_15"
+    }
+   ]
+  },
+  {
+   "platform": "Su-34",
+   "category": "attacker",
+   "aircraft": [
+    {
+     "name": "Su-34",
+     "country": "USSR",
+     "operator": null,
+     "rank": 8,
+     "file": "su_34"
+    }
+   ]
+  },
+  {
+   "platform": "Su-35",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "Su-35S",
+     "country": "USSR",
+     "operator": null,
+     "rank": 9,
+     "file": "su_35s"
+    }
+   ]
+  },
+  {
+   "platform": "Su-7",
+   "category": "attacker",
+   "aircraft": [
+    {
+     "name": "Su-7B",
+     "country": "USSR",
+     "operator": null,
+     "rank": 6,
+     "file": "su-7b"
+    },
+    {
+     "name": "Su-7BKL",
+     "country": "USSR",
+     "operator": null,
+     "rank": 6,
+     "file": "su-7bkl"
+    },
+    {
+     "name": "Su-7BMK",
+     "country": "USSR",
+     "operator": "Egypt",
+     "rank": 6,
+     "file": "su-7bmk"
+    }
+   ]
+  },
+  {
+   "platform": "Super Mystère B2",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "Super Mystere B2",
+     "country": "France",
+     "operator": null,
+     "rank": 6,
+     "file": "md_460"
+    },
+    {
+     "name": "Super Mystere B2",
+     "country": "France",
+     "operator": null,
+     "rank": 6,
+     "file": "md_460_yt_cup_2019"
+    },
+    {
+     "name": "Sambad",
+     "country": "Israel",
+     "operator": null,
+     "rank": 6,
+     "file": "md_460_sambad"
+    }
+   ]
+  },
+  {
+   "platform": "Super Étendard",
+   "category": "attacker",
+   "aircraft": [
+    {
+     "name": "Super Etendard",
+     "country": "France",
+     "operator": null,
+     "rank": 7,
+     "file": "super_etendard_97"
+    }
+   ]
+  },
+  {
+   "platform": "Tornado ADV and F.3",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "Tornado F.3 Late",
+     "country": "Great Britain",
+     "operator": null,
+     "rank": 8,
+     "file": "tornado_f3_late"
+    },
+    {
+     "name": "Tornado F.3",
+     "country": "Great Britain",
+     "operator": null,
+     "rank": 7,
+     "file": "tornado_f3"
+    },
+    {
+     "name": "Tornado ADV",
+     "country": "Italy",
+     "operator": null,
+     "rank": 7,
+     "file": "tornado_adv"
+    }
+   ]
+  },
+  {
+   "platform": "Tornado IDS and GR",
+   "category": "attacker",
+   "aircraft": [
+    {
+     "name": "Tornado IDS MFG",
+     "country": "Germany",
+     "operator": null,
+     "rank": 8,
+     "file": "tornado_ids_de_mfg"
+    },
+    {
+     "name": "Tornado IDS SLE",
+     "country": "Germany",
+     "operator": null,
+     "rank": 8,
+     "file": "tornado_ids_de_assta3_sle"
+    },
+    {
+     "name": "Tornado GR.4",
+     "country": "Great Britain",
+     "operator": null,
+     "rank": 8,
+     "file": "tornado_gr4"
+    },
+    {
+     "name": "Tornado IDS ASSTA1",
+     "country": "Germany",
+     "operator": null,
+     "rank": 7,
+     "file": "tornado_ids_de_assta1"
+    },
+    {
+     "name": "Tornado IDS WTD61",
+     "country": "Germany",
+     "operator": null,
+     "rank": 7,
+     "file": "tornado_ids_de_wtd61"
+    },
+    {
+     "name": "Tornado GR.1",
+     "country": "Great Britain",
+     "operator": null,
+     "rank": 7,
+     "file": "tornado_gr1"
+    },
+    {
+     "name": "Tornado IDS",
+     "country": "Italy",
+     "operator": null,
+     "rank": 7,
+     "file": "tornado_ids_it"
+    },
+    {
+     "name": "Tornado IDS (1995)",
+     "country": "Italy",
+     "operator": null,
+     "rank": 7,
+     "file": "tornado_ids_it_mod95"
+    },
+    {
+     "name": "Tornado IDS MLU (RET.8)",
+     "country": "Italy",
+     "operator": null,
+     "rank": 7,
+     "file": "tornado_ids_it_ret8"
+    }
+   ]
+  },
+  {
+   "platform": "Tu-95",
+   "category": "bomber",
+   "aircraft": [
+    {
+     "name": "Tu-95M",
+     "country": "USSR",
+     "operator": null,
+     "rank": 6,
+     "file": "tu_95m"
+    }
+   ]
+  },
+  {
+   "platform": "Vautour IIA",
+   "category": "bomber",
+   "aircraft": [
+    {
+     "name": "S.O.4050 Vautour IIA",
+     "country": "France",
+     "operator": null,
+     "rank": 6,
+     "file": "so_4050_vautour_2a"
+    },
+    {
+     "name": "Vautour IIA IDF/AF",
+     "country": "France",
+     "operator": "Israel",
+     "rank": 6,
+     "file": "so_4050_vautour_2a_iaf"
+    },
+    {
+     "name": "Vautour IIA",
+     "country": "Israel",
+     "operator": null,
+     "rank": 6,
+     "file": "so_4050_vautour_2a_israel_iaf"
+    }
+   ]
+  },
+  {
+   "platform": "Vautour IIB",
+   "category": "bomber",
+   "aircraft": [
+    {
+     "name": "S.O.4050 Vautour IIB",
+     "country": "France",
+     "operator": null,
+     "rank": 6,
+     "file": "so_4050_vautour_2b"
+    }
+   ]
+  },
+  {
+   "platform": "Vautour IIN",
+   "category": "bomber",
+   "aircraft": [
+    {
+     "name": "Vautour IIN(C)",
+     "country": "France",
+     "operator": null,
+     "rank": 6,
+     "file": "so_4050_vautour_2n"
+    },
+    {
+     "name": "Vautour IIN(C)",
+     "country": "Israel",
+     "operator": null,
+     "rank": 6,
+     "file": "so_4050_vautour_2n_iaf"
+    }
+   ]
+  },
+  {
+   "platform": "Yak-130",
+   "category": "attacker",
+   "aircraft": [
+    {
+     "name": "Yak-130",
+     "country": "USSR",
+     "operator": null,
+     "rank": 6,
+     "file": "yak_130_early"
+    }
+   ]
+  },
+  {
+   "platform": "Yak-141",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "Yak-141",
+     "country": "USSR",
+     "operator": null,
+     "rank": 8,
+     "file": "yak_141"
+    }
+   ]
+  },
+  {
+   "platform": "Yak-28",
+   "category": "bomber",
+   "aircraft": [
+    {
+     "name": "Yak-28B",
+     "country": "USSR",
+     "operator": null,
+     "rank": 6,
+     "file": "yak-28b"
+    }
+   ]
+  },
+  {
+   "platform": "Yak-30",
+   "category": "fighter",
+   "aircraft": [
+    {
+     "name": "Yak-30D",
+     "country": "USSR",
+     "operator": null,
+     "rank": 6,
+     "file": "yak-30d"
+    }
+   ]
+  },
+  {
+   "platform": "Yak-38",
+   "category": "attacker",
+   "aircraft": [
+    {
+     "name": "Yak-38",
+     "country": "USSR",
+     "operator": null,
+     "rank": 6,
+     "file": "yak-38"
+    },
+    {
+     "name": "Yak-38M",
+     "country": "USSR",
+     "operator": null,
+     "rank": 6,
+     "file": "yak-38m"
+    }
+   ]
+  },
+  {
+   "platform": "Étendard IV",
+   "category": "attacker",
+   "aircraft": [
+    {
+     "name": "Etendard IVM",
+     "country": "France",
+     "operator": null,
+     "rank": 6,
+     "file": "etndard_4m"
+    }
+   ]
+  }
+ ]
+}

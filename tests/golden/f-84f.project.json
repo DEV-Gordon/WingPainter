@@ -1,0 +1,197 @@
+{
+ "artplane": 1,
+ "aircraft": "f-84f",
+ "doc": {
+  "name": "F84F golden",
+  "belly": {
+   "on": true,
+   "shape": "Wavy",
+   "height": 34,
+   "depth": 30,
+   "length": 170,
+   "soft": 0,
+   "seed": 1482,
+   "cover": false
+  },
+  "paints": [
+   {
+    "id": "pgolden1",
+    "name": "Paint 1",
+    "strokes": [
+     {
+      "t": "brush",
+      "c": "#d3222a",
+      "r": 0.12,
+      "s": 0.1,
+      "a": 1,
+      "m": true,
+      "p": [
+       -1.6,
+       0.27,
+       3.2,
+       1,
+       0,
+       1,
+       -0.6,
+       0.31,
+       3.2,
+       1,
+       0,
+       0,
+       0,
+       0.22,
+       3.2,
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "t": "brush",
+      "c": "#d3222a",
+      "r": 0.18,
+      "s": 0.1,
+      "a": 1,
+      "m": true,
+      "b": "Chips",
+      "k": 7,
+      "p": [
+       -1.6,
+       0.27,
+       3.7,
+       1,
+       0,
+       1,
+       -0.6,
+       0.31,
+       3.7,
+       1,
+       0,
+       0,
+       0,
+       0.22,
+       3.7,
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "t": "brush",
+      "c": "#d3222a",
+      "r": 0.18,
+      "s": 0.1,
+      "a": 1,
+      "m": true,
+      "b": "Dry brush",
+      "k": 9,
+      "p": [
+       -1.6,
+       0.27,
+       4.2,
+       1,
+       0,
+       1,
+       -0.6,
+       0.31,
+       4.2,
+       1,
+       0,
+       0,
+       0,
+       0.22,
+       4.2,
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "t": "fill",
+      "c": "#f5c400",
+      "area": "Tail",
+      "a": 0.5
+     },
+     {
+      "t": "erase",
+      "r": 0.05,
+      "s": 0.1,
+      "a": 1,
+      "m": true,
+      "p": [
+       -1.6,
+       0.27,
+       3.2,
+       1,
+       0,
+       1,
+       -0.6,
+       0.31,
+       3.2,
+       1,
+       0,
+       0,
+       0,
+       0.22,
+       3.2,
+       1,
+       0,
+       0
+      ]
+     }
+    ]
+   }
+  ],
+  "weather": {
+   "lines": 70,
+   "soot": 60,
+   "fading": 25,
+   "dirt": 40,
+   "seed": 310
+  },
+  "pattern": "Woodland",
+  "seeds": {
+   "Woodland": 1482
+  },
+  "colors": {
+   "Woodland": [
+    "#b39e78",
+    "#66724f",
+    "#54483a",
+    "#54483a"
+   ]
+  },
+  "home": {
+   "Woodland": [
+    "#b39e78",
+    "#66724f",
+    "#54483a",
+    "#54483a"
+   ]
+  },
+  "under": "#8fb0be",
+  "size": 150,
+  "area": "Whole aircraft",
+  "paint": "#b09e78",
+  "text": "07",
+  "face": "Condensed",
+  "outline": 50,
+  "ink": "#f4f4f0",
+  "edge": "#1e2224",
+  "order": [
+   "Weathering",
+   "Insignia",
+   "Numbers",
+   "pgolden1",
+   "Camouflage"
+  ],
+  "hidden": {},
+  "opacity": {
+   "Camouflage": 100,
+   "Numbers": 100,
+   "Insignia": 100
+  },
+  "Numbers": [],
+  "Insignias": []
+ }
+}

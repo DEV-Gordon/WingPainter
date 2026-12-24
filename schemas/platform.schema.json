@@ -1,0 +1,574 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "wingpainter-platform-1",
+  "title": "Platform: one shape to paint",
+  "description": "Metres: x forward, y up, z right.",
+  "type": "object",
+  "required": [
+    "id",
+    "entry",
+    "name",
+    "side",
+    "range",
+    "areas",
+    "step",
+    "edge",
+    "zones",
+    "shift",
+    "jet",
+    "gun",
+    "wear",
+    "start",
+    "variants"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "entry": {
+      "type": "string",
+      "description": "Its name in data/catalog.json"
+    },
+    "name": {
+      "type": "string"
+    },
+    "about": {
+      "type": "string"
+    },
+    "kind": {
+      "type": "string"
+    },
+    "span": {
+      "type": "string"
+    },
+    "length": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "publishable": {
+      "type": "boolean"
+    },
+    "side": {
+      "enum": [
+        "East",
+        "West"
+      ]
+    },
+    "range": {
+      "type": "number",
+      "description": "Half the size of the cube the maps cover"
+    },
+    "areas": {
+      "const": true
+    },
+    "step": {
+      "type": "object",
+      "required": [
+        "texture",
+        "sheet",
+        "hero",
+        "view"
+      ],
+      "properties": {
+        "texture": {
+          "type": "number"
+        },
+        "sheet": {
+          "type": "number"
+        },
+        "hero": {
+          "type": "number"
+        },
+        "view": {
+          "type": "number"
+        }
+      },
+      "description": "Metres per pixel of each map"
+    },
+    "edge": {
+      "type": "object",
+      "required": [
+        "low",
+        "span",
+        "half",
+        "curve"
+      ],
+      "properties": {
+        "low": {
+          "type": "number"
+        },
+        "span": {
+          "type": "number"
+        },
+        "half": {
+          "type": "number"
+        },
+        "curve": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 4,
+          "maxItems": 4
+        }
+      },
+      "description": "Edge of the underside colour: height = low + span × percentage; half is how wide the body is"
+    },
+    "zones": {
+      "type": "object",
+      "required": [
+        "Nose",
+        "Intake",
+        "Rear fuselage",
+        "Tail",
+        "Wing tops",
+        "Under wings"
+      ],
+      "properties": {
+        "Nose": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "enum": [
+                "side",
+                "top",
+                "bottom"
+              ]
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "minItems": 6,
+          "maxItems": 6,
+          "description": "axis, x, y, z, height of a number, height of an image"
+        },
+        "Intake": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "enum": [
+                "side",
+                "top",
+                "bottom"
+              ]
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "minItems": 6,
+          "maxItems": 6,
+          "description": "axis, x, y, z, height of a number, height of an image"
+        },
+        "Rear fuselage": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "enum": [
+                "side",
+                "top",
+                "bottom"
+              ]
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "minItems": 6,
+          "maxItems": 6,
+          "description": "axis, x, y, z, height of a number, height of an image"
+        },
+        "Tail": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "enum": [
+                "side",
+                "top",
+                "bottom"
+              ]
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "minItems": 6,
+          "maxItems": 6,
+          "description": "axis, x, y, z, height of a number, height of an image"
+        },
+        "Wing tops": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "enum": [
+                "side",
+                "top",
+                "bottom"
+              ]
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "minItems": 6,
+          "maxItems": 6,
+          "description": "axis, x, y, z, height of a number, height of an image"
+        },
+        "Under wings": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "enum": [
+                "side",
+                "top",
+                "bottom"
+              ]
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "minItems": 6,
+          "maxItems": 6,
+          "description": "axis, x, y, z, height of a number, height of an image"
+        }
+      }
+    },
+    "shift": {
+      "type": "object",
+      "required": [
+        "Nose",
+        "tailNumber",
+        "tailImage"
+      ],
+      "properties": {
+        "Nose": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "tailNumber": {
+          "type": "number"
+        },
+        "tailImage": {
+          "type": "number"
+        }
+      }
+    },
+    "jet": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "x",
+          "y",
+          "z",
+          "r"
+        ],
+        "properties": {
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          },
+          "z": {
+            "type": "number"
+          },
+          "r": {
+            "type": "number"
+          }
+        }
+      },
+      "description": "Rings of the nozzles. z > 0 stands for both sides"
+    },
+    "gun": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "required": [
+            "x",
+            "y",
+            "z",
+            "up"
+          ],
+          "properties": {
+            "x": {
+              "type": "number"
+            },
+            "y": {
+              "type": "number"
+            },
+            "z": {
+              "type": "number"
+            },
+            "up": {
+              "type": "boolean"
+            }
+          }
+        }
+      ]
+    },
+    "wear": {
+      "type": "object",
+      "required": [
+        "span",
+        "hinge",
+        "slat",
+        "wingY",
+        "body",
+        "pod",
+        "oil",
+        "keel",
+        "drips",
+        "mud",
+        "boots"
+      ],
+      "properties": {
+        "span": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "hinge": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "slat": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "wingY": {
+          "type": "number"
+        },
+        "body": {
+          "type": "object"
+        },
+        "pod": {
+          "type": "object"
+        },
+        "oil": {
+          "type": "array"
+        },
+        "keel": {
+          "type": "array"
+        },
+        "drips": {
+          "type": "array"
+        },
+        "mud": {
+          "type": "object"
+        },
+        "boots": {
+          "type": "array"
+        }
+      }
+    },
+    "start": {
+      "type": "object",
+      "required": [
+        "scheme",
+        "text",
+        "face",
+        "outline",
+        "ink",
+        "edge"
+      ],
+      "properties": {
+        "scheme": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "face": {
+          "type": "string"
+        },
+        "outline": {
+          "type": "number"
+        },
+        "ink": {
+          "type": "string"
+        },
+        "edge": {
+          "type": "string"
+        },
+        "colors": {
+          "type": "array"
+        },
+        "under": {
+          "type": "string"
+        }
+      }
+    },
+    "variants": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "file",
+          "country",
+          "rank",
+          "status",
+          "normal",
+          "textures"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "file": {
+            "type": "string",
+            "description": "Name of the aircraft in the game, and of the .blk"
+          },
+          "country": {
+            "type": "string"
+          },
+          "rank": {
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "to test",
+              "mapped",
+              "checked",
+              "in game"
+            ]
+          },
+          "normal": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Name of the relief file the game writes"
+          },
+          "textures": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "map",
+                "from"
+              ],
+              "properties": {
+                "map": {
+                  "type": "string"
+                },
+                "from": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,124 @@
+{
+  "format": "wingpainter",
+  "version": 2,
+  "id": "7f1c0c1e-6f0e-4d3e-9a52-0d3b6a1c2f10",
+  "platform": "fa-18a",
+  "name": "Red Devil",
+  "variants": [
+    "fa-18a"
+  ],
+  "layers": [
+    {
+      "kind": "weathering",
+      "id": "w",
+      "lines": 70,
+      "soot": 0,
+      "fading": 0,
+      "dirt": 0,
+      "seed": 310
+    },
+    {
+      "kind": "marks",
+      "id": "m",
+      "items": [
+        {
+          "id": "t1",
+          "opacity": 100,
+          "places": [
+            {
+              "id": "Tail",
+              "name": "Tail",
+              "axis": "side",
+              "x": -4.25,
+              "y": 1.6,
+              "z": 1.42,
+              "size": 0.75,
+              "rotation": 0,
+              "bothSides": true,
+              "mirrored": false
+            }
+          ],
+          "text": {
+            "value": "VMFA-232",
+            "font": "Condensed",
+            "ink": "#f4f4f0",
+            "edge": "#1e2224",
+            "outline": 0
+          }
+        }
+      ]
+    },
+    {
+      "kind": "numbers",
+      "id": "n",
+      "text": "105",
+      "font": "Slim",
+      "ink": "#5b6469",
+      "edge": "#1e2224",
+      "outline": 0,
+      "places": []
+    },
+    {
+      "kind": "paint",
+      "id": "p1",
+      "name": "Paint 1",
+      "strokes": [
+        {
+          "tool": "brush",
+          "color": "#d3222a",
+          "tip": "Chips",
+          "tipSeed": 7,
+          "radius": 0.18,
+          "softness": 0.1,
+          "strength": 1,
+          "bothSides": true,
+          "path": [
+            -1.6,
+            0.27,
+            3.2,
+            1,
+            0,
+            1,
+            -0.6,
+            0.31,
+            3.2,
+            1,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "camouflage",
+      "id": "c",
+      "pattern": "Solid",
+      "seeds": {
+        "Solid": 1482
+      },
+      "colors": {
+        "Solid": [
+          "#8a9297"
+        ]
+      },
+      "size": 100,
+      "area": "Whole aircraft",
+      "coversUnderside": false
+    },
+    {
+      "kind": "base",
+      "id": "b",
+      "color": "#8b9294",
+      "underside": {
+        "on": true,
+        "color": "#a3abaf",
+        "edge": "Curved",
+        "height": 40,
+        "depth": 35,
+        "length": 100,
+        "softness": 70,
+        "seed": 1482
+      }
+    }
+  ]
+}
