@@ -19,7 +19,12 @@
                 }
               </span>
             }
-            @case ('numbers') { <span class="text">{{ layer.text.slice(0, 3) }}</span> }
+            @case ('numbers') { <span class="text" [style.font]="fontOf(layer.font, 24)">{{ layer.text.slice(0, 3) }}</span> }
+            @case ('marks') {
+              @if (layer.items[0]; as first) {
+                <wp-mark-picture [mark]="first" />
+              }
+            }
             @case ('weathering') { <span class="wear"></span> }
           }
         </span>

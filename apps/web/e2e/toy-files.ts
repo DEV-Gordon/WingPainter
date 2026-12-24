@@ -10,7 +10,7 @@ export const toy: Platform = {
   entry: 'B-52',
   name: 'Toy',
   about: 'Nowhere, toy',
-  zones: { Nose: ['side', 3, 0, 0.6, 0.5, 0.5] },
+  zones: { Nose: ['side', 3, 0, 0.6, 0.5, 0.5], 'Wing tops': ['top', 0, 0.15, 3, 1, 3] },
   variants: [{ ...toyPlatform.variants[0], file: 'b_52h', status: 'checked', textures: [{ map: 'sheet', from: 'toy_c*' }, { map: 'sheet-2', from: 'toy_2_c*' }] }],
 };
 

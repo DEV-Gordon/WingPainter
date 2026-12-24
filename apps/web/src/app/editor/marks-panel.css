@@ -1,0 +1,34 @@
+.add.over { background: var(--tint); outline: 2px solid var(--sel); outline-offset: -2px; }
+ol { display: flex; flex-direction: column; margin: 0; padding: 0; border: 1px solid var(--line); list-style: none; }
+li { display: flex; align-items: center; min-height: 44px; padding-right: 2px; }
+li + li { border-top: 1px solid var(--line); }
+li.on { background: var(--rowsel); }
+.pick { flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; padding: 5px; border: 0; background: transparent; text-align: left; }
+.pick:focus-visible { outline-offset: -3px; }
+.picture { flex: none; width: 34px; height: 34px; border: 1px solid var(--line2); background: var(--well); }
+.off .picture { opacity: 0.35; }
+.words { min-width: 0; }
+.words > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sort { flex: none; display: flex; flex-direction: column; }
+.sort button { display: flex; align-items: center; justify-content: center; width: 22px; height: 16px; padding: 0; border: 0; background: transparent; }
+.sort svg { fill: none; stroke: currentColor; stroke-width: 2; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.files { position: relative; cursor: pointer; }
+.pair .files { border-color: var(--sel); background: var(--sel); color: var(--selink); font-weight: 700; }
+.files input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: inherit; }
+.files input::file-selector-button { cursor: inherit; }
+.files:focus-within { outline: 2px solid var(--ink); outline-offset: 1px; }
+.files.busy { opacity: 0.6; cursor: default; }
+.samples { display: flex; align-items: center; gap: 6px; }
+.samples .quiet { flex: 1; }
+.samples .button { width: 32px; height: 32px; padding: 3px; }
+.samples wp-mark-picture { width: 100%; height: 100%; }
+.problem { color: var(--bad); overflow-wrap: anywhere; }
+.tools { display: flex; gap: 6px; }
+.tools .button { width: 32px; padding: 0; }
+textarea.field { height: auto; min-height: 54px; padding: 6px 8px; font: inherit; font-size: 14px; font-weight: 700; color: inherit; resize: vertical; }
+
+@media (pointer: coarse) {
+  .sort { flex-direction: row; }
+  .sort button { width: 36px; height: 36px; }
+}

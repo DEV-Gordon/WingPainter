@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, effect, type ElementRef, input, output, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, type ElementRef, input, output, viewChild } from '@angular/core';
 import { MAX_SEED, randomSeed } from '../projects/edits';
 
 const OnPush = ChangeDetectionStrategy.OnPush;
@@ -29,13 +29,13 @@ export class Swatch {
 let last = 0;
 const nextId = () => `wp-control-${++last}`;
 
-/** Name, slider and percentage. */
+/** Name, slider and value: a percentage, unless `text` says otherwise. */
 @Component({
   selector: 'wp-slider',
   changeDetection: OnPush,
   template: `<label [for]="id">{{ label() }}</label>
-    <input #slider type="range" [id]="id" [min]="min()" [max]="max()" [value]="value()" [attr.aria-valuetext]="value() + '%'" (input)="changed.emit(+slider.value)" />
-    <output [for]="id">{{ value() }}%</output>`,
+    <input #slider type="range" [id]="id" [min]="min()" [max]="max()" [step]="step()" [value]="value()" [attr.aria-valuetext]="shown()" (input)="changed.emit(+slider.value)" />
+    <output [for]="id">{{ shown() }}</output>`,
   styleUrl: './controls.css',
 })
 export class Slider {
@@ -43,7 +43,10 @@ export class Slider {
   readonly value = input.required<number>();
   readonly min = input(0);
   readonly max = input(100);
+  readonly step = input(1);
+  readonly text = input<string>();
   readonly changed = output<number>();
+  protected readonly shown = computed(() => this.text() ?? `${this.value()}%`);
   protected readonly id = nextId();
 }
 

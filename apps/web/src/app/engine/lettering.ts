@@ -1,4 +1,4 @@
-import type { Artwork, NumbersLayer } from '@wingpainter/engine';
+import type { Lettering } from '@wingpainter/engine';
 
 /** Lettering for numbers and text. Highway, Eastern, Poster and Slab also write in Cyrillic. */
 const FONTS: Readonly<Record<string, string>> = {
@@ -15,13 +15,14 @@ const FONTS: Readonly<Record<string, string>> = {
   Poster: "700 @ 'WP Oswald'",
   Slab: "800 @ 'WP Slab'",
 };
-const fontOf = (name: string, pixels: number) => `${(FONTS[name] ?? FONTS['Condensed']).replace('@', `${pixels}px`)}, 'Arial Narrow', sans-serif`;
+export const FONT_NAMES: readonly string[] = Object.keys(FONTS);
+export const fontOf = (name: string, pixels: number) => `${(FONTS[name] ?? FONTS['Condensed']).replace('@', `${pixels}px`)}, 'Arial Narrow', sans-serif`;
 
-type Lettering = Pick<NumbersLayer, 'font' | 'ink' | 'edge' | 'outline'>;
+/** Loads what a text needs of a font: Cyrillic comes in a file of its own, and only when it is asked for. */
+export const loadFont = (font: string, text: string): Promise<unknown> => document.fonts.load(fontOf(font, 40), text || '0');
 
-/** Draws one or more lines, centred. `sizeInPixels` is the height of a digit. Waits for the font. */
-export const drawLettering = async (text: string, style: Lettering): Promise<Artwork> => {
-  await document.fonts.load(fontOf(style.font, 40), text || '0');
+/** Draws one or more lines, centred. The font must be loaded. `digit` is the height of a digit, in pixels. */
+export const drawLettering = (text: string, style: Lettering): { canvas: HTMLCanvasElement; digit: number } => {
   const canvas = document.createElement('canvas');
   const x = canvas.getContext('2d', { willReadFrequently: true });
   if (!x) throw new Error('This browser cannot draw text.');
@@ -56,5 +57,5 @@ export const drawLettering = async (text: string, style: Lettering): Promise<Art
   const each = (draw: (line: string, left: number, top: number) => void) => lines.forEach((line, i) => draw(line, canvas.width / 2, padding + above + gap * i));
   if (outline) each((line, left, top) => x.strokeText(line, left, top));
   each((line, left, top) => x.fillText(line, left, top));
-  return { width: canvas.width, height: canvas.height, rgba: x.getImageData(0, 0, canvas.width, canvas.height).data, sizeInPixels: cap };
+  return { canvas, digit: cap };
 };

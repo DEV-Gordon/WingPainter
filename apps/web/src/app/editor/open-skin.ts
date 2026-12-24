@@ -2,7 +2,7 @@ import { inject, Injectable, signal } from '@angular/core';
 import type { Platform, Project } from '@wingpainter/engine';
 import type { Edit } from '../projects/edits';
 import { newProject } from '../projects/new-project';
-import { ProjectStore } from '../projects/project-store';
+import { imagesOf, ProjectStore } from '../projects/project-store';
 
 /** How long after the last change the skin is saved. */
 const SAVE_AFTER = 400;
@@ -20,6 +20,8 @@ export class OpenSkin {
 
   #unsaved: Project | null = null;
   #saving = 0;
+  /** Every image this skin has had while open. */
+  readonly #images = new Set<string>();
 
   edit(change: Edit): void {
     const before = this.#project();
@@ -27,6 +29,7 @@ export class OpenSkin {
     if (!after || after === before) return;
     this.#unsaved = after;
     this.#project.set(after);
+    this.#note(after);
     clearTimeout(this.#saving);
     this.#saving = window.setTimeout(() => void this.save(), SAVE_AFTER);
   }
@@ -48,11 +51,19 @@ export class OpenSkin {
 
   open(project: Project): void {
     this.#project.set(project);
+    this.#note(project);
     this.selected.set('camouflage');
+  }
+
+  #note(project: Project): void {
+    for (const image of imagesOf(project)) this.#images.add(image);
   }
 
   async close(): Promise<void> {
     await this.save();
+    /* Nobody can come back to the images that were taken off. If the skin was not saved, the saved one may use them. */
+    if (!this.#unsaved) await this.#store.dropImages([...this.#images]).catch((error: unknown) => console.warn('Images not erased.', error));
+    this.#images.clear();
     this.#project.set(null);
     this.platform.set(null);
     this.note.set('');

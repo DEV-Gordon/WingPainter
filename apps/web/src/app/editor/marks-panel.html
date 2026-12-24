@@ -1,0 +1,105 @@
+<div class="part add" [class.over]="over()" (dragover)="drag($event)" (dragleave)="over.set(false)" (drop)="drop($event)">
+  @if (layer().items.length) {
+    <ol aria-label="Images and texts">
+      @for (item of layer().items; track item.id; let first = $first; let last = $last) {
+        @let name = labelOf(item);
+        @let on = marks.item() === item;
+        <li [class.on]="on" [class.off]="item.hidden">
+          <button type="button" class="pick" [attr.aria-pressed]="on" (click)="marks.choose(item)">
+            <wp-mark-picture class="picture" [mark]="item" />
+            <span class="words">
+              <strong>{{ name }}</strong>
+              <span class="quiet">{{ noteOf(item) }}</span>
+            </span>
+          </button>
+          @if (on && layer().items.length > 1) {
+            <span class="sort">
+              <button type="button" [disabled]="first" [attr.aria-label]="'Move ' + name + ' up'" title="Move up" (click)="skin.edit(moveItem(item.id, -1))">
+                <svg aria-hidden="true" width="12" height="8" viewBox="0 0 12 8"><path d="M1 6.5l5-5 5 5" /></svg>
+              </button>
+              <button type="button" [disabled]="last" [attr.aria-label]="'Move ' + name + ' down'" title="Move down" (click)="skin.edit(moveItem(item.id, 1))">
+                <svg aria-hidden="true" width="12" height="8" viewBox="0 0 12 8"><path d="M1 1.5l5 5 5-5" /></svg>
+              </button>
+            </span>
+          }
+          <button type="button" class="icon" [attr.aria-label]="(item.hidden ? 'Show ' : 'Hide ') + name" [title]="(item.hidden ? 'Show ' : 'Hide ') + name" (click)="skin.edit(editItem(item.id, { hidden: !item.hidden }))">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20">
+              <path d="M1.5 10S4.5 4.5 10 4.5 18.5 10 18.5 10 15.5 15.5 10 15.5 1.5 10 1.5 10z" /><circle cx="10" cy="10" r="2.5" />
+              @if (item.hidden) {
+                <path d="M3 17L17 3" />
+              }
+            </svg>
+          </button>
+        </li>
+      }
+    </ol>
+  } @else {
+    <p class="quiet">Nothing here yet. Add an image, drop it here, write a text, or start with a sample.</p>
+  }
+  <div class="pair">
+    <label class="button files" [class.busy]="marks.reading() || marks.full()">
+      {{ marks.reading() ? 'Reading' : 'Add images' }}
+      <input #files type="file" accept="image/*" multiple [disabled]="marks.reading() || marks.full()" (change)="marks.addFiles(chosen(files))" />
+    </label>
+    <button type="button" class="button" [disabled]="marks.full()" (click)="addText()">Add text</button>
+  </div>
+  <div class="samples">
+    <span class="quiet">Samples</span>
+    @for (sample of samples; track sample.id) {
+      <button type="button" class="button" [disabled]="marks.full()" [attr.aria-label]="'Add ' + sample.name" [title]="'Add ' + sample.name" (click)="marks.addSample(sample.id, sample.name)"><wp-mark-picture [mark]="sample.mark" /></button>
+    }
+  </div>
+  @if (marks.problem()) {
+    <p class="problem" role="alert">{{ marks.problem() }}</p>
+  }
+</div>
+
+@if (marks.item(); as item) {
+  <div class="part">
+    <div class="head">
+      <h3>{{ item.text ? 'Text' : 'Image' }}</h3>
+      <span class="tools">
+        @if (item.image) {
+          <label class="button files" title="Replace image">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20"><path d="M3 8a7 7 0 0112-3l2 2M17 3v4h-4M17 12a7 7 0 01-12 3l-2-2M3 17v-4h4" /></svg>
+            <input #other type="file" accept="image/*" aria-label="Replace image" (change)="marks.replace(item, chosen(other)[0])" />
+          </label>
+        }
+        <button type="button" class="button" [disabled]="marks.full()" aria-label="Duplicate" title="Duplicate" (click)="marks.duplicate(item)">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20"><path d="M7 7h10v10H7zM4 13H3V3h10v1" /></svg>
+        </button>
+        <button type="button" class="button" aria-label="Delete" title="Delete" (click)="marks.remove(item)">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20"><path d="M3 5h14M8 5V3h4v2M5 5l1 12h8l1-12M8.5 8v6M11.5 8v6" /></svg>
+        </button>
+      </span>
+    </div>
+    @if (item.text; as text) {
+      <textarea #words class="field" rows="2" aria-label="Text to paint" [maxLength]="longest" [value]="text.value" (keydown.enter)="enter($event, words)" (input)="write(item, words)"></textarea>
+    }
+    @if (item.image; as image) {
+      <input #name type="text" class="field" aria-label="Image name" maxlength="40" autocomplete="off" [value]="item.name ?? ''" (input)="skin.edit(editItem(item.id, { name: name.value }))" />
+      <div class="segments" role="group" aria-label="Shape">
+        @for (shape of shapes; track shape) {
+          <button type="button" [attr.aria-pressed]="image.shape === shape" (click)="skin.edit(editImage(item.id, { shape }))">{{ shape }}</button>
+        }
+      </div>
+      <wp-slider label="Soft edge" [value]="image.softness ?? 0" (changed)="skin.edit(editImage(item.id, { softness: $event }))" />
+      @if (image.shape !== 'Original') {
+        <wp-slider label="Border" [max]="30" [value]="image.border ?? 0" (changed)="skin.edit(editImage(item.id, { border: $event }))" />
+        @if (image.border) {
+          <wp-color label="Border color" [color]="image.borderColor ?? '#f4f4f0'" (changed)="skin.edit(editImage(item.id, { borderColor: $event }))" />
+        }
+      }
+      <label class="check"><input #flip type="checkbox" [checked]="image.flipped ?? false" (change)="skin.edit(editImage(item.id, { flipped: flip.checked }))" /> Flip image</label>
+    }
+    <wp-slider label="Opacity" [value]="item.opacity ?? 100" (changed)="skin.edit(editItem(item.id, { opacity: $event }))" />
+  </div>
+  @if (item.text; as text) {
+    <wp-lettering-settings [value]="text" [text]="text.value" (changed)="skin.edit(editText(item.id, $event))" />
+  }
+  <wp-where />
+  <div class="part">
+    <h3>Whole layer</h3>
+    <wp-slider label="Opacity" [value]="layer().opacity ?? 100" (changed)="skin.edit(setOpacity(layer().id, $event))" />
+  </div>
+}

@@ -16,6 +16,11 @@ export abstract class ProjectStore {
   abstract save(project: Project): Promise<void>;
   /** Erases a skin and the images only it used. */
   abstract remove(id: string): Promise<void>;
+
+  abstract saveImage(id: string, blob: Blob): Promise<void>;
+  abstract loadImage(id: string): Promise<Blob | null>;
+  /** Erases those that no skin uses. */
+  abstract dropImages(ids: readonly string[]): Promise<void>;
 }
 
 /** Ids of the images a project uses. */

@@ -62,19 +62,26 @@ export interface PlacedMark {
   readonly opacity: number;
 }
 
+/** The measures of a picture. */
+export type ArtSize = Pick<Artwork, 'width' | 'height' | 'sizeInPixels'>;
+
 const hit = [0, 0];
+
+/** How far from its place, along the axis, a mark on a side still lands. Larger marks wrap further. */
+export const reachOf = (size: number) => 0.38 + Math.max(0, Math.min(0.5, (size - 1.2) * 0.45));
 
 /**
  * Which pixel of the art falls on a point, left in `hit`. A mark projects along its axis, and only lands on skin that
- * faces that way and lies within reach. On the other side it is laid out again, so it reads well.
+ * faces that way and lies within reach. On the other side it is laid out again, so it reads well. Gives 1 on its own
+ * side, 2 on the other one, and 0 where it does not land.
  */
-const lands = (q: Place, art: PreparedArt, x: number, y: number, z: number, ny: number, nz: number) => {
+const lands = (q: Place, art: ArtSize, x: number, y: number, z: number, ny: number, nz: number): 0 | 1 | 2 => {
   const side = q.axis === 'side';
   const centred = Math.abs(q.z) < 0.3 && !side;
   const c = Math.cos((q.rotation * Math.PI) / 180);
   const t = Math.sin((q.rotation * Math.PI) / 180);
   const scale = art.sizeInPixels / q.size;
-  const reach = 0.38 + Math.max(0, Math.min(0.5, (q.size - 1.2) * 0.45));
+  const reach = reachOf(q.size);
   const home = q.z < 0 ? -1 : 1;
   for (let i = 0; i < (q.bothSides && !centred ? 2 : 1); i++) {
     const s = i ? -home : home;
@@ -96,11 +103,15 @@ const lands = (q: Place, art: PreparedArt, x: number, y: number, z: number, ny: 
     if (a > -1 && b > -1 && a < art.width + 1 && b < art.height + 1) {
       hit[0] = a;
       hit[1] = b;
-      return true;
+      return i ? 2 : 1;
     }
   }
-  return false;
+  return 0;
 };
+
+/** Which copy of a mark covers a point of the skin: the one at its place, the one on the other side, or none. */
+export const markAt = (place: Place, art: ArtSize, [x, y, z]: readonly [number, number, number], [, ny, nz]: readonly [number, number, number]): 'home' | 'copy' | null =>
+  ([null, 'home', 'copy'] as const)[lands(place, art, x, y, z, ny, nz)];
 
 /** Reads between pixels. Outside the picture there is nothing. */
 const pick = (l: Level, a: number, b: number, out: Float64Array) => {

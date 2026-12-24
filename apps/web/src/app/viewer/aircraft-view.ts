@@ -1,7 +1,8 @@
 import { afterNextRender, ChangeDetectionStrategy, Component, DestroyRef, Directive, effect, ElementRef, inject, input, output, signal, viewChild } from '@angular/core';
 import type { Picture } from '../engine/skin-painter';
+import type { Frame } from './frame';
 import type { Pick } from './shape';
-import { AircraftViewer, NoWebGlError, type FlatView, type PaneId } from './viewer';
+import { AircraftViewer, NoWebGlError, type FlatView, type PaneId, type SkinTool } from './viewer';
 
 export type ViewMode = '3D' | 'Views' | 'Texture';
 
@@ -36,6 +37,7 @@ const VIEWS: readonly { readonly id: FlatView; readonly name: string }[] = [
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './aircraft-view.html',
   styleUrl: './aircraft-view.css',
+  host: { '[class.placing]': 'placing()' },
 })
 export class AircraftView {
   /** Name of the aircraft, for those who cannot see it. */
@@ -44,6 +46,13 @@ export class AircraftView {
   readonly mode = input<ViewMode>('3D');
   readonly sheet = input(0);
   readonly outlines = input<ImageBitmap | null>(null);
+
+  /** Receives the mouse on the skin, and the keys, before the view does. */
+  readonly tool = input<SkinTool | null>(null);
+  /** A click will place something. */
+  readonly placing = input(false);
+  /** The mark that is selected. */
+  readonly frame = input<Frame | null>(null);
 
   readonly picked = output<Pick | null>();
   /** The aircraft is on screen, still without paint. */
@@ -83,6 +92,11 @@ export class AircraftView {
     });
     effect(() => this.viewer()?.showSheet(this.sheet()));
     effect(() => this.viewer()?.setOutlines(this.outlines()));
+    effect(() => this.viewer()?.setFrame(this.frame()));
+    effect(() => {
+      const viewer = this.viewer();
+      if (viewer) viewer.tool = this.tool();
+    });
   }
 
   show({ texture, rgba, size }: Picture): void {

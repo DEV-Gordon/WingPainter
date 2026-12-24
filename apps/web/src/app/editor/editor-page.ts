@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, injec
 import { RouterLink } from '@angular/router';
 import { PlatformCatalog } from '../catalogue/platform-catalog';
 import { DownloadDialog } from '../download/download-dialog';
+import { SkinArt } from '../engine/art';
+import { SkinImages } from '../engine/skin-images';
 import { SkinPainter } from '../engine/skin-painter';
 import { LookButton } from '../look/look-button';
 import { findLayer, randomSeed, setOpacity, setSeed } from '../projects/edits';
@@ -10,10 +12,16 @@ import { BasePanel } from './base-panel';
 import { CamouflagePanel } from './camouflage-panel';
 import { Slider } from './controls';
 import { LayerList, titleOf } from './layer-list';
+import { Marks } from './marks';
+import { MarksPanel } from './marks-panel';
+import { NumbersPanel } from './numbers-panel';
 import { OpenSkin } from './open-skin';
 
 /** Where the letter R writes instead of shuffling. */
 const WRITING = 'input:not([type=range], [type=checkbox]), select, textarea';
+
+/** Where the arrows and Delete already do something. */
+const TYPING = 'input, select, textarea';
 
 const HINTS: Readonly<Record<ViewMode, readonly { readonly key: string; readonly does: string }[]>> = {
   '3D': [
@@ -33,18 +41,32 @@ const HINTS: Readonly<Record<ViewMode, readonly { readonly key: string; readonly
   ],
 };
 
+const PLACING = [
+  { key: 'Click the aircraft', does: 'to place it there' },
+  { key: 'Drag', does: 'turn or move the view' },
+  { key: 'Esc', does: 'cancel' },
+];
+const MARKS = [
+  { key: 'Click a mark', does: 'select it' },
+  { key: 'Drag', does: 'move it' },
+  { key: 'Arrows', does: 'nudge it' },
+  { key: 'Wheel', does: 'zoom' },
+];
+
 @Component({
   selector: 'wp-editor-page',
-  imports: [RouterLink, LookButton, AircraftView, BasePanel, CamouflagePanel, DownloadDialog, LayerList, Slider],
-  providers: [OpenSkin],
-  host: { '(document:keydown)': 'onKey($event)' },
+  imports: [RouterLink, LookButton, AircraftView, BasePanel, CamouflagePanel, DownloadDialog, LayerList, MarksPanel, NumbersPanel, Slider],
+  providers: [OpenSkin, SkinImages, SkinArt, Marks],
+  host: { '(document:keydown)': 'onKey($event)', '(document:dragover)': 'refuse($event)', '(document:drop)': 'refuse($event)' },
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './editor-page.html',
   styleUrl: './editor-page.css',
 })
 export class EditorPage {
   readonly #catalog = inject(PlatformCatalog);
+  readonly #art = inject(SkinArt);
   protected readonly skin = inject(OpenSkin);
+  protected readonly marks = inject(Marks);
 
   /** Id of the platform, from the address. */
   readonly id = input.required<string>();
@@ -72,7 +94,7 @@ export class EditorPage {
   protected readonly modes: readonly ViewMode[] = ['3D', 'Views', 'Texture'];
   protected readonly titleOf = titleOf;
   protected readonly setOpacity = setOpacity;
-  protected readonly hints = computed(() => HINTS[this.mode()]);
+  protected readonly hints = computed(() => (this.mode() === 'Texture' || !this.marks.owner() ? HINTS[this.mode()] : this.marks.placing() ? PLACING : this.marks.owner()?.places.length ? MARKS : HINTS[this.mode()]));
   protected readonly sheets = computed(() => this.platform()?.variants[0].textures.map((_, n) => n) ?? []);
 
   protected readonly painter = signal<SkinPainter | null>(null);
@@ -88,6 +110,10 @@ export class EditorPage {
       const project = this.project();
       if (project && this.opened()) this.painter()?.paint(project);
     });
+    /* The flat sheet is not a place to click on the aircraft. */
+    effect(() => {
+      if (this.marks.placing() && untracked(this.mode) === 'Texture') this.mode.set('3D');
+    });
     effect((onCleanup) => {
       const platform = this.platform();
       if (!platform || this.mode() !== 'Texture' || !this.showOutlines()) {
@@ -102,7 +128,7 @@ export class EditorPage {
     inject(DestroyRef).onDestroy(() => {
       this.#left = true;
       this.#close();
-      void this.skin.save();
+      void this.skin.close();
     });
   }
 
@@ -121,9 +147,18 @@ export class EditorPage {
       event.preventDefault();
       this.download()?.start();
     }
-    if (key !== 'r' || event.ctrlKey || event.metaKey || event.altKey || this.download()?.isOpen) return;
+    if (event.defaultPrevented || this.download()?.isOpen) return;
+    if (!(event.target instanceof Element && event.target.matches(TYPING)) && this.marks.key(event)) return event.preventDefault();
+    if (key !== 'r' || event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.target instanceof Element && event.target.matches(WRITING)) return;
     this.skin.edit(setSeed(randomSeed()));
+  }
+
+  /** A file dropped outside its panel would take the page away. */
+  protected refuse(event: DragEvent): void {
+    if (event.defaultPrevented || !event.dataTransfer?.types.includes('Files')) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = 'none';
   }
 
   async #open(id: string): Promise<void> {
@@ -145,6 +180,7 @@ export class EditorPage {
       const painter = new SkinPainter(
         platform,
         (map) => this.#catalog.picture(id, map),
+        this.#art.draw,
         (picture) => {
           this.view()?.show(picture);
           this.painted.set(true);

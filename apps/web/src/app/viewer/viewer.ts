@@ -31,6 +31,7 @@ import {
   WebGLRenderer,
 } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { MarkFrame, type Frame } from './frame';
 import { meshesOf, pickSkin, readShape, type Pick, type Shape } from './shape';
 
 export type FlatView = 'left' | 'right' | 'top' | 'bottom';
@@ -54,6 +55,16 @@ const BARE = '#a4adb1';
 /** Room left around the aircraft. */
 const MARGIN = 1.08;
 const CLICK = 4;
+
+/** What the mouse does on the skin, when it is not moving the view. */
+export interface SkinTool {
+  /** True to keep the whole gesture: the view stays still until `release`. */
+  press(pick: Pick): boolean;
+  move(pick: Pick): void;
+  release(): void;
+  /** True if the key was for it. */
+  key(event: KeyboardEvent): boolean;
+}
 
 interface Pane {
   readonly id: PaneId;
@@ -102,6 +113,7 @@ export class AircraftViewer {
   readonly #sheet = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial({ color: BARE }));
   readonly #outlines = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial({ transparent: true, depthTest: false }));
   readonly #frame: LineLoop;
+  readonly #selection = new MarkFrame();
   readonly #resizes: ResizeObserver;
   readonly #panes = new Map<PaneId, Pane>();
   readonly #places = new Map<PaneId, Place>();
@@ -115,6 +127,7 @@ export class AircraftViewer {
 
   /** Called with the skin that was clicked, or null outside it. */
   onPick: (pick: Pick | null) => void = () => {};
+  tool: SkinTool | null = null;
 
   /** Throws `NoWebGlError` where WebGL 2 is missing. */
   constructor(private readonly canvas: HTMLCanvasElement) {
@@ -157,7 +170,7 @@ export class AircraftViewer {
     }
     this.#clearShape();
     this.#shape = shape;
-    for (const mesh of shape.paint) mesh.material = new MeshLambertMaterial({ color: BARE });
+    for (const mesh of shape.paint) mesh.material = this.#selection.on(new MeshLambertMaterial({ color: BARE }));
     for (const mesh of shape.glass) mesh.material = this.#glass;
     for (const mesh of shape.dark) mesh.material = this.#metal;
     this.#box.makeEmpty();
@@ -220,6 +233,12 @@ export class AircraftViewer {
     }
     material.needsUpdate = true;
     this.#outlines.visible = !!picture;
+    this.requestFrame();
+  }
+
+  /** Draws a frame around a mark, wherever it lands. Null takes it off. */
+  setFrame(frame: Frame | null): void {
+    this.#selection.set(frame, getComputedStyle(this.canvas).getPropertyValue('--accent'));
     this.requestFrame();
   }
 
@@ -348,6 +367,38 @@ export class AircraftViewer {
   #listen(pane: Pane, signal: AbortSignal): void {
     const { element, id } = pane;
     let down: { x: number; y: number } | null = null;
+    let working = false;
+    /* The tool goes first: these run before those that move the view. */
+    element.addEventListener(
+      'pointerdown',
+      (e) => {
+        if (working) return e.stopImmediatePropagation();
+        const hit = this.tool && e.isPrimary && e.button === 0 && this.pick(id, e.clientX, e.clientY);
+        if (!hit || !this.tool?.press(hit)) return;
+        working = true;
+        element.setPointerCapture(e.pointerId);
+        e.stopImmediatePropagation();
+      },
+      { signal, capture: true },
+    );
+    element.addEventListener(
+      'pointermove',
+      (e) => {
+        const hit = working && e.isPrimary && this.pick(id, e.clientX, e.clientY);
+        if (hit) this.tool?.move(hit);
+      },
+      { signal },
+    );
+    for (const end of ['pointerup', 'pointercancel'] as const)
+      element.addEventListener(
+        end,
+        (e) => {
+          if (!working || !e.isPrimary) return;
+          working = false;
+          this.tool?.release();
+        },
+        { signal },
+      );
     element.addEventListener('pointerdown', (e) => (down = e.isPrimary && e.button === 0 ? { x: e.clientX, y: e.clientY } : null), { signal });
     element.addEventListener(
       'pointerup',
@@ -372,6 +423,7 @@ export class AircraftViewer {
     element.addEventListener(
       'keydown',
       (e) => {
+        if (this.tool?.key(e)) return e.preventDefault();
         if (!this.#byKey(pane, e.key)) return;
         e.preventDefault();
         pane.moved = true;

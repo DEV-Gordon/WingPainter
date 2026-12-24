@@ -2,7 +2,10 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { patternSwatch, type Layer } from '@wingpainter/engine';
 import { colorsOf, flipHidden, moveLayer, seedOf } from '../projects/edits';
 import { BASE_COLORS } from './base-colors';
+import { fontOf } from '../engine/lettering';
+import { labelOf } from '../projects/mark-edits';
 import { Swatch } from './controls';
+import { MarkPicture } from './mark-picture';
 import { OpenSkin } from './open-skin';
 
 const WIDTH = 88;
@@ -19,11 +22,11 @@ const noteOf = (layer: Layer): string => {
       return layer.pattern;
     case 'numbers': {
       const { places } = layer;
-      return `${layer.text}, ${places.length === 0 ? 'not placed' : places.length === 1 ? places[0].name.toLowerCase() : `${places.length} places`}`;
+      return `${layer.text.trim() || 'No text'}, ${places.length === 0 ? 'not placed' : places.length === 1 ? places[0].name.toLowerCase() : `${places.length} places`}`;
     }
     case 'marks': {
       const [first] = layer.items;
-      return !first ? 'Empty' : layer.items.length > 1 ? `${layer.items.length} items` : (first.text?.value.trim().split('\n')[0] ?? first.name ?? 'Image');
+      return !first ? 'Empty' : layer.items.length > 1 ? `${layer.items.length} items` : labelOf(first);
     }
     case 'weathering': {
       const names = (['soot', 'fading', 'dirt'] as const).filter((name) => layer[name]).join(', ');
@@ -37,7 +40,7 @@ const noteOf = (layer: Layer): string => {
 /** The layers, from top to bottom. */
 @Component({
   selector: 'wp-layer-list',
-  imports: [Swatch],
+  imports: [MarkPicture, Swatch],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './layer-list.html',
   styleUrl: './layer-list.css',
@@ -56,6 +59,7 @@ export class LayerList {
   protected readonly noteOf = noteOf;
   protected readonly flipHidden = flipHidden;
   protected readonly moveLayer = moveLayer;
+  protected readonly fontOf = fontOf;
   #dragged = '';
 
   protected drag(event: DragEvent, layer: Layer): void {

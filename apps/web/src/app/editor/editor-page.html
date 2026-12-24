@@ -44,7 +44,7 @@
     </div>
     <div class="stage">
       @if (platform(); as platform) {
-        <wp-aircraft-view [name]="platform.name" [shape]="shape()" [mode]="mode()" [sheet]="sheet()" [outlines]="outlines()" (opened)="opened.set(true)" (unsupported)="unsupported.set(true)" (failed)="fail($event)" />
+        <wp-aircraft-view [name]="platform.name" [shape]="shape()" [mode]="mode()" [sheet]="sheet()" [outlines]="outlines()" [tool]="marks.layer() ? marks : null" [placing]="marks.placing()" [frame]="marks.frame()" (picked)="marks.click($event)" (opened)="opened.set(true)" (unsupported)="unsupported.set(true)" (failed)="fail($event)" />
       }
       @if (problem()) {
         <p class="message" role="alert">{{ problem() }} <a routerLink="/">Choose an aircraft</a></p>
@@ -72,13 +72,19 @@
 
   <section class="settings" aria-label="Layer settings">
     @if (layer(); as layer) {
-      <h2>{{ titleOf(layer) }}</h2>
+      <h2>{{ layer.kind === 'marks' ? 'Images and text' : titleOf(layer) }}</h2>
       @switch (layer.kind) {
         @case ('camouflage') {
           <wp-camouflage-panel [layer]="layer" [underside]="base()!.underside" [home]="platform()!.side" />
         }
         @case ('base') {
           <wp-base-panel [layer]="layer" [platform]="platform()!" />
+        }
+        @case ('numbers') {
+          <wp-numbers-panel [layer]="layer" />
+        }
+        @case ('marks') {
+          <wp-marks-panel [layer]="layer" />
         }
         @default {
           <p class="soon">The settings of this layer are not ready yet. You can hide it and move it.</p>

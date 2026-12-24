@@ -51,7 +51,9 @@ There is no server. Your images, your projects and the files of your game never 
 | Choosing an aircraft and turning it in 3D (`apps/web`) | Done |
 | Camouflage, base and layers | Done |
 | Download, ready for `UserSkins` | Done, to be checked in the game |
-| Numbers, images, weathering, free painting | Next |
+| Numbers, images and text | Done, to be checked in the game |
+| Project files and undo | Next |
+| Weathering, free painting | Not started |
 | Public site | Waits for permission to use the shapes of the aircraft |
 
 The order of work is in [`specs/000-roadmap.md`](specs/000-roadmap.md).

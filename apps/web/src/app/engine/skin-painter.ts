@@ -1,5 +1,5 @@
-import { connectEngine, type EngineClient, type NumbersLayer, type Platform, type Project } from '@wingpainter/engine';
-import { drawLettering } from './lettering';
+import { connectEngine, type EngineClient, type Platform, type Project } from '@wingpainter/engine';
+import { contentOf, drawnIn, type Drawn, type Drawable } from './art';
 import { PixelReader } from './pixels';
 
 export interface Picture {
@@ -31,7 +31,8 @@ export class SkinPainter {
   readonly #ready: Promise<unknown>;
   /** The large sheets in the engine, or on their way. */
   readonly #sheets = new Map<string, Promise<void>>();
-  #letters = '';
+  /** What each picture in the engine was drawn from, by the id of its mark. */
+  readonly #art = new Map<string, string>();
   #sharpening = new AbortController();
   #next: Project | null = null;
   #busy = false;
@@ -40,6 +41,7 @@ export class SkinPainter {
   constructor(
     private readonly platform: Platform,
     private readonly urlOf: (map: string) => string,
+    private readonly artOf: (mark: Drawable) => Promise<Drawn | null>,
     private readonly show: (picture: Picture) => void,
     private readonly fail: (error: unknown) => void,
   ) {
@@ -70,7 +72,7 @@ export class SkinPainter {
       while (this.#next) {
         const project = this.#next;
         this.#next = null;
-        await this.#setLetters(project);
+        await this.#setArt(project);
         await this.#paintAll(project, preview);
         if (!this.#next) void this.#sharpen(project);
       }
@@ -85,7 +87,7 @@ export class SkinPainter {
   async exportSheets(project: Project, maps: readonly string[], onProgress: (done: number) => void, signal: AbortSignal): Promise<Map<string, Uint8Array<ArrayBuffer>>> {
     const sheets = new Map<string, Uint8Array<ArrayBuffer>>();
     await this.#ready;
-    await this.#setLetters(project);
+    await this.#setArt(project);
     for (const [n, map] of maps.entries()) {
       await unlessAborted(this.#openSheet(map), signal);
       sheets.set(map, await this.#engine.exportSheet(map, project, (done) => onProgress((n + done) / maps.length), signal));
@@ -151,14 +153,24 @@ export class SkinPainter {
     await this.#engine.addMap(name, rgba, width, height, { metresPerTexel, range: this.platform.range, hasPanelLines: texture === 0 });
   }
 
-  async #setLetters(project: Project): Promise<void> {
-    const layer = project.layers.find((l): l is NumbersLayer => l.kind === 'numbers');
-    if (!layer) return;
-    const { id, text, font, ink, edge, outline } = layer;
-    const key = JSON.stringify([id, text, font, ink, edge, outline]);
-    if (key === this.#letters) return;
-    const art = await drawLettering(text, layer);
-    this.#letters = key;
-    await this.#engine.setArt(id, art);
+  /** Hands over the numbers, images and texts that changed. */
+  async #setArt(project: Project): Promise<void> {
+    const marks = drawnIn(project);
+    await Promise.all(
+      marks.map(async (mark) => {
+        const content = contentOf(mark);
+        if (this.#art.get(mark.id) === content) return;
+        const drawn = await this.artOf(mark);
+        this.#art.set(mark.id, content);
+        if (!drawn) return this.#engine.setArt(mark.id, null);
+        const { canvas, sizeInPixels } = drawn;
+        const { width, height } = canvas;
+        return this.#engine.setArt(mark.id, { width, height, sizeInPixels, rgba: canvas.getContext('2d')!.getImageData(0, 0, width, height).data });
+      }),
+    );
+    for (const id of [...this.#art.keys()].filter((id) => !marks.some((mark) => mark.id === id))) {
+      this.#art.delete(id);
+      await this.#engine.setArt(id, null);
+    }
   }
 }

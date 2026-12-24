@@ -53,7 +53,7 @@ export interface Place {
   readonly mirrored: boolean;
 }
 
-interface Lettering {
+export interface Lettering {
   readonly font: string;
   readonly ink: string;
   readonly edge: string;
@@ -66,6 +66,16 @@ export interface NumbersLayer extends Common, Lettering {
   readonly places: readonly Place[];
 }
 
+export interface MarkImage {
+  /** `sample:<name>` or `file:<id>`. */
+  readonly source: string;
+  readonly shape: 'Original' | 'Square' | 'Circle';
+  readonly softness?: number;
+  readonly border?: number;
+  readonly borderColor?: string;
+  readonly flipped?: boolean;
+}
+
 /** An image or a text. The engine only needs its picture, which arrives already drawn. */
 export interface Mark {
   readonly id: string;
@@ -73,14 +83,7 @@ export interface Mark {
   readonly hidden?: boolean;
   readonly opacity?: number;
   readonly places: readonly Place[];
-  readonly image?: {
-    readonly source: string;
-    readonly shape: 'Original' | 'Square' | 'Circle';
-    readonly softness?: number;
-    readonly border?: number;
-    readonly borderColor?: string;
-    readonly flipped?: boolean;
-  };
+  readonly image?: MarkImage;
   readonly text?: Lettering & { readonly value: string };
 }
 

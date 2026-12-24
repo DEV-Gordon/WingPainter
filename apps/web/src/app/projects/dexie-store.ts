@@ -47,8 +47,23 @@ export class DexieProjectStore extends ProjectStore {
       const mine = await this.#skins.get(id);
       if (!mine) return;
       await this.#skins.delete(id);
+      await this.dropImages(imagesOf(mine.project));
+    });
+  }
+
+  override async saveImage(id: string, blob: Blob): Promise<void> {
+    await this.#images.put({ id, blob });
+  }
+
+  override async loadImage(id: string): Promise<Blob | null> {
+    return (await this.#images.get(id))?.blob ?? null;
+  }
+
+  override async dropImages(ids: readonly string[]): Promise<void> {
+    if (!ids.length) return;
+    await this.#db.transaction('rw', this.#skins, this.#images, async () => {
       const inUse = new Set((await this.#skins.toArray()).flatMap((row) => imagesOf(row.project)));
-      await this.#images.bulkDelete(imagesOf(mine.project).filter((image) => !inUse.has(image)));
+      await this.#images.bulkDelete(ids.filter((image) => !inUse.has(image)));
     });
   }
 }

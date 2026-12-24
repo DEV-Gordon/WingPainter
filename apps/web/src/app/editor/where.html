@@ -1,0 +1,36 @@
+<div class="part">
+  <h3>Where</h3>
+  <div class="zones" role="group" aria-label="Where">
+    @for (zone of zones(); track zone.name) {
+      <button type="button" class="button" [class.on]="zone.on" [class.selected]="marks.place()?.id === zone.name" [attr.aria-pressed]="zone.on" (click)="marks.goTo(zone.name)">
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14">
+          <rect x=".5" y=".5" width="13" height="13" rx="2" />
+          @if (zone.on) {
+            <path d="M3 7.5l3 3 5.5-7" />
+          }
+        </svg>
+        {{ zone.name }}
+      </button>
+    }
+  </div>
+  <button type="button" class="button free" [class.armed]="marks.placing()" [attr.aria-pressed]="marks.placing()" (click)="marks.placing.set(!marks.placing())">
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20"><circle cx="10" cy="10" r="5.5" /><path d="M10 1v6M10 13v6M1 10h6M13 10h6" /></svg>
+    {{ marks.placing() ? 'Click the aircraft' : 'Place freely' }}
+  </button>
+</div>
+<div class="part">
+  @if (marks.place(); as place) {
+    <div class="head">
+      <h3>{{ place.name }}</h3>
+      <button type="button" class="button" (click)="marks.removePlace()">Remove</button>
+    </div>
+    <wp-slider label="Size" [min]="smallest" [max]="largest()" [step]="0.05" [value]="place.size" [text]="inFeet(place.size)" (changed)="marks.change({ size: $event })" />
+    <wp-slider label="Rotation" [min]="-180" [max]="180" [value]="place.rotation" [text]="place.rotation + '°'" (changed)="marks.change({ rotation: caught($event) })" />
+    <label class="check"><input #both type="checkbox" [checked]="place.bothSides" (change)="marks.change({ bothSides: both.checked })" /> Put it on both sides</label>
+    @if (place.bothSides && marks.kind() === 'marks') {
+      <label class="check"><input #mirror type="checkbox" [checked]="place.mirrored" (change)="marks.change({ mirrored: mirror.checked })" /> Mirror it on the other side</label>
+    }
+  } @else {
+    <p class="quiet">{{ marks.owner()?.places?.length ? 'Click a mark on the aircraft, or pick a zone.' : 'Pick a zone, or place it freely.' }}</p>
+  }
+</div>

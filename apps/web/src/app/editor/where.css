@@ -1,0 +1,12 @@
+.part:last-child { border-bottom: 1px solid var(--line); }
+.zones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.zones .button { justify-content: flex-start; padding: 0 6px; overflow: hidden; white-space: nowrap; }
+.zones svg { flex: none; }
+.zones rect { fill: var(--btn); }
+.zones .on { background: var(--rowsel); }
+.zones .on rect { fill: var(--sel); }
+.zones path { stroke: var(--selink); stroke-width: 2; }
+.zones .selected { padding: 0 5px; border: 2px solid var(--accent); font-weight: 700; }
+.free { width: 100%; font-weight: 700; }
+.free svg { stroke-width: 2; }
+.free.armed { background: var(--sel); color: var(--selink); }
