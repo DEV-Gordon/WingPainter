@@ -1,0 +1,49 @@
+<div class="part">
+  <div class="head">
+    <h3>Panel lines and rivets</h3>
+    <span class="quiet">Optional</span>
+  </div>
+  @if (file.name()) {
+    <wp-slider label="Strength" [max]="150" [value]="layer().lines" (changed)="edit({ lines: $event })" />
+    <div class="head">
+      <span class="quiet file">{{ file.name() }}</span>
+      <button type="button" class="button" aria-label="Remove the panel lines file" (click)="file.remove()">Remove</button>
+    </div>
+  } @else {
+    <p>Mark the real joints of the aircraft with a file that your own game creates:</p>
+    <ol>
+      <li><span>In War Thunder, open the <strong>{{ variant().name }}</strong> and go to <strong>Customization</strong>.</span></li>
+      <li>
+        <span>
+          Bottom right, next to <strong>User skin</strong>, press the wand
+          <svg class="wand" role="img" aria-label="wand button" width="24" height="22" viewBox="0 0 24 22"><rect width="24" height="22" rx="2" /><path d="M6 17L14 9" stroke-width="2.2" stroke-linecap="round" /><path d="M17 3v4M15 5h4M19 9v3M17.5 10.5h3M11 3.5V6M9.8 4.8h2.5" stroke-width="1.2" /></svg>.
+          The game creates this folder:
+          <span class="folder">War Thunder / UserSkins / template_{{ variant().file }}</span>
+        </span>
+      </li>
+      <li><span>Bring <strong>{{ wanted() }}</strong> from that folder, the one that ends in <strong>_n</strong>:</span></li>
+    </ol>
+    <label class="drop" [class.over]="over()" (dragover)="drag($event)" (dragleave)="over.set(false)" (drop)="drop($event)">
+      @if (file.reading()) {
+        <strong role="status">Reading {{ file.reading() }}</strong>
+      } @else {
+        <strong>Drop {{ wanted() }} here</strong>
+        <u>or choose the file</u>
+      }
+      <input #files type="file" accept=".tga" aria-label="Panel lines file" [disabled]="!!file.reading()" (change)="choose(files)" />
+    </label>
+    <p class="quiet">You only do this once per aircraft. The file stays on this computer.</p>
+  }
+  @if (file.problem()) {
+    <p class="bad" role="alert">{{ file.problem() }}</p>
+  }
+</div>
+@for (each of wear(); track each.key) {
+  <div class="part wear">
+    <wp-slider [label]="each.name" [value]="each.value" (changed)="set(each.key, $event)" />
+    <span class="quiet">{{ each.about }}</span>
+  </div>
+}
+<div class="part">
+  <wp-variation [seed]="layer().seed" shuffle="Shuffle weathering" hint=" (R)" (changed)="edit({ seed: $event })" />
+</div>

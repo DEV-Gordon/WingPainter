@@ -10,7 +10,7 @@ Each spec ends in something Carlos can try. Do not start one before the one abov
 | 004 Download | A skin that flies. **First complete version** | Yes | 2026-12-24 |
 | 005 Numbers, images and text | Marks that cross parts | Yes | 2026-12-24 |
 | 006 Projects | Saved by itself, undo, project files | | 2026-12-24 |
-| 007 Weathering | Soot, dirt, fading, panel lines | Yes | |
+| 007 Weathering | Soot, dirt, fading, panel lines | Yes | 2026-12-24 |
 | 008 Free painting | Paint layers and brushes | Yes | |
 | 009 Tablets and access | Fingers, pen, keyboard, screen reader | | |
 | 010 Release | Permission, public site | | |

@@ -8,6 +8,13 @@ export interface SavedSkin {
   readonly updated: number;
 }
 
+/** The relief file of an aircraft, which its user's game wrote. */
+export interface PanelFileRow {
+  readonly platform: string;
+  readonly name: string;
+  readonly blob: Blob;
+}
+
 /** Where skins are kept. Today, this browser; it could be a server without touching the screens. */
 export abstract class ProjectStore {
   /** The newest first. */
@@ -21,6 +28,11 @@ export abstract class ProjectStore {
   abstract loadImage(id: string): Promise<Blob | null>;
   /** Erases those that no skin uses. */
   abstract dropImages(ids: readonly string[]): Promise<void>;
+
+  /** One for each platform, whatever its skins. It never leaves this browser: no server may take it. */
+  abstract savePanelFile(file: PanelFileRow): Promise<void>;
+  abstract loadPanelFile(platform: string): Promise<PanelFileRow | null>;
+  abstract dropPanelFile(platform: string): Promise<void>;
 }
 
 /** The same project with other ids for its images. Those that are not listed stay. */

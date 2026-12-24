@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { patternSwatch, type Layer } from '@wingpainter/engine';
+import { patternSwatch, weatherSwatch, type Layer } from '@wingpainter/engine';
 import { colorsOf, flipHidden, moveLayer, seedOf } from '../projects/edits';
 import { BASE_COLORS } from './base-colors';
 import { fontOf } from '../engine/fonts';
@@ -7,6 +7,7 @@ import { labelOf } from '../projects/mark-edits';
 import { Swatch } from './controls';
 import { MarkPicture } from './mark-picture';
 import { OpenSkin } from './open-skin';
+import { PanelFile } from './panel-file';
 
 const WIDTH = 88;
 const HEIGHT = 64;
@@ -14,7 +15,7 @@ const HEIGHT = 64;
 export const titleOf = (layer: Layer): string =>
   layer.kind === 'paint' ? layer.name : { base: 'Base', camouflage: 'Camouflage', numbers: 'Numbers', marks: 'Images, text', weathering: 'Weathering' }[layer.kind];
 
-const noteOf = (layer: Layer): string => {
+const noteOf = (layer: Layer, hasLines: boolean): string => {
   switch (layer.kind) {
     case 'base':
       return BASE_COLORS.find(({ hex }) => hex === layer.color)?.name ?? layer.color;
@@ -29,7 +30,7 @@ const noteOf = (layer: Layer): string => {
       return !first ? 'Empty' : layer.items.length > 1 ? `${layer.items.length} items` : labelOf(first);
     }
     case 'weathering': {
-      const names = (['soot', 'fading', 'dirt'] as const).filter((name) => layer[name]).join(', ');
+      const names = (['lines', 'soot', 'fading', 'dirt'] as const).filter((name) => layer[name] && (name !== 'lines' || hasLines)).join(', ');
       return names ? names[0].toUpperCase() + names.slice(1) : 'Off';
     }
     case 'paint':
@@ -47,6 +48,8 @@ const noteOf = (layer: Layer): string => {
 })
 export class LayerList {
   protected readonly skin = inject(OpenSkin);
+  protected readonly file = inject(PanelFile);
+  protected readonly wear = weatherSwatch(WIDTH, HEIGHT);
   protected readonly layers = computed(() => this.skin.project()?.layers ?? []);
   readonly #camouflage = computed(() => this.layers().find((l) => l.kind === 'camouflage') ?? null);
   protected readonly pattern = computed(() => {

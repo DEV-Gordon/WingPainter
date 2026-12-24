@@ -25,12 +25,12 @@
                 <wp-mark-picture [mark]="first" />
               }
             }
-            @case ('weathering') { <span class="wear"></span> }
+            @case ('weathering') { <wp-swatch [rgba]="wear" [width]="width" /> }
           }
         </span>
         <span class="words">
           <strong>{{ title }}</strong>
-          <span class="note">{{ noteOf(layer) }}</span>
+          <span class="note">{{ noteOf(layer, !!file.name()) }}</span>
         </span>
       </button>
       @if (free) {

@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import type { Project } from '@wingpainter/engine';
 import { Dexie, type Table } from 'dexie';
-import { imagesOf, ProjectStore, type SavedSkin } from './project-store';
+import { imagesOf, ProjectStore, type PanelFileRow, type SavedSkin } from './project-store';
 
 interface SkinRow {
   readonly id: string;
@@ -20,12 +20,15 @@ export class DexieProjectStore extends ProjectStore {
   readonly #db = new Dexie('wingpainter');
   readonly #skins: Table<SkinRow, string>;
   readonly #images: Table<ImageRow, string>;
+  readonly #panelFiles: Table<PanelFileRow, string>;
 
   constructor() {
     super();
     this.#db.version(1).stores({ skins: 'id, platform, updated', images: 'id' });
+    this.#db.version(2).stores({ panelFiles: 'platform' });
     this.#skins = this.#db.table('skins');
     this.#images = this.#db.table('images');
+    this.#panelFiles = this.#db.table('panelFiles');
   }
 
   override async list(): Promise<readonly SavedSkin[]> {
@@ -65,5 +68,17 @@ export class DexieProjectStore extends ProjectStore {
       const inUse = new Set((await this.#skins.toArray()).flatMap((row) => imagesOf(row.project)));
       await this.#images.bulkDelete(ids.filter((image) => !inUse.has(image)));
     });
+  }
+
+  override async savePanelFile(file: PanelFileRow): Promise<void> {
+    await this.#panelFiles.put(file);
+  }
+
+  override async loadPanelFile(platform: string): Promise<PanelFileRow | null> {
+    return (await this.#panelFiles.get(platform)) ?? null;
+  }
+
+  override async dropPanelFile(platform: string): Promise<void> {
+    await this.#panelFiles.delete(platform);
   }
 }

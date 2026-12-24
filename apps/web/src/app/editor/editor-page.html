@@ -96,9 +96,8 @@
         @case ('marks') {
           <wp-marks-panel [layer]="layer" />
         }
-        @default {
-          <p class="soon">The settings of this layer are not ready yet. You can hide it and move it.</p>
-          <wp-slider class="soon" label="Opacity" [value]="layer.opacity ?? 100" (changed)="skin.edit(setOpacity(layer.id, $event))" />
+        @case ('weathering') {
+          <wp-weathering-panel [layer]="layer" [platform]="platform()!" />
         }
       }
     }

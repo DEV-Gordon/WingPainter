@@ -8,7 +8,7 @@ import { SkinArt } from '../engine/art';
 import { SkinImages } from '../engine/skin-images';
 import { SkinPainter } from '../engine/skin-painter';
 import { LookButton } from '../look/look-button';
-import { findLayer, randomSeed, setOpacity, setSeed } from '../projects/edits';
+import { findLayer, editWeathering, randomSeed, setSeed } from '../projects/edits';
 import { ProjectFileError, UNREADABLE } from '../projects/project-file-error';
 import { packProject } from '../projects/project-zip';
 import { ProjectFiles, type OpenedFile } from '../projects/project-files';
@@ -16,13 +16,14 @@ import { imagesOf, renameImages } from '../projects/project-store';
 import { AircraftView, type ViewMode } from '../viewer/aircraft-view';
 import { BasePanel } from './base-panel';
 import { CamouflagePanel } from './camouflage-panel';
-import { Slider } from './controls';
 import { FileMenu } from './file-menu';
 import { LayerList, titleOf } from './layer-list';
 import { Marks } from './marks';
 import { MarksPanel } from './marks-panel';
 import { NumbersPanel } from './numbers-panel';
 import { OpenSkin } from './open-skin';
+import { PanelFile } from './panel-file';
+import { WeatheringPanel } from './weathering-panel';
 
 /** Where the letter R writes instead of shuffling. */
 const WRITING = 'input:not([type=range], [type=checkbox]), select, textarea';
@@ -62,8 +63,8 @@ const MARKS = [
 
 @Component({
   selector: 'wp-editor-page',
-  imports: [RouterLink, LookButton, AircraftView, BasePanel, CamouflagePanel, DownloadDialog, FileMenu, LayerList, MarksPanel, NumbersPanel, Slider],
-  providers: [OpenSkin, SkinImages, SkinArt, Marks],
+  imports: [RouterLink, LookButton, AircraftView, BasePanel, CamouflagePanel, DownloadDialog, FileMenu, LayerList, MarksPanel, NumbersPanel, WeatheringPanel],
+  providers: [OpenSkin, SkinImages, SkinArt, Marks, PanelFile],
   host: { '(document:keydown)': 'onKey($event)', '(document:dragover)': 'refuse($event)', '(document:drop)': 'refuse($event)' },
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './editor-page.html',
@@ -75,6 +76,7 @@ export class EditorPage {
   readonly #images = inject(SkinImages);
   readonly #files = inject(ProjectFiles);
   readonly #router = inject(Router);
+  readonly #panelFile = inject(PanelFile);
   protected readonly skin = inject(OpenSkin);
   protected readonly marks = inject(Marks);
 
@@ -106,7 +108,6 @@ export class EditorPage {
   protected readonly outlines = signal<ImageBitmap | null>(null);
   protected readonly modes: readonly ViewMode[] = ['3D', 'Views', 'Texture'];
   protected readonly titleOf = titleOf;
-  protected readonly setOpacity = setOpacity;
   protected readonly hints = computed(() => (this.mode() === 'Texture' || !this.marks.owner() ? HINTS[this.mode()] : this.marks.placing() ? PLACING : this.marks.owner()?.places.length ? MARKS : HINTS[this.mode()]));
   protected readonly sheets = computed(() => this.platform()?.variants[0].textures.map((_, n) => n) ?? []);
 
@@ -121,6 +122,8 @@ export class EditorPage {
     });
     effect(() => {
       const project = this.project();
+      /* The same project looks different with other lines. */
+      this.#panelFile.version();
       if (project && this.opened()) this.painter()?.paint(project);
     });
     /* The flat sheet is not a place to click on the aircraft. */
@@ -175,7 +178,8 @@ export class EditorPage {
     if (!(event.target instanceof Element && event.target.matches(TYPING)) && this.marks.key(event)) return event.preventDefault();
     if (key !== 'r' || event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.target instanceof Element && event.target.matches(WRITING)) return;
-    this.skin.edit(setSeed(randomSeed()));
+    const seed = randomSeed();
+    this.skin.edit(this.layer()?.kind === 'weathering' ? editWeathering({ seed }) : setSeed(seed));
   }
 
   protected async saveProject(): Promise<void> {
@@ -251,7 +255,7 @@ export class EditorPage {
         (error) => this.fail(error),
       );
       this.painter.set(painter);
-      const [shape, project] = await Promise.all([this.#catalog.shape(id), this.skin.lastOf(platform)]);
+      const [shape, project] = await Promise.all([this.#catalog.shape(id), this.skin.lastOf(platform), this.#panelFile.open(platform, painter)]);
       if (this.id() !== id || this.#left) return;
       this.skin.open(project);
       const file = this.#files.take(id);
@@ -275,6 +279,7 @@ export class EditorPage {
   }
 
   #close(): void {
+    this.#panelFile.close();
     untracked(this.painter)?.dispose();
     this.painter.set(null);
   }

@@ -53,8 +53,8 @@ There is no server. Your images, your projects and the files of your game never 
 | Download, ready for `UserSkins` | Done, to be checked in the game |
 | Numbers, images and text | Done, to be checked in the game |
 | Undo, saving and project files | Done |
-| Weathering | Next |
-| Free painting | Not started |
+| Weathering | Done |
+| Free painting | Next |
 | Public site | Waits for permission to use the shapes of the aircraft |
 
 The order of work is in [`specs/000-roadmap.md`](specs/000-roadmap.md).

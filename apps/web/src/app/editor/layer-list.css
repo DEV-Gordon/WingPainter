@@ -10,7 +10,6 @@ li.on { background: var(--rowsel); }
 .base { position: relative; }
 .base > span { position: absolute; inset: 66% 0 0; }
 .text { line-height: 30px !important; text-align: center; white-space: nowrap; }
-.wear { background: repeating-linear-gradient(178deg, #4a4c4c 0 2px, #a8acaa 5px, #1c1f20 9px, #85898a 12px); }
 .words { min-width: 0; }
 .words > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .note { color: var(--muted); }

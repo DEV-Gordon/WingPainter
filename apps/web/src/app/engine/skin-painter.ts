@@ -33,6 +33,8 @@ export class SkinPainter {
   readonly #sheets = new Map<string, Promise<void>>();
   /** What each picture in the engine was drawn from, by the id of its mark. */
   readonly #art = new Map<string, string>();
+  /** The last panel lines given or taken away. It never fails. */
+  #lines: Promise<unknown> = Promise.resolve();
   #sharpening = new AbortController();
   #next: Project | null = null;
   #busy = false;
@@ -65,6 +67,16 @@ export class SkinPainter {
     if (!this.#busy) void this.#paintNext();
   }
 
+  /**
+   * Reads the relief file of the game, or forgets it with null. Whatever is painted later has it. Fails with a
+   * `PanelLinesError`, and then the lines there were stay.
+   */
+  setPanelLines(tga: ArrayBuffer | null): Promise<void> {
+    const work = this.#ready.then(() => (tga ? this.#engine.readPanelLines(tga, preview(0)) : this.#engine.dropPanelLines()));
+    this.#lines = Promise.all([this.#lines, work.catch(() => {})]);
+    return work;
+  }
+
   async #paintNext(): Promise<void> {
     this.#busy = true;
     try {
@@ -72,6 +84,7 @@ export class SkinPainter {
       while (this.#next) {
         const project = this.#next;
         this.#next = null;
+        await this.#lines;
         await this.#setArt(project);
         await this.#paintAll(project, preview);
         if (!this.#next) void this.#sharpen(project);
@@ -87,6 +100,7 @@ export class SkinPainter {
   async exportSheets(project: Project, maps: readonly string[], onProgress: (done: number) => void, signal: AbortSignal): Promise<Map<string, Uint8Array<ArrayBuffer>>> {
     const sheets = new Map<string, Uint8Array<ArrayBuffer>>();
     await this.#ready;
+    await this.#lines;
     await this.#setArt(project);
     for (const [n, map] of maps.entries()) {
       await unlessAborted(this.#openSheet(map), signal);

@@ -1,4 +1,4 @@
-import { defaultSeed, PATTERNS, type BaseLayer, type CamouflageLayer, type Layer, type PatternName, type Project, type Underside } from '@wingpainter/engine';
+import { defaultSeed, PATTERNS, type BaseLayer, type CamouflageLayer, type Layer, type PatternName, type Project, type Underside, type WeatheringLayer } from '@wingpainter/engine';
 import { SCHEMES, type Scheme } from './schemes';
 
 /* Changes to a project. Each one gives a new project and leaves the old one as it was. */
@@ -12,12 +12,14 @@ export const randomSeed = () => 1 + Math.floor(Math.random() * 9998);
 export const findLayer = <K extends Layer['kind']>(project: Project, kind: K): LayerOf<K> | null => project.layers.find((l): l is LayerOf<K> => l.kind === kind) ?? null;
 
 const editKind =
-  <K extends 'base' | 'camouflage'>(kind: K, change: (layer: LayerOf<K>) => Partial<LayerOf<K>>): Edit =>
+  <K extends 'base' | 'camouflage' | 'weathering'>(kind: K, change: (layer: LayerOf<K>) => Partial<LayerOf<K>>): Edit =>
   (project) => ({ ...project, layers: project.layers.map((l) => (l.kind === kind ? { ...l, ...change(l as LayerOf<K>) } : l)) });
 
 export const editBase = (change: Partial<BaseLayer>): Edit => editKind('base', () => change);
 export const editUnderside = (change: Partial<Underside>): Edit => editKind('base', ({ underside }) => ({ underside: { ...underside, ...change } }));
 export const editCamouflage = (change: Partial<CamouflageLayer>): Edit => editKind('camouflage', () => change);
+
+export const editWeathering = (change: Partial<WeatheringLayer>): Edit => editKind('weathering', () => change);
 
 export const setOpacity =
   (id: string, opacity: number): Edit =>

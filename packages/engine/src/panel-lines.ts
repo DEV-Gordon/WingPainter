@@ -47,12 +47,19 @@ const blur = (from: Float32Array, side: number, radius: number): Float32Array =>
       sum += from[o + Math.min(last, x + radius + 1)] - from[o + Math.max(0, x - radius)];
     }
   }
-  for (let x = 0; x < side; x++) {
-    let sum = 0;
-    for (let y = -radius; y <= radius; y++) sum += half[Math.max(0, Math.min(last, y)) * side + x];
-    for (let y = 0; y < side; y++) {
-      to[y * side + x] = sum * w;
-      sum += half[Math.min(last, y + radius + 1) * side + x] - half[Math.max(0, y - radius) * side + x];
+  /* All the columns at once, row by row: going down one by one is several times slower in a large file. */
+  const sums = new Float64Array(side);
+  for (let y = -radius; y <= radius; y++) {
+    const o = Math.max(0, Math.min(last, y)) * side;
+    for (let x = 0; x < side; x++) sums[x] += half[o + x];
+  }
+  for (let y = 0; y < side; y++) {
+    const o = y * side;
+    const next = Math.min(last, y + radius + 1) * side;
+    const gone = Math.max(0, y - radius) * side;
+    for (let x = 0; x < side; x++) {
+      to[o + x] = sums[x] * w;
+      sums[x] += half[next + x] - half[gone + x];
     }
   }
   return to;
@@ -108,7 +115,9 @@ export const readPanelLines = (tga: ArrayBuffer): PanelLines => {
           const x = Math.max(1, Math.min(side - 2, X * f + i));
           const y = Math.max(1, Math.min(side - 2, Y * f + j));
           const q = y * side + x;
-          const relief = Math.hypot(at(x + 1, y, 3) - at(x - 1, y, 3), at(x, y + 1, 1) - at(x, y - 1, 1)) * 4;
+          const across = at(x + 1, y, 3) - at(x - 1, y, 3);
+          const down = at(x, y + 1, 1) - at(x, y - 1, 1);
+          const relief = Math.sqrt(across * across + down * down) * 4;
           const line = unit(unit((near[q] - smooth[q] - 5) / 38) * 0.62 + unit((relief - 10) / 70) * 0.3);
           const grime = unit((wide[q] - near[q]) / 45);
           out.fullLines[q] = line * 255;

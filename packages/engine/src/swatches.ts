@@ -56,6 +56,18 @@ export const schemeSwatch = (scheme: SchemeColours, width: number, height: numbe
   });
 };
 
+/** Bare metal that gets dirty toward one side, with two joints. RGBA. */
+export const weatherSwatch = (width: number, height: number): Uint8ClampedArray<ArrayBuffer> => {
+  const noise = makeNoise(mulberry(4));
+  return draw(width, height, (u, v) => {
+    const x = u * 88;
+    const y = v * 88;
+    const dirty = Math.max(0, Math.min(1, u * 1.2 - 0.35 + 0.8 * noise(x * 0.03, y * 0.22, 0.5)));
+    const light = (x >= 30 && x < 32) || (y >= 40 && y < 42) ? 0.55 : 1;
+    return [(168 - 140 * dirty) * light, (172 - 145 * dirty) * light, (170 - 143 * dirty) * light];
+  });
+};
+
 /** The outline of an underside edge: heights from 0 to 1, evenly spread from tail to nose. */
 export const edgeProfile = (edge: EdgeName, points: number): number[] => {
   const line = edgeLine(SIDE, { edge, height: 45, depth: 60, length: 170 }, makeNoise(mulberry(12)));
