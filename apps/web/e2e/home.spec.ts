@@ -64,11 +64,11 @@ test('AC-002-8 deleting a skin leaves the others, and an image both used', async
 test('a named skin is there to continue', async ({ page }) => {
   await page.goto('#/editor/toy');
   await painted(page);
-  await page.getByLabel('Skin name').fill('Night Owl');
+  await page.getByRole('banner').getByLabel('Skin name').fill('Night Owl');
   await page.getByRole('link', { name: 'WingPainter' }).click();
   await page.getByRole('button', row('B-52')).click();
   await page.getByRole('link', { name: 'Continue Night Owl' }).click();
-  await expect(page.getByLabel('Skin name')).toHaveValue('Night Owl');
+  await expect(page.getByRole('banner').getByLabel('Skin name')).toHaveValue('Night Owl');
   expect((await kept(page)).skins).toHaveLength(1);
 });
 

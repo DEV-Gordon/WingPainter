@@ -3,6 +3,7 @@ header { flex: none; display: flex; align-items: center; gap: 12px; min-height: 
 .brand { font-size: 15px; font-weight: 700; color: inherit; text-decoration: none; }
 .name { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--muted); }
 .name .field { width: 200px; height: 28px; color: var(--ink); font-weight: 700; }
+.how { height: 30px; padding: 0 6px; border: 0; background: transparent; white-space: nowrap; }
 .bad { color: var(--bad); }
 .quiet { color: var(--muted); }
 .work { flex: 1; min-height: 0; display: grid; grid-template: minmax(0, 1fr) / 212px minmax(0, 1fr) 256px; }
@@ -37,5 +38,5 @@ wp-aircraft-view { position: absolute; inset: 0; }
   main { grid-area: 1 / 1 / 2 / 3; border-bottom: 1px solid var(--line); }
 }
 @media (max-width: 559px) {
-  .name span { display: none; }
+  .name span, .how { display: none; }
 }

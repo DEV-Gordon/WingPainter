@@ -36,7 +36,7 @@ export const openEditor = async (page: Page, id = 'toy') => {
 
 /** Waits until the skin is on the aircraft. */
 export const painted = async (page: Page) => {
-  await expect(page.getByLabel('Skin name')).toBeVisible();
+  await expect(page.getByRole('banner').getByLabel('Skin name')).toBeVisible();
   await expect(page.getByText(/^(Opening the aircraft|Painting)$/)).toHaveCount(0);
   await page.waitForTimeout(200);
 };

@@ -1,0 +1,38 @@
+dialog { width: min(780px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 1px solid var(--line2); border-radius: 2px; background: var(--panel); color: var(--ink); }
+dialog::backdrop { background: rgb(0 0 0 / 55%); }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 13px 12px 20px; border-bottom: 1px solid var(--line); }
+h1 { font-size: 17px; }
+p { margin: 0; }
+.ask { display: flex; flex-direction: column; gap: 10px; padding: 16px 20px 20px; }
+.ask > .field { height: 40px; font-size: 16px; font-weight: 700; }
+.notice { padding: 10px 12px; background: var(--tint); }
+.quiet { color: var(--muted); }
+fieldset { position: relative; margin: 8px 0 0; padding: 0; border: 0; }
+legend { padding: 0; line-height: 26px; font-weight: 700; }
+fieldset > .button { position: absolute; top: -26px; right: 0; height: 26px; }
+.variants { display: flex; flex-wrap: wrap; gap: 8px 22px; padding-top: 6px; }
+.variants label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.variants input { width: 15px; height: 15px; margin: 0; accent-color: var(--ctl); }
+.bottom { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--line); }
+.bottom > span { flex: 1; }
+.main:disabled { border-color: var(--line2); background: var(--btn); color: var(--off); }
+.keep { border-color: var(--sel); background: var(--sel); color: var(--selink); font-weight: 700; }
+.progress { display: flex; align-items: center; gap: 14px; padding: 14px 20px; border-bottom: 1px solid var(--line); }
+progress { flex: 1; height: 8px; accent-color: var(--accent); }
+.progress span { min-width: 90px; text-align: right; }
+ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
+li { padding: 12px 18px 20px; }
+li + li { border-left: 1px solid var(--line); }
+li strong { display: block; margin: 8px 0 4px; font-size: 14px; }
+li p { overflow-wrap: anywhere; }
+.picture { display: flex; justify-content: space-between; }
+.picture b { font-size: 19px; }
+.picture svg { max-width: 80%; fill: none; stroke: currentColor; stroke-width: 2; }
+.picture .fill { fill: var(--rowsel); }
+.picture .mark { stroke: var(--accent); stroke-width: 2.5; }
+
+@media (max-width: 559px) {
+  ol { grid-template-columns: minmax(0, 1fr); }
+  li + li { border-left: 0; border-top: 1px solid var(--line); }
+  .picture svg { height: 60px; }
+}

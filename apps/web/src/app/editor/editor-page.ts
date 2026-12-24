@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PlatformCatalog } from '../catalogue/platform-catalog';
+import { DownloadDialog } from '../download/download-dialog';
 import { SkinPainter } from '../engine/skin-painter';
 import { LookButton } from '../look/look-button';
 import { findLayer, randomSeed, setOpacity, setSeed } from '../projects/edits';
@@ -34,7 +35,7 @@ const HINTS: Readonly<Record<ViewMode, readonly { readonly key: string; readonly
 
 @Component({
   selector: 'wp-editor-page',
-  imports: [RouterLink, LookButton, AircraftView, BasePanel, CamouflagePanel, LayerList, Slider],
+  imports: [RouterLink, LookButton, AircraftView, BasePanel, CamouflagePanel, DownloadDialog, LayerList, Slider],
   providers: [OpenSkin],
   host: { '(document:keydown)': 'onKey($event)' },
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -49,6 +50,7 @@ export class EditorPage {
   readonly id = input.required<string>();
 
   protected readonly view = viewChild(AircraftView);
+  protected readonly download = viewChild(DownloadDialog);
   protected readonly platform = this.skin.platform;
   protected readonly shape = signal<ArrayBuffer | null>(null);
   protected readonly project = this.skin.project;
@@ -73,7 +75,7 @@ export class EditorPage {
   protected readonly hints = computed(() => HINTS[this.mode()]);
   protected readonly sheets = computed(() => this.platform()?.variants[0].textures.map((_, n) => n) ?? []);
 
-  #painter: SkinPainter | null = null;
+  protected readonly painter = signal<SkinPainter | null>(null);
   /** The page is gone: whatever arrives late is ignored. */
   #left = false;
 
@@ -84,7 +86,7 @@ export class EditorPage {
     });
     effect(() => {
       const project = this.project();
-      if (project && this.opened()) this.#painter?.paint(project);
+      if (project && this.opened()) this.painter()?.paint(project);
     });
     effect((onCleanup) => {
       const platform = this.platform();
@@ -114,7 +116,12 @@ export class EditorPage {
   }
 
   protected onKey(event: KeyboardEvent): void {
-    if (event.key.toLowerCase() !== 'r' || event.ctrlKey || event.metaKey || event.altKey) return;
+    const key = event.key.toLowerCase();
+    if ((event.ctrlKey || event.metaKey) && key === 'e') {
+      event.preventDefault();
+      this.download()?.start();
+    }
+    if (key !== 'r' || event.ctrlKey || event.metaKey || event.altKey || this.download()?.isOpen) return;
     if (event.target instanceof Element && event.target.matches(WRITING)) return;
     this.skin.edit(setSeed(randomSeed()));
   }
@@ -135,7 +142,7 @@ export class EditorPage {
         return;
       }
       this.platform.set(platform);
-      this.#painter = new SkinPainter(
+      const painter = new SkinPainter(
         platform,
         (map) => this.#catalog.picture(id, map),
         (picture) => {
@@ -144,6 +151,7 @@ export class EditorPage {
         },
         (error) => this.fail(error),
       );
+      this.painter.set(painter);
       const [shape, project] = await Promise.all([this.#catalog.shape(id), this.skin.lastOf(platform)]);
       if (this.id() !== id || this.#left) return;
       this.skin.open(project);
@@ -165,7 +173,7 @@ export class EditorPage {
   }
 
   #close(): void {
-    this.#painter?.dispose();
-    this.#painter = null;
+    untracked(this.painter)?.dispose();
+    this.painter.set(null);
   }
 }
