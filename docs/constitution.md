@@ -1,6 +1,6 @@
 # Constitution
 
-1. **Simple first.** Someone who has never made a skin downloads a good one in under two minutes: choose the aircraft, choose a scheme, name it, download. Everything else is optional and stays out of the way.
+1. **Simple first.** Someone who has never made a skin downloads a good one in under two minutes: choose the aircraft, choose a scheme, name it, download. The first time, they also choose the folder of their game; the two minutes start after that. Everything else is optional and stays out of the way.
 2. **Paint in space, not on the sheet.** Every colour is a function of a 3D point on the aircraft. That is why marks cross from part to part and one design fits several variants. Nothing is stored as pixels of the sheet.
 3. **One engine.** The viewer and the download use the same code. What you see is what the game gets.
 4. **The engine knows nothing about the web.** `packages/engine` has no Angular, no DOM and no fetch. It takes arrays and returns arrays. It runs in a worker and in Node.
@@ -18,6 +18,7 @@ Measured in Chrome on a mid-range laptop with integrated graphics.
 | What | Limit |
 |---|---|
 | First screen usable on a 10 Mbps connection | 3 s |
+| Reading an aircraft from the game, the first time | 10 s |
 | Opening an aircraft | 2 s |
 | Changing a colour, until it shows | 100 ms |
 | Changing pattern, seed or size | 400 ms |

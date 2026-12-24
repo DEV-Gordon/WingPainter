@@ -11,10 +11,10 @@ Each spec ends in something Carlos can try. Do not start one before the one abov
 | 005 Numbers, images and text | Marks that cross parts | Yes | 2026-12-24 |
 | 006 Projects | Saved by itself, undo, project files | | 2026-12-24 |
 | 007 Weathering | Soot, dirt, fading, panel lines | Yes | 2026-12-24 |
+| 012 Aircraft from the user's game | Choose the folder of the game and paint any aircraft of rank VI and up | Yes | |
 | 008 Free painting | Paint layers and brushes | Yes | |
 | 009 Tablets and access | Fingers, pen, keyboard, screen reader | | |
-| 010 Release | Permission, public site | | |
-| 011 Adding aircraft | New aircraft appear in the app as data, any time after 004 | Yes | |
+| 010 Release | Public site, with nothing of the game in it | | |
 
 ## Out of the first release
 Mask tape, stamping images with the brush, turning the camouflage into paint, gloss and metal, tanks and ships, gallery, accounts, desktop app. Keep the door open; do not build them.

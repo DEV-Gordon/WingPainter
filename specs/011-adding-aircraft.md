@@ -1,5 +1,7 @@
 # 011 Adding aircraft
 
+**Replaced by spec 012.** With the aircraft read from the user's game, adding one is a row in `data/catalog.json` and, if the rules fail on it, a line in `data/corrections.json`. What follows describes the folders of data, which the tests and the prototype still use.
+
 A new aircraft is a new folder of data in `public/platforms/`, without touching code. Can be used from the first day with the prototype; the new app joins after spec 004. Carlos checks one aircraft per model in the game: the skin from the side and from below.
 
 ## States

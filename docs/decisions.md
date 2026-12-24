@@ -33,30 +33,29 @@ What is settled, and why. To change one, ask Carlos first, then edit its row.
 | D14 | Angular and TypeScript, signals, no SSR | Carlos works in Angular; the editor is one long-lived screen |
 | D15 | The engine is a separate package without a framework | Tested alone, reused in a worker, survives a change of framework |
 | D16 | The CPU engine in a worker is the only painter; the graphics card only displays | Fast enough in the prototype, and one implementation can be checked against golden results. Two would drift apart |
-| D17 | Position map: each texel of the game's sheet stores its 3D point, and whether it is body, wing or tail | Solves the seams between parts, with no formulas for each aircraft. Tested in the game |
+| D17 | Position map: each texel of the game's sheet stores its 3D point, and whether it is body, wing or tail. It is made on the user's computer, from their own game | Solves the seams between parts, with no formulas for each aircraft. Tested in the game. The site gives away nothing of the game |
 
 ## Aircraft
 | # | Decision | Why |
 |---|---|---|
-| D18 | One platform per shape, several variants per platform. The variant is chosen when downloading | F/A-18A and C Late: 99.8 % same shape, 98 % same sheet. AV-8A and AV-8B, or two-seaters, are separate platforms |
+| D18 | Aircraft that share a model share a map. Aircraft with different models each get their own, even when they look alike | Reading one takes seconds, so nobody has to borrow the map of a sister aircraft |
 | D19 | A variant can have several textures, and takes their names from the game's data | 8 aircraft use more than one; in 138 the name cannot be guessed from the file |
 | D20 | The range of a map depends on the aircraft (10 to 45 m) | A fixed 10 m left out at least 18 models |
-| D21 | Four states: to test, mapped, checked, in game. Only the last two show as Ready | An aircraft nobody looked at must not look finished |
-| D22 | One aircraft per model is checked in the game, not all 405 | The rest share its map |
-| D23 | The 3D view shows our own models, drawn from published plans. The game's model is only a guide, to lay the texture coordinates and to check | The shape on screen is ours |
+| D21 | An aircraft opens without a notice when everything about it was named by the model or measured. If something was assumed, the app says what to look at | Nobody can look at 405 aircraft first. The app has to know when to doubt. See `measuring.md` |
+| D22 | Before the release, one aircraft of each kind is checked in the game: one and two engines, delta wing, side intakes, two textures | The rest follow the same rules |
+| D23 | The 3D view shows the shape in the user's game. Our own models stay for the pictures of the site | People paint on the real shape |
+| D28 | The user points to the folder of their game and the app reads the aircraft from it, in the browser. The folder is only read | More work once, but every aircraft is there and the shape is exact. There are no maps to publish or to host |
 
 ## Repository
 | # | Decision | Why |
 |---|---|---|
 | D24 | Everything in the repository is in English | Project rule |
 | D25 | The repository is public. Game material never enters it | The code and the models are ours; the measurements belong to the game |
-| D26 | MIT for the code. Each own model carries the licence its plan asks for | Respects the sources. See `own-models/README.md` |
+| D26 | MIT for our source files. `packages/game-files` is GPL-3, because it uses the decoder of WT Skin Studio, and so is the app as it is published. Each own model carries the licence its plan asks for | There is no official decoder that can be given away, and writing one is long and uncertain. Accepted by Carlos on 2026-12-24 |
 | D27 | Carlos makes every commit and push, after reviewing the work | Nothing becomes public without his eyes on it |
 
 ## Still open
 | # | Question |
 |---|---|
-| O1 | **Maps.** Position maps, covers and views are still measured on the game. Ask Gaijin for permission, or make them from our own models, before the site is public. Blocks spec 010, not the work before it |
 | O2 | **Name.** WingPainter: no other app found with it; trademark and domain not checked |
-| O3 | **Hosting of the maps.** The whole catalogue would take about 1.4 GB. Each visitor downloads only the aircraft they open |
 | O4 | **Several textures** were tried only with a file altered for the test. Confirm with a real one, such as `a_4n` |
