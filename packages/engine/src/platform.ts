@@ -75,6 +75,11 @@ export interface Platform {
   readonly entry: string;
   readonly name: string;
   readonly about?: string;
+  /** What it is, such as "Attack aircraft". */
+  readonly kind?: string;
+  /** Already in feet and inches, to show. */
+  readonly span?: string;
+  readonly length?: string;
   readonly side: Side;
   /** Half the size of the cube the maps cover. */
   readonly range: number;

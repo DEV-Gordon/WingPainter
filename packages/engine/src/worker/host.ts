@@ -5,8 +5,11 @@ import { findJoints, PanelLinesError, readPanelLines, type PanelLines } from '..
 import type { Platform } from '../platform';
 import type { Project } from '../project';
 import { prepare } from '../recipe';
-import { CancelledError, sheetBands } from '../sheet';
+import { CancelledError, paintBands, sheetBands } from '../sheet';
 import type { Failure, Job, Port, Reply, Request } from './protocol';
+
+/** Maps up to this many rows are painted in one go. Larger ones stop between bands to read messages. */
+const AT_ONCE = 1024;
 
 /**
  * Runs the engine at the far end of a port. `pause` must let waiting messages in before it resolves, for example with
@@ -69,7 +72,8 @@ export const serveEngine = (port: Port, pause: () => Promise<void>): void => {
         /* A newer project may have cancelled this one while it waited. */
         await breathe(id);
         const picture = new Uint8ClampedArray(map.width * map.height * 4);
-        paint(map, recipeFor(job.project), picture);
+        if (map.height <= AT_ONCE) paint(map, recipeFor(job.project), picture);
+        else for (const done of paintBands(map, recipeFor(job.project), picture)) if (done < 1) await breathe(id);
         return picture;
       }
       case 'export': {

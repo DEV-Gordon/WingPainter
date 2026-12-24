@@ -1,0 +1,63 @@
+<header>
+  <a class="brand" routerLink="/">WingPainter</a>
+  <div class="name">
+    @if (project(); as project) {
+      <input #name type="text" class="field" aria-label="Skin name" placeholder="Name your skin" maxlength="40" [value]="project.name" (input)="rename(name.value)" />
+      <span role="status" [class.bad]="note() === 'not saved'">
+        @switch (note()) {
+          @case ('saved') { Saved in this browser }
+          @case ('not saved') { This browser does not let it be saved }
+        }
+      </span>
+    }
+  </div>
+  <wp-look-button />
+</header>
+<div class="work">
+  <section class="layers" aria-label="Layers">
+    <h2>Layers</h2>
+    <div class="aircraft">
+      <span>
+        <strong>{{ platform()?.name }}</strong>
+        <span class="quiet">{{ platform()?.about }}</span>
+      </span>
+      <a class="button" routerLink="/">Change</a>
+    </div>
+  </section>
+
+  <main>
+    <div class="modes" role="group" aria-label="Viewer mode">
+      @for (name of modes; track name) {
+        <button type="button" [attr.aria-pressed]="mode() === name" (click)="mode.set(name)">{{ name }}</button>
+      }
+    </div>
+    <div class="stage">
+      @if (platform(); as platform) {
+        <wp-aircraft-view [name]="platform.name" [shape]="shape()" [mode]="mode()" [sheet]="sheet()" [outlines]="outlines()" (opened)="opened.set(true)" (unsupported)="unsupported.set(true)" (failed)="fail($event)" />
+      }
+      @if (problem()) {
+        <p class="message" role="alert">{{ problem() }} <a routerLink="/">Choose an aircraft</a></p>
+      } @else if (!painted() && !unsupported()) {
+        <p class="message quiet" role="status">{{ opened() ? 'Painting' : 'Opening the aircraft' }}</p>
+      }
+    </div>
+    <div class="status">
+      @for (hint of hints(); track hint.key) {
+        <span><strong>{{ hint.key }}</strong> {{ hint.does }}</span>
+      }
+      @if (mode() === 'Texture') {
+        <label><input #outline type="checkbox" [checked]="showOutlines()" (change)="showOutlines.set(outline.checked)" /> Part outlines</label>
+        @if (sheets().length > 1) {
+          <span class="segments" role="group" aria-label="Texture shown">
+            @for (n of sheets(); track n) {
+              <button type="button" [attr.aria-pressed]="sheet() === n" (click)="sheet.set(n)">Texture {{ n + 1 }}</button>
+            }
+          </span>
+        }
+      }
+      <button type="button" class="reset" (click)="view()?.resetView()">Reset view</button>
+    </div>
+  </main>
+
+  <section class="settings" aria-label="Layer settings"></section>
+</div>

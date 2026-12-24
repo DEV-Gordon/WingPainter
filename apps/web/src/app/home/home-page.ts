@@ -1,0 +1,136 @@
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { countriesOf, findModels, fits, NO_FILTERS, RANKS, roman, stateOf, summaryOf, type Category, type Filters, type Model, type Order } from '../catalogue/catalogue';
+import { PlatformCatalog } from '../catalogue/platform-catalog';
+import { LookButton } from '../look/look-button';
+import { ProjectStore, type SavedSkin } from '../projects/project-store';
+import { AircraftView } from '../viewer/aircraft-view';
+
+/** Drawings of some aircraft that cannot be painted yet. */
+const DRAWINGS: Readonly<Record<string, string>> = { 'A-10': 'img/a10.webp', 'F-15A, C and J': 'img/f15.webp' };
+const FIRST = 'Su-25';
+const CATEGORIES: readonly { readonly id: Category | ''; readonly name: string }[] = [
+  { id: '', name: 'All' },
+  { id: 'fighter', name: 'Fighters' },
+  { id: 'attacker', name: 'Attackers' },
+  { id: 'bomber', name: 'Bombers' },
+];
+
+@Component({
+  selector: 'wp-home-page',
+  imports: [RouterLink, LookButton, AircraftView],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './home-page.html',
+  styleUrl: './home-page.css',
+})
+export class HomePage {
+  readonly #catalog = inject(PlatformCatalog);
+  readonly #store = inject(ProjectStore);
+
+  protected readonly models = signal<readonly Model[]>([]);
+  protected readonly problem = signal('');
+  protected readonly filters = signal<Filters>(NO_FILTERS);
+  protected readonly chosen = signal(FIRST);
+  /** The newest skin of each platform. */
+  protected readonly saved = signal<ReadonlyMap<string, SavedSkin>>(new Map());
+  protected readonly asking = signal(false);
+  protected readonly notDeleted = signal(false);
+  protected readonly shape = signal<ArrayBuffer | null>(null);
+
+  protected readonly found = computed(() => findModels(this.models(), this.filters()));
+  protected readonly now = computed(() => this.models().find((m) => m.name === this.chosen()) ?? null);
+  protected readonly count = computed(() => {
+    const models = this.found().length;
+    return `${models} ${models === 1 ? 'model' : 'models'}, ${this.found().reduce((sum, f) => sum + f.matches.length, 0)} aircraft`;
+  });
+  protected readonly about = computed(() => {
+    const model = this.now();
+    if (!model) return '';
+    const kind = { fighter: 'Fighter', attacker: 'Attacker', bomber: 'Bomber' }[model.category];
+    return [model.platform?.kind ?? kind, ...countriesOf([model])].join(', ');
+  });
+  protected readonly facts = computed(() => {
+    const model = this.now();
+    if (!model) return [];
+    const { span, length } = model.platform ?? {};
+    return [...(span ? [{ what: 'Span', is: span }] : []), ...(length ? [{ what: 'Length', is: length }] : []), { what: 'Aircraft', is: String(model.aircraft.length) }];
+  });
+  protected readonly skin = computed(() => this.saved().get(this.now()?.platform?.id ?? '') ?? null);
+  protected readonly countries = computed(() => countriesOf(this.models()).sort());
+
+  protected readonly categories = CATEGORIES;
+  protected readonly ranks = RANKS;
+  protected readonly drawings = DRAWINGS;
+  protected readonly roman = roman;
+  protected readonly summaryOf = summaryOf;
+  protected readonly stateOf = stateOf;
+  protected readonly fits = fits;
+
+  constructor() {
+    this.#catalog.models().then(
+      (models) => this.models.set(models),
+      () => this.problem.set('The list of aircraft could not be loaded. Check your connection and reload the page.'),
+    );
+    void this.#readSaved();
+    effect((onCleanup) => {
+      const id = this.now()?.platform?.id;
+      let current = true;
+      onCleanup(() => (current = false));
+      this.shape.set(null);
+      if (!id) return;
+      this.#catalog.shape(id).then(
+        (shape) => current && this.shape.set(shape),
+        /* The list still works without the picture. */
+        (error: unknown) => current && console.warn('The model was not loaded.', error),
+      );
+    });
+  }
+
+  protected set(change: Partial<Filters>): void {
+    this.filters.update((filters) => ({ ...filters, ...change }));
+  }
+
+  protected setOrder(value: string): void {
+    this.set({ order: value as Order });
+  }
+
+  protected clear(): void {
+    this.filters.update(({ order }) => ({ ...NO_FILTERS, order }));
+  }
+
+  protected choose(model: Model): void {
+    this.chosen.set(model.name);
+    this.asking.set(false);
+  }
+
+  protected nameOf(skin: SavedSkin): string {
+    return skin.name || 'Untitled skin';
+  }
+
+  protected ask(): void {
+    this.asking.update((asking) => !asking);
+    this.notDeleted.set(false);
+  }
+
+  protected async erase(skin: SavedSkin): Promise<void> {
+    try {
+      await this.#store.remove(skin.id);
+      await this.#readSaved();
+      this.asking.set(false);
+    } catch (error) {
+      console.warn('Not deleted.', error);
+      this.notDeleted.set(true);
+    }
+  }
+
+  async #readSaved(): Promise<void> {
+    try {
+      const newest = new Map<string, SavedSkin>();
+      for (const skin of await this.#store.list()) if (!newest.has(skin.platform)) newest.set(skin.platform, skin);
+      this.saved.set(newest);
+    } catch (error) {
+      /* Storage is blocked: there is nothing to continue. */
+      console.warn('Saved skins cannot be read.', error);
+    }
+  }
+}

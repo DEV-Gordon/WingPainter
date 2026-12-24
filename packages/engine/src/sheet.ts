@@ -29,29 +29,60 @@ const tgaHeader = (tga: Uint8Array, side: number) => {
   tga[17] = 8;
 };
 
+interface Band {
+  readonly map: PositionMap;
+  /** Rows of the sheet it is in charge of. */
+  readonly start: number;
+  readonly end: number;
+  /** Rows of `map` before `start`. */
+  readonly margin: number;
+}
+
+/** Kept with the map, so that the next picture only redoes what changed. */
+const bandsFor = new WeakMap<PositionMap, readonly Band[]>();
+
+const bandsOf = (map: PositionMap): readonly Band[] => {
+  let bands = bandsFor.get(map);
+  if (!bands) {
+    bands = Array.from({ length: Math.ceil(map.height / BAND) }, (_, i) => {
+      const start = i * BAND;
+      const end = Math.min(map.height, start + BAND);
+      /* One more row above and below, so that smooth edges see their neighbours. */
+      const from = Math.max(0, start - 1);
+      return { map: bandOf(map, from, Math.min(map.height, end + 1)), start, end, margin: start - from };
+    });
+    bandsFor.set(map, bands);
+  }
+  return bands;
+};
+
+/** Like `paint`, band by band. Yields how much is done, from 0 to 1. */
+export function* paintBands(map: PositionMap, recipe: Recipe, picture: Uint8ClampedArray): Generator<number, void, void> {
+  const row = map.width * 4;
+  for (const band of bandsOf(map)) {
+    const rgba = new Uint8ClampedArray(row * band.map.height);
+    paint(band.map, recipe, rgba);
+    picture.set(rgba.subarray(band.margin * row, (band.margin + band.end - band.start) * row), band.start * row);
+    yield band.end / map.height;
+  }
+}
+
 /** Paints the sheet band by band. Yields how much is done, from 0 to 1, and returns the `.tga`. */
 export function* sheetBands(map: PositionMap, recipe: Recipe): Generator<number, Uint8Array<ArrayBuffer>, void> {
   const { width: side, height } = map;
-  const tga = new Uint8Array(HEADER + side * height * 4);
+  const rgba = new Uint8ClampedArray(side * height * 4);
+  yield* paintBands(map, recipe, rgba);
+  const tga = new Uint8Array(HEADER + rgba.length);
   tgaHeader(tga, side);
-  for (let y = 0; y < height; y += BAND) {
-    /* One more row above and below, so that smooth edges see their neighbours. */
-    const from = Math.max(0, y - 1);
-    const end = Math.min(height, y + BAND);
-    const band = bandOf(map, from, Math.min(height, end + 1));
-    const rgba = new Uint8ClampedArray(side * band.height * 4);
-    paint(band, recipe, rgba);
-    for (let row = y; row < end; row++) {
-      let q = HEADER + (height - 1 - row) * side * 4;
-      let e = (row - from) * side * 4;
-      for (let x = 0; x < side; x++, q += 4, e += 4) {
-        tga[q] = rgba[e + 2];
-        tga[q + 1] = rgba[e + 1];
-        tga[q + 2] = rgba[e];
-        tga[q + 3] = 255;
-      }
+  for (let y = 0; y < height; y++) {
+    let q = HEADER + (height - 1 - y) * side * 4;
+    let e = y * side * 4;
+    for (let x = 0; x < side; x++, q += 4, e += 4) {
+      tga[q] = rgba[e + 2];
+      tga[q + 1] = rgba[e + 1];
+      tga[q + 2] = rgba[e];
+      tga[q + 3] = 255;
     }
-    yield end / height;
   }
   return tga;
 }

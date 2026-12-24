@@ -1,0 +1,20 @@
+import { defineConfig } from '@playwright/test';
+
+const PORT = 4300;
+const SITE = `http://localhost:${PORT}/wingpainter/`;
+
+export default defineConfig({
+  testDir: 'apps/web/e2e',
+  timeout: 90_000,
+  expect: { timeout: 30_000 },
+  workers: 2,
+  reporter: [['list']],
+  use: {
+    baseURL: SITE,
+    viewport: { width: 1280, height: 800 },
+    /* WebGL without a graphics card, the same everywhere. */
+    launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--js-flags=--expose-gc'] },
+  },
+  /* Waits for its message, not for the port: under WSL, a closed port can take two minutes to answer. */
+  webServer: { command: `node apps/web/e2e/serve.js ${PORT}`, wait: { stdout: /Serving/ } },
+});

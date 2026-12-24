@@ -37,7 +37,7 @@ export const toyPlatform: Platform = {
   variants: [{ id: 'toy', name: 'Toy', file: 'toy', country: 'Nowhere', rank: 6, status: 'to test', normal: null, textures: [{ map: 'sheet', from: 'toy_c*' }] }],
 };
 
-interface Texel {
+export interface Texel {
   p: [number, number, number];
   ny: number;
   nz: number;
@@ -46,7 +46,7 @@ interface Texel {
 }
 
 /** What the sheet shows at column u and row v: tube above, wing from both sides in the middle, fin and extras below. */
-const texelAt = (u: number, v: number): Texel | 'fixed' | null => {
+export const texelAt = (u: number, v: number): Texel | 'fixed' | null => {
   const x = (u - SIDE / 2) * STEP * 0.98;
   if (v < 200) {
     const a = (v / 200) * Math.PI * 2;

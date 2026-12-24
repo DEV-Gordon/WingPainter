@@ -1,0 +1,90 @@
+@font-face { font-family: B612; font-weight: 400; src: url('../../../public/fonts/b612-400.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: B612; font-weight: 700; src: url('../../../public/fonts/b612-700.woff2') format('woff2'); font-display: swap; }
+
+/* Lettering for numbers and text. The names start with WP so they never clash with a font of the system. */
+@font-face { font-family: 'WP Condensed'; font-weight: 700; src: url('../../../public/fonts/xc-700.woff2') format('woff2'); }
+@font-face { font-family: 'WP Condensed'; font-weight: 800; src: url('../../../public/fonts/xc-800.woff2') format('woff2'); }
+@font-face { font-family: 'WP Stencil'; src: url('../../../public/fonts/stencil.woff2') format('woff2'); }
+@font-face { font-family: 'WP Stardos'; font-weight: 700; src: url('../../../public/fonts/stardos.woff2') format('woff2'); }
+@font-face { font-family: 'WP Chakra'; font-weight: 700; src: url('../../../public/fonts/chakra.woff2') format('woff2'); }
+@font-face { font-family: 'WP Marker'; src: url('../../../public/fonts/marker.woff2') format('woff2'); }
+@font-face { font-family: 'WP Yellowtail'; src: url('../../../public/fonts/yellowtail.woff2') format('woff2'); }
+@font-face { font-family: 'WP Overpass'; font-weight: 800; src: url('../../../public/fonts/overpass.woff2') format('woff2'); }
+@font-face { font-family: 'WP Russo'; src: url('../../../public/fonts/russo.woff2') format('woff2'); }
+@font-face { font-family: 'WP Oswald'; font-weight: 700; src: url('../../../public/fonts/oswald.woff2') format('woff2'); }
+@font-face { font-family: 'WP Slab'; font-weight: 800; src: url('../../../public/fonts/slab.woff2') format('woff2'); }
+@font-face { font-family: 'WP Overpass'; font-weight: 800; src: url('../../../public/fonts/overpass-cy.woff2') format('woff2'); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: 'WP Russo'; src: url('../../../public/fonts/russo-cy.woff2') format('woff2'); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: 'WP Oswald'; font-weight: 700; src: url('../../../public/fonts/oswald-cy.woff2') format('woff2'); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: 'WP Slab'; font-weight: 800; src: url('../../../public/fonts/slab-cy.woff2') format('woff2'); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+
+/* The tokens of docs/design.md. A test compares them. */
+:root {
+  color-scheme: dark;
+  --panel: #1f2427;
+  --btn: #2a3135;
+  --view: #5f686c;
+  --line: #363e42;
+  --line2: #566267;
+  --ink: #dde1e0;
+  --muted: #9ba6a9;
+  --off: #667277;
+  --sel: #566870;
+  --selink: #ffffff;
+  --accent: #c9a65a;
+  --accink: #17191a;
+  --rowsel: #343d42;
+  --tint: #283034;
+  --well: #3b4449;
+  --grid: #6a7377;
+  --ctl: #a3b0b5;
+  --bad: #ea9a8c;
+  --drawing: invert(1) hue-rotate(180deg) saturate(0.25);
+}
+:root[data-look='light'] {
+  color-scheme: light;
+  --panel: #eceeed;
+  --btn: #fbfcfb;
+  --view: #c0c7c9;
+  --line: #cdd3d3;
+  --line2: #96a2a6;
+  --ink: #1d2326;
+  --muted: #546066;
+  --off: #a5afb2;
+  --sel: #44535b;
+  --selink: #ffffff;
+  --accent: #7d5f1b;
+  --accink: #ffffff;
+  --rowsel: #d3dadb;
+  --tint: #e1e6e6;
+  --well: #d9dfdf;
+  --grid: #b3bbbe;
+  --ctl: #44535b;
+  --bad: #a3271b;
+  --drawing: saturate(0.25);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--panel); color: var(--ink); font: 12px/1.4 B612, sans-serif; }
+h1, h2, h3, p { margin: 0; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; color: var(--off); }
+::placeholder { color: var(--muted); opacity: 1; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+
+.button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 30px; padding: 0 12px; border: 1px solid var(--line2); border-radius: 2px; background: var(--btn); color: var(--ink); text-decoration: none; }
+.button.main { border-color: var(--accent); background: var(--accent); color: var(--accink); font-weight: 700; }
+.button.bad { color: var(--bad); }
+.icon { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; border: 0; background: transparent; }
+.icon svg, .button svg { fill: none; stroke: currentColor; stroke-width: 1.5; }
+.field { width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--line2); border-radius: 2px; background: var(--btn); }
+.segments { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border: 1px solid var(--line2); border-radius: 2px; overflow: hidden; }
+.segments button { height: 28px; padding: 0 10px; border: 0; background: var(--btn); }
+.segments button[aria-pressed='true'] { background: var(--sel); color: var(--selink); }
+.segments button:focus-visible { outline-offset: -3px; }
+
+@media (pointer: coarse) {
+  .button, .field, .segments button { min-height: 36px; }
+  .icon { width: 36px; height: 36px; }
+}

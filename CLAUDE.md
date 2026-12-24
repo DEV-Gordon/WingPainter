@@ -34,9 +34,9 @@ Carlos talks in Spanish; answer him in Spanish. Everything in the repository is 
 - Check current versions before installing. If a peer dependency complains, fix the version; never use `--force`.
 
 ## Commands
-`npm run test` · `npm run lint` · `npm run typecheck` · `npm run ci` (the three together)
+`npm run dev` (the app, at http://localhost:4200) · `npm run test` · `npm run lint` · `npm run typecheck` · `npm run build` (static files, in `dist/web`) · `npm run test:e2e` · `npm run ci` (all but `dev`)
 
-To set up in spec 002, with the web app: `npm run dev` · `npm run test:e2e` · `npm run build` (static files only)
+The browser tests need `npx playwright install chromium` once. They paint an invented aircraft, so they also run without `public/platforms/`.
 
 ## Aircraft
 They are data in `public/platforms/`: `index.json`, and for each platform a `platform.json` (see `schemas/platform.schema.json`) and a `maps/` folder. The app only reads them. Never edit them here.

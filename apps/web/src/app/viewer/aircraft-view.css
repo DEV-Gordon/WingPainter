@@ -1,0 +1,14 @@
+:host { position: relative; display: block; min-width: 0; min-height: 0; overflow: hidden; background: var(--view); }
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+canvas.grid { background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 24px 24px; }
+.pane { position: absolute; inset: 0; touch-action: none; cursor: grab; }
+.pane:active { cursor: grabbing; }
+.pane:focus-visible { outline-offset: -3px; }
+.views { position: absolute; inset: 0; display: grid; grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); }
+.views.alone { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+.cell { position: relative; }
+.views:not(.alone) .cell:nth-child(odd) { border-right: 1px solid var(--line); }
+.views:not(.alone) .cell:nth-child(-n + 2) { border-bottom: 1px solid var(--line); }
+.cell .button { position: absolute; left: 8px; top: 8px; height: 26px; padding: 0 8px; }
+.message { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 24px; text-align: center; font-size: 14px; }
+.message strong { font-size: 17px; }

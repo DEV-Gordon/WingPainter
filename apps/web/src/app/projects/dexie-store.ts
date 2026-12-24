@@ -1,0 +1,54 @@
+import { Injectable } from '@angular/core';
+import type { Project } from '@wingpainter/engine';
+import { Dexie, type Table } from 'dexie';
+import { imagesOf, ProjectStore, type SavedSkin } from './project-store';
+
+interface SkinRow {
+  readonly id: string;
+  readonly platform: string;
+  readonly updated: number;
+  readonly project: Project;
+}
+
+interface ImageRow {
+  readonly id: string;
+  readonly blob: Blob;
+}
+
+@Injectable()
+export class DexieProjectStore extends ProjectStore {
+  readonly #db = new Dexie('wingpainter');
+  readonly #skins: Table<SkinRow, string>;
+  readonly #images: Table<ImageRow, string>;
+
+  constructor() {
+    super();
+    this.#db.version(1).stores({ skins: 'id, platform, updated', images: 'id' });
+    this.#skins = this.#db.table('skins');
+    this.#images = this.#db.table('images');
+  }
+
+  override async list(): Promise<readonly SavedSkin[]> {
+    const rows = await this.#skins.orderBy('updated').reverse().toArray();
+    return rows.map(({ id, platform, updated, project }) => ({ id, platform, updated, name: project.name }));
+  }
+
+  override async load(id: string): Promise<Project | null> {
+    return (await this.#skins.get(id))?.project ?? null;
+  }
+
+  override async save(project: Project): Promise<void> {
+    await this.#skins.put({ id: project.id, platform: project.platform, updated: Date.now(), project });
+  }
+
+  override async remove(id: string): Promise<void> {
+    /* All or nothing: a failure in the middle erases nothing. */
+    await this.#db.transaction('rw', this.#skins, this.#images, async () => {
+      const mine = await this.#skins.get(id);
+      if (!mine) return;
+      await this.#skins.delete(id);
+      const inUse = new Set((await this.#skins.toArray()).flatMap((row) => imagesOf(row.project)));
+      await this.#images.bulkDelete(imagesOf(mine.project).filter((image) => !inUse.has(image)));
+    });
+  }
+}

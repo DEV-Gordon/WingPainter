@@ -1,4 +1,5 @@
 import js from '@eslint/js';
+import angular from 'angular-eslint';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
@@ -6,9 +7,21 @@ import tseslint from 'typescript-eslint';
 const webOnly = [...new Set([...Object.keys(globals.browser), ...Object.keys(globals.worker)])].filter((name) => !(name in globals.builtin));
 
 export default tseslint.config(
-  { ignores: ['**/node_modules/', '**/dist/', 'reference/', 'own-models/', 'public/', 'coverage/'] },
-  js.configs.recommended,
-  ...tseslint.configs.recommended,
+  { ignores: ['**/node_modules/', '**/dist/', 'reference/', 'own-models/', 'public/', 'coverage/', '**/.angular/', 'playwright-report/', 'test-results/'] },
+  { files: ['**/*.{js,ts}'], extends: [js.configs.recommended, ...tseslint.configs.recommended] },
+  { files: ['apps/web/e2e/*.js'], languageOptions: { globals: globals.node } },
+  {
+    files: ['apps/web/src/**/*.ts'],
+    extends: angular.configs.tsRecommended,
+    processor: angular.processInlineTemplates,
+    rules: {
+      '@angular-eslint/component-class-suffix': 'off',
+      '@angular-eslint/directive-class-suffix': 'off',
+      '@angular-eslint/component-selector': ['error', { type: 'element', prefix: 'wp', style: 'kebab-case' }],
+      '@angular-eslint/directive-selector': ['error', { type: 'attribute', prefix: 'wp', style: 'camelCase' }],
+    },
+  },
+  { files: ['apps/web/src/**/*.html'], extends: [...angular.configs.templateRecommended, ...angular.configs.templateAccessibility] },
   {
     /* AC-001-8: the engine takes arrays and returns arrays. It knows nothing about the web. */
     files: ['packages/engine/src/**/*.ts'],

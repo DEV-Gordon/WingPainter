@@ -1,0 +1,531 @@
+import {
+  Box3,
+  BufferAttribute,
+  Color,
+  DataTexture,
+  DirectionalLight,
+  HemisphereLight,
+  LinearFilter,
+  LinearMipmapLinearFilter,
+  LineBasicMaterial,
+  LineLoop,
+  BufferGeometry,
+  Mesh,
+  MeshBasicMaterial,
+  MeshLambertMaterial,
+  MeshStandardMaterial,
+  MOUSE,
+  OrthographicCamera,
+  PCFShadowMap,
+  PerspectiveCamera,
+  PlaneGeometry,
+  Raycaster,
+  RGBAFormat,
+  Scene,
+  Sphere,
+  SRGBColorSpace,
+  Texture,
+  TOUCH,
+  Vector2,
+  Vector3,
+  WebGLRenderer,
+} from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { meshesOf, pickSkin, readShape, type Pick, type Shape } from './shape';
+
+export type FlatView = 'left' | 'right' | 'top' | 'bottom';
+export type PaneId = '3d' | FlatView | 'texture';
+
+export class NoWebGlError extends Error {
+  override readonly name = 'NoWebGlError';
+}
+
+/** Where each flat view looks from, and what is up on the screen. */
+const FLAT: Readonly<Record<FlatView, { from: Vector3; up: Vector3 }>> = {
+  left: { from: new Vector3(0, 0, -1), up: new Vector3(0, 1, 0) },
+  right: { from: new Vector3(0, 0, 1), up: new Vector3(0, 1, 0) },
+  top: { from: new Vector3(0, 1, 0), up: new Vector3(0, 0, -1) },
+  bottom: { from: new Vector3(0, -1, 0), up: new Vector3(0, 0, 1) },
+};
+/** Front right, a little above. */
+const START = new Vector3(0.62, 0.5, 0.8).normalize();
+const FIELD_OF_VIEW = 26;
+const BARE = '#a4adb1';
+/** Room left around the aircraft. */
+const MARGIN = 1.08;
+const CLICK = 4;
+
+interface Pane {
+  readonly id: PaneId;
+  readonly element: HTMLElement;
+  readonly camera: PerspectiveCamera | OrthographicCamera;
+  readonly controls: OrbitControls;
+  /** Until the user moves it, the view fits the pane again when the pane changes size. */
+  moved: boolean;
+  width: number;
+  height: number;
+  readonly release: () => void;
+}
+
+/** What a pane showed, to find it the same when it comes back. */
+interface Place {
+  readonly position: Vector3;
+  readonly target: Vector3;
+  readonly zoom: number;
+}
+
+const paintTexture = (rgba: Uint8ClampedArray<ArrayBuffer>, size: number, anisotropy: number): DataTexture => {
+  const texture = new DataTexture(rgba, size, size, RGBAFormat);
+  texture.colorSpace = SRGBColorSpace;
+  texture.magFilter = LinearFilter;
+  texture.minFilter = LinearMipmapLinearFilter;
+  texture.generateMipmaps = true;
+  texture.anisotropy = anisotropy;
+  /* The first row of the sheet is v = 0, as in the model. */
+  texture.flipY = false;
+  texture.needsUpdate = true;
+  return texture;
+};
+
+/**
+ * Shows the aircraft in one canvas. Each pane is an element laid over it: it says where that view goes and receives the
+ * mouse. Nothing is drawn while nothing changes.
+ */
+export class AircraftViewer {
+  readonly #renderer: WebGLRenderer;
+  readonly #scene = new Scene();
+  readonly #sheetScene = new Scene();
+  readonly #sky = new HemisphereLight('#ffffff', '#c9ced0');
+  readonly #sun = new DirectionalLight('#ffffff');
+  readonly #glass = new MeshStandardMaterial({ color: '#23282b', roughness: 0.28, metalness: 0 });
+  readonly #metal = new MeshLambertMaterial({ color: '#33383b' });
+  readonly #sheet = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial({ color: BARE }));
+  readonly #outlines = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial({ transparent: true, depthTest: false }));
+  readonly #frame: LineLoop;
+  readonly #resizes: ResizeObserver;
+  readonly #panes = new Map<PaneId, Pane>();
+  readonly #places = new Map<PaneId, Place>();
+  #shape: Shape | null = null;
+  readonly #box = new Box3(new Vector3(-8, -1, -6), new Vector3(8, 3, 6));
+  #points: readonly Vector3[] = [];
+  #textures: DataTexture[] = [];
+  #shown = 0;
+  #frameAsked = 0;
+  #closed = false;
+
+  /** Called with the skin that was clicked, or null outside it. */
+  onPick: (pick: Pick | null) => void = () => {};
+
+  /** Throws `NoWebGlError` where WebGL 2 is missing. */
+  constructor(private readonly canvas: HTMLCanvasElement) {
+    try {
+      this.#renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
+    } catch (cause) {
+      throw new NoWebGlError('WebGL 2 is missing.', { cause });
+    }
+    this.#renderer.autoClear = false;
+    this.#renderer.shadowMap.enabled = true;
+    this.#renderer.shadowMap.type = PCFShadowMap;
+    this.#renderer.shadowMap.autoUpdate = false;
+    this.#sun.castShadow = true;
+    this.#sun.shadow.mapSize.set(2048, 2048);
+    this.#sun.shadow.normalBias = 0.03;
+    this.#sun.shadow.bias = -0.0004;
+    this.#scene.add(this.#sky, this.#sun, this.#sun.target);
+
+    /* In the plane, v = 1 is the top; in the sheet, v = 0. */
+    for (const { geometry } of [this.#sheet, this.#outlines]) {
+      const uv = geometry.getAttribute('uv');
+      for (let i = 0; i < uv.count; i++) uv.setY(i, 1 - uv.getY(i));
+    }
+    this.#outlines.position.z = 0.1;
+    this.#outlines.visible = false;
+    const corners = new BufferGeometry().setAttribute('position', new BufferAttribute(new Float32Array([-0.5, -0.5, 0.2, 0.5, -0.5, 0.2, 0.5, 0.5, 0.2, -0.5, 0.5, 0.2]), 3));
+    this.#frame = new LineLoop(corners, new LineBasicMaterial({ color: '#566267' }));
+    this.#sheetScene.add(this.#sheet, this.#outlines, this.#frame);
+
+    this.#resizes = new ResizeObserver(() => this.requestFrame());
+    this.#resizes.observe(canvas);
+  }
+
+  /** Shows another aircraft, without paint until `setPicture`. */
+  async open(glb: ArrayBuffer): Promise<void> {
+    const shape = await readShape(glb);
+    if (this.#closed) {
+      for (const mesh of meshesOf(shape)) mesh.geometry.dispose();
+      return;
+    }
+    this.#clearShape();
+    this.#shape = shape;
+    for (const mesh of shape.paint) mesh.material = new MeshLambertMaterial({ color: BARE });
+    for (const mesh of shape.glass) mesh.material = this.#glass;
+    for (const mesh of shape.dark) mesh.material = this.#metal;
+    this.#box.makeEmpty();
+    const points: Vector3[] = [];
+    for (const mesh of meshesOf(shape)) {
+      mesh.castShadow = mesh.receiveShadow = true;
+      this.#scene.add(mesh);
+      this.#box.expandByObject(mesh);
+      const position = mesh.geometry.getAttribute('position');
+      for (let i = 0; i < position.count; i += 7) points.push(new Vector3().fromBufferAttribute(position, i).applyMatrix4(mesh.matrixWorld));
+    }
+    this.#points = points;
+    this.#placeSun();
+    this.#places.clear();
+    for (const pane of this.#panes.values()) this.#fit(pane);
+    this.requestFrame();
+  }
+
+  /** Lays a painted sheet on its part of the aircraft. */
+  setPicture(texture: number, rgba: Uint8ClampedArray<ArrayBuffer>, size: number): void {
+    const mesh = this.#shape?.paint[texture];
+    if (!mesh) return;
+    let picture = this.#textures[texture];
+    if (picture?.image.width === size) {
+      picture.image.data = rgba;
+      picture.needsUpdate = true;
+    } else {
+      picture?.dispose();
+      picture = this.#textures[texture] = paintTexture(rgba, size, Math.min(8, this.#renderer.capabilities.getMaxAnisotropy()));
+      const material = mesh.material as MeshLambertMaterial;
+      material.map = picture;
+      material.color.set('#ffffff');
+      material.needsUpdate = true;
+      if (texture === this.#shown) this.showSheet(texture);
+    }
+    this.requestFrame();
+  }
+
+  /** Which texture the flat sheet shows. */
+  showSheet(texture: number): void {
+    this.#shown = texture;
+    const { material } = this.#sheet;
+    material.map = this.#textures[texture] ?? null;
+    material.color.set(material.map ? '#ffffff' : BARE);
+    material.needsUpdate = true;
+    this.requestFrame();
+  }
+
+  /** The edges of the parts, over the flat sheet. Null hides them. */
+  setOutlines(picture: ImageBitmap | null): void {
+    const { material } = this.#outlines;
+    material.map?.dispose();
+    material.map = null;
+    if (picture) {
+      const map = new Texture(picture);
+      map.colorSpace = SRGBColorSpace;
+      map.flipY = false;
+      map.needsUpdate = true;
+      material.map = map;
+    }
+    material.needsUpdate = true;
+    this.#outlines.visible = !!picture;
+    this.requestFrame();
+  }
+
+  attach(id: PaneId, element: HTMLElement): void {
+    this.detach(id);
+    const camera = id === '3d' ? new PerspectiveCamera(FIELD_OF_VIEW, 1, 0.1, 500) : new OrthographicCamera(-1, 1, 1, -1, 0.1, 500);
+    if (id !== '3d' && id !== 'texture') camera.up.copy(FLAT[id].up);
+    const controls = new OrbitControls(camera, element);
+    controls.enableDamping = false;
+    controls.enableRotate = id === '3d';
+    if (id !== '3d') {
+      controls.mouseButtons = { LEFT: MOUSE.PAN, MIDDLE: MOUSE.DOLLY, RIGHT: MOUSE.PAN };
+      controls.touches = { ONE: TOUCH.PAN, TWO: TOUCH.DOLLY_PAN };
+      controls.zoomToCursor = true;
+      controls.minZoom = 0.5;
+      controls.maxZoom = 40;
+    }
+    const stop = new AbortController();
+    const pane: Pane = { id, element, camera, controls, moved: false, width: 0, height: 0, release: () => stop.abort() };
+    controls.addEventListener('start', () => (pane.moved = true));
+    controls.addEventListener('change', () => this.requestFrame());
+    this.#panes.set(id, pane);
+    this.#listen(pane, stop.signal);
+    this.#resizes.observe(element);
+
+    const place = this.#places.get(id);
+    this.#fit(pane);
+    if (place) {
+      camera.position.copy(place.position);
+      camera.zoom = place.zoom;
+      controls.target.copy(place.target);
+      pane.moved = true;
+      controls.update();
+    }
+    this.requestFrame();
+  }
+
+  detach(id: PaneId): void {
+    const pane = this.#panes.get(id);
+    if (!pane) return;
+    if (pane.moved) this.#places.set(id, { position: pane.camera.position.clone(), target: pane.controls.target.clone(), zoom: pane.camera.zoom });
+    else this.#places.delete(id);
+    pane.release();
+    pane.controls.dispose();
+    this.#resizes.unobserve(pane.element);
+    this.#panes.delete(id);
+    this.requestFrame();
+  }
+
+  /** Puts every view back where it started. */
+  resetView(): void {
+    this.#places.clear();
+    for (const pane of this.#panes.values()) this.#fit(pane);
+    this.requestFrame();
+  }
+
+  /** What is under a point of the page. The flat sheet has no point in space. */
+  pick(id: PaneId, clientX: number, clientY: number): Pick | null {
+    const pane = this.#panes.get(id);
+    if (!pane || !this.#shape || id === 'texture') return null;
+    const ray = new Raycaster();
+    ray.setFromCamera(this.#onPane(pane, clientX, clientY), pane.camera);
+    return pickSkin(this.#shape, ray);
+  }
+
+  requestFrame(): void {
+    if (this.#closed || this.#frameAsked) return;
+    this.#frameAsked = requestAnimationFrame(() => {
+      this.#frameAsked = 0;
+      this.#draw();
+    });
+  }
+
+  dispose(): void {
+    this.#closed = true;
+    cancelAnimationFrame(this.#frameAsked);
+    for (const id of [...this.#panes.keys()]) this.detach(id);
+    this.#resizes.disconnect();
+    this.#clearShape();
+    this.setOutlines(null);
+    for (const mesh of [this.#sheet, this.#outlines, this.#frame]) {
+      mesh.geometry.dispose();
+    }
+    for (const { material } of [this.#sheet, this.#outlines]) material.dispose();
+    (this.#frame.material as LineBasicMaterial).dispose();
+    this.#glass.dispose();
+    this.#metal.dispose();
+    this.#sun.dispose();
+    this.#renderer.dispose();
+    /* Browsers allow few of these at a time, and are slow to let go of them. */
+    this.#renderer.forceContextLoss();
+  }
+
+  #clearShape(): void {
+    if (this.#shape) for (const mesh of meshesOf(this.#shape)) {
+      this.#scene.remove(mesh);
+      mesh.geometry.boundsTree = undefined!;
+      mesh.geometry.dispose();
+    }
+    for (const mesh of this.#shape?.paint ?? []) (mesh.material as MeshLambertMaterial).dispose();
+    for (const texture of this.#textures) texture?.dispose();
+    this.#textures = [];
+    this.#shape = null;
+    this.showSheet(0);
+  }
+
+  #placeSun(): void {
+    const { center, radius } = this.#box.getBoundingSphere(new Sphere());
+    this.#sun.target.position.copy(center);
+    this.#sun.position.set(0.35, 1, 0.22).normalize().multiplyScalar(radius * 2).add(center);
+    this.#sun.target.updateMatrixWorld();
+    const { camera } = this.#sun.shadow;
+    camera.left = camera.bottom = -radius;
+    camera.right = camera.top = radius;
+    camera.near = radius * 0.5;
+    camera.far = radius * 3.5;
+    camera.updateProjectionMatrix();
+    this.#renderer.shadowMap.needsUpdate = true;
+  }
+
+  #onPane(pane: Pane, clientX: number, clientY: number): Vector2 {
+    const { left, top, width, height } = pane.element.getBoundingClientRect();
+    return new Vector2(((clientX - left) / width) * 2 - 1, 1 - ((clientY - top) / height) * 2);
+  }
+
+  #listen(pane: Pane, signal: AbortSignal): void {
+    const { element, id } = pane;
+    let down: { x: number; y: number } | null = null;
+    element.addEventListener('pointerdown', (e) => (down = e.isPrimary && e.button === 0 ? { x: e.clientX, y: e.clientY } : null), { signal });
+    element.addEventListener(
+      'pointerup',
+      (e) => {
+        if (down && e.isPrimary && Math.hypot(e.clientX - down.x, e.clientY - down.y) < CLICK) this.onPick(this.pick(id, e.clientX, e.clientY));
+        down = null;
+      },
+      { signal },
+    );
+    element.addEventListener(
+      'dblclick',
+      (e) => {
+        const hit = this.pick(id, e.clientX, e.clientY);
+        if (!hit || id !== '3d') return;
+        pane.moved = true;
+        pane.controls.target.set(...hit.point);
+        pane.controls.update();
+        this.requestFrame();
+      },
+      { signal },
+    );
+    element.addEventListener(
+      'keydown',
+      (e) => {
+        if (!this.#byKey(pane, e.key)) return;
+        e.preventDefault();
+        pane.moved = true;
+        pane.controls.update();
+        this.requestFrame();
+      },
+      { signal },
+    );
+  }
+
+  /** Arrows turn the aircraft, or move a flat view; plus and minus zoom. */
+  #byKey({ camera, controls, id, height }: Pane, key: string): boolean {
+    const turn = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[key];
+    const zoom = { '+': 1.2, '=': 1.2, '-': 1 / 1.2 }[key];
+    if (zoom) {
+      if (camera instanceof PerspectiveCamera) camera.position.sub(controls.target).multiplyScalar(1 / zoom).add(controls.target);
+      else {
+        camera.zoom *= zoom;
+        camera.updateProjectionMatrix();
+      }
+      return true;
+    }
+    if (!turn) return false;
+    if (id === '3d') {
+      const arm = camera.position.clone().sub(controls.target);
+      const tilt = Math.min(Math.PI - 0.02, Math.max(0.02, Math.acos(arm.y / arm.length()) - turn[1] * 0.1));
+      const around = Math.atan2(arm.x, arm.z) + turn[0] * 0.1;
+      camera.position.setFromSphericalCoords(arm.length(), tilt, around).add(controls.target);
+    } else {
+      const step = ((camera as OrthographicCamera).top * 2 * 40) / height / camera.zoom;
+      const move = new Vector3(turn[0] * step, turn[1] * step, 0).applyQuaternion(camera.quaternion);
+      camera.position.add(move);
+      controls.target.add(move);
+    }
+    return true;
+  }
+
+  /** Puts the camera where the whole aircraft, or the whole sheet, just fits. */
+  #fit(pane: Pane): void {
+    const { camera, controls, id, element } = pane;
+    pane.moved = false;
+    pane.width = element.clientWidth || 1;
+    pane.height = element.clientHeight || 1;
+    const aspect = pane.width / pane.height;
+    const center = this.#box.getCenter(new Vector3());
+    if (camera instanceof PerspectiveCamera) {
+      camera.aspect = aspect;
+      const target = center.clone();
+      const distance = this.#frameSpace(target, aspect);
+      const { radius } = this.#box.getBoundingSphere(new Sphere());
+      camera.near = radius / 100;
+      camera.far = radius * 30;
+      controls.minDistance = radius * 0.08;
+      controls.maxDistance = radius * 8;
+      controls.target.copy(target);
+      camera.position.copy(START).multiplyScalar(distance).add(target);
+    } else {
+      this.#frameFlat(pane);
+      camera.zoom = 1;
+      if (id === 'texture') {
+        controls.target.set(0, 0, 0);
+        camera.position.set(0, 0, 10);
+      } else if (id !== '3d') {
+        controls.target.copy(center);
+        camera.position.copy(FLAT[id].from).multiplyScalar(100).add(center);
+      }
+    }
+    camera.updateProjectionMatrix();
+    controls.update();
+  }
+
+  /** How far to stand so that every point fits. Moves `target` until the room left is the same on opposite sides. */
+  #frameSpace(target: Vector3, aspect: number): number {
+    if (!this.#points.length) return 40;
+    const right = new Vector3(0, 1, 0).cross(START).normalize();
+    const up = START.clone().cross(right);
+    const tall = Math.tan((FIELD_OF_VIEW * Math.PI) / 360) / MARGIN;
+    const offset = new Vector3();
+    let distance = 0;
+    for (let turn = 0; turn < 4; turn++) {
+      distance = 0;
+      for (const point of this.#points) {
+        offset.copy(point).sub(target);
+        distance = Math.max(distance, offset.dot(START) + Math.max(Math.abs(offset.dot(right)) / (tall * aspect), Math.abs(offset.dot(up)) / tall));
+      }
+      const low = new Vector2(Infinity, Infinity);
+      const high = new Vector2(-Infinity, -Infinity);
+      for (const point of this.#points) {
+        offset.copy(point).sub(target);
+        const depth = distance - offset.dot(START);
+        const seen = new Vector2(offset.dot(right) / depth, offset.dot(up) / depth);
+        low.min(seen);
+        high.max(seen);
+      }
+      const middle = low.add(high).multiplyScalar(distance / 2);
+      target.addScaledVector(right, middle.x).addScaledVector(up, middle.y);
+    }
+    return distance;
+  }
+
+  /** The four views share one scale, set by the largest: length, and span or height. */
+  #frameFlat({ id, camera, width, height }: Pane): void {
+    if (!(camera instanceof OrthographicCamera)) return;
+    const size = this.#box.getSize(new Vector3());
+    const alone = this.#panes.size === 1;
+    const content = id === 'texture' ? { w: 1, h: 1 } : { w: size.x, h: alone && (id === 'left' || id === 'right') ? size.y : size.z };
+    const perPixel = Math.max(content.w / width, content.h / height) * (id === 'texture' ? 1.04 : 1.12);
+    camera.right = (perPixel * width) / 2;
+    camera.left = -camera.right;
+    camera.top = (perPixel * height) / 2;
+    camera.bottom = -camera.top;
+  }
+
+  #draw(): void {
+    const { width, height, left, top } = this.canvas.getBoundingClientRect();
+    if (!width || !height) return;
+    const ratio = Math.min(devicePixelRatio, 2);
+    const renderer = this.#renderer;
+    const drawn = renderer.getSize(new Vector2());
+    if (drawn.x !== width || drawn.y !== height || renderer.getPixelRatio() !== ratio) {
+      renderer.setPixelRatio(ratio);
+      renderer.setSize(width, height, false);
+    }
+    renderer.setScissorTest(false);
+    renderer.clear();
+    renderer.setScissorTest(true);
+    for (const pane of this.#panes.values()) {
+      const at = pane.element.getBoundingClientRect();
+      if (!at.width || !at.height) continue;
+      if (at.width !== pane.width || at.height !== pane.height) this.#resize(pane, at.width, at.height);
+      const y = height - (at.top - top) - at.height;
+      renderer.setViewport(at.left - left, y, at.width, at.height);
+      renderer.setScissor(at.left - left, y, at.width, at.height);
+      this.#light(pane.id === '3d');
+      renderer.render(pane.id === 'texture' ? this.#sheetScene : this.#scene, pane.camera);
+    }
+  }
+
+  #resize(pane: Pane, width: number, height: number): void {
+    if (!pane.moved) {
+      this.#fit(pane);
+      return;
+    }
+    pane.width = width;
+    pane.height = height;
+    if (pane.camera instanceof PerspectiveCamera) pane.camera.aspect = width / height;
+    else this.#frameFlat(pane);
+    pane.camera.updateProjectionMatrix();
+  }
+
+  /** In 3D, light from above and a little from the front. Flat views are for reading colours: even light, no shadows. */
+  #light(inSpace: boolean): void {
+    this.#sky.intensity = Math.PI * (inSpace ? 0.52 : 1);
+    this.#sky.groundColor = new Color(inSpace ? '#8d9497' : '#ffffff');
+    this.#sun.intensity = Math.PI * (inSpace ? 0.62 : 0);
+  }
+}

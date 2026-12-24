@@ -7,17 +7,27 @@
     "node": ">=22.12"
   },
   "workspaces": [
-    "packages/*"
+    "packages/*",
+    "apps/*"
   ],
   "scripts": {
+    "dev": "ng serve",
+    "build": "ng build",
     "test": "vitest run",
-    "typecheck": "tsc -p packages/engine && tsc -p packages/engine/test",
+    "test:e2e": "npm run build && playwright test",
+    "typecheck": "tsc -p packages/engine && tsc -p packages/engine/test && ngc -p apps/web/tsconfig.json --noEmit && tsc -p apps/web/tsconfig.worker.json && tsc -p apps/web/test && tsc -p apps/web/e2e",
     "lint": "eslint .",
-    "ci": "npm run lint && npm run typecheck && npm run test"
+    "ci": "npm run lint && npm run typecheck && npm run test && npm run test:e2e"
   },
   "devDependencies": {
+    "@angular/build": "^22.3.2",
+    "@angular/cli": "^22.3.2",
+    "@angular/compiler-cli": "^22.3.4",
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
     "@types/node": "^24.19.5",
+    "@types/three": "^0.188.0",
+    "angular-eslint": "^22.9.0",
     "eslint": "^10.17.0",
     "globals": "^17.15.1",
     "sharp": "^0.35.6",

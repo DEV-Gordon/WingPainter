@@ -1,0 +1,114 @@
+import { test as base, expect, type Locator, type Page } from '@playwright/test';
+import type { Layer, Project } from '@wingpainter/engine';
+import sharp from 'sharp';
+import { toyFiles } from './toy-files';
+
+/** Serves the invented aircraft instead of whatever `public/platforms` has, and fails on any error in the console. */
+export const test = base.extend<{ errors: string[]; toy: void }>({
+  errors: [
+    async ({ page }, use) => {
+      const errors: string[] = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+      page.on('console', (message) => void (message.type() === 'error' && errors.push(message.text())));
+      await use(errors);
+      expect(errors).toEqual([]);
+    },
+    { auto: true },
+  ],
+  toy: [
+    async ({ context }, use) => {
+      const files = await toyFiles;
+      await context.route('**/platforms/**', (route) => {
+        const file = files.get(new URL(route.request().url()).pathname.split('/platforms/')[1]);
+        return file ? route.fulfill(file) : route.fulfill({ status: 404, body: '' });
+      });
+      await use();
+    },
+    { auto: true },
+  ],
+});
+export { expect };
+
+export const openEditor = async (page: Page, id = 'toy') => {
+  await page.goto(`#/editor/${id}`);
+  await painted(page);
+};
+
+/** Waits until the skin is on the aircraft. */
+export const painted = async (page: Page) => {
+  await expect(page.getByLabel('Skin name')).toBeVisible();
+  await expect(page.getByText(/^(Opening the aircraft|Painting)$/)).toHaveCount(0);
+  await page.waitForTimeout(200);
+};
+
+/** Colours of what an element shows, by a fraction of its width and height. */
+export const pixelsOf = async (locator: Locator) => {
+  const { data, info } = await sharp(await locator.screenshot()).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const at = (x: number, y: number) => {
+    const i = (Math.floor(y * info.height) * info.width + Math.floor(x * info.width)) * 3;
+    return [data[i], data[i + 1], data[i + 2]] as const;
+  };
+  /** Middle of the pixels that pass, by fractions, and how many there are. */
+  const where = (test: (r: number, g: number, b: number) => boolean) => {
+    let count = 0;
+    let x = 0;
+    let y = 0;
+    for (let i = 0; i < data.length; i += 3)
+      if (test(data[i], data[i + 1], data[i + 2])) {
+        count++;
+        x += (i / 3) % info.width;
+        y += Math.floor(i / 3 / info.width);
+      }
+    return { count, x: x / count / info.width, y: y / count / info.height };
+  };
+  return { at, where };
+};
+
+export const projectOf = (id: string, platform: string, name: string, layers: readonly Layer[] = []): Project => ({
+  format: 'wingpainter',
+  version: 2,
+  id,
+  platform,
+  name,
+  layers: [
+    ...layers,
+    { kind: 'base', id: 'base', color: '#3060c0', underside: { on: false, color: '#ffffff', edge: 'Straight', height: 0, depth: 0, length: 100, softness: 0, seed: 1 } },
+  ],
+});
+
+/** Puts skins and images in the browser's storage, as the site keeps them. */
+export const keep = async (page: Page, projects: readonly Project[], images: readonly string[] = []) => {
+  await page.goto('');
+  await expect(page.getByRole('status')).toContainText('models');
+  await page.evaluate(
+    async ({ projects, images }) => {
+      const db = await new Promise<IDBDatabase>((resolve, reject) => {
+        const request = indexedDB.open('wingpainter');
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      const change = db.transaction(['skins', 'images'], 'readwrite');
+      projects.forEach((project, i) => change.objectStore('skins').put({ id: project.id, platform: project.platform, updated: i + 1, project }));
+      for (const id of images) change.objectStore('images').put({ id, blob: new Blob([id]) });
+      await new Promise((resolve) => (change.oncomplete = resolve));
+      db.close();
+    },
+    { projects, images },
+  );
+  await page.reload();
+};
+
+export const kept = (page: Page) =>
+  page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((resolve) => {
+      const request = indexedDB.open('wingpainter');
+      request.onsuccess = () => resolve(request.result);
+    });
+    const keys = (name: string) => new Promise<string[]>((resolve) => {
+      const request = db.transaction(name).objectStore(name).getAllKeys();
+      request.onsuccess = () => resolve(request.result as string[]);
+    });
+    const found = { skins: await keys('skins'), images: await keys('images') };
+    db.close();
+    return found;
+  });

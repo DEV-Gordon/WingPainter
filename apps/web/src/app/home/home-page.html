@@ -1,0 +1,136 @@
+<header>
+  <strong class="brand">WingPainter</strong>
+  <span class="tagline">Paint a War Thunder skin in your browser. Free, no account.</span>
+  <wp-look-button />
+</header>
+<main>
+  <div class="stage">
+    @if (now(); as model) {
+      @if (model.platform) {
+        @defer (on immediate) {
+          <wp-aircraft-view [name]="model.name" [shape]="shape()" />
+        }
+      } @else {
+        <div class="planned">
+          @if (drawings[model.name]; as drawing) {
+            <img [src]="drawing" alt="" width="380" />
+          }
+          <p>This model is not ready yet, so it cannot be painted. {{ model.aircraft.length === 1 ? 'It will cover one aircraft.' : 'One model will cover ' + model.aircraft.length + ' aircraft.' }}</p>
+        </div>
+      }
+      <div class="caption">
+        <div>
+          <h2>{{ model.name }}</h2>
+          <p>{{ about() }}</p>
+        </div>
+        <dl>
+          @for (fact of facts(); track fact.what) {
+            <div>
+              <dt>{{ fact.what }}</dt>
+              <dd>{{ fact.is }}</dd>
+            </div>
+          }
+        </dl>
+      </div>
+    }
+  </div>
+
+  <section aria-label="Choose an aircraft">
+    <div class="tools">
+      <div class="title">
+        <h1>Choose an aircraft</h1>
+        <span role="status">{{ count() }}</span>
+      </div>
+      <input #search type="search" class="field" aria-label="Search aircraft" placeholder="Search any aircraft or variant" [value]="filters().search" (input)="set({ search: search.value })" />
+      <div class="segments" role="group" aria-label="Category">
+        @for (category of categories; track category.id) {
+          <button type="button" [attr.aria-pressed]="filters().category === category.id" (click)="set({ category: category.id })">{{ category.name }}</button>
+        }
+      </div>
+      <div class="selects">
+        <select #country class="field" aria-label="Country" [value]="filters().country" (change)="set({ country: country.value })">
+          <option value="">Any country</option>
+          @for (name of countries(); track name) {
+            <option [value]="name">{{ name }}</option>
+          }
+        </select>
+        <select #rank class="field" aria-label="Rank" [value]="filters().rank" (change)="set({ rank: +rank.value })">
+          <option value="0">Any rank</option>
+          @for (number of ranks; track number) {
+            <option [value]="number">Rank {{ roman(number) }}</option>
+          }
+        </select>
+        <select #order class="field" aria-label="Order" [value]="filters().order" (change)="setOrder(order.value)">
+          <option value="ready">Ready first</option>
+          <option value="many">Most aircraft</option>
+          <option value="name">Name</option>
+        </select>
+      </div>
+    </div>
+
+    <ul class="list">
+      @for (item of found(); track item.model.name) {
+        @let model = item.model;
+        @let open = model.name === chosen();
+        <li [class.open]="open">
+          <button type="button" class="row" [attr.aria-expanded]="open" (click)="choose(model)">
+            <span>
+              <strong>{{ model.name }}</strong>
+              <span class="quiet">{{ summaryOf(model) }}</span>
+            </span>
+            <span class="state" [class.ready]="model.platform">{{ stateOf(model) }}</span>
+          </button>
+          @if (open) {
+            <div class="details">
+              @if (model.platform; as platform) {
+                @let mine = skin();
+                <div class="actions">
+                  <a class="button main" [routerLink]="['/editor', platform.id]"><span>{{ mine ? 'Continue ' + nameOf(mine) : 'Start painting' }}</span></a>
+                  @if (mine) {
+                    <button type="button" class="button" [attr.aria-label]="'Delete ' + nameOf(mine)" [attr.aria-expanded]="asking()" (click)="ask()">Delete</button>
+                  }
+                </div>
+                @if (mine && asking()) {
+                  <div class="question" role="alertdialog" [attr.aria-label]="'Delete ' + nameOf(mine)">
+                    <p><strong>Delete {{ nameOf(mine) }}?</strong> It is saved only in this browser and cannot be recovered. Skins you already downloaded are not affected.</p>
+                    @if (notDeleted()) {
+                      <p class="bad" role="alert">It could not be deleted. Reload the page and try again.</p>
+                    }
+                    <div class="actions">
+                      <button type="button" class="button bad" (click)="erase(mine)">Delete skin</button>
+                      <button type="button" class="button" (click)="asking.set(false)">Keep it</button>
+                    </div>
+                  </div>
+                }
+              } @else {
+                <p class="quiet">The model is not ready, so it cannot be painted yet.</p>
+              }
+              <h3>{{ model.aircraft.length === 1 ? 'Covers one aircraft' : 'Covers ' + model.aircraft.length + ' aircraft' }}</h3>
+              <ul class="covers">
+                @for (aircraft of model.aircraft; track aircraft.file) {
+                  <li [class.quiet]="!fits(aircraft, filters())">
+                    <span>{{ aircraft.name }}</span>
+                    <span>{{ aircraft.country }}{{ aircraft.operator ? ' (' + aircraft.operator + ')' : '' }}</span>
+                    <span>{{ roman(aircraft.rank) }}</span>
+                    <span>{{ aircraft.state }}</span>
+                  </li>
+                }
+              </ul>
+            </div>
+          }
+        </li>
+      } @empty {
+        <li class="none">
+          @if (problem()) {
+            <p class="bad" role="alert">{{ problem() }}</p>
+          } @else if (models().length) {
+            No aircraft matches these filters. <button type="button" class="link" (click)="clear()">Clear filters</button>
+          }
+        </li>
+      }
+    </ul>
+    <footer>
+      Not affiliated with Gaijin Entertainment. Model of the Su-25 and drawings of the A-10 and F-15 based on Kaboldy, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>. F/A-18 from a drawing by NASA.
+    </footer>
+  </section>
+</main>

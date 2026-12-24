@@ -1,0 +1,99 @@
+import { afterNextRender, ChangeDetectionStrategy, Component, DestroyRef, Directive, effect, ElementRef, inject, input, output, signal, viewChild } from '@angular/core';
+import type { Picture } from '../engine/skin-painter';
+import type { Pick } from './shape';
+import { AircraftViewer, NoWebGlError, type FlatView, type PaneId } from './viewer';
+
+export type ViewMode = '3D' | 'Views' | 'Texture';
+
+/** Marks the element where a view goes. */
+@Directive({ selector: '[wpPane]' })
+export class ViewPane {
+  readonly wpPane = input.required<PaneId>();
+  readonly viewer = input.required<AircraftViewer>();
+
+  constructor() {
+    const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    effect((onCleanup) => {
+      const id = this.wpPane();
+      const viewer = this.viewer();
+      viewer.attach(id, element);
+      onCleanup(() => viewer.detach(id));
+    });
+  }
+}
+
+const VIEWS: readonly { readonly id: FlatView; readonly name: string }[] = [
+  { id: 'left', name: 'Left' },
+  { id: 'right', name: 'Right' },
+  { id: 'top', name: 'Top' },
+  { id: 'bottom', name: 'Bottom' },
+];
+
+/** The aircraft, in 3D, in four flat views, or its flat sheet. */
+@Component({
+  selector: 'wp-aircraft-view',
+  imports: [ViewPane],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './aircraft-view.html',
+  styleUrl: './aircraft-view.css',
+})
+export class AircraftView {
+  /** Name of the aircraft, for those who cannot see it. */
+  readonly name = input.required<string>();
+  readonly shape = input<ArrayBuffer | null>(null);
+  readonly mode = input<ViewMode>('3D');
+  readonly sheet = input(0);
+  readonly outlines = input<ImageBitmap | null>(null);
+
+  readonly picked = output<Pick | null>();
+  /** The aircraft is on screen, still without paint. */
+  readonly opened = output<void>();
+  /** This browser has no WebGL 2. The view already says so. */
+  readonly unsupported = output<void>();
+  readonly failed = output<unknown>();
+
+  protected readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
+  protected readonly viewer = signal<AircraftViewer | null>(null);
+  protected readonly noWebGl = signal(false);
+  protected readonly alone = signal<FlatView | null>(null);
+  protected readonly views = VIEWS;
+
+  constructor() {
+    afterNextRender(() => {
+      try {
+        const viewer = new AircraftViewer(this.canvas().nativeElement);
+        viewer.onPick = (pick) => this.picked.emit(pick);
+        this.viewer.set(viewer);
+      } catch (error) {
+        if (error instanceof NoWebGlError) {
+          this.noWebGl.set(true);
+          this.unsupported.emit();
+        } else this.failed.emit(error);
+      }
+    });
+    inject(DestroyRef).onDestroy(() => this.viewer()?.dispose());
+    effect(() => {
+      const viewer = this.viewer();
+      const shape = this.shape();
+      if (viewer && shape)
+        viewer.open(shape).then(
+          () => this.opened.emit(),
+          (error: unknown) => this.failed.emit(error),
+        );
+    });
+    effect(() => this.viewer()?.showSheet(this.sheet()));
+    effect(() => this.viewer()?.setOutlines(this.outlines()));
+  }
+
+  show({ texture, rgba, size }: Picture): void {
+    this.viewer()?.setPicture(texture, rgba, size);
+  }
+
+  resetView(): void {
+    this.viewer()?.resetView();
+  }
+
+  protected enlarge(view: FlatView): void {
+    this.alone.update((now) => (now ? null : view));
+  }
+}

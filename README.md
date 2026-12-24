@@ -48,7 +48,8 @@ There is no server. Your images, your projects and the files of your game never 
 | Prototype: paints and downloads | Works. Checked in the game with the Su-25, the F/A-18A and the F-35A |
 | Specs for the app | Written |
 | Engine (`packages/engine`) | Done, checked against the prototype |
-| Viewer and editor in Angular | Not started |
+| Choosing an aircraft and turning it in 3D (`apps/web`) | Done |
+| Editor: camouflage, numbers, images, download | Next |
 | Public site | Waits for permission to use the shapes of the aircraft |
 
 The order of work is in [`specs/000-roadmap.md`](specs/000-roadmap.md).
@@ -56,13 +57,24 @@ The order of work is in [`specs/000-roadmap.md`](specs/000-roadmap.md).
 ## The prototype
 `reference/prototype/` holds its code, to read and to port. **It does not run from a copy of this repository:** it stops at "No aircraft found". The maps of the aircraft are made from the game's models, so they are not published. Neither are its full screens and some test results, for the same reason.
 
-## Planned stack
+## Try it
+You need Node 24.
+
+```
+npm install
+npm run dev
+```
+
+Open http://localhost:4200. A copy of this repository has the whole catalogue, with every aircraft as Planned: the maps are not published, so there is nothing to paint.
+
+## Stack
 Angular 22 and TypeScript, Three.js for the viewer, and a painting engine with no framework that runs in a worker. Static files only.
 
 ## Folders
 | Folder | What it holds |
 |---|---|
 | `docs/` | [Rules](docs/constitution.md), [decisions](docs/decisions.md), [design](docs/design.md) and [legal notes](docs/legal.md) |
+| `apps/web/` | The site: catalogue, viewer and editor |
 | `packages/engine/` | The painter, in TypeScript: position map in, coloured sheet out |
 | `specs/` | What to build, in order |
 | `own-models/` | Our own aircraft models, drawn from plans |
