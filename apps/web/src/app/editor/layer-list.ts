@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { patternSwatch, type Layer } from '@wingpainter/engine';
 import { colorsOf, flipHidden, moveLayer, seedOf } from '../projects/edits';
 import { BASE_COLORS } from './base-colors';
-import { fontOf } from '../engine/lettering';
+import { fontOf } from '../engine/fonts';
 import { labelOf } from '../projects/mark-edits';
 import { Swatch } from './controls';
 import { MarkPicture } from './mark-picture';

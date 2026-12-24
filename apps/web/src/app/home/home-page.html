@@ -2,6 +2,10 @@
   <strong class="brand">WingPainter</strong>
   <span class="tagline">Paint a War Thunder skin in your browser. Free, no account.</span>
   <wp-look-button />
+  <label class="button file">
+    Open project file
+    <input #file type="file" accept=".wingpainter,.zip" [disabled]="opening()" (change)="openFile(file)" />
+  </label>
 </header>
 <main>
   <div class="stage">
@@ -36,6 +40,9 @@
   </div>
 
   <section aria-label="Choose an aircraft">
+    @if (fileProblem()) {
+      <p class="notice bad" role="alert">{{ fileProblem() }}</p>
+    }
     <div class="tools">
       <div class="title">
         <h1>Choose an aircraft</h1>

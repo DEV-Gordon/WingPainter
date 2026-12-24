@@ -23,6 +23,22 @@ export abstract class ProjectStore {
   abstract dropImages(ids: readonly string[]): Promise<void>;
 }
 
+/** The same project with other ids for its images. Those that are not listed stay. */
+export const renameImages = (project: Project, ids: ReadonlyMap<string, string>): Project => ({
+  ...project,
+  layers: project.layers.map((layer) =>
+    layer.kind !== 'marks'
+      ? layer
+      : {
+          ...layer,
+          items: layer.items.map((item) => {
+            const id = item.image?.source.startsWith('file:') ? ids.get(item.image.source.slice(5)) : undefined;
+            return item.image && id ? { ...item, image: { ...item.image, source: `file:${id}` } } : item;
+          }),
+        },
+  ),
+});
+
 /** Ids of the images a project uses. */
 export const imagesOf = (project: Project): string[] =>
   project.layers

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import type { Lettering } from '@wingpainter/engine';
-import { FONT_NAMES, fontOf } from '../engine/lettering';
+import { FONT_NAMES, fontOf } from '../engine/fonts';
 import { ColorPicker, Slider } from './controls';
 
 /** These two are wider than the rest. */

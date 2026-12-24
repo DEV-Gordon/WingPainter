@@ -62,7 +62,7 @@ export class Marks implements SkinTool {
   readonly problem = signal('');
   readonly reading = signal(false);
 
-  #drag: { readonly owner: string; readonly place: Place; readonly copy: boolean; readonly from: Point } | null = null;
+  #drag: { readonly owner: string; readonly place: Place; readonly copy: boolean; readonly from: Point; moved: boolean } | null = null;
 
   choose(item: Mark): void {
     this.#itemId.set(item.id);
@@ -111,8 +111,7 @@ export class Marks implements SkinTool {
   async replace(item: Mark, file: File): Promise<void> {
     const [read] = await this.#read([file]);
     if (!read) return;
-    this.#skin.edit(editImage(item.id, { source: read.source }));
-    this.#skin.edit(editItem(item.id, { name: read.name }));
+    this.#skin.edit((project) => editItem(item.id, { name: read.name })(editImage(item.id, { source: read.source })(project)), true);
   }
 
   duplicate(item: Mark): void {
@@ -151,7 +150,7 @@ export class Marks implements SkinTool {
         if (!at) continue;
         if (layer.kind === 'marks') this.#itemId.set(owner.id);
         this.#choosePlace(owner.id, place.id);
-        this.#drag = { owner: owner.id, place, copy: at === 'copy', from: point };
+        this.#drag = { owner: owner.id, place, copy: at === 'copy', from: point, moved: false };
         return true;
       }
     }
@@ -162,7 +161,9 @@ export class Marks implements SkinTool {
     if (!this.#drag) return;
     const { owner, place, copy, from } = this.#drag;
     const change = dragged(place, copy, from, point, normal);
-    if (change) this.#skin.edit(editPlace(owner, place.id, change));
+    if (!change) return;
+    this.#drag.moved = true;
+    this.#skin.edit(editPlace(owner, place.id, change));
   }
 
   release(): void {
@@ -175,7 +176,7 @@ export class Marks implements SkinTool {
     const place = this.place();
     if (key === 'Escape') {
       if (this.#drag) {
-        this.#skin.edit(editPlace(this.#drag.owner, this.#drag.place.id, this.#drag.place));
+        if (this.#drag.moved) this.#skin.undo();
         this.#drag = null;
       } else if (this.placing()) this.placing.set(false);
       else if (place) this.#choosePlace(owner.id, '');
@@ -214,7 +215,7 @@ export class Marks implements SkinTool {
       taken.push(place);
       return make([place]);
     });
-    this.#skin.edit(addItems(items));
+    this.#skin.edit(addItems(items), true);
     this.choose(items[0]);
   }
 

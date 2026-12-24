@@ -5,8 +5,8 @@ import { along } from '../src/maths';
 import { patternFn } from '../src/patterns';
 import { makeNoise, mulberry } from '../src/random';
 import { TIPS } from '../src/tips';
+import { projectFrom } from '../../../apps/web/src/app/projects/project-file';
 import { mapFile, missing, platformFile, readJson, readPicture, readPlatform } from './support/files';
-import { upgrade, type Project1 } from './support/version1';
 
 const round = (v: number, places: number) => Number(v.toFixed(places)) + 0;
 /** Positions are kept in 32 bits. This is the exact value of the step of the map they came from. */
@@ -91,14 +91,15 @@ describe('AC-001-1 numbers match the prototype', () => {
   });
 });
 
-describe('AC-001-2 golden sheets', () => {
+/* The projects are of version 1, and the app reads them: this is also the test of that. */
+describe('AC-001-2 AC-006-3 golden sheets', () => {
   for (const id of ['su-25', 'fa-18a', 'f-84f']) {
     const sheet = `tests/golden/${id}.sheet.webp`;
     it.skipIf(missing(sheet, platformFile(id), mapFile(id)))(id, async () => {
       const platform = readPlatform(id);
       const picture = await readPicture(mapFile(id));
       const map = decodeMap(picture.rgba, picture.width, picture.height, { metresPerTexel: platform.step.sheet, range: platform.range });
-      const recipe = prepare(upgrade(golden<Project1>(`${id}.project.json`)), platform);
+      const recipe = prepare(projectFrom(golden(`${id}.project.json`), platform), platform);
       const started = performance.now();
       const tga = exportSheet(map, recipe);
       const seconds = (performance.now() - started) / 1000;

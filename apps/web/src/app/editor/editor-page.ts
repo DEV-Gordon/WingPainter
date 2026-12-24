@@ -1,16 +1,23 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, input, linkedSignal, signal, untracked, viewChild } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
 import { PlatformCatalog } from '../catalogue/platform-catalog';
+import { saveFile } from '../download/save';
+import { folderName } from '../download/skin-files';
 import { DownloadDialog } from '../download/download-dialog';
 import { SkinArt } from '../engine/art';
 import { SkinImages } from '../engine/skin-images';
 import { SkinPainter } from '../engine/skin-painter';
 import { LookButton } from '../look/look-button';
 import { findLayer, randomSeed, setOpacity, setSeed } from '../projects/edits';
+import { ProjectFileError, UNREADABLE } from '../projects/project-file-error';
+import { packProject } from '../projects/project-zip';
+import { ProjectFiles, type OpenedFile } from '../projects/project-files';
+import { imagesOf, renameImages } from '../projects/project-store';
 import { AircraftView, type ViewMode } from '../viewer/aircraft-view';
 import { BasePanel } from './base-panel';
 import { CamouflagePanel } from './camouflage-panel';
 import { Slider } from './controls';
+import { FileMenu } from './file-menu';
 import { LayerList, titleOf } from './layer-list';
 import { Marks } from './marks';
 import { MarksPanel } from './marks-panel';
@@ -55,7 +62,7 @@ const MARKS = [
 
 @Component({
   selector: 'wp-editor-page',
-  imports: [RouterLink, LookButton, AircraftView, BasePanel, CamouflagePanel, DownloadDialog, LayerList, MarksPanel, NumbersPanel, Slider],
+  imports: [RouterLink, LookButton, AircraftView, BasePanel, CamouflagePanel, DownloadDialog, FileMenu, LayerList, MarksPanel, NumbersPanel, Slider],
   providers: [OpenSkin, SkinImages, SkinArt, Marks],
   host: { '(document:keydown)': 'onKey($event)', '(document:dragover)': 'refuse($event)', '(document:drop)': 'refuse($event)' },
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -65,6 +72,9 @@ const MARKS = [
 export class EditorPage {
   readonly #catalog = inject(PlatformCatalog);
   readonly #art = inject(SkinArt);
+  readonly #images = inject(SkinImages);
+  readonly #files = inject(ProjectFiles);
+  readonly #router = inject(Router);
   protected readonly skin = inject(OpenSkin);
   protected readonly marks = inject(Marks);
 
@@ -86,6 +96,9 @@ export class EditorPage {
   protected readonly painted = signal(false);
   protected readonly unsupported = signal(false);
   protected readonly problem = signal('');
+  /** What happened with the last project file. It goes away with the next change. */
+  protected readonly fileProblem = linkedSignal({ source: this.project, computation: () => '' });
+  protected readonly saving = computed(() => (this.skin.note() && this.#images.lost() ? 'not saved' : this.skin.note()));
 
   protected readonly mode = signal<ViewMode>('3D');
   protected readonly sheet = signal(0);
@@ -147,11 +160,61 @@ export class EditorPage {
       event.preventDefault();
       this.download()?.start();
     }
-    if (event.defaultPrevented || this.download()?.isOpen) return;
+    if ((event.ctrlKey || event.metaKey) && key === 's') {
+      event.preventDefault();
+      if (!this.download()?.isOpen) void this.saveProject();
+    }
+    if (event.defaultPrevented || this.download()?.isOpen || document.querySelector(':popover-open')) return;
+    /* A field that is being written has a history of its own. */
+    if ((event.ctrlKey || event.metaKey) && (key === 'z' || key === 'y') && !(event.target instanceof Element && event.target.matches(WRITING))) {
+      event.preventDefault();
+      if (key === 'y' || event.shiftKey) this.skin.redo();
+      else this.skin.undo();
+      return;
+    }
     if (!(event.target instanceof Element && event.target.matches(TYPING)) && this.marks.key(event)) return event.preventDefault();
     if (key !== 'r' || event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.target instanceof Element && event.target.matches(WRITING)) return;
     this.skin.edit(setSeed(randomSeed()));
+  }
+
+  protected async saveProject(): Promise<void> {
+    const project = this.project();
+    if (!project) return;
+    this.fileProblem.set('');
+    try {
+      const file = packProject(project, await this.#images.files(imagesOf(project)));
+      saveFile(new Blob([file], { type: 'application/octet-stream' }), `${folderName(project.name) || 'My_skin'}.wingpainter`);
+    } catch (error) {
+      console.warn('No project file.', error);
+      this.fileProblem.set('The project file could not be saved. Try again.');
+    }
+  }
+
+  protected async openFile(chosen: File): Promise<void> {
+    const id = this.id();
+    this.fileProblem.set('');
+    try {
+      const file = await this.#files.read(chosen);
+      if (this.id() !== id || this.#left) return;
+      if (file.project.platform === id) return await this.#start(file);
+      this.#files.leave(file);
+      await this.#router.navigate(['/editor', file.project.platform]);
+    } catch (error) {
+      this.#sayWhy(error);
+    }
+  }
+
+  async #start({ project, images }: OpenedFile): Promise<void> {
+    const id = this.id();
+    const used = new Set(imagesOf(project));
+    const ids = await this.#images.adopt(new Map([...images].filter(([image]) => used.has(image))));
+    if (this.id() === id && !this.#left) this.skin.replace(renameImages(project, ids));
+  }
+
+  #sayWhy(error: unknown): void {
+    if (!(error instanceof ProjectFileError)) console.error(error);
+    this.fileProblem.set(error instanceof ProjectFileError ? error.message : UNREADABLE);
   }
 
   /** A file dropped outside its panel would take the page away. */
@@ -191,6 +254,9 @@ export class EditorPage {
       const [shape, project] = await Promise.all([this.#catalog.shape(id), this.skin.lastOf(platform)]);
       if (this.id() !== id || this.#left) return;
       this.skin.open(project);
+      const file = this.#files.take(id);
+      if (file) await this.#start(file).catch((error: unknown) => this.#sayWhy(error));
+      if (this.id() !== id || this.#left) return;
       this.shape.set(shape);
     } catch (error) {
       if (this.id() === id && !this.#left) this.fail(error);

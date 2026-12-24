@@ -1,6 +1,11 @@
 :host { display: flex; flex-direction: column; height: 100dvh; }
 header { flex: none; display: flex; align-items: center; gap: 16px; min-height: 42px; padding: 4px 12px; border-bottom: 1px solid var(--line); }
 .brand { font-size: 15px; }
+.file { position: relative; cursor: pointer; }
+.file input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.file input::file-selector-button { cursor: pointer; }
+.file:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 1px; }
+.notice { padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--tint); }
 .tagline { flex: 1; color: var(--muted); }
 main { flex: 1; min-height: 0; display: flex; }
 .stage { position: relative; flex: 1; min-width: 0; background: var(--view); border-right: 1px solid var(--line); }

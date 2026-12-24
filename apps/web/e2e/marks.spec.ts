@@ -226,10 +226,18 @@ test('on the aircraft: click, drag, arrows, Delete and Esc', async ({ page }) =>
 
   /* The copy follows the hand, and the original moves as its mirror. */
   const copy = await middle(false);
+  const still = await place();
   await page.mouse.move(copy.x, copy.y);
   await page.mouse.down();
   await page.mouse.move(copy.x + 30, copy.y - 20, { steps: 5 });
   await page.mouse.up();
+  /* However many moves it took, the drag is one step of the history. */
+  const dragged = await place();
+  expect(dragged).not.toEqual(still);
+  await page.keyboard.press('Control+z');
+  expect(await place()).toEqual(still);
+  await page.keyboard.press('Control+y');
+  expect(await place()).toEqual(dragged);
   await page.waitForTimeout(500);
   const moved = await middle(false);
   expect(Math.abs(moved.x - copy.x - 30)).toBeLessThan(5);

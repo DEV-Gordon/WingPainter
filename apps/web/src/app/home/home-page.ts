@@ -1,8 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { countriesOf, findModels, fits, NO_FILTERS, RANKS, roman, stateOf, summaryOf, type Category, type Filters, type Model, type Order } from '../catalogue/catalogue';
 import { PlatformCatalog } from '../catalogue/platform-catalog';
 import { LookButton } from '../look/look-button';
+import { UNREADABLE } from '../projects/project-file-error';
+import { ProjectFiles } from '../projects/project-files';
 import { ProjectStore, type SavedSkin } from '../projects/project-store';
 import { AircraftView } from '../viewer/aircraft-view';
 
@@ -26,9 +28,13 @@ const CATEGORIES: readonly { readonly id: Category | ''; readonly name: string }
 export class HomePage {
   readonly #catalog = inject(PlatformCatalog);
   readonly #store = inject(ProjectStore);
+  readonly #files = inject(ProjectFiles);
+  readonly #router = inject(Router);
 
   protected readonly models = signal<readonly Model[]>([]);
   protected readonly problem = signal('');
+  protected readonly fileProblem = signal('');
+  protected readonly opening = signal(false);
   protected readonly filters = signal<Filters>(NO_FILTERS);
   protected readonly chosen = signal(FIRST);
   /** The newest skin of each platform. */
@@ -101,6 +107,24 @@ export class HomePage {
   protected choose(model: Model): void {
     this.chosen.set(model.name);
     this.asking.set(false);
+  }
+
+  /** Goes to the editor of the aircraft that the project is for. */
+  protected async openFile(input: HTMLInputElement): Promise<void> {
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    this.fileProblem.set('');
+    this.opening.set(true);
+    try {
+      const opened = await this.#files.read(file);
+      this.#files.leave(opened);
+      await this.#router.navigate(['/editor', opened.project.platform]);
+    } catch (error) {
+      this.fileProblem.set(error instanceof Error ? error.message : UNREADABLE);
+    } finally {
+      this.opening.set(false);
+    }
   }
 
   protected nameOf(skin: SavedSkin): string {

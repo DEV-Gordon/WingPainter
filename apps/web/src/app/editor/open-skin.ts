@@ -1,11 +1,15 @@
-import { inject, Injectable, signal } from '@angular/core';
+import { DestroyRef, inject, Injectable, signal } from '@angular/core';
 import type { Platform, Project } from '@wingpainter/engine';
 import type { Edit } from '../projects/edits';
+import { Gestures } from '../projects/gestures';
+import { History } from '../projects/history';
 import { newProject } from '../projects/new-project';
 import { imagesOf, ProjectStore } from '../projects/project-store';
 
 /** How long after the last change the skin is saved. */
 const SAVE_AFTER = 400;
+/** Nor longer than this after the first one that was not saved: a long drag would lose more. */
+const SAVE_BEFORE = 800;
 
 /** The skin in the editor. Every change goes through `edit`, and saves itself. One per editor page. */
 @Injectable()
@@ -18,20 +22,76 @@ export class OpenSkin {
   readonly selected = signal('camouflage');
   readonly note = signal<'' | 'saved' | 'not saved'>('');
 
+  readonly #history = new History<Project>();
+  readonly #gestures: Gestures;
+  readonly #canUndo = signal(false);
+  readonly #canRedo = signal(false);
+  readonly canUndo = this.#canUndo.asReadonly();
+  readonly canRedo = this.#canRedo.asReadonly();
+
   #unsaved: Project | null = null;
   #saving = 0;
+  /** When the oldest change that is not saved was made. */
+  #since = 0;
   /** Every image this skin has had while open. */
   readonly #images = new Set<string>();
 
-  edit(change: Edit): void {
+  constructor() {
+    const stop = new AbortController();
+    inject(DestroyRef).onDestroy(() => stop.abort());
+    this.#gestures = new Gestures(stop.signal);
+    /* The page may never run again after this. */
+    document.addEventListener('visibilitychange', () => void (document.hidden && this.save()), { signal: stop.signal });
+    window.addEventListener('pagehide', () => void this.save(), { signal: stop.signal });
+  }
+
+  /** Makes a change. The changes of one gesture are one step of the history, unless this one goes `alone`. */
+  edit(change: Edit, alone = false): void {
     const before = this.#project();
     const after = before && change(before);
     if (!after || after === before) return;
-    this.#unsaved = after;
-    this.#project.set(after);
-    this.#note(after);
+    this.#history.record(before, alone ? null : this.#gestures.current, this.#gestures.held);
+    this.#show(after);
+  }
+
+  undo(): void {
+    const now = this.#project();
+    const before = now && this.#history.undo(now);
+    if (before) this.#show(before);
+  }
+
+  redo(): void {
+    const now = this.#project();
+    const after = now && this.#history.redo(now);
+    if (after) this.#show(after);
+  }
+
+  /** Swaps the whole skin for another one, which takes its place in the browser too. Undo brings the last one back. */
+  replace(project: Project): void {
+    this.edit(({ id }) => ({ ...project, id }), true);
+    this.selected.set('camouflage');
+  }
+
+  startOver(): void {
+    const platform = this.platform();
+    if (platform) this.replace(newProject(platform));
+  }
+
+  #show(project: Project): void {
+    this.#project.set(project);
+    this.#note(project);
+    this.#count();
+    if (!project.layers.some((layer) => layer.id === this.selected())) this.selected.set('camouflage');
+    const now = Date.now();
+    if (!this.#unsaved) this.#since = now;
+    this.#unsaved = project;
     clearTimeout(this.#saving);
-    this.#saving = window.setTimeout(() => void this.save(), SAVE_AFTER);
+    this.#saving = window.setTimeout(() => void this.save(), Math.max(0, Math.min(SAVE_AFTER, this.#since + SAVE_BEFORE - now)));
+  }
+
+  #count(): void {
+    this.#canUndo.set(this.#history.canUndo);
+    this.#canRedo.set(this.#history.canRedo);
   }
 
   async save(): Promise<void> {
@@ -52,6 +112,8 @@ export class OpenSkin {
   open(project: Project): void {
     this.#project.set(project);
     this.#note(project);
+    this.#history.clear();
+    this.#count();
     this.selected.set('camouflage');
   }
 

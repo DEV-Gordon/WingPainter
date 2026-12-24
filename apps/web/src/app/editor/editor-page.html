@@ -1,12 +1,22 @@
 <header>
   <a class="brand" routerLink="/">WingPainter</a>
+  <wp-file-menu [disabled]="!project()" (started)="skin.startOver()" (opened)="openFile($event)" (saved)="saveProject()" />
+  <button type="button" class="icon" aria-label="Undo" title="Undo (Ctrl+Z)" [disabled]="!skin.canUndo()" (click)="skin.undo()">
+    <svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20"><path stroke-width="2" d="M7 4L3 8l4 4M3 8h8a5 5 0 010 10H8" /></svg>
+  </button>
+  <button type="button" class="icon" aria-label="Redo" title="Redo (Ctrl+Y)" [disabled]="!skin.canRedo()" (click)="skin.redo()">
+    <svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20"><path stroke-width="2" d="M13 4l4 4-4 4M17 8H9a5 5 0 000 10h3" /></svg>
+  </button>
   <div class="name">
     @if (project(); as project) {
       <input #name type="text" class="field" aria-label="Skin name" placeholder="Name your skin" maxlength="40" [value]="project.name" (input)="rename(name.value)" />
-      <span role="status" [class.bad]="skin.note() === 'not saved'">
-        @switch (skin.note()) {
+      @if (fileProblem()) {
+        <span class="bad" role="alert">{{ fileProblem() }}</span>
+      }
+      <span role="status" [class.bad]="saving() === 'not saved'" [hidden]="fileProblem()">
+        @switch (saving()) {
           @case ('saved') { Saved in this browser }
-          @case ('not saved') { This browser does not let it be saved }
+          @case ('not saved') { Not saved: this browser does not allow it. Use File, Save project file. }
         }
       </span>
     }
