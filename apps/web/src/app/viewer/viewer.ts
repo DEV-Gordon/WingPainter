@@ -19,6 +19,7 @@ import {
   PCFShadowMap,
   PerspectiveCamera,
   PlaneGeometry,
+  type Quaternion,
   Raycaster,
   RGBAFormat,
   Scene,
@@ -32,12 +33,16 @@ import {
 } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { flatten, pickFlat } from './flat-skin';
+import { FreeCamera, standAt, type Stand } from './free-camera';
+import { FreeControls } from './free-controls';
 import { MarkFrame, type Frame } from './frame';
 import { BrushRing } from './ring';
 import { meshesOf, pickSkin, preparePicks, readShape, type Pick, type Shape } from './shape';
 
 export type FlatView = 'left' | 'right' | 'top' | 'bottom';
 export type PaneId = '3d' | FlatView | 'texture';
+/** A side of the aircraft to look at. */
+export type Side = FlatView | 'nose' | 'tail';
 
 export class NoWebGlError extends Error {
   override readonly name = 'NoWebGlError';
@@ -50,6 +55,13 @@ const FLAT: Readonly<Record<FlatView, { from: Vector3; up: Vector3 }>> = {
   top: { from: new Vector3(0, 1, 0), up: new Vector3(0, 0, -1) },
   bottom: { from: new Vector3(0, -1, 0), up: new Vector3(0, 0, 1) },
 };
+/** The same for the 3D view. */
+export const SIDES: Readonly<Record<Side, { from: Vector3; up: Vector3 }>> = {
+  ...FLAT,
+  nose: { from: new Vector3(1, 0, 0), up: new Vector3(0, 1, 0) },
+  tail: { from: new Vector3(-1, 0, 0), up: new Vector3(0, 1, 0) },
+};
+const UP = new Vector3(0, 1, 0);
 /** Front right, a little above. */
 const START = new Vector3(0.62, 0.5, 0.8).normalize();
 const FIELD_OF_VIEW = 26;
@@ -61,6 +73,10 @@ const CLICK = 4;
 const UNHURRIED = 400;
 /** Letting go of the graphics card can stop the page for a moment: it waits until the next screen is there. */
 const GONE = 3000;
+/** Points of the aircraft that say whether it is still on the screen. */
+const WATCHED = 400;
+/** Where a keyboard writes, so the space bar is for that. */
+const WRITING = 'input:not([type=range], [type=checkbox], [type=color]), select, textarea';
 /** Seconds of a whole turn of the aircraft on the first screen. */
 const TURN = 48;
 
@@ -110,7 +126,7 @@ interface Pane {
   readonly id: PaneId;
   readonly element: HTMLElement;
   readonly camera: PerspectiveCamera | OrthographicCamera;
-  readonly controls: OrbitControls;
+  readonly controls: OrbitControls | FreeControls;
   /** Until the user moves it, the view fits the pane again when the pane changes size. */
   moved: boolean;
   width: number;
@@ -119,11 +135,7 @@ interface Pane {
 }
 
 /** What a pane showed, to find it the same when it comes back. */
-interface Place {
-  readonly position: Vector3;
-  readonly target: Vector3;
-  readonly zoom: number;
-}
+type Place = Stand | { readonly position: Vector3; readonly target: Vector3; readonly zoom: number };
 
 const paintTexture = (rgba: Uint8ClampedArray<ArrayBuffer>, size: number, anisotropy: number): DataTexture => {
   const texture = new DataTexture(rgba, size, size, RGBAFormat);
@@ -166,6 +178,8 @@ export class AircraftViewer {
   readonly #sheetScene = new Scene();
   readonly #sky = new HemisphereLight('#ffffff', '#c9ced0');
   readonly #sun = new DirectionalLight('#ffffff');
+  /** Goes with the view, for the belly when the aircraft is upside down. */
+  readonly #lamp = new DirectionalLight('#ffffff', 0);
   readonly #glass = new MeshStandardMaterial({ color: '#23282b', roughness: 0.28, metalness: 0 });
   readonly #metal = new MeshLambertMaterial({ color: '#33383b' });
   readonly #sheet = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial({ color: BARE }));
@@ -188,6 +202,11 @@ export class AircraftViewer {
   #shape: Shape | null = null;
   readonly #box = new Box3(new Vector3(-8, -1, -6), new Vector3(8, 3, 6));
   #points: readonly Vector3[] = [];
+  /** The space bar is down: the left button moves the view, whoever had it. */
+  #space = false;
+  /** The last thing that moved was the pointer, over a view. */
+  #over = false;
+  readonly #keys = new AbortController();
   #textures: DataTexture[] = [];
   #shown = 0;
   #frameAsked = 0;
@@ -199,6 +218,8 @@ export class AircraftViewer {
   /** Called with the skin that was clicked, or null outside it. */
   onPick: (pick: Pick | null) => void = () => {};
   tool: SkinTool | null = null;
+  /** Called with how the 3D view is held, whenever it is drawn. */
+  onView: (held: Quaternion) => void = () => {};
 
   /** Throws `NoWebGlError` where WebGL 2 is missing. */
   constructor(private readonly canvas: HTMLCanvasElement) {
@@ -215,7 +236,7 @@ export class AircraftViewer {
     this.#sun.shadow.mapSize.set(2048, 2048);
     this.#sun.shadow.normalBias = 0.03;
     this.#sun.shadow.bias = -0.0004;
-    this.#scene.add(this.#sky, this.#sun, this.#sun.target);
+    this.#scene.add(this.#sky, this.#sun, this.#sun.target, this.#lamp, this.#lamp.target);
 
     /* In the plane, v = 1 is the top; in the sheet, v = 0. */
     for (const { geometry } of [this.#sheet, this.#outlines]) {
@@ -230,6 +251,7 @@ export class AircraftViewer {
 
     this.#resizes = new ResizeObserver(() => this.requestFrame());
     this.#resizes.observe(canvas);
+    this.#listenSpace(this.#keys.signal);
   }
 
   /** Shows another aircraft, without paint until `setPicture`. */
@@ -342,18 +364,18 @@ export class AircraftViewer {
     this.detach(id);
     const camera = id === '3d' ? new PerspectiveCamera(FIELD_OF_VIEW, 1, 0.1, 500) : new OrthographicCamera(-1, 1, 1, -1, 0.1, 500);
     if (id !== '3d' && id !== 'texture') camera.up.copy(FLAT[id].up);
-    const controls = new OrbitControls(camera, element);
-    controls.enableDamping = false;
-    controls.enableRotate = id === '3d';
-    if (id !== '3d') {
+    const controls = camera instanceof PerspectiveCamera ? this.#freeControls(camera, element) : new OrbitControls(camera, element);
+    const stop = new AbortController();
+    const pane: Pane = { id, element, camera, controls, moved: false, width: 0, height: 0, release: () => stop.abort() };
+    if (controls instanceof OrbitControls) {
+      controls.enableDamping = false;
+      controls.enableRotate = false;
       controls.zoomToCursor = true;
       controls.minZoom = 0.5;
       controls.maxZoom = 40;
+      controls.addEventListener('start', () => (pane.moved = true));
+      controls.addEventListener('change', () => this.requestFrame());
     }
-    const stop = new AbortController();
-    const pane: Pane = { id, element, camera, controls, moved: false, width: 0, height: 0, release: () => stop.abort() };
-    controls.addEventListener('start', () => (pane.moved = true));
-    controls.addEventListener('change', () => this.requestFrame());
     this.#panes.set(id, pane);
     this.#setButtons(pane);
     this.#sortPointers(pane, stop.signal);
@@ -363,11 +385,15 @@ export class AircraftViewer {
     const place = this.#places.get(id);
     this.#fit(pane);
     if (place) {
-      camera.position.copy(place.position);
-      camera.zoom = place.zoom;
-      controls.target.copy(place.target);
       pane.moved = true;
-      controls.update();
+      if (controls instanceof FreeControls) {
+        if ('turn' in place) controls.view.stand = place;
+      } else if ('zoom' in place) {
+        camera.position.copy(place.position);
+        camera.zoom = place.zoom;
+        controls.target.copy(place.target);
+        controls.update();
+      }
     }
     this.requestFrame();
   }
@@ -375,10 +401,12 @@ export class AircraftViewer {
   detach(id: PaneId): void {
     const pane = this.#panes.get(id);
     if (!pane) return;
-    if (pane.moved) this.#places.set(id, { position: pane.camera.position.clone(), target: pane.controls.target.clone(), zoom: pane.camera.zoom });
-    else this.#places.delete(id);
+    const { camera, controls } = pane;
+    if (controls instanceof FreeControls) controls.view.settle();
+    if (!pane.moved) this.#places.delete(id);
+    else this.#places.set(id, controls instanceof FreeControls ? controls.view.stand : { position: camera.position.clone(), target: controls.target.clone(), zoom: camera.zoom });
     pane.release();
-    pane.controls.dispose();
+    controls.dispose();
     this.#resizes.unobserve(pane.element);
     this.#panes.delete(id);
     this.requestFrame();
@@ -395,6 +423,24 @@ export class AircraftViewer {
     this.#places.clear();
     for (const pane of this.#panes.values()) this.#fit(pane);
     this.requestFrame();
+  }
+
+  /** Looks at a whole side of the aircraft, level. */
+  lookFrom(side: Side): void {
+    const pane = this.#panes.get('3d');
+    if (!(pane?.controls instanceof FreeControls)) return;
+    const { from, up } = SIDES[side];
+    const target = this.#box.getCenter(new Vector3());
+    const distance = this.#frameSpace(target, pane.width / pane.height, from, up);
+    this.#glide(pane, pane.controls.view, standAt(target, from, up, distance), target);
+  }
+
+  /** Puts the horizon straight, without going anywhere else. */
+  level(): void {
+    const pane = this.#panes.get('3d');
+    if (!(pane?.controls instanceof FreeControls)) return;
+    const { view } = pane.controls;
+    this.#glide(pane, view, view.level(), view.camera.position.clone());
   }
 
   /** What is under a point of the page. */
@@ -422,12 +468,15 @@ export class AircraftViewer {
     this.#frameAsked = requestAnimationFrame(() => {
       this.#frameAsked = 0;
       this.#turn();
+      const { controls } = this.#panes.get('3d') ?? {};
+      if (controls instanceof FreeControls && controls.view.step(performance.now())) this.requestFrame();
       this.#draw();
     });
   }
 
   dispose(): void {
     this.#closed = true;
+    this.#keys.abort();
     cancelAnimationFrame(this.#frameAsked);
     clearTimeout(this.#preparing);
     for (const id of [...this.#panes.keys()]) this.detach(id);
@@ -443,6 +492,7 @@ export class AircraftViewer {
     this.#glass.dispose();
     this.#metal.dispose();
     this.#sun.dispose();
+    this.#lamp.dispose();
     this.#renderer.dispose();
     /* Browsers allow few of these at a time, and are slow to let go of them. */
     setTimeout(() => this.#renderer.forceContextLoss(), GONE);
@@ -470,17 +520,102 @@ export class AircraftViewer {
 
   #hover(pick: Pick | null): void {
     this.#hovered = pick;
-    const at = this.#brush && this.#ringRadius ? pick : null;
+    const at = this.#brush && this.#ringRadius && !this.#space ? pick : null;
     if (!at && !this.#ring.shown) return;
     this.#ring.set(at, this.#ringRadius);
     this.requestFrame();
   }
 
-  #setButtons({ id, controls }: Pane): void {
-    const [mouse, finger] = id === '3d' ? [MOUSE.ROTATE, TOUCH.ROTATE] : [MOUSE.PAN, TOUCH.PAN];
-    const two = id === '3d' && this.#brush ? TOUCH.DOLLY_ROTATE : TOUCH.DOLLY_PAN;
-    controls.mouseButtons = { LEFT: this.#brush ? null : mouse, MIDDLE: MOUSE.DOLLY, RIGHT: this.#brush ? mouse : MOUSE.PAN };
-    controls.touches = { ONE: this.#brush && !this.#pen ? null : finger, TWO: two };
+  /** With `busy`, a finger is moving something of the skin. */
+  #setButtons({ controls }: Pane, busy = false): void {
+    const painting = !!this.#brush;
+    const finger = !busy && (!painting || this.#pen);
+    if (controls instanceof FreeControls) {
+      controls.left = this.#space ? 'move' : painting ? null : 'turn';
+      controls.right = painting ? 'turn' : 'move';
+      controls.one = finger ? 'turn' : null;
+    } else {
+      controls.mouseButtons = { LEFT: painting && !this.#space ? null : MOUSE.PAN, MIDDLE: MOUSE.PAN, RIGHT: MOUSE.PAN };
+      controls.touches = { ONE: finger ? TOUCH.PAN : null, TWO: TOUCH.DOLLY_PAN };
+    }
+  }
+
+  #freeControls(camera: PerspectiveCamera, element: HTMLElement): FreeControls {
+    return new FreeControls(new FreeCamera(camera), element, {
+      under: (x, y) => {
+        const hit = this.pick('3d', x, y);
+        return hit && new Vector3(...hit.point);
+      },
+      middle: () => this.#box.getBoundingSphere(new Sphere()),
+      inSight: () => this.#inSight(camera),
+      taken: () => {
+        const pane = this.#panes.get('3d');
+        if (pane) pane.moved = true;
+      },
+      changed: () => this.requestFrame(),
+    });
+  }
+
+  /** Whether some of the aircraft shows, not too close to the edge. */
+  #inSight(camera: PerspectiveCamera): boolean {
+    if (!this.#shape || !this.#points.length) return true;
+    const seen = new Vector3();
+    for (let i = 0; i < this.#points.length; i += Math.ceil(this.#points.length / WATCHED)) {
+      seen.copy(this.#points[i]).project(camera);
+      if (Math.abs(seen.x) < 0.8 && Math.abs(seen.y) < 0.8 && Math.abs(seen.z) < 1) return true;
+    }
+    /* From very close, none of those may be on the screen, and still it is full of aircraft. */
+    const ray = new Raycaster();
+    for (const x of [0, -0.4, 0.4, -0.8, 0.8])
+      for (const y of [0, -0.4, 0.4, -0.8, 0.8]) {
+        ray.setFromCamera(new Vector2(x, y), camera);
+        if (pickSkin(this.#shape, ray)) return true;
+      }
+    return false;
+  }
+
+  #glide(pane: Pane, view: FreeCamera, to: Stand, around: Vector3): void {
+    pane.moved = true;
+    view.settle();
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) view.stand = to;
+    else view.glide(to, around, performance.now());
+    this.requestFrame();
+  }
+
+  /** While the space bar is down over a view, dragging moves it. With the keyboard, it still presses buttons. */
+  #listenSpace(signal: AbortSignal): void {
+    const page = this.canvas.ownerDocument;
+    const hold = (space: boolean) => {
+      if (space === this.#space) return;
+      this.#space = space;
+      for (const pane of this.#panes.values()) {
+        this.#setButtons(pane);
+        pane.element.classList.toggle('held', space);
+      }
+      this.#hover(space ? null : this.#hovered);
+    };
+    page.addEventListener(
+      'keydown',
+      (e) => {
+        if (e.key === 'Tab' || e.key.startsWith('Arrow')) this.#over = false;
+        if (e.key !== ' ' || e.ctrlKey || e.metaKey) return;
+        if (!this.#space && (!this.#over || (e.target instanceof Element && e.target.matches(WRITING)))) return;
+        e.preventDefault();
+        hold(true);
+      },
+      { signal, capture: true },
+    );
+    page.addEventListener(
+      'keyup',
+      (e) => {
+        if (e.key !== ' ' || !this.#space) return;
+        /* A button with the focus would take it as a click. */
+        e.preventDefault();
+        hold(false);
+      },
+      { signal, capture: true },
+    );
+    page.defaultView?.addEventListener('blur', () => hold(false), { signal });
   }
 
   #clearShape(): void {
@@ -529,7 +664,7 @@ export class AircraftViewer {
    * Decides who hears each pointer. While a pen or a mouse is down, fingers are not there: they are the palm of the hand
    * that draws. The view would mix them up with it.
    */
-  #sortPointers({ element, controls, id }: Pane, signal: AbortSignal): void {
+  #sortPointers({ element }: Pane, signal: AbortSignal): void {
     const held = new Set<number>();
     const fingers = new Set<number>();
     const ignored = new Set<number>();
@@ -554,8 +689,6 @@ export class AircraftViewer {
         }
         fingers.clear();
       }
-      /* With a brush, one finger does not move the aircraft, so two of them zoom towards where they are. */
-      if (id === '3d') controls.zoomToCursor = !!this.#brush && fingers.size > 0;
     });
     listen('pointermove', (e) => void (ignored.has(e.pointerId) && e.stopImmediatePropagation()));
     for (const end of ['pointerup', 'pointercancel'] as const)
@@ -573,6 +706,10 @@ export class AircraftViewer {
     let working: number | null = null;
     const palm = (e: PointerEvent) => this.#pen && e.pointerType === 'touch';
     const drawing = this.#listenBrush(pane, signal);
+    for (const over of ['pointerenter', 'pointermove'] as const) element.addEventListener(over, (e) => void (this.#over = e.pointerType !== 'touch'), { signal });
+    element.addEventListener('pointerleave', () => (this.#over = false), { signal });
+    /* The middle button would scroll the page. */
+    element.addEventListener('mousedown', (e) => void (e.button === 1 && e.preventDefault()), { signal });
     /* The tool goes first: these run before those that move the view. */
     element.addEventListener(
       'pointerdown',
@@ -584,13 +721,14 @@ export class AircraftViewer {
           this.#setButtons(pane);
           if (e.pointerType === 'touch') return;
         }
+        if (this.#space && e.pointerType !== 'touch') return;
         if (this.#brush) return drawing.press(e);
         const hit = id !== 'texture' && this.tool && e.isPrimary && e.button === 0 && !palm(e) && this.pick(id, e.clientX, e.clientY);
         if (!hit || !this.tool?.press(hit)) return;
         working = e.pointerId;
         element.setPointerCapture(e.pointerId);
         /* The view must know of the first finger to understand the second one. */
-        if (e.pointerType === 'touch') pane.controls.touches.ONE = null;
+        if (e.pointerType === 'touch') this.#setButtons(pane, true);
         else e.stopImmediatePropagation();
       },
       { signal, capture: true },
@@ -614,7 +752,7 @@ export class AircraftViewer {
         },
         { signal },
       );
-    element.addEventListener('pointerdown', (e) => (down = e.isPrimary && e.button === 0 && !palm(e) ? { x: e.clientX, y: e.clientY } : null), { signal });
+    element.addEventListener('pointerdown', (e) => (down = e.isPrimary && e.button === 0 && !palm(e) && !this.#space ? { x: e.clientX, y: e.clientY } : null), { signal });
     element.addEventListener(
       'pointerup',
       (e) => {
@@ -626,12 +764,12 @@ export class AircraftViewer {
     element.addEventListener(
       'dblclick',
       (e) => {
-        const hit = id === '3d' && !this.#brush && this.pick(id, e.clientX, e.clientY);
-        if (!hit) return;
-        pane.moved = true;
-        pane.controls.target.set(...hit.point);
-        pane.controls.update();
-        this.requestFrame();
+        const hit = !this.#brush && !this.#space && this.pick(id, e.clientX, e.clientY);
+        if (!hit || !(pane.controls instanceof FreeControls)) return;
+        const { view } = pane.controls;
+        const point = new Vector3(...hit.point);
+        const { turn, pole } = view.stand;
+        this.#glide(pane, view, { position: point.clone().addScaledVector(view.back, view.depthOf(point)), turn, pole }, point);
       },
       { signal },
     );
@@ -639,10 +777,9 @@ export class AircraftViewer {
       'keydown',
       (e) => {
         if (this.tool?.key(e) || this.#brush?.key(e)) return e.preventDefault();
-        if (!this.#byKey(pane, e.key)) return;
+        if (e.ctrlKey || e.metaKey || e.altKey || !this.#byKey(pane, e.key, e.shiftKey)) return;
         e.preventDefault();
         pane.moved = true;
-        pane.controls.update();
         this.requestFrame();
       },
       { signal },
@@ -700,29 +837,23 @@ export class AircraftViewer {
   }
 
   /** Arrows turn the aircraft, or move a flat view; plus and minus zoom. */
-  #byKey({ camera, controls, id, height }: Pane, key: string): boolean {
+  #byKey({ camera, controls, height }: Pane, key: string, shift: boolean): boolean {
+    if (controls instanceof FreeControls) return controls.key(key, shift);
+    if (!(camera instanceof OrthographicCamera)) return false;
     const turn = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[key];
     const zoom = { '+': 1.2, '=': 1.2, '-': 1 / 1.2 }[key];
     if (zoom) {
-      if (camera instanceof PerspectiveCamera) camera.position.sub(controls.target).multiplyScalar(1 / zoom).add(controls.target);
-      else {
-        camera.zoom *= zoom;
-        camera.updateProjectionMatrix();
-      }
+      camera.zoom *= zoom;
+      camera.updateProjectionMatrix();
+      controls.update();
       return true;
     }
     if (!turn) return false;
-    if (id === '3d') {
-      const arm = camera.position.clone().sub(controls.target);
-      const tilt = Math.min(Math.PI - 0.02, Math.max(0.02, Math.acos(arm.y / arm.length()) - turn[1] * 0.1));
-      const around = Math.atan2(arm.x, arm.z) + turn[0] * 0.1;
-      camera.position.setFromSphericalCoords(arm.length(), tilt, around).add(controls.target);
-    } else {
-      const step = ((camera as OrthographicCamera).top * 2 * 40) / height / camera.zoom;
-      const move = new Vector3(turn[0] * step, turn[1] * step, 0).applyQuaternion(camera.quaternion);
-      camera.position.add(move);
-      controls.target.add(move);
-    }
+    const step = (camera.top * 2 * 40) / height / camera.zoom;
+    const move = new Vector3(turn[0] * step, turn[1] * step, 0).applyQuaternion(camera.quaternion);
+    camera.position.add(move);
+    controls.target.add(move);
+    controls.update();
     return true;
   }
 
@@ -736,18 +867,17 @@ export class AircraftViewer {
     pane.height = height || 1;
     const aspect = pane.width / pane.height;
     const center = this.#box.getCenter(new Vector3());
-    if (camera instanceof PerspectiveCamera) {
+    if (camera instanceof PerspectiveCamera && controls instanceof FreeControls) {
       camera.aspect = aspect;
       const target = center.clone();
-      const distance = this.#frameSpace(target, aspect);
+      const distance = this.#frameSpace(target, aspect, START, UP);
       const { radius } = this.#box.getBoundingSphere(new Sphere());
       camera.near = radius / 100;
       camera.far = radius * 30;
-      controls.minDistance = radius * 0.08;
-      controls.maxDistance = radius * 8;
-      controls.target.copy(target);
-      camera.position.copy(START).multiplyScalar(distance).add(target);
-    } else {
+      camera.updateProjectionMatrix();
+      controls.view.settle();
+      controls.view.stand = standAt(target, START, UP, distance);
+    } else if (controls instanceof OrbitControls) {
       this.#frameFlat(pane);
       camera.zoom = 1;
       if (id === 'texture') {
@@ -757,16 +887,16 @@ export class AircraftViewer {
         controls.target.copy(center);
         camera.position.copy(FLAT[id].from).multiplyScalar(100).add(center);
       }
+      camera.updateProjectionMatrix();
+      controls.update();
     }
-    camera.updateProjectionMatrix();
-    controls.update();
   }
 
   /** How far to stand so that every point fits. Moves `target` until the room left is the same on opposite sides. */
-  #frameSpace(target: Vector3, aspect: number): number {
+  #frameSpace(target: Vector3, aspect: number, from: Vector3, above: Vector3): number {
     if (!this.#points.length) return 40;
-    const right = new Vector3(0, 1, 0).cross(START).normalize();
-    const up = START.clone().cross(right);
+    const right = above.clone().cross(from).normalize();
+    const up = from.clone().cross(right);
     const tall = Math.tan((FIELD_OF_VIEW * Math.PI) / 360) / MARGIN;
     const offset = new Vector3();
     let distance = 0;
@@ -774,13 +904,13 @@ export class AircraftViewer {
       distance = 0;
       for (const point of this.#points) {
         offset.copy(point).sub(target);
-        distance = Math.max(distance, offset.dot(START) + Math.max(Math.abs(offset.dot(right)) / (tall * aspect), Math.abs(offset.dot(up)) / tall));
+        distance = Math.max(distance, offset.dot(from) + Math.max(Math.abs(offset.dot(right)) / (tall * aspect), Math.abs(offset.dot(up)) / tall));
       }
       const low = new Vector2(Infinity, Infinity);
       const high = new Vector2(-Infinity, -Infinity);
       for (const point of this.#points) {
         offset.copy(point).sub(target);
-        const depth = distance - offset.dot(START);
+        const depth = distance - offset.dot(from);
         const seen = new Vector2(offset.dot(right) / depth, offset.dot(up) / depth);
         low.min(seen);
         high.max(seen);
@@ -811,10 +941,7 @@ export class AircraftViewer {
     /* After a pause, it goes on from where it was. */
     const seconds = Math.min(0.1, (now - this.#lastTurn) / 1000);
     this.#lastTurn = now;
-    const { position } = pane.camera;
-    const { target } = pane.controls;
-    position.sub(target).applyAxisAngle(pane.camera.up, (seconds * 2 * Math.PI) / TURN).add(target);
-    pane.controls.update();
+    if (pane.controls instanceof FreeControls) pane.controls.view.turn(this.#box.getCenter(new Vector3()), (seconds * 2 * Math.PI) / TURN, 0);
     this.requestFrame();
   }
 
@@ -838,7 +965,8 @@ export class AircraftViewer {
       const y = height - (at.top - top) - at.height;
       renderer.setViewport(at.left - left, y, at.width, at.height);
       renderer.setScissor(at.left - left, y, at.width, at.height);
-      this.#light(pane.id === '3d');
+      this.#light(pane.controls instanceof FreeControls ? pane.controls.view : null);
+      if (pane.id === '3d') this.onView(pane.camera.quaternion);
       renderer.render(pane.id === 'texture' ? this.#sheetScene : this.#scene, pane.camera);
     }
   }
@@ -856,9 +984,17 @@ export class AircraftViewer {
   }
 
   /** In 3D, light from above and a little from the front. Flat views are for reading colours: even light, no shadows. */
-  #light(inSpace: boolean): void {
+  #light(view: FreeCamera | null): void {
+    const inSpace = !!view;
     this.#sky.intensity = Math.PI * (inSpace ? 0.52 : 1);
     this.#sky.groundColor = new Color(inSpace ? '#8d9497' : '#ffffff');
     this.#sun.intensity = Math.PI * (inSpace ? 0.62 : 0);
+    this.#lamp.intensity = view ? this.#sun.intensity * Math.max(0, -view.up.y) : 0;
+    if (!view || !this.#lamp.intensity) return;
+    /* A light from far away: only where it comes from counts. */
+    this.#box.getCenter(this.#lamp.target.position);
+    this.#lamp.position.copy(view.up).addScaledVector(view.back, 0.35).add(this.#lamp.target.position);
+    this.#lamp.updateMatrixWorld();
+    this.#lamp.target.updateMatrixWorld();
   }
 }

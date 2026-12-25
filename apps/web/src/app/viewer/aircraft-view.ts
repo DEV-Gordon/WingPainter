@@ -2,6 +2,7 @@ import { afterNextRender, ChangeDetectionStrategy, Component, DestroyRef, Direct
 import type { Picture } from '../engine/skin-painter';
 import type { Frame } from './frame';
 import type { Pick } from './shape';
+import { SideCube } from './side-cube';
 import { AircraftViewer, NoWebGlError, type FlatView, type PaneId, type SkinBrush, type SkinTool } from './viewer';
 
 export type ViewMode = '3D' | 'Views' | 'Texture';
@@ -33,7 +34,7 @@ const VIEWS: readonly { readonly id: FlatView; readonly name: string }[] = [
 /** The aircraft, in 3D, in four flat views, or its flat sheet. */
 @Component({
   selector: 'wp-aircraft-view',
-  imports: [ViewPane],
+  imports: [ViewPane, SideCube],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './aircraft-view.html',
   styleUrl: './aircraft-view.css',
@@ -59,6 +60,8 @@ export class AircraftView {
   readonly placing = input(false);
   /** Turns by itself until it is touched. */
   readonly turning = input(false);
+  /** With a small cube to choose a side in 3D. */
+  readonly cube = input(false);
   /** The mark that is selected. */
   readonly frame = input<Frame | null>(null);
 
@@ -70,6 +73,7 @@ export class AircraftView {
   readonly failed = output<unknown>();
 
   protected readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
+  protected readonly sides = viewChild(SideCube);
   protected readonly viewer = signal<AircraftViewer | null>(null);
   protected readonly noWebGl = signal(false);
   protected readonly alone = signal<FlatView | null>(null);
@@ -80,6 +84,7 @@ export class AircraftView {
       try {
         const viewer = new AircraftViewer(this.canvas().nativeElement);
         viewer.onPick = (pick) => this.picked.emit(pick);
+        viewer.onView = (held) => this.sides()?.turn(held);
         this.viewer.set(viewer);
       } catch (error) {
         if (error instanceof NoWebGlError) {
@@ -116,6 +121,10 @@ export class AircraftView {
 
   resetView(): void {
     this.viewer()?.resetView();
+  }
+
+  level(): void {
+    this.viewer()?.level();
   }
 
   protected enlarge(view: FlatView): void {

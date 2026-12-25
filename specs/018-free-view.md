@@ -1,6 +1,6 @@
 # 018 Free view
 
-Asked for by Carlos on 2026-12-25. **Proposed: not accepted yet.**
+Accepted by Carlos on 2026-12-25.
 
 Turn and move the aircraft any way in 3D, also while painting.
 
@@ -21,7 +21,7 @@ Turn and move the aircraft any way in 3D, also while painting.
 
 - **No limits.** It goes all the way around in every direction, upside down too.
 - **It turns around what is under the pointer** when the drag begins. In an empty place, around the middle of the aircraft.
-- **A small cube of directions** in a corner of the 3D view: nose, tail, left, right, top, bottom. A click goes there, level. It also says which side one is looking at.
+- **A small cube of directions** in a corner of the 3D view: nose, tail, left, right, top, belly. A click goes there, level, with the whole aircraft in sight. The keyboard gets a list of the same six. It also says which side one is looking at.
 - **Level** puts the horizon straight without changing the place. **Reset view** does the same as today.
 - **Light goes with the view** when the aircraft is upside down, so the belly is never black. The right way up, it stays as it is.
 - The Views and Texture modes move and zoom freely already. They get Space and drag, and middle-drag, so that the hand does the same everywhere. They do not turn: their drawing is the side they are named after.
@@ -34,6 +34,10 @@ Turn and move the aircraft any way in 3D, also while painting.
 
 ## How it is made
 The camera keeps a rotation of its own instead of two angles. `OrbitControls` cannot do that, so the 3D view gets its own small control in `apps/web/src/app/viewer/`. The flat views keep the one they have. Nothing changes in the engine, the projects or the download.
+
+`free-camera.ts` holds the maths and `free-controls.ts` the hands. The camera turns sideways around a pole that only leans when the view is rolled, so dragging never tilts the horizon by itself.
+
+The space bar only moves the view while the pointer is over it and was the last thing to move. For whoever goes around with the keyboard, it still presses buttons.
 
 ## Not here
 Flying through the aircraft, several 3D views at once, and saving views.

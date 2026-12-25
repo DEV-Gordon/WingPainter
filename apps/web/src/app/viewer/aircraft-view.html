@@ -8,7 +8,10 @@
 @if (viewer(); as viewer) {
   @switch (mode()) {
     @case ('3D') {
-      <div class="pane" wpPane="3d" [viewer]="viewer" role="application" tabindex="0" [attr.aria-description]="about() || null" [attr.aria-label]="name() + ' in 3D. The arrow keys turn it; plus and minus zoom.'"></div>
+      <div class="pane" wpPane="3d" [viewer]="viewer" role="application" tabindex="0" [attr.aria-description]="about() || null" [attr.aria-label]="name() + ' in 3D. The arrow keys turn it, with Shift they move it; comma and full stop roll it; plus and minus zoom.'"></div>
+      @if (cube()) {
+        <wp-side-cube (look)="viewer.lookFrom($event)" />
+      }
     }
     @case ('Views') {
       <div class="views" [class.alone]="alone()">

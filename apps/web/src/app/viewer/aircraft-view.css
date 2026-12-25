@@ -4,6 +4,8 @@ canvas.grid { background-image: linear-gradient(var(--grid) 1px, transparent 1px
 .pane { position: absolute; inset: 0; touch-action: none; cursor: grab; }
 .pane:active { cursor: grabbing; }
 :host(.placing) .pane { cursor: crosshair; }
+:host .pane.held { cursor: grab; }
+:host .pane.held:active { cursor: grabbing; }
 .pane:focus-visible { outline-offset: -3px; }
 .views { position: absolute; inset: 0; display: grid; grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); }
 .views.alone { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }

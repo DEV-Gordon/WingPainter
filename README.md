@@ -52,7 +52,7 @@ There is no server. Your images, your projects and the files of your game never 
 | Prototype: paints and downloads | Works. Checked in the game with the Su-25, the F/A-18A and the F-35A |
 | Specs for the app | Written |
 | Engine (`packages/engine`) | Done, checked against the prototype |
-| Choosing an aircraft and turning it in 3D (`apps/web`) | Done |
+| Choosing an aircraft and turning it any way in 3D (`apps/web`) | Done |
 | Camouflage, base and layers | Done |
 | Download, ready for `UserSkins` | Done, to be checked in the game |
 | Numbers, images and text | Done, to be checked in the game |

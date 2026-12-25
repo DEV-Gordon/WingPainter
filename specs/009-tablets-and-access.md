@@ -2,7 +2,7 @@
 
 Screen `13`. Layout in `docs/design.md`.
 
-- **Fingers:** one paints or drags, two zoom, move and turn. The second finger cancels the stroke the first one began. After a pen touches the screen, fingers only move the view, so the palm does not paint.
+- **Fingers:** one paints or drags, two zoom, move and roll, three turn (spec 018). The second finger cancels the stroke the first one began. After a pen touches the screen, fingers only move the view, so the palm does not paint.
 - **Pen:** paints. Pressure changes the strength (new: the prototype ignores it).
 - **Hover** never hides something a finger needs.
 - **Keyboard:** everything can be reached; focus is visible; dialogs keep the focus and Esc closes them; shortcuts do not fire while typing.

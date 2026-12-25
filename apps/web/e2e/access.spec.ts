@@ -335,7 +335,7 @@ test.describe('fingers and pens', () => {
     expect(await strokes(page)).toHaveLength(1);
   });
 
-  test('two fingers turn the aircraft while there is a brush', async ({ page }) => {
+  test('three fingers turn the aircraft while there is a brush', async ({ page }) => {
     await openEditor(page);
     await addPaint(page);
     const view = page.getByRole('application', { name: /in 3D/ });
@@ -345,7 +345,8 @@ test.describe('fingers and pens', () => {
     const before = await view.screenshot();
     await touch('touchStart', at(0.4, 0.5));
     await touch('touchStart', at(0.4, 0.5), at(0.6, 0.5));
-    for (let i = 1; i <= 6; i++) await touch('touchMove', at(0.4 + i * 0.03, 0.5), at(0.6 + i * 0.03, 0.5));
+    await touch('touchStart', at(0.4, 0.5), at(0.6, 0.5), at(0.5, 0.4));
+    for (let i = 1; i <= 6; i++) await touch('touchMove', at(0.4 + i * 0.03, 0.5), at(0.6 + i * 0.03, 0.5), at(0.5 + i * 0.03, 0.4));
     await touch('touchEnd');
     await page.waitForTimeout(300);
     expect((await view.screenshot()).equals(before)).toBe(false);

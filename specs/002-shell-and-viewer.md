@@ -11,7 +11,7 @@ Choose an aircraft and see it, turning, with its default skin.
 - **Editor** (`02`): header, layers, viewer, settings. In this spec the panels can be empty.
 
 ## Viewer modes
-- **3D.** A real mesh, textured with the painted sheet. Drag to turn, right-drag or two fingers to move, wheel or pinch to zoom, double-click to look at a point, Reset view. The aircraft never turns upside down. Start from the front right, as in the screens.
+- **3D.** A real mesh, textured with the painted sheet. Drag to turn, right-drag or two fingers to move, wheel or pinch to zoom, double-click to look at a point, Reset view. It also goes upside down and on its side (spec 018). Start from the front right, as in the screens.
 - **Views.** Left, right, top and bottom at once, orthographic, over a grid. Clicking a name enlarges that view and back.
 - **Texture.** The flat sheet with optional part outlines.
 

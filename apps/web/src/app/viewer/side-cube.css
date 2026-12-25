@@ -1,0 +1,8 @@
+:host { position: absolute; right: 8px; top: 8px; }
+.cube { position: relative; display: block; width: 80px; height: 80px; padding: 0; border: 0; background: transparent; }
+.cube span { position: absolute; left: 18px; top: 18px; display: grid; place-items: center; box-sizing: border-box; width: 44px; height: 44px; border: 1px solid var(--line2); background: var(--btn); color: var(--ink); cursor: pointer; }
+/* Drawn, not written: the button has one name, whichever faces show. */
+.cube span::before { content: attr(data-name); }
+.cube span[hidden] { display: none; }
+.cube span:hover { background: var(--sel); color: var(--selink); }
+[popover] > * { min-width: 110px; }

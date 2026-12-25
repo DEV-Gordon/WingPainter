@@ -36,7 +36,7 @@ Corners of 2 px. Borders of 1 px. No shadows, no gradients. Icons are strokes of
 ## Editor layout
 - **Header, 42 px:** WingPainter (goes home), File, undo, redo, skin name in the middle, theme, How to install, Download.
 - **Left, 212 px:** layers from top to bottom, + to add, and the platform at the foot with Change.
-- **Centre:** 3D, Views, Texture. The status line under it explains the mouse for the tool in use.
+- **Centre:** 3D, Views, Texture. The status line under it explains the mouse for the tool in use. In 3D, a small cube in the top right corner says which side is in front and goes to the others.
 - **Right, 256 px:** settings of the selected layer. It scrolls by itself; the page never scrolls.
 
 | Width | Layout |

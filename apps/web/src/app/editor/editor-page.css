@@ -32,7 +32,8 @@ wp-aircraft-view { position: absolute; inset: 0; }
 .status label { display: flex; align-items: center; gap: 6px; }
 .status input { margin: 0; accent-color: var(--ctl); }
 .status .segments button { height: 22px; }
-.reset { margin-left: auto; height: 24px; padding: 0 6px; border: 0; background: transparent; color: var(--ink); }
+.reset { display: flex; margin-left: auto; }
+.reset button { height: 24px; padding: 0 6px; border: 0; background: transparent; color: var(--ink); }
 
 @media (max-width: 1180px) {
   .work { grid-template-columns: 184px minmax(0, 1fr) 244px; }
@@ -46,7 +47,7 @@ wp-aircraft-view { position: absolute; inset: 0; }
   .name [role='status'], .how { display: none; }
 }
 @media (pointer: coarse) {
-  .brand, .how, .reset, .status label { min-height: 36px; }
+  .brand, .how, .reset button, .status label { min-height: 36px; }
   .modes { height: 37px; }
   .status .segments button { height: 36px; }
 }

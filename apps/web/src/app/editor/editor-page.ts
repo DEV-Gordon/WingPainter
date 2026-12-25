@@ -42,6 +42,7 @@ const HINTS: Readonly<Record<ViewMode, readonly { readonly key: string; readonly
   '3D': [
     { key: 'Drag', does: 'turn' },
     { key: 'Right drag', does: 'move' },
+    { key: 'Alt and drag', does: 'roll' },
     { key: 'Wheel', does: 'zoom' },
     { key: 'Double click', does: 'look at a point' },
   ],
@@ -60,7 +61,7 @@ const HINTS: Readonly<Record<ViewMode, readonly { readonly key: string; readonly
 const WITH_FINGERS: Readonly<Record<ViewMode, readonly { readonly key: string; readonly does: string }[]>> = {
   '3D': [
     { key: 'One finger', does: 'turns' },
-    { key: 'Two fingers', does: 'move and zoom' },
+    { key: 'Two fingers', does: 'move, zoom and roll' },
     { key: 'Double tap', does: 'look at a point' },
   ],
   Views: [
@@ -160,13 +161,13 @@ export class EditorPage {
     return [{ key: 'Drag on the aircraft', does: tool === 'Eraser' ? 'erase' : 'paint' }, { key: '[ and ]', does: 'brush size' }, ...this.#moving()];
   });
   readonly #withFingers = computed(() => {
-    const two = { key: 'Two fingers', does: this.mode() === '3D' ? 'turn and zoom' : 'move and zoom' };
+    const two = this.mode() === '3D' ? [{ key: 'Two fingers', does: 'move, zoom and roll' }, { key: 'Three fingers', does: 'turn' }] : [{ key: 'Two fingers', does: 'move and zoom' }];
     if (this.painting.layer()) {
       const tool = this.painting.tool();
-      if (tool === 'Pick color') return [{ key: 'Tap the aircraft', does: 'take that color' }, two];
-      if (tool === 'Fill') return [{ key: 'Tap the aircraft', does: 'fill it' }, two];
-      if (tool === 'Shapes') return [this.#shapes.armed() ? { key: 'One finger', does: 'draws or places it' } : { key: 'One finger', does: 'selects and moves a shape' }, two];
-      return [{ key: 'One finger', does: tool === 'Eraser' ? 'erases' : 'paints' }, two];
+      if (tool === 'Pick color') return [{ key: 'Tap the aircraft', does: 'take that color' }, ...two];
+      if (tool === 'Fill') return [{ key: 'Tap the aircraft', does: 'fill it' }, ...two];
+      if (tool === 'Shapes') return [this.#shapes.armed() ? { key: 'One finger', does: 'draws or places it' } : { key: 'One finger', does: 'selects and moves a shape' }, ...two];
+      return [{ key: 'One finger', does: tool === 'Eraser' ? 'erases' : 'paints' }, ...two];
     }
     const moves = WITH_FINGERS[this.mode()];
     if (this.mode() === 'Texture' || !this.marks.owner()) return moves;
@@ -179,7 +180,7 @@ export class EditorPage {
     return this.#shapes.list().length ? [{ key: 'Click a shape', does: 'select it' }, { key: 'Drag', does: 'move it' }, { key: 'Arrows', does: 'nudge it' }] : [{ key: 'Choose a shape', does: 'to begin' }];
   });
   /** With a brush, the left button is not for the view. */
-  readonly #moving = computed(() => [...(this.mode() === '3D' ? [{ key: 'Right drag', does: 'turn' }, { key: 'Shift and right drag', does: 'move' }] : [{ key: 'Right drag', does: 'move the view' }]), { key: 'Wheel', does: 'zoom' }]);
+  readonly #moving = computed(() => [...(this.mode() === '3D' ? [{ key: 'Right drag', does: 'turn' }, { key: 'Space and drag', does: 'move' }] : [{ key: 'Right drag', does: 'move the view' }]), { key: 'Wheel', does: 'zoom' }]);
   readonly #hints = computed(() => (this.mode() === 'Texture' || !this.marks.owner() ? HINTS[this.mode()] : this.marks.placing() ? PLACING : this.marks.owner()?.places.length ? MARKS : HINTS[this.mode()]));
   protected readonly sheets = computed(() => this.platform()?.variants[0].textures.map((_, n) => n) ?? []);
 
