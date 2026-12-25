@@ -1,3 +1,4 @@
+import type { SkinPoint, Wish } from '../land';
 import type { MapOptions } from '../map';
 import type { Outline } from '../outline';
 import type { Artwork } from '../marks';
@@ -30,6 +31,7 @@ export type Job =
   /** The one on top that paints a texel, of those of a layer. */
   | { readonly kind: 'shape at'; readonly map: string; readonly project: SentProject; readonly layer: string; readonly column: number; readonly row: number }
   | { readonly kind: 'outline'; readonly maps: readonly string[] }
+  | { readonly kind: 'land'; readonly maps: readonly string[]; readonly wishes: readonly Wish[] }
   | { readonly kind: 'colour at'; readonly map: string; readonly project: SentProject; readonly column: number; readonly row: number };
 
 /** The texels of a picture that changed, and their colours: RGBA, one after another. */
@@ -38,7 +40,7 @@ export interface Patch {
   readonly rgba: Uint8ClampedArray<ArrayBuffer>;
 }
 
-export type Result = Uint8Array<ArrayBuffer> | Uint8ClampedArray<ArrayBuffer> | Patch | Outline | string | null;
+export type Result = Uint8Array<ArrayBuffer> | Uint8ClampedArray<ArrayBuffer> | Patch | Outline | { readonly landed: readonly (SkinPoint | null)[] } | string | null;
 
 export type Request = { readonly id: number; readonly job: Job } | { readonly cancel: number };
 

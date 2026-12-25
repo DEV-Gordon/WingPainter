@@ -1,4 +1,5 @@
 import type { MapOptions } from '../map';
+import type { SkinPoint, Wish } from '../land';
 import type { Outline } from '../outline';
 import type { Artwork } from '../marks';
 import { PanelLinesError } from '../panel-lines';
@@ -37,6 +38,8 @@ export interface EngineClient {
   shapeAt(map: string, project: Project, layer: string, column: number, row: number): Promise<string | null>;
   /** Where the parts of the aircraft end, from the maps of all its textures. */
   outline(maps: readonly string[]): Promise<Outline | null>;
+  /** Where each thing lies on the skin, from the maps of all its textures. */
+  land(maps: readonly string[], wishes: readonly Wish[]): Promise<readonly (SkinPoint | null)[]>;
   /** The `.tga`. */
   exportSheet(map: string, project: Project, onProgress?: (done: number) => void, signal?: Cancellation): Promise<Uint8Array<ArrayBuffer>>;
   /** Rows of a large `.tga`, for `placeRows`. `mapRow` is the row of the sheet where the strip of its map begins. */
@@ -115,6 +118,7 @@ export const connectEngine = (port: Port): EngineClient => {
     colourAt: (map, project, column, row) => ask(() => ({ kind: 'colour at', map, project: sender.pack(project), column, row })),
     shapeAt: (map, project, layer, column, row) => ask(() => ({ kind: 'shape at', map, project: sender.pack(project), layer, column, row })),
     outline: (maps) => ask({ kind: 'outline', maps }),
+    land: async (maps, wishes) => (await ask<{ readonly landed: readonly (SkinPoint | null)[] }>({ kind: 'land', maps, wishes })).landed,
     exportSheet: (map, project, onProgress, signal) => ask(() => ({ kind: 'export', map, project: sender.pack(project) }), { signal, onProgress }),
     exportStrip: (strip, firstRow, rows, project, onProgress, signal) => ask(() => ({ kind: 'export strip', ...strip, firstRow, rows, project: sender.pack(project) }), { transfer: [strip.rgba.buffer], signal, onProgress }),
     dispose: () => {

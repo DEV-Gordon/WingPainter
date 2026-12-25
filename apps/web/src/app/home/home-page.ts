@@ -1,7 +1,7 @@
-import { ChangeDetectionStrategy, Component, computed, effect, type ElementRef, inject, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, type ElementRef, inject, signal, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { canPaint, countriesOf, findModels, fits, NO_FILTERS, RANKS, roman, stateOf, summaryOf, type Category, type Filters, type Model, type ModelAircraft, type Order } from '../catalogue/catalogue';
-import { PlatformCatalog } from '../catalogue/platform-catalog';
+import { AircraftError, PlatformCatalog } from '../catalogue/platform-catalog';
 import { FindGame } from '../game/find-game';
 import { KeptAircraftRow } from '../game/kept-aircraft';
 import { InstalledGame } from '../game/installed-game';
@@ -9,7 +9,8 @@ import { KeepFocus } from '../look/keep-focus';
 import { LookButton } from '../look/look-button';
 import { UNREADABLE } from '../projects/project-file-error';
 import { ProjectFiles } from '../projects/project-files';
-import { ProjectStore, type SavedSkin } from '../projects/project-store';
+import { imagesOf, ProjectStore, type SavedSkin } from '../projects/project-store';
+import { TakenSkin } from '../projects/taken-skin';
 import { AircraftView } from '../viewer/aircraft-view';
 
 /** Drawings of some aircraft, for when their shape is not there. */
@@ -27,7 +28,7 @@ const CATEGORIES: readonly { readonly id: Category | ''; readonly name: string }
 @Component({
   selector: 'wp-home-page',
   imports: [RouterLink, FindGame, KeptAircraftRow, KeepFocus, LookButton, AircraftView],
-  host: { '(document:keydown.escape)': 'keepIt()' },
+  host: { '(document:keydown.escape)': 'keepIt(); cancel()' },
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './home-page.html',
   styleUrl: './home-page.css',
@@ -38,6 +39,23 @@ export class HomePage {
   readonly #files = inject(ProjectFiles);
   readonly #router = inject(Router);
 
+  readonly #taken = inject(TakenSkin);
+
+  /** The skin that is going to another aircraft, if that is what the list is for. */
+  protected readonly taken = this.#taken.skin;
+  /** The aircraft it goes to, when its own skin is in the way. */
+  protected readonly inTheWay = signal<{ readonly aircraft: ModelAircraft; readonly skin: SavedSkin; readonly note: string } | null>(null);
+  /** Name of the aircraft that is being opened for it. */
+  protected readonly going = signal('');
+  protected readonly notTaken = signal('');
+  protected readonly reading = computed(() => {
+    const reading = this.#catalog.reading();
+    return reading ? `Reading the ${reading.name} from your game` : `Opening the ${this.going()}`;
+  });
+  protected readonly read = computed(() => Math.round((this.#catalog.reading()?.done ?? 0) * 100));
+  /** What had the focus before the question. */
+  #before: Element | null = null;
+
   protected readonly game = inject(InstalledGame);
   protected readonly models = this.#catalog.models;
   protected readonly problem = this.#catalog.problem;
@@ -47,6 +65,7 @@ export class HomePage {
   protected readonly chosen = signal(FIRST);
   /** File of the aircraft that was picked among those of the model. */
   readonly #picked = signal('');
+  readonly #savedRead: Promise<void>;
   /** The newest skin of each platform. */
   protected readonly saved = signal<ReadonlyMap<string, SavedSkin>>(new Map());
   protected readonly asking = signal(false);
@@ -98,11 +117,18 @@ export class HomePage {
 
   protected readonly eraser = viewChild<ElementRef<HTMLElement>>('eraser');
   protected readonly keeper = viewChild<ElementRef<HTMLElement>>('keeper');
+  protected readonly canceller = viewChild<ElementRef<HTMLElement>>('canceller');
+
+  #left = false;
 
   constructor() {
+    inject(DestroyRef).onDestroy(() => (this.#left = true));
     /* The question takes the keyboard, on the answer that loses nothing. */
     effect(() => this.keeper()?.nativeElement.focus());
-    void this.#readSaved();
+    effect(() => this.canceller()?.nativeElement.focus());
+    const taken = this.taken();
+    if (taken) this.chosen.set(taken.from.entry);
+    this.#savedRead = this.#readSaved();
     let asked = false;
     effect(() => {
       if (asked || !this.now() || this.target()) return;
@@ -146,6 +172,91 @@ export class HomePage {
     this.asking.set(false);
   }
 
+  /** The aircraft of a model that the skin can go to: one for each shape, without its own. */
+  protected waysOf(model: Model): readonly ModelAircraft[] {
+    const seen = new Set([this.taken()?.from.id]);
+    return model.aircraft.filter(({ paintedOn }) => paintedOn && !seen.has(paintedOn) && seen.add(paintedOn));
+  }
+
+  /** The skin is already on the only shape of this model. */
+  protected isHere(model: Model): boolean {
+    const { from } = this.taken() ?? {};
+    return !!from && !this.waysOf(model).length && model.aircraft.some(({ paintedOn }) => paintedOn === from.id);
+  }
+
+  /** The only aircraft it can mean, so that a click is enough. */
+  protected onlyWay(model: Model): ModelAircraft | null {
+    const { from } = this.taken() ?? {};
+    const ways = this.waysOf(model);
+    return from && ways.length === 1 && !model.aircraft.some(({ paintedOn }) => paintedOn === from.id) ? ways[0] : null;
+  }
+
+  protected press(model: Model): void {
+    const way = this.onlyWay(model);
+    if (way) void this.use(way);
+    else this.choose(model);
+  }
+
+  /** Takes the skin to an aircraft, once it is known that nothing is lost. */
+  protected async use(aircraft: ModelAircraft): Promise<void> {
+    if (this.going()) return;
+    this.notTaken.set('');
+    this.#before = document.activeElement;
+    await this.#savedRead;
+    const skin = this.saved().get(aircraft.paintedOn ?? '');
+    if (skin) this.inTheWay.set({ aircraft, skin, note: '' });
+    else await this.go(aircraft);
+  }
+
+  protected async go(aircraft: ModelAircraft): Promise<void> {
+    const skin = this.taken();
+    const id = aircraft.paintedOn;
+    if (!skin || !id || this.going()) return;
+    this.inTheWay.set(null);
+    this.going.set(aircraft.name);
+    try {
+      /* Here, and not in the editor: if it cannot be read, nobody has left the skin. */
+      const platform = await this.#catalog.platform(id);
+      if (this.#left || this.taken() !== skin) return;
+      if (!platform) throw new AircraftError(`The ${aircraft.name} cannot be painted here. Choose another aircraft.`);
+      this.#files.leave(skin, id);
+      await this.#router.navigate(['/editor', id]);
+    } catch (error) {
+      if (!(error instanceof AircraftError)) console.error(error);
+      this.notTaken.set(error instanceof AircraftError ? error.message : `The ${aircraft.name} could not be opened. Your skin is as it was. Try again.`);
+    } finally {
+      this.going.set('');
+    }
+  }
+
+  protected cancel(): void {
+    if (!this.inTheWay()) return;
+    this.inTheWay.set(null);
+    if (this.#before instanceof HTMLElement) this.#before.focus();
+  }
+
+  /** The skin that would be replaced, as a project file. */
+  protected async saveFirst(): Promise<void> {
+    const asked = this.inTheWay();
+    if (!asked) return;
+    const say = (note: string) => this.inTheWay() === asked && this.inTheWay.set({ ...asked, note });
+    try {
+      const [project, { packProject }, { saveFile }, { folderName }] = await Promise.all([this.#store.load(asked.skin.id), import('../projects/project-zip'), import('../download/save'), import('../download/skin-files')]);
+      if (!project) throw new Error('The skin is gone.');
+      const images = new Map<string, Uint8Array<ArrayBuffer>>();
+      for (const id of new Set(imagesOf(project))) {
+        const blob = await this.#store.loadImage(id);
+        if (blob) images.set(id, new Uint8Array(await blob.arrayBuffer()));
+      }
+      const name = `${folderName(project.name) || 'My_skin'}.wingpainter`;
+      saveFile(new Blob([packProject(project, images)], { type: 'application/octet-stream' }), name);
+      say(`${name} is with your downloads.`);
+    } catch (error) {
+      console.warn('No project file.', error);
+      say('The project file could not be saved. Try again.');
+    }
+  }
+
   /** Goes to the editor of the aircraft that the project is for. */
   protected async openFile(input: HTMLInputElement): Promise<void> {
     const file = input.files?.[0];
@@ -164,7 +275,7 @@ export class HomePage {
     }
   }
 
-  protected nameOf(skin: SavedSkin): string {
+  protected nameOf(skin: { readonly name: string }): string {
     return skin.name || 'Untitled skin';
   }
 

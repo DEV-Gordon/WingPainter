@@ -3,6 +3,7 @@ import type { Project } from '@wingpainter/engine';
 import { AircraftError, PlatformCatalog } from '../catalogue/platform-catalog';
 import { MOST_BYTES, ProjectFileError, TOO_BIG, UNREADABLE } from './project-file-error';
 import type { Images } from './project-zip';
+import type { Taken } from './taken-skin';
 
 export interface OpenedFile {
   readonly project: Project;
@@ -27,11 +28,11 @@ const unpack = async (file: File) => {
   }
 };
 
-/** Reads project files, and carries one from the first screen to the editor of its aircraft. */
+/** Reads project files, and carries one from the first screen to the editor of its aircraft, or a skin to that of another one. */
 @Injectable({ providedIn: 'root' })
 export class ProjectFiles {
   readonly #catalog = inject(PlatformCatalog);
-  #waiting: OpenedFile | null = null;
+  #waiting: { readonly file: OpenedFile | Taken; readonly platform: string } | null = null;
 
   /** Fails with a `ProjectFileError` and changes nothing. */
   async read(file: File): Promise<OpenedFile> {
@@ -50,13 +51,13 @@ export class ProjectFiles {
   }
 
   /** The editor that opens next takes it. */
-  leave(file: OpenedFile): void {
-    this.#waiting = file;
+  leave(file: OpenedFile | Taken, platform = file.project.platform): void {
+    this.#waiting = { file, platform };
   }
 
-  take(platform: string): OpenedFile | null {
-    const file = this.#waiting;
+  take(platform: string): OpenedFile | Taken | null {
+    const waiting = this.#waiting;
     this.#waiting = null;
-    return file?.project.platform === platform ? file : null;
+    return waiting?.platform === platform ? waiting.file : null;
   }
 }

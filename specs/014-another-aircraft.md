@@ -59,3 +59,12 @@ Adapting strokes to another shape, taking a skin to many aircraft at once, and k
 - **AC-014-8** An aircraft that cannot be read leaves the skin as it was, with a message.
 - **AC-014-9** With the keyboard only, and with a finger.
 - **AC-014-10 (Carlos, in the game)** One skin with a number and an image, made on one aircraft and flown on two of different size.
+
+## Decided when it was made (2026-12-25)
+- What sits anywhere grows as much as the aircraft: by how far apart the places along the body are.
+- If there is no skin where something should go, it moves towards its zone until it fits. In a zone, a mark only moves if it would float.
+- A number or a mark smaller than 8 inches is not possible, so one that would be smaller stays at that size, also on the way back.
+- The aircraft is read before the list is left. If it cannot be read, the list says why and the skin is still in hand.
+- After **Save it to a file first**, the question stays: the file is in the downloads, and the user says when to replace.
+- A model with several shapes shows them, and it takes one click more.
+- On the installed game it was tried between the F/A-18A, the Su-25, the B-52H and the Mirage 2000C-S5, in both directions.

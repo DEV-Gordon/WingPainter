@@ -1,5 +1,6 @@
 import { decodeMap, decodeStrip, releaseMap, type PositionMap } from '../map';
 import type { Artwork } from '../marks';
+import { landerOf } from '../land';
 import { outlineOf } from '../outline';
 import { paint } from '../paint';
 import { findJoints, PanelLinesError, readPanelLines, type PanelLines } from '../panel-lines';
@@ -34,7 +35,7 @@ const pointNear = (map: PositionMap, column: number, row: number): number => {
 
 const buffersOf = (result: Result): ArrayBuffer[] => {
   if (result === null || typeof result === 'string') return [];
-  if ('body' in result) return [];
+  if ('body' in result || 'landed' in result) return [];
   return 'texels' in result ? [result.texels.buffer, result.rgba.buffer] : [result.buffer];
 };
 
@@ -143,6 +144,8 @@ export const serveEngine = (port: Port, pause: () => Promise<void>): void => {
       }
       case 'outline':
         return outlineOf(job.maps.map(mapCalled));
+      case 'land':
+        return { landed: job.wishes.map(landerOf(job.maps.map(mapCalled))) };
       case 'shape at': {
         const map = mapCalled(job.map);
         const k = pointNear(map, job.column, job.row);

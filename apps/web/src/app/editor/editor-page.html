@@ -1,7 +1,7 @@
 <header>
   <h1 class="heard">{{ platform() ? 'Paint the ' + platform()!.name : 'WingPainter' }}</h1>
   <a class="brand" routerLink="/">WingPainter</a>
-  <wp-file-menu [disabled]="!project()" (started)="skin.startOver()" (opened)="openFile($event)" (saved)="saveProject()" />
+  <wp-file-menu [disabled]="!project()" (started)="skin.startOver()" (opened)="openFile($event)" (saved)="saveProject()" (taken)="takeAway()" />
   <button type="button" class="icon" aria-label="Undo" title="Undo (Ctrl+Z)" [disabled]="!skin.canUndo()" (click)="skin.undo()">
     <svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20"><path stroke-width="2" d="M7 4L3 8l4 4M3 8h8a5 5 0 010 10H8" /></svg>
   </button>
@@ -60,6 +60,12 @@
       <div class="doubts" role="note">
         <p>{{ doubts().join(' ') }}</p>
         <button type="button" class="button" (click)="closeDoubts()">Got it</button>
+      </div>
+    }
+    @if (looks().length) {
+      <div class="doubts" role="note" aria-label="What to look at">
+        <p>{{ looks().join(' ') }}</p>
+        <button type="button" class="button" (click)="looks.set([])">Got it</button>
       </div>
     }
     <div class="stage">

@@ -12,10 +12,12 @@ import { fingers } from '../look/fingers';
 import { KeepFocus } from '../look/keep-focus';
 import { LookButton } from '../look/look-button';
 import { findLayer, editWeathering, randomSeed, setSeed } from '../projects/edits';
+import { needsOutline, takeToAnother } from '../projects/another-aircraft';
 import { ProjectFileError, UNREADABLE } from '../projects/project-file-error';
 import { packProject } from '../projects/project-zip';
 import { ProjectFiles, type OpenedFile } from '../projects/project-files';
 import { imagesOf, renameImages } from '../projects/project-store';
+import { TakenSkin, type Taken } from '../projects/taken-skin';
 import { AircraftView, type ViewMode } from '../viewer/aircraft-view';
 import { AddMenu } from './add-menu';
 import { BasePanel } from './base-panel';
@@ -101,6 +103,7 @@ export class EditorPage {
   readonly #art = inject(SkinArt);
   readonly #images = inject(SkinImages);
   readonly #files = inject(ProjectFiles);
+  readonly #taken = inject(TakenSkin);
   readonly #router = inject(Router);
   readonly #panelFile = inject(PanelFile);
   protected readonly skin = inject(OpenSkin);
@@ -138,6 +141,8 @@ export class EditorPage {
 
   /** What had to be assumed about the aircraft, until the user has read it. */
   protected readonly doubts = signal<readonly string[]>([]);
+  /** What changed in a skin that came from another aircraft, until the user has read it. */
+  protected readonly looks = signal<readonly string[]>([]);
   protected readonly opening = computed(() => {
     const reading = this.#catalog.reading();
     if (reading) return { text: `Reading the ${reading.name} from your game`, done: `${Math.round(reading.done * 100)} %` };
@@ -281,6 +286,23 @@ export class EditorPage {
     }
   }
 
+  /** To the list of aircraft, with this skin in hand. */
+  protected async takeAway(): Promise<void> {
+    const [project, from, painter] = [this.project(), this.platform(), this.painter()];
+    if (!project || !from) return;
+    this.fileProblem.set('');
+    try {
+      const was = needsOutline(project) && painter ? await painter.outline() : null;
+      const images = await this.#images.files(imagesOf(project));
+      if (this.#left || this.platform() !== from) return;
+      this.#taken.take({ project, images, from, was });
+      await this.#router.navigate(['/']);
+    } catch (error) {
+      console.error(error);
+      this.fileProblem.set('This skin could not be taken to another aircraft. Try again.');
+    }
+  }
+
   protected async openFile(chosen: File): Promise<void> {
     const id = this.id();
     this.fileProblem.set('');
@@ -295,11 +317,21 @@ export class EditorPage {
     }
   }
 
-  async #start({ project, images }: OpenedFile): Promise<void> {
+  async #start(file: OpenedFile | Taken): Promise<void> {
     const id = this.id();
+    const { images } = file;
+    const { project, looks } = 'from' in file ? await this.#adapt(file) : { project: file.project, looks: [] };
     const used = new Set(imagesOf(project));
     const ids = await this.#images.adopt(new Map([...images].filter(([image]) => used.has(image))));
-    if (this.id() === id && !this.#left) this.skin.replace(renameImages(project, ids));
+    if (this.id() !== id || this.#left) return;
+    this.skin.replace(renameImages(project, ids));
+    this.looks.set(looks);
+  }
+
+  async #adapt({ project, from, was }: Taken) {
+    const [to, painter] = [this.platform()!, this.painter()!];
+    const is = needsOutline(project) ? await painter.outline() : null;
+    return takeToAnother(project, { from, to, was, is }, (wishes) => painter.land(wishes));
   }
 
   #sayWhy(error: unknown): void {
@@ -321,6 +353,8 @@ export class EditorPage {
     this.painted.set(false);
     this.problem.set('');
     this.doubts.set([]);
+    this.looks.set([]);
+    this.#taken.drop();
     this.sheet.set(0);
     this.shape.set(null);
     try {
@@ -352,7 +386,12 @@ export class EditorPage {
       if (this.id() !== id || this.#left) return;
       this.skin.open(project);
       const file = this.#files.take(id);
-      if (file) await this.#start(file).catch((error: unknown) => this.#sayWhy(error));
+      if (file)
+        await this.#start(file).catch((error: unknown) => {
+          if (!('from' in file)) return this.#sayWhy(error);
+          console.error(error);
+          this.fileProblem.set(`The skin of the ${file.from.name} could not be brought here. It is still on its aircraft.`);
+        });
       if (this.id() !== id || this.#left) return;
       this.shape.set(shape);
       this.doubts.set(this.#catalog.doubts(id));

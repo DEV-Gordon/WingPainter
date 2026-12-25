@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, type ElementRef, input, output, viewChild } from '@angular/core';
 
-/** New skin, and project files. The browser closes it with Escape or a click outside. */
+/** New skin, project files, and the way to another aircraft. The browser closes it with Escape or a click outside. */
 @Component({
   selector: 'wp-file-menu',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -12,6 +12,7 @@ import { ChangeDetectionStrategy, Component, type ElementRef, input, output, vie
         <input #file type="file" accept=".wingpainter,.zip" (change)="open(file)" />
       </label>
       <button type="button" (click)="menu.hidePopover(); saved.emit()">Save project file <kbd>Ctrl+S</kbd></button>
+      <button type="button" (click)="menu.hidePopover(); taken.emit()">Use on another aircraft</button>
     </div>`,
   styles: `
     .file { height: 30px; padding: 0 8px; border: 0; background: transparent; }
@@ -25,6 +26,7 @@ export class FileMenu {
   readonly started = output<void>();
   readonly opened = output<File>();
   readonly saved = output<void>();
+  readonly taken = output<void>();
   protected readonly menu = viewChild.required<ElementRef<HTMLElement>>('menu');
 
   protected place(button: HTMLElement): void {

@@ -51,6 +51,30 @@
   </div>
 
   <section aria-label="Choose an aircraft" wpKeepFocus>
+    @if (taken(); as skin) {
+      <div class="taking">
+        @if (inTheWay(); as asked) {
+          <div role="alertdialog" [attr.aria-label]="'Replace ' + nameOf(asked.skin)">
+            <p><strong>Replace {{ nameOf(asked.skin) }}?</strong> It is the skin of the {{ asked.aircraft.name }}, and {{ nameOf(skin.project) }} would take its place.</p>
+            <p role="status" [hidden]="!asked.note">{{ asked.note }}</p>
+            <div class="answers">
+              <button type="button" class="button bad" (click)="go(asked.aircraft)">Replace it</button>
+              <button type="button" class="button" (click)="saveFirst()">Save it to a file first</button>
+              <button #canceller type="button" class="button" (click)="cancel()">Cancel</button>
+            </div>
+          </div>
+        } @else {
+          <p>Choose the aircraft for <strong>{{ nameOf(skin.project) }}</strong>, the skin of the {{ skin.from.name }}. It gets a copy, and yours does not change.</p>
+          @if (notTaken()) {
+            <p class="bad" role="alert">{{ notTaken() }}</p>
+          }
+          <p role="status" [hidden]="!going()">{{ going() ? reading() : '' }}@if (read()) {<span aria-hidden="true">, {{ read() }} %</span>}</p>
+          <div class="answers">
+            <a class="button" [routerLink]="['/editor', skin.from.id]">Back to the skin</a>
+          </div>
+        }
+      </div>
+    }
     @if (target()) {
       <wp-find-game class="game" />
     }
@@ -92,18 +116,22 @@
     <ul class="list">
       @for (item of found(); track item.model.name) {
         @let model = item.model;
-        @let open = model === now();
+        @let way = onlyWay(model);
+        @let here = isHere(model);
+        @let open = model === now() && !way && !here;
         <li [class.open]="open">
-          <button type="button" class="row" [attr.aria-expanded]="open" (click)="choose(model)">
+          <button type="button" class="row" [attr.aria-expanded]="way || here ? null : open" [disabled]="here || !!going()" (click)="press(model)">
             <span>
               <strong>{{ model.name }}</strong>
               <span class="quiet">{{ summaryOf(model) }}</span>
             </span>
-            <span class="state" [class.ready]="canPaint(model)">{{ stateOf(model) }}</span>
+            <span class="state" [class.ready]="canPaint(model) && !here">{{ here ? 'Has this skin' : stateOf(model) }}</span>
           </button>
           @if (open) {
             <div class="details">
-              @if (target(); as platform) {
+              @if (target() && taken()) {
+                <p>Each one has a shape of its own.</p>
+              } @else if (target(); as platform) {
                 @let mine = skin();
                 <div class="actions">
                   <a class="button main" [routerLink]="['/editor', platform]"><span>{{ mine ? 'Continue ' + nameOf(mine) : 'Start painting' }}</span></a>
@@ -129,8 +157,10 @@
               <h3>{{ isChoice() && target() ? 'Choose which one to paint' : model.aircraft.length === 1 ? 'One aircraft' : model.aircraft.length + ' aircraft' }}</h3>
               <ul class="covers">
                 @for (aircraft of model.aircraft; track aircraft.file) {
-                  <li [class.quiet]="!fits(aircraft, filters())" [class.picked]="isChoice() && aircraft.paintedOn && aircraft.paintedOn === target()">
-                    @if (isChoice() && aircraft.paintedOn) {
+                  <li [class.quiet]="!fits(aircraft, filters())" [class.picked]="!taken() && isChoice() && aircraft.paintedOn && aircraft.paintedOn === target()">
+                    @if (taken() && aircraft.paintedOn) {
+                      <button type="button" [disabled]="aircraft.paintedOn === taken()!.from.id || !!going()" (click)="use(aircraft)">{{ aircraft.name }}</button>
+                    } @else if (isChoice() && aircraft.paintedOn) {
                       <button type="button" [attr.aria-pressed]="aircraft.paintedOn === target()" (click)="pick(aircraft)">{{ aircraft.name }}</button>
                     } @else {
                       <span>{{ aircraft.name }}</span>

@@ -1,4 +1,4 @@
-import { connectEngine, emptySheet, placeRows, type Brush, type EngineClient, type Outline, type Platform, type Project } from '@wingpainter/engine';
+import { connectEngine, emptySheet, placeRows, type Brush, type EngineClient, type Outline, type Platform, type Project, type Wish } from '@wingpainter/engine';
 import { contentOf, drawnIn, type Drawn, type Drawable } from './art';
 import { PixelReader } from './pixels';
 
@@ -159,6 +159,12 @@ export class SkinPainter {
   async outline(): Promise<Outline | null> {
     await this.#ready;
     return this.#engine.outline(this.#textures.map((_, n) => preview(n)));
+  }
+
+  /** Where each thing lies on the skin. Null for what has nowhere to go. */
+  async land(wishes: readonly Wish[]) {
+    await this.#ready;
+    return this.#engine.land(this.#textures.map((_, n) => preview(n)), wishes);
   }
 
   /**
