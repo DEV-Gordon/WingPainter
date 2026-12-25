@@ -5,7 +5,7 @@ header { flex: none; display: flex; align-items: center; gap: 12px; min-height: 
 .name .field { width: 200px; height: 28px; color: var(--ink); font-weight: 700; }
 .name span { max-width: 340px; }
 .brand, .how { display: inline-flex; align-items: center; }
-.how { height: 30px; padding: 0 6px; border: 0; background: transparent; white-space: nowrap; }
+.how { gap: 6px; height: 30px; padding: 0 6px; border: 0; background: transparent; white-space: nowrap; }
 .bad { color: var(--bad); }
 .quiet { color: var(--muted); }
 .work { flex: 1; min-height: 0; display: grid; grid-template: minmax(0, 1fr) / 212px minmax(0, 1fr) 256px; }
@@ -35,8 +35,13 @@ wp-aircraft-view { position: absolute; inset: 0; }
 .reset { display: flex; margin-left: auto; }
 .reset button { height: 24px; padding: 0 6px; border: 0; background: transparent; color: var(--ink); }
 
+.how svg { fill: none; stroke: currentColor; stroke-width: 1.5; }
+
 @media (max-width: 1180px) {
   .work { grid-template-columns: 184px minmax(0, 1fr) 244px; }
+}
+@media (max-width: 1099px) {
+  .photo span { display: none; }
 }
 @media (max-width: 899px) {
   .work { grid-template: minmax(0, 54fr) minmax(0, 46fr) / minmax(190px, 2fr) minmax(0, 3fr); }
@@ -44,10 +49,11 @@ wp-aircraft-view { position: absolute; inset: 0; }
   main { grid-area: 1 / 1 / 2 / 3; border-bottom: 1px solid var(--line); }
 }
 @media (max-width: 559px) {
-  .name [role='status'], .how { display: none; }
+  .name [role='status'], .help { display: none; }
 }
 @media (pointer: coarse) {
   .brand, .how, .reset button, .status label { min-height: 36px; }
+  .photo { justify-content: center; min-width: 36px; }
   .modes { height: 37px; }
   .status .segments button { height: 36px; }
 }

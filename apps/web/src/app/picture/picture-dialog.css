@@ -1,0 +1,34 @@
+dialog { width: min(980px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 1px solid var(--line2); border-radius: 2px; background: var(--panel); color: var(--ink); }
+dialog::backdrop { background: rgb(0 0 0 / 55%); }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 13px 12px 20px; border-bottom: 1px solid var(--line); }
+h1 { font-size: 17px; }
+.body { display: grid; grid-template-columns: minmax(0, 1fr) 256px; }
+.sheet { display: flex; align-items: center; justify-content: center; height: min(396px, 50dvh); padding: 12px; background: var(--well); }
+.sheet canvas { max-width: 100%; max-height: 100%; }
+/* The squares that say there is nothing behind. */
+.none canvas { background: repeating-conic-gradient(#8b9498 0% 25%, #a9b1b4 0% 50%) 0 0 / 20px 20px; }
+.choices { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-left: 1px solid var(--line); }
+.choices > label > span, .background > span { display: block; margin-bottom: 4px; }
+.background input { width: 100%; height: 30px; margin-top: 6px; padding: 2px; border: 1px solid var(--line2); border-radius: 2px; background: var(--btn); }
+.segments button { padding: 0 4px; }
+.check { display: flex; align-items: center; gap: 8px; }
+.check input { width: 15px; height: 15px; margin: 0; accent-color: var(--ctl); }
+.note { color: var(--muted); overflow-wrap: anywhere; }
+.bad { color: var(--bad); }
+.bottom { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--line); }
+.left { margin-right: auto; }
+.main[aria-disabled='true'] { border-color: var(--line2); background: var(--btn); color: var(--off); }
+progress { flex: 1; height: 8px; accent-color: var(--accent); }
+.done { min-width: 40px; text-align: right; }
+
+@media (pointer: coarse) {
+  .check { min-height: 36px; }
+  .check input { width: 20px; height: 20px; }
+  .background input { height: 36px; }
+}
+@media (max-width: 699px) {
+  .body { grid-template-columns: minmax(0, 1fr); }
+  .sheet { height: min(240px, 34dvh); }
+  .choices { border-left: 0; border-top: 1px solid var(--line); }
+  .bottom { flex-wrap: wrap; }
+}

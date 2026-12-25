@@ -68,6 +68,8 @@ export class SkinPainter {
   /** The last panel lines given or taken away. It never fails. */
   #lines: Promise<unknown> = Promise.resolve();
   #sharpening = new AbortController();
+  /** The last try to paint at full size. It never fails. */
+  #sharper: Promise<void> = Promise.resolve();
   /** The last project that was painted at full size on screen. */
   #sharpened: Project | null = null;
   #next: Project | null = null;
@@ -121,6 +123,16 @@ export class SkinPainter {
   /** Waits until the last project is on screen. */
   async settled(): Promise<void> {
     while (!this.#closed && (this.#busy || this.#next || this.#lives.length)) await new Promise((resolve) => setTimeout(resolve, 16));
+  }
+
+  /** Waits until the last project is on screen at full size, or as sharp as it is going to be. */
+  async finished(): Promise<void> {
+    for (;;) {
+      await this.settled();
+      const [last, sharper] = [this.#last, this.#sharper];
+      await sharper;
+      if (this.#closed || (last === this.#last && sharper === this.#sharper && !this.#busy && !this.#next && !this.#lives.length)) return;
+    }
   }
 
   /** Begins a stroke on a layer. Until it ends, only what it changes is painted. */
@@ -340,8 +352,12 @@ export class SkinPainter {
     );
   }
 
+  #sharpen(project: Project): Promise<void> {
+    return (this.#sharper = this.#paintSharp(project));
+  }
+
   /** When the user stops, swaps the preview for the real sheet. Without it the skin still shows, only softer. */
-  async #sharpen(project: Project): Promise<void> {
+  async #paintSharp(project: Project): Promise<void> {
     const { signal } = (this.#sharpening = new AbortController());
     await new Promise((resolve) => setTimeout(resolve, SETTLED));
     if (signal.aborted) return;

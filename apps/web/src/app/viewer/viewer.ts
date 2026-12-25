@@ -123,6 +123,11 @@ export interface SkinBrush {
   key(event: KeyboardEvent): boolean;
 }
 
+/** How the 3D view is held, and how wide it is for its height. */
+export interface Held3d extends Stand {
+  readonly aspect: number;
+}
+
 /** A picture of the aircraft, whole, from one place. Without a background, it is transparent. */
 export interface Shot {
   readonly width: number;
@@ -131,6 +136,12 @@ export interface Shot {
   readonly from?: Vector3;
   readonly up?: Vector3;
   readonly background?: string;
+  /** From here instead, with at least all that is seen from here. */
+  readonly held?: Held3d;
+  /** With no perspective, and with this scale: the middle of the aircraft goes in the middle. */
+  readonly metresPerPixel?: number;
+  /** This much of a whole turn around the aircraft, always from the same distance. */
+  readonly around?: number;
 }
 
 /** The largest piece of a picture that is drawn at once, in pixels. */
@@ -168,6 +179,22 @@ const paintTexture = (rgba: Uint8ClampedArray<ArrayBuffer>, size: number, anisot
   texture.userData['whole'] = true;
   texture.onUpdate = () => (texture.userData['whole'] = false);
   return texture;
+};
+
+/** The three axes, and every way between them. */
+const WAYS_OUT = [-1, 0, 1].flatMap((x) => [-1, 0, 1].flatMap((y) => [-1, 0, 1].map((z) => new Vector3(x, y, z)))).filter((way) => way.lengthSq());
+
+/** The points of a shape that go farthest each way: whatever fits them, fits it. */
+const farthest = (count: number, at: (i: number) => Vector3): Vector3[] => {
+  const best = WAYS_OUT.map(() => ({ reach: -Infinity, point: new Vector3() }));
+  for (let i = 0; i < count; i++) {
+    const point = at(i);
+    for (const [n, way] of WAYS_OUT.entries()) {
+      const reach = point.dot(way);
+      if (reach > best[n].reach) best[n] = { reach, point };
+    }
+  }
+  return count ? best.map(({ point }) => point) : [];
 };
 
 /** Sends to the graphics card only the rows with something new, each from its first texel to its last. */
@@ -241,6 +268,8 @@ export class AircraftViewer {
   #preparing = 0;
   #turning = false;
   #lastTurn = 0;
+  /** From how far the aircraft fits all the way around, for a width and height. */
+  #roundabout: { readonly aspect: number; readonly distance: number } | null = null;
 
   /** Called with the skin that was clicked, or null outside it. */
   onPick: (pick: Pick | null) => void = () => {};
@@ -305,9 +334,12 @@ export class AircraftViewer {
       this.#scene.add(mesh);
       this.#box.expandByObject(mesh);
       const position = mesh.geometry.getAttribute('position');
-      for (let i = 0; i < position.count; i += 7) points.push(new Vector3().fromBufferAttribute(position, i).applyMatrix4(mesh.matrixWorld));
+      const at = (i: number) => new Vector3().fromBufferAttribute(position, i).applyMatrix4(mesh.matrixWorld);
+      for (let i = 0; i < position.count; i += 7) points.push(at(i));
+      points.push(...farthest(position.count, at));
     }
     this.#points = points;
+    this.#roundabout = null;
     this.#placeSun();
     this.#places.clear();
     for (const pane of this.#panes.values()) this.#fit(pane);
@@ -370,12 +402,11 @@ export class AircraftViewer {
   }
 
   /** Draws the aircraft apart from the screen, with the light of the 3D view and nothing else around. Null without one. */
-  shoot({ width, height, from = START, up = UP, background }: Shot): ImageData | null {
+  shoot(shot: Shot): ImageData | null {
     if (!this.#shape || this.#closed) return null;
-    const camera = new PerspectiveCamera(FIELD_OF_VIEW, width / height);
-    const { center, radius } = this.#box.getBoundingSphere(new Sphere());
-    const target = center.clone();
-    const { position, turn } = standAt(target, from, up, this.#frameSpace(target, camera.aspect, from, up));
+    const { width, height, background } = shot;
+    const { radius } = this.#box.getBoundingSphere(new Sphere());
+    const { camera, position, turn } = this.#aim(shot);
     camera.position.copy(position);
     camera.quaternion.copy(turn);
     camera.near = radius / 100;
@@ -976,15 +1007,10 @@ export class AircraftViewer {
     if (!this.#points.length) return 40;
     const right = above.clone().cross(from).normalize();
     const up = from.clone().cross(right);
-    const tall = Math.tan((FIELD_OF_VIEW * Math.PI) / 360) / MARGIN;
     const offset = new Vector3();
     let distance = 0;
     for (let turn = 0; turn < 4; turn++) {
-      distance = 0;
-      for (const point of this.#points) {
-        offset.copy(point).sub(target);
-        distance = Math.max(distance, offset.dot(from) + Math.max(Math.abs(offset.dot(right)) / (tall * aspect), Math.abs(offset.dot(up)) / tall));
-      }
+      distance = this.#reach(target, aspect, from, above);
       const low = new Vector2(Infinity, Infinity);
       const high = new Vector2(-Infinity, -Infinity);
       for (const point of this.#points) {
@@ -996,6 +1022,58 @@ export class AircraftViewer {
       }
       const middle = low.add(high).multiplyScalar(distance / 2);
       target.addScaledVector(right, middle.x).addScaledVector(up, middle.y);
+    }
+    return distance;
+  }
+
+  /** The camera of a picture, still without its place. */
+  #aim({ width, height, from = START, up = UP, held, metresPerPixel, around }: Shot): { camera: PerspectiveCamera | OrthographicCamera; position: Vector3; turn: Quaternion } {
+    const middle = this.#box.getCenter(new Vector3());
+    if (metresPerPixel) {
+      const [w, h] = [(width * metresPerPixel) / 2, (height * metresPerPixel) / 2];
+      const { radius } = this.#box.getBoundingSphere(new Sphere());
+      return { camera: new OrthographicCamera(-w, w, h, -h), ...standAt(middle, from, up, radius * 2) };
+    }
+    const camera = new PerspectiveCamera(FIELD_OF_VIEW, width / height);
+    if (held) {
+      /* A narrower picture sees more above and below, so that nothing of the sides is lost. */
+      const tall = Math.tan((FIELD_OF_VIEW * Math.PI) / 360) * Math.max(1, held.aspect / camera.aspect);
+      camera.fov = (Math.atan(tall) * 360) / Math.PI;
+      return { camera, position: held.position, turn: held.turn };
+    }
+    if (around !== undefined) {
+      if (this.#roundabout?.aspect !== camera.aspect) {
+        const steps = Array.from({ length: 36 }, (_, i) => START.clone().applyAxisAngle(UP, (i * Math.PI) / 18));
+        this.#roundabout = { aspect: camera.aspect, distance: Math.max(...steps.map((side) => this.#reach(middle, camera.aspect, side, UP))) };
+      }
+      return { camera, ...standAt(middle, START.clone().applyAxisAngle(UP, around * 2 * Math.PI), UP, this.#roundabout.distance) };
+    }
+    return { camera, ...standAt(middle, from, up, this.#frameSpace(middle, camera.aspect, from, up)) };
+  }
+
+  /** How the 3D view is held now. Null in the other modes. */
+  get held(): Held3d | null {
+    const pane = this.#panes.get('3d');
+    if (!(pane?.controls instanceof FreeControls) || !pane.height) return null;
+    const { position, turn, pole } = pane.controls.view.stand;
+    return { position: position.clone(), turn: turn.clone(), pole: pole.clone(), aspect: pane.width / pane.height };
+  }
+
+  /** Length, height and span, in metres. */
+  get size(): Vector3 {
+    return this.#box.getSize(new Vector3());
+  }
+
+  /** From how far every point fits, without moving what is looked at. */
+  #reach(target: Vector3, aspect: number, from: Vector3, above: Vector3): number {
+    const right = above.clone().cross(from).normalize();
+    const up = from.clone().cross(right);
+    const tall = Math.tan((FIELD_OF_VIEW * Math.PI) / 360) / MARGIN;
+    const offset = new Vector3();
+    let distance = 0;
+    for (const point of this.#points) {
+      offset.copy(point).sub(target);
+      distance = Math.max(distance, offset.dot(from) + Math.max(Math.abs(offset.dot(right)) / (tall * aspect), Math.abs(offset.dot(up)) / tall));
     }
     return distance;
   }

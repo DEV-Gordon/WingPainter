@@ -1,6 +1,6 @@
 # 015 Pictures of the skin
 
-Accepted by Carlos on 2026-12-24. It does not depend on specs 013 and 014.
+Accepted by Carlos on 2026-12-24 and done on 2026-12-25. It does not depend on specs 013 and 014.
 
 A clean picture to show a skin to other people, without the panels of the editor in the way.
 
@@ -11,13 +11,13 @@ A clean picture to show a skin to other people, without the panels of the editor
 |---|---|
 | Angle | Three quarters from the front, three quarters from behind, side, top, below, **As I have it now** (only from the 3D mode), and **Four views** |
 | Side | Left or right, for the angles that have one |
-| Background | Hangar grey, light, a colour, or transparent |
+| Background | Hangar grey, light, a colour, or none, which is transparent |
 | Size | 1920 × 1080, 1080 × 1080, 3840 × 2160 |
 | Label | On or off. The name of the skin, the name of the aircraft, and "Made with WingPainter" in small letters |
 
 - **Save picture** gives a PNG called like the folder of the skin and its angle: `Red_Devil_three_quarters.png`.
 - **Copy** puts it on the clipboard, to paste it somewhere else. Where the browser cannot, the button is not there.
-- The aircraft always fits whole, with the same room around, except in As I have it now.
+- The aircraft always fits whole, with the same room around, except in As I have it now. The label has a strip of its own below, so it never covers the aircraft; in As I have it now it goes over the picture.
 - **Four views** is one sheet with left, right, top and below, all at the same scale.
 - The choices are remembered. The name of a skin without one is left out of the label.
 
@@ -29,9 +29,11 @@ A picture of 3840 × 2160 has sharper edges, not more detail in the paint: there
 ## Whole turn
 The last step, and only if it turns out well: a video of the aircraft turning once, 1280 × 720, 8 seconds, recorded in the browser. It shows its progress and can be cancelled. Where the browser cannot record, it is not offered. If it does not reach its acceptance criterion, it is left out and the rest is still done.
 
+**Save whole turn** is next to the other two buttons. It takes the background and the label that are chosen; without a background it uses the grey one, because a video has no transparency. The file is a WebM, which is what browsers can make without another program, and the last picture is one step before the first one, so it can go round and round. It is not recorded while it is watched: each picture is drawn and packed in its turn, so a slow computer takes longer but does not skip any.
+
 ## How it is made
 - The viewer gets one function: draw this angle, at this size, on this background, and return the pixels. It uses the shape and the textures that are already on the graphics card, on a target of its own, so the editor does not blink. Size and camera of the editor do not change.
-- The size has the limit of the graphics card. If 3840 × 2160 does not fit, that size is not offered.
+- The size has the limit of the graphics card. Large pictures are drawn in pieces, so 3840 × 2160 fits in all of them.
 - The label and the sheet of four views are put together in a canvas, with the fonts of the app.
 - Making a picture never changes the project.
 

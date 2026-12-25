@@ -128,7 +128,8 @@ test('the space bar moves the flat views too, and with the keyboard it presses b
 test('AC-018-3 AC-018-5 what is held stays under the pointer, and upside down it paints there', async ({ page }) => {
   await openEditor(page);
   await paintLayer(page);
-  await settings(page).getByLabel('Size', { exact: true }).fill('45');
+  /* Enough pixels to find its middle, and small enough to look the same from another side. */
+  await settings(page).getByLabel('Size', { exact: true }).fill('50');
   await settings(page).getByLabel('Paint both sides at once').uncheck();
   const at = await pointsOf(view3d(page));
   const { width, height } = (await view3d(page).boundingBox())!;

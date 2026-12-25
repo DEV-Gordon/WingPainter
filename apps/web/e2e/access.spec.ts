@@ -79,6 +79,11 @@ const walk = async (page: Page, see: (name: string) => Promise<void>) => {
   await settings(page).getByLabel('Add tip').setInputFiles({ name: 'A tip with a very long name.png', mimeType: 'image/png', buffer: drawing });
   await expect(settings(page).getByLabel('Turn')).toBeVisible();
   await see('an own tip');
+  await page.getByRole('button', { name: 'Take a picture' }).click();
+  await expect(page.getByRole('dialog').getByRole('status')).toHaveText('');
+  await page.getByRole('dialog').getByRole('button', { name: 'Color', exact: true }).click();
+  await see('taking a picture');
+  await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Views', exact: true }).click();
   await settings(page).getByRole('button', { name: 'Fill', exact: true }).click();
   await see('filling');

@@ -21,6 +21,7 @@ import { packProject } from '../projects/project-zip';
 import { ProjectFiles, type OpenedFile } from '../projects/project-files';
 import { imagesOf, ProjectStore, renameImages } from '../projects/project-store';
 import { TakenSkin, type Taken } from '../projects/taken-skin';
+import { PictureDialog } from '../picture/picture-dialog';
 import { AircraftView, type ViewMode } from '../viewer/aircraft-view';
 import { fileOf } from '../viewer/picture-file';
 import { NEW } from './address';
@@ -106,7 +107,7 @@ const MARKS = [
 
 @Component({
   selector: 'wp-editor-page',
-  imports: [RouterLink, KeepFocus, LookButton, AddMenu, AircraftView, BasePanel, CamouflagePanel, DownloadDialog, FileMenu, LayerList, MarksPanel, NumbersPanel, PaintPanel, SkinPanel, SkinPicker, WeatheringPanel],
+  imports: [RouterLink, KeepFocus, LookButton, AddMenu, AircraftView, BasePanel, CamouflagePanel, DownloadDialog, FileMenu, LayerList, MarksPanel, NumbersPanel, PaintPanel, PictureDialog, SkinPanel, SkinPicker, WeatheringPanel],
   providers: [OpenSkin, SkinImages, SkinArt, Marks, Shapes, OwnTips, Painting, PanelFile, WornSkin],
   host: { '(document:keydown)': 'onKey($event)', '(document:dragover)': 'refuse($event)', '(document:drop)': 'refuse($event)' },
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -140,6 +141,7 @@ export class EditorPage {
   protected readonly view = viewChild(AircraftView);
   protected readonly download = viewChild(DownloadDialog);
   protected readonly picker = viewChild(SkinPicker);
+  protected readonly picture = viewChild(PictureDialog);
   protected readonly platform = this.skin.platform;
   protected readonly shape = signal<ArrayBuffer | null>(null);
   protected readonly project = this.skin.project;
@@ -324,6 +326,11 @@ export class EditorPage {
     this.problem.set('The aircraft could not be opened. Check your connection and reload the page.');
   }
 
+  /** One of the dialogs has the keyboard. */
+  get #asking(): boolean {
+    return !!(this.download()?.isOpen || this.picker()?.isOpen || this.picture()?.isOpen);
+  }
+
   protected onKey(event: KeyboardEvent): void {
     const key = event.key.toLowerCase();
     /* In the middle of a stroke, the only key is the one that takes it back. */
@@ -333,13 +340,13 @@ export class EditorPage {
     }
     if ((event.ctrlKey || event.metaKey) && key === 'e') {
       event.preventDefault();
-      if (!this.picker()?.isOpen) this.download()?.start();
+      if (!this.#asking) this.download()?.start();
     }
     if ((event.ctrlKey || event.metaKey) && key === 's') {
       event.preventDefault();
-      if (!this.download()?.isOpen) void this.saveProject();
+      if (!this.#asking) void this.saveProject();
     }
-    if (event.defaultPrevented || this.download()?.isOpen || this.picker()?.isOpen || document.querySelector(':popover-open')) return;
+    if (event.defaultPrevented || this.#asking || document.querySelector(':popover-open')) return;
     /* A field that is being written has a history of its own. */
     if ((event.ctrlKey || event.metaKey) && (key === 'z' || key === 'y') && !(event.target instanceof Element && event.target.matches(WRITING))) {
       event.preventDefault();

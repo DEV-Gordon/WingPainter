@@ -1,0 +1,75 @@
+<dialog #dialog aria-labelledby="picture-title" (close)="closed()">
+  <div class="top">
+    <h1 id="picture-title">Take a picture</h1>
+    <button type="button" class="icon" aria-label="Close" (click)="close()">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20"><path d="M3 3l14 14M17 3L3 17" /></svg>
+    </button>
+  </div>
+  <div class="body">
+    <div class="sheet" [class.none]="now().background === 'None'">
+      <canvas #preview role="img" [attr.aria-label]="'Preview: ' + now().angle"></canvas>
+    </div>
+    <div class="choices">
+      <label>
+        <span>Angle</span>
+        <select #angle class="field" (change)="set(angleOf(angle.value))">
+          @for (one of angles(); track one) {
+            <option [value]="one" [selected]="one === now().angle">{{ one }}</option>
+          }
+        </select>
+      </label>
+      @if (hasSides()) {
+        <div class="segments" role="group" aria-label="Side">
+          @for (side of sides; track side) {
+            <button type="button" [attr.aria-pressed]="now().side === side" (click)="set({ side })">{{ side }}</button>
+          }
+        </div>
+      }
+      <div class="background">
+        <span>Background</span>
+        <div class="segments" role="group" aria-label="Background">
+          @for (background of backgrounds; track background) {
+            <button type="button" [attr.aria-pressed]="now().background === background" (click)="set({ background })">{{ background }}</button>
+          }
+        </div>
+        @if (now().background === 'Color') {
+          <input #color type="color" aria-label="Background color" [value]="now().color" (input)="set({ color: color.value })" />
+        }
+      </div>
+      <label>
+        <span>Size</span>
+        <select #size class="field" (change)="set(sizeOf(size.value))">
+          @for (one of sizes; track one) {
+            <option [value]="one" [selected]="one === now().size">{{ one }}</option>
+          }
+        </select>
+      </label>
+      <label class="check"><input #label type="checkbox" [checked]="now().label" (change)="set({ label: label.checked })" /> Label with the name</label>
+      <div role="status" class="note">
+        @if (!sharp()) {
+          Painting at full size. The picture waits for it.
+        } @else {
+          {{ note() }}
+        }
+      </div>
+      @if (problem()) {
+        <p class="bad" role="alert">{{ problem() }}</p>
+      }
+    </div>
+  </div>
+  <div class="bottom">
+    @if (turning() !== null) {
+      <progress max="100" [value]="percent()" aria-label="Making the video"></progress>
+      <span class="done">{{ percent() }}%</span>
+      <button type="button" class="button" (click)="cancel()">Cancel</button>
+    } @else {
+      @if (canTurn()) {
+        <button type="button" class="button left" title="A video of 8 seconds, 1280 × 720" [disabled]="busy()" (click)="turn()">Save whole turn</button>
+      }
+      @if (canCopy) {
+        <button type="button" class="button" [disabled]="busy()" (click)="copy()">Copy</button>
+      }
+      <button type="button" class="button main" autofocus [attr.aria-disabled]="busy()" (click)="save()">Save picture</button>
+    }
+  </div>
+</dialog>

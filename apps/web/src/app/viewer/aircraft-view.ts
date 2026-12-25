@@ -1,9 +1,10 @@
 import { afterNextRender, ChangeDetectionStrategy, Component, DestroyRef, Directive, effect, ElementRef, inject, input, output, signal, viewChild } from '@angular/core';
+import type { Vector3 } from 'three';
 import type { Picture } from '../engine/skin-painter';
 import type { Frame } from './frame';
 import type { Pick } from './shape';
 import { SideCube } from './side-cube';
-import { AircraftViewer, NoWebGlError, type FlatView, type PaneId, type Shot, type SkinBrush, type SkinTool } from './viewer';
+import { AircraftViewer, NoWebGlError, type FlatView, type Held3d, type PaneId, type Shot, type SkinBrush, type SkinTool } from './viewer';
 
 export type ViewMode = '3D' | 'Views' | 'Texture';
 
@@ -122,6 +123,16 @@ export class AircraftView {
   /** A picture of the aircraft with what it wears now. Null if there is none yet. */
   shoot(shot: Shot): ImageData | null {
     return this.viewer()?.shoot(shot) ?? null;
+  }
+
+  /** How the 3D view is held now. Null in the other modes. */
+  held(): Held3d | null {
+    return this.viewer()?.held ?? null;
+  }
+
+  /** Length, height and span of the aircraft, in metres. */
+  size(): Vector3 | null {
+    return this.viewer()?.size ?? null;
   }
 
   resetView(): void {
