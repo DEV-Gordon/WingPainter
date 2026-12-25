@@ -5,6 +5,8 @@ import { bandOn, DRAWN, INCH, inInches, longOf, LONGEST_SIGN, nameOfShape, paint
 import { ColorPicker, Slider } from './controls';
 import { Painting } from './painting';
 import { Shapes } from './shapes';
+import { sayIfKnown } from '../language/language';
+import { T } from '../language/t';
 
 const GROUPS = ['On the aircraft', 'Draw', 'Signs'] as const;
 /** Signs with a second colour. */
@@ -13,7 +15,7 @@ const TWO_COLORS: readonly SignShape['sign'][] = ['Hazard stripes', 'Rescue', 'E
 /** The shapes: what can be added, those of the layer, and the settings of the selected one. */
 @Component({
   selector: 'wp-shapes-panel',
-  imports: [ColorPicker, Slider],
+  imports: [T, ColorPicker, Slider],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './shapes-panel.html',
   styleUrls: ['./panel.css', './shapes-panel.css'],
@@ -67,6 +69,7 @@ export class ShapesPanel {
 
   protected readonly inInches = inInches;
   protected readonly nameOfShape = nameOfShape;
+  protected readonly sayIfKnown = sayIfKnown;
   protected readonly paintOf = paintOf;
   protected readonly caught = caught;
   protected readonly inches = (metres: number) => Math.round(metres / INCH);

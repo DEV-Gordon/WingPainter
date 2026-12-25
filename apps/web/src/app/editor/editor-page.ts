@@ -43,6 +43,10 @@ import { SkinPanel } from './skin-panel';
 import { SkinPicker } from './skin-picker';
 import { WeatheringPanel } from './weathering-panel';
 import { WornSkin } from './worn-skin';
+import { doubtOf } from '../language/names';
+import { T } from '../language/t';
+import { say, sayEach } from '../language/language';
+import { LanguageButton } from '../language/language-button';
 
 /** Where letters write instead of shuffling. */
 const WRITING = 'input:not([type=range], [type=checkbox], [type=color]), select, textarea';
@@ -107,7 +111,7 @@ const MARKS = [
 
 @Component({
   selector: 'wp-editor-page',
-  imports: [RouterLink, KeepFocus, LookButton, AddMenu, AircraftView, BasePanel, CamouflagePanel, DownloadDialog, FileMenu, LayerList, MarksPanel, NumbersPanel, PaintPanel, PictureDialog, SkinPanel, SkinPicker, WeatheringPanel],
+  imports: [T, RouterLink, KeepFocus, LanguageButton, LookButton, AddMenu, AircraftView, BasePanel, CamouflagePanel, DownloadDialog, FileMenu, LayerList, MarksPanel, NumbersPanel, PaintPanel, PictureDialog, SkinPanel, SkinPicker, WeatheringPanel],
   providers: [OpenSkin, SkinImages, SkinArt, Marks, Shapes, OwnTips, Painting, PanelFile, WornSkin],
   host: { '(document:keydown)': 'onKey($event)', '(document:dragover)': 'refuse($event)', '(document:drop)': 'refuse($event)' },
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -149,7 +153,7 @@ export class EditorPage {
   /** What the skin looks like, for those who cannot see it. */
   protected readonly about = computed(() => {
     const shown = this.project()?.layers.filter((layer) => !layer.hidden) ?? [];
-    return shown.length ? `Painted, from top to bottom: ${shown.map((layer) => `${titleOf(layer)}, ${noteOf(layer, !!this.#panelFile.name())}`).join('; ')}.` : '';
+    return shown.length ? say('Painted, from top to bottom: {}.', shown.map((layer) => `${titleOf(layer)}, ${noteOf(layer, !!this.#panelFile.name())}`).join('; ')) : '';
   });
   protected readonly base = computed(() => {
     const project = this.project();
@@ -166,12 +170,13 @@ export class EditorPage {
 
   /** What had to be assumed about the aircraft, until the user has read it. */
   protected readonly doubts = signal<readonly string[]>([]);
+  protected readonly said = computed(() => this.doubts().map(doubtOf).join(' '));
   /** What changed in a skin that came from another aircraft, until the user has read it. */
   protected readonly looks = signal<readonly string[]>([]);
   protected readonly opening = computed(() => {
     const reading = this.#catalog.reading();
-    if (reading) return { text: `Reading the ${reading.name} from your game`, done: `${Math.round(reading.done * 100)} %` };
-    return { text: this.opened() ? 'Painting' : 'Opening the aircraft', done: '' };
+    if (reading) return { text: say('Reading the {} from your game', reading.name), done: `${Math.round(reading.done * 100)} %` };
+    return { text: say(this.opened() ? 'Painting' : 'Opening the aircraft'), done: '' };
   });
 
   protected readonly mode = signal<ViewMode>('3D');
@@ -180,6 +185,7 @@ export class EditorPage {
   protected readonly outlines = signal<ImageBitmap | null>(null);
   protected readonly modes: readonly ViewMode[] = ['3D', 'Views', 'Texture'];
   protected readonly titleOf = titleOf;
+  protected readonly sayEach = sayEach;
   protected readonly hints = computed(() => {
     if (fingers()) return this.#withFingers();
     if (!this.painting.layer()) return this.#hints();
@@ -323,7 +329,7 @@ export class EditorPage {
   protected fail(error: unknown): void {
     if (error instanceof AircraftError) return this.problem.set(error.message);
     console.error(error);
-    this.problem.set('The aircraft could not be opened. Check your connection and reload the page.');
+    this.problem.set(say('The aircraft could not be opened. Check your connection and reload the page.'));
   }
 
   /** One of the dialogs has the keyboard. */
@@ -372,7 +378,7 @@ export class EditorPage {
       saveFile(new Blob([file], { type: 'application/octet-stream' }), `${folderName(project.name) || 'My_skin'}.wingpainter`);
     } catch (error) {
       console.warn('No project file.', error);
-      this.fileProblem.set('The project file could not be saved. Try again.');
+      this.fileProblem.set(say('The project file could not be saved. Try again.'));
     }
   }
 
@@ -389,7 +395,7 @@ export class EditorPage {
       await this.#router.navigate(['/']);
     } catch (error) {
       console.error(error);
-      this.fileProblem.set('This skin could not be taken to another aircraft. Try again.');
+      this.fileProblem.set(say('This skin could not be taken to another aircraft. Try again.'));
     }
   }
 
@@ -470,7 +476,7 @@ export class EditorPage {
       const platform = await this.#catalog.platform(id);
       if (isOver()) return;
       if (!platform) {
-        this.problem.set('This aircraft is not in the list. Choose another one.');
+        this.problem.set(say('This aircraft is not in the list. Choose another one.'));
         return;
       }
       this.platform.set(platform);
@@ -500,7 +506,7 @@ export class EditorPage {
         await this.#start(file).catch((error: unknown) => {
           if (!('from' in file)) return this.#sayWhy(error);
           console.error(error);
-          this.fileProblem.set(`The skin of the ${file.from.name} could not be brought here. It is still on its aircraft.`);
+          this.fileProblem.set(say('The skin of the {} could not be brought here. It is still on its aircraft.', file.from.name));
         });
       if (isOver()) return;
       this.shape.set(shape);

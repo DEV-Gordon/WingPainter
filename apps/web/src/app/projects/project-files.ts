@@ -4,6 +4,7 @@ import { AircraftError, PlatformCatalog } from '../catalogue/platform-catalog';
 import { MOST_BYTES, ProjectFileError, TOO_BIG, UNREADABLE } from './project-file-error';
 import type { Images } from './project-zip';
 import type { Taken } from './taken-skin';
+import { say } from '../language/language';
 
 export interface OpenedFile {
   readonly project: Project;
@@ -21,7 +22,7 @@ const unpack = async (file: File) => {
       worker.addEventListener('error', (event) => reject(new Error(event.message || 'The file could not be read.')));
       worker.postMessage(file);
     });
-    if ('problem' in answer) throw new ProjectFileError(answer.problem || UNREADABLE, { cause: answer.why });
+    if ('problem' in answer) throw new ProjectFileError(say(answer.problem || UNREADABLE), { cause: answer.why });
     return answer;
   } finally {
     worker.terminate();
@@ -41,7 +42,7 @@ export class ProjectFiles {
       const [{ json, images }, { platformOf, projectFrom }] = await Promise.all([unpack(file), import('./project-file')]);
       const id = platformOf(json);
       const platform = await this.#catalog.platform(id);
-      if (!platform) throw new ProjectFileError(`This project is for an aircraft that cannot be painted here: ${id.slice(0, 20)}.`);
+      if (!platform) throw new ProjectFileError(say('This project is for an aircraft that cannot be painted here: {}.', id.slice(0, 20)));
       return { project: projectFrom(json, platform), images };
     } catch (error) {
       console.warn(`${file.name} was not opened.`, error);

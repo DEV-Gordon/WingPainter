@@ -6,6 +6,8 @@ import { WornSkin } from '../editor/worn-skin';
 import type { SkinPainter } from '../engine/skin-painter';
 import { packSkin, saveFile } from './save';
 import { atUsualSize, chosenOf, folderName, foldersOf, isToTest, LARGE, sheetsOf, sizeNote, skinFiles } from './skin-files';
+import { T } from '../language/t';
+import { say } from '../language/language';
 
 /** Of the time of a first download at the large size, what getting its map ready takes. */
 const READYING = 0.6;
@@ -15,6 +17,7 @@ type Step = 'ask' | 'busy' | 'done' | 'help';
 /** Names the skin, paints it at full size, saves the ZIP and says how to install it. */
 @Component({
   selector: 'wp-download-dialog',
+  imports: [T],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './download-dialog.html',
   styleUrl: './download-dialog.css',
@@ -46,21 +49,21 @@ export class DownloadDialog {
   protected readonly testing = computed(() => this.chosen().some(isToTest));
   protected readonly size = computed(() => {
     if (!this.softer()) return sizeNote(this.chosen());
-    return `2048 × 2048. The game has this aircraft at ${LARGE} × ${LARGE}: for that size, open your War Thunder in the list of aircraft and download again.`;
+    return say('2048 × 2048. The game has this aircraft at {}: for that size, open your War Thunder in the list of aircraft and download again.', `${LARGE} × ${LARGE}`);
   });
-  protected readonly doing = computed(() => (this.readying() ? 'Preparing the large size' : 'Painting'));
-  protected readonly title = computed(() => ({ ask: 'Download your skin', busy: 'Painting your skin', done: 'Your skin is ready', help: 'How to install a skin' })[this.step()]);
+  protected readonly doing = computed(() => say(this.readying() ? 'Preparing the large size' : 'Painting'));
+  protected readonly title = computed(() => say({ ask: 'Download your skin', busy: 'Painting your skin', done: 'Your skin is ready', help: 'How to install a skin' }[this.step()]));
   protected readonly listed = computed(() => {
     const [first, second, ...rest] = this.folders();
-    if (!first) return this.project().name.trim() ? 'Use at least one letter from A to Z or a number.' : 'The game lists the skin by its name.';
-    if (!second) return `The game will list it as ${first}.`;
-    return `The game will list them as ${first}${rest.length ? `, ${second} and ${rest.length} more` : ` and ${second}`}.`;
+    if (!first) return say(this.project().name.trim() ? 'Use at least one letter from A to Z or a number.' : 'The game lists the skin by its name.');
+    if (!second) return say('The game will list it as {}.', first);
+    return rest.length ? say('The game will list them as {}, {} and {} more.', first, second, rest.length) : say('The game will list them as {} and {}.', first, second);
   });
   /** Said aloud by screen readers. Every quarter is enough. */
   protected readonly heard = computed(() => {
     const done = Math.floor(this.progress() * 4) * 25;
-    if (this.step() === 'busy') return done < 100 ? `${this.doing()}, ${done}%` : 'Packing';
-    return this.step() === 'done' ? `Your skin is ready. ${this.folder()}.zip is with your downloads.${this.softer() ? ` ${this.size()}` : ''}` : '';
+    if (this.step() === 'busy') return done < 100 ? `${this.doing()}, ${done}%` : say('Packing');
+    return this.step() === 'done' ? say('Your skin is ready. {}.zip is with your downloads.', this.folder()) + (this.softer() ? ` ${this.size()}` : '') : '';
   });
   protected readonly isToTest = isToTest;
 
@@ -156,7 +159,7 @@ export class DownloadDialog {
       /* Another one has begun, and the window is about that one. */
       if (this.#stop.signal !== signal) return;
       if (!signal.aborted) console.warn('Not downloaded.', error);
-      this.notice.set(signal.aborted ? 'Stopped. Nothing was downloaded, and your skin is as you left it.' : 'The skin could not be painted. Your project is safe. Check your connection and try again.');
+      this.notice.set(say(signal.aborted ? 'Stopped. Nothing was downloaded, and your skin is as you left it.' : 'The skin could not be painted. Your project is safe. Check your connection and try again.'));
       this.step.set('ask');
     }
   }

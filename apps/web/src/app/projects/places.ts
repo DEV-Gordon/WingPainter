@@ -1,3 +1,4 @@
+import { inMetres, isMetric } from '../language/names';
 import type { Place, Platform } from '@wingpainter/engine';
 
 export type MarkKind = 'numbers' | 'marks';
@@ -71,6 +72,7 @@ export const caught = (degrees: number): number => {
 
 /** Feet, or inches under one foot. */
 export const inFeet = (metres: number): string => {
+  if (isMetric()) return inMetres(metres);
   const feet = metres * 3.28084;
   return feet < 0.995 ? `${Math.round(feet * 12)} in` : `${feet.toFixed(1)} ft`;
 };

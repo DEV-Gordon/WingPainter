@@ -1,12 +1,13 @@
 import { ChangeDetectionStrategy, Component, type ElementRef, output, viewChild, viewChildren } from '@angular/core';
 import type { Quaternion } from 'three';
 import { SIDES, type Side } from './viewer';
+import { T } from '../language/t';
 
-const NAMES: readonly { readonly side: Side; readonly name: string }[] = [
+const NAMES: readonly { readonly side: Side; readonly name: string; readonly cube?: string }[] = [
   { side: 'nose', name: 'Nose' },
   { side: 'tail', name: 'Tail' },
-  { side: 'left', name: 'Left' },
-  { side: 'right', name: 'Right' },
+  { side: 'left', name: 'Left', cube: 'Left|cube' },
+  { side: 'right', name: 'Right', cube: 'Right|cube' },
   { side: 'top', name: 'Top' },
   { side: 'bottom', name: 'Belly' },
 ];
@@ -16,15 +17,16 @@ const HALF = 22;
 /** Says which side of the aircraft is in front, and goes to another one. A click on a face goes there; the keyboard gets a list. */
 @Component({
   selector: 'wp-side-cube',
+  imports: [T],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<button #button type="button" class="cube" aria-label="Look from a side" title="Look from a side" popovertarget="side-menu" (click)="press($event)">
+  template: `<button #button type="button" class="cube" [attr.aria-label]="'Look from a side' | t" [title]="'Look from a side' | t" popovertarget="side-menu" (click)="press($event)">
       @for (face of faces; track face.side) {
-        <span #face aria-hidden="true" [attr.data-side]="face.side" [attr.data-name]="face.name"></span>
+        <span #face aria-hidden="true" [attr.data-side]="face.side" [attr.data-name]="(face.cube ?? face.name) | t"></span>
       }
     </button>
-    <div #menu popover id="side-menu" role="group" aria-label="Look from" (beforetoggle)="place(button)">
+    <div #menu popover id="side-menu" role="group" [attr.aria-label]="'Look from' | t" (beforetoggle)="place(button)">
       @for (face of faces; track face.side) {
-        <button type="button" (click)="menu.hidePopover(); look.emit(face.side)">{{ face.name }}</button>
+        <button type="button" (click)="menu.hidePopover(); look.emit(face.side)">{{ face.name | t }}</button>
       }
     </div>`,
   styleUrls: ['../editor/menu.css', './side-cube.css'],

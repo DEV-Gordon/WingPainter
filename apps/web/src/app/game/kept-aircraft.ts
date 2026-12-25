@@ -1,9 +1,12 @@
 import { ChangeDetectionStrategy, Component, effect, type ElementRef, inject, signal, viewChild } from '@angular/core';
 import { PlatformCatalog } from '../catalogue/platform-catalog';
+import { T } from '../language/t';
+import { say } from '../language/language';
 
 /** Says how much room the aircraft read from the game take, and frees it. */
 @Component({
   selector: 'wp-kept-aircraft',
+  imports: [T],
   host: { '(document:keydown.escape)': 'keepThem()' },
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './kept-aircraft.html',
@@ -26,7 +29,7 @@ export class KeptAircraftRow {
   async #look(): Promise<void> {
     try {
       const { count, bytes } = await this.#catalog.keptSize();
-      this.text.set(count ? `${count} aircraft from your game ${count === 1 ? 'is' : 'are'} kept in this browser: ${Math.max(1, Math.round(bytes / 1e6))} MB.` : '');
+      this.text.set(count ? say(count === 1 ? '{} aircraft from your game is kept in this browser: {} MB.' : '{} aircraft from your game are kept in this browser: {} MB.', count, Math.max(1, Math.round(bytes / 1e6))) : '');
     } catch (error) {
       console.warn('The aircraft that are kept cannot be counted.', error);
     }

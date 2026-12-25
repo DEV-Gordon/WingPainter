@@ -6,6 +6,8 @@ import { SkinImages } from '../engine/skin-images';
 import { SkinPainter } from '../engine/skin-painter';
 import { ProjectStore } from '../projects/project-store';
 import { AircraftView } from '../viewer/aircraft-view';
+import { T } from '../language/t';
+import { say } from '../language/language';
 
 /** Going through a list with the arrows, only where it stops counts. */
 const PAUSE = 120;
@@ -15,14 +17,14 @@ const LONG = 400;
 /** The aircraft that is chosen, large: with the paint of a skin, or without any. */
 @Component({
   selector: 'wp-stage-view',
-  imports: [AircraftView],
+  imports: [T, AircraftView],
   providers: [SkinImages, SkinArt],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<wp-aircraft-view [class.gone]="problem()" [name]="name()" [shape]="shape()" [turning]="turning" (opened)="opened.set(true)" (failed)="fail($event)" />
     @if (problem()) {
       <p class="message" role="alert">{{ problem() }}</p>
     } @else if (isSlow()) {
-      <p class="message">Reading its shape</p>
+      <p class="message">{{ 'Reading its shape' | t }}</p>
     }`,
   styles: `
     :host, wp-aircraft-view { position: absolute; inset: 0; }
@@ -74,7 +76,7 @@ export class StageView {
   protected fail(error: unknown): void {
     if (!(error instanceof AircraftError)) console.warn('The aircraft is not shown.', error);
     this.#shown = '';
-    this.problem.set(error instanceof AircraftError ? error.message : 'This aircraft could not be shown.');
+    this.problem.set(error instanceof AircraftError ? error.message : say('This aircraft could not be shown.'));
   }
 
   async #show(id: string, skin: string, signal: AbortSignal): Promise<void> {

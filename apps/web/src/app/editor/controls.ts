@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, effect, type ElementRef, input, output, viewChild } from '@angular/core';
 import { MAX_SEED, randomSeed } from '../projects/edits';
+import { T } from '../language/t';
 
 const OnPush = ChangeDetectionStrategy.OnPush;
 
@@ -53,8 +54,9 @@ export class Slider {
 /** The number a design comes from, and a button for another one. */
 @Component({
   selector: 'wp-variation',
+  imports: [T],
   changeDetection: OnPush,
-  template: `<label [for]="id">Variation</label>
+  template: `<label [for]="id">{{ 'Variation' | t }}</label>
     <input #field type="number" class="field" [id]="id" min="0" [max]="most" [value]="seed()" (input)="read(field)" (blur)="field.value = '' + seed()" />
     <button type="button" class="button" [attr.aria-label]="shuffle()" [title]="shuffle() + hint()" (click)="changed.emit(random())">
       <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20"><path d="M2 5h3c5 0 5 10 10 10h3M2 15h3c2 0 3-1.5 4-3.5M11 8.5C12 6.5 13 5 15 5h3M15.5 2.5L18 5l-2.5 2.5M15.5 12.5L18 15l-2.5 2.5" /></svg>

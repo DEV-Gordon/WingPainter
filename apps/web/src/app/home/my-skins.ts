@@ -8,11 +8,13 @@ import { SkinMenu } from './skin-menu';
 import { SkinPicture } from './skin-picture';
 import { SkinShelf } from './skin-shelf';
 import { dateOf, nameOf } from './words';
+import { T } from '../language/t';
+import { say } from '../language/language';
 
 /** The skins of the user, to go on with one. */
 @Component({
   selector: 'wp-my-skins',
-  imports: [RouterLink, SkinMenu, SkinPicture],
+  imports: [T, RouterLink, SkinMenu, SkinPicture],
   host: { '(document:keydown.escape)': 'keepIt()' },
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './my-skins.html',
@@ -81,7 +83,7 @@ export class MySkins {
     if (this.naming() !== skin.id) return;
     this.naming.set('');
     /* Without a name there is nothing to find it by. */
-    if (name.trim() && name.trim() !== skin.name) await this.#try(() => this.shelf.rename(skin.id, name), 'The skin could not be renamed. Try again.');
+    if (name.trim() && name.trim() !== skin.name) await this.#try(() => this.shelf.rename(skin.id, name), say('The skin could not be renamed. Try again.'));
   }
 
   protected async duplicate(skin: SavedSkin): Promise<void> {
@@ -89,12 +91,12 @@ export class MySkins {
     await this.#try(async () => {
       const copy = await this.shelf.duplicate(skin);
       if (copy) this.chosen.emit(copy);
-    }, 'The skin could not be duplicated. Try again.');
+    }, say('The skin could not be duplicated. Try again.'));
   }
 
   protected async saveFile(skin: SavedSkin): Promise<void> {
     this.choose(skin);
-    await this.#try(async () => this.note.set(`${await this.shelf.saveFile(skin.id)} is with your downloads.`), 'The project file could not be saved. Try again.');
+    await this.#try(async () => this.note.set(say('{} is with your downloads.', await this.shelf.saveFile(skin.id))), say('The project file could not be saved. Try again.'));
   }
 
   protected ask(skin: SavedSkin): void {
@@ -110,7 +112,7 @@ export class MySkins {
     await this.#try(async () => {
       await this.shelf.remove(skin.id);
       this.asking.set('');
-    }, 'It could not be deleted. Reload the page and try again.');
+    }, say('It could not be deleted. Reload the page and try again.'));
   }
 
   async #try(work: () => Promise<void>, problem: string): Promise<void> {

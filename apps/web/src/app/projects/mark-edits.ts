@@ -1,5 +1,6 @@
 import type { Lettering, Mark, MarkImage, NumbersLayer, Place } from '@wingpainter/engine';
 import type { Edit } from './edits';
+import { say, sayIfKnown } from '../language/language';
 
 /* Changes to numbers, images and texts. `owner` is what the places belong to: the layer of numbers, or one item. */
 
@@ -12,7 +13,7 @@ export const MOST_LINES = 6;
 export const newText: Lettering & { readonly value: string } = { value: 'TEXT', font: 'Condensed', ink: '#f4f4f0', edge: '#1e2224', outline: 0 };
 const newId = () => crypto.randomUUID();
 
-export const labelOf = ({ name, text }: Mark): string => (text ? text.value.trim().split('\n')[0] || 'Text' : name || 'Image');
+export const labelOf = ({ name, text }: Mark): string => (text ? text.value.trim().split('\n')[0] || say('Text') : name ? sayIfKnown(name) : say('Image'));
 
 export const editNumbers = (change: Partial<NumbersLayer>): Edit => (project) => ({ ...project, layers: project.layers.map((l) => (l.kind === 'numbers' ? { ...l, ...change } : l)) });
 

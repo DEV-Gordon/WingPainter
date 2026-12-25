@@ -3,22 +3,24 @@ import { MOST_PAINTS } from '../projects/paint-edits';
 import { Marks } from './marks';
 import { OpenSkin } from './open-skin';
 import { Painting } from './painting';
+import { T } from '../language/t';
 
 /** What can be added to the skin. The browser closes it with Escape or a click outside. */
 @Component({
   selector: 'wp-add-menu',
+  imports: [T],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<button #button type="button" class="icon" popovertarget="add-menu" aria-label="Add" title="Add" [disabled]="!skin.project()">
+  template: `<button #button type="button" class="icon" popovertarget="add-menu" [attr.aria-label]="'Add' | t" [title]="'Add' | t" [disabled]="!skin.project()">
       <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20"><path stroke-width="2" d="M10 3v14M3 10h14" /></svg>
     </button>
-    <div #menu popover id="add-menu" role="group" aria-label="Add" (beforetoggle)="place(button)">
-      <button type="button" [disabled]="painting.full()" [title]="painting.full() ? 'Up to ' + most + ' paint layers' : ''" (click)="menu.hidePopover(); painting.addLayer()">Paint layer @if (painting.full()) { <kbd>{{ most }} of {{ most }}</kbd> }</button>
-      <button type="button" (click)="menu.hidePopover(); addText()">Text</button>
+    <div #menu popover id="add-menu" role="group" [attr.aria-label]="'Add' | t" (beforetoggle)="place(button)">
+      <button type="button" [disabled]="painting.full()" [title]="painting.full() ? ('Up to {} paint layers' | t: most) : ''" (click)="menu.hidePopover(); painting.addLayer()">{{ 'Paint layer' | t }} @if (painting.full()) { <kbd>{{ '{} of {}' | t: most : most }}</kbd> }</button>
+      <button type="button" (click)="menu.hidePopover(); addText()">{{ 'Text' | t }}</button>
       <label>
-        Image
+        {{ 'Image' | t }}
         <input #file type="file" accept="image/*" multiple (change)="addImages(file)" />
       </label>
-      <button type="button" (click)="menu.hidePopover(); skinWanted.emit()">Skin from your game</button>
+      <button type="button" (click)="menu.hidePopover(); skinWanted.emit()">{{ 'Skin from your game' | t }}</button>
     </div>`,
   styleUrl: './menu.css',
 })

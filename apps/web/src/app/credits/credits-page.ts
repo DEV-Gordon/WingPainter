@@ -1,6 +1,9 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LookButton } from '../look/look-button';
+import { say } from '../language/language';
+import { T } from '../language/t';
+import { LanguageButton } from '../language/language-button';
 
 /** Each one has its licence in `public/fonts/licenses`. */
 const FONTS = [
@@ -19,11 +22,15 @@ const FONTS = [
 
 @Component({
   selector: 'wp-credits-page',
-  imports: [RouterLink, LookButton],
+  imports: [T, RouterLink, LanguageButton, LookButton],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './credits-page.html',
   styleUrl: './credits-page.css',
 })
 export class CreditsPage {
   protected readonly fonts = FONTS;
+
+  constructor() {
+    effect(() => (document.title = say('Credits and licences, WingPainter')));
+  }
 }

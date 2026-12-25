@@ -81,7 +81,7 @@ button:disabled { cursor: default; color: var(--off); }
 .button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 30px; padding: 0 12px; border: 1px solid var(--line2); border-radius: 2px; background: var(--btn); color: var(--ink); text-decoration: none; }
 .button.main { border-color: var(--accent); background: var(--accent); color: var(--accink); font-weight: 700; }
 .button.bad { color: var(--bad); }
-.icon { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; border: 0; background: transparent; }
+.icon { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; border: 0; background: transparent; }
 .icon svg, .button svg { fill: none; stroke: currentColor; stroke-width: 1.5; }
 .field { width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--line2); border-radius: 2px; background: var(--btn); }
 .segments { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border: 1px solid var(--line2); border-radius: 2px; overflow: hidden; }

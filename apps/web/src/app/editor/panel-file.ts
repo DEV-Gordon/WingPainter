@@ -4,6 +4,7 @@ import type { SkinPainter } from '../engine/skin-painter';
 import { ProjectStore } from '../projects/project-store';
 import { InstalledGame } from '../game/installed-game';
 import { nameProblem } from './relief-names';
+import { say } from '../language/language';
 
 /** Four bytes for each pixel of 8192 × 8192, and some more. The game writes nothing larger. */
 const MOST_BYTES = 280_000_000;
@@ -68,7 +69,7 @@ export class PanelFile {
     } catch (error) {
       if (this.#open !== mine) return;
       console.warn(`${file.name} was not used.`, error);
-      this.#problem.set(error instanceof PanelLinesError ? `${error.message} Look for ${wanted}.` : 'The file could not be read. Try again.');
+      this.#problem.set(error instanceof PanelLinesError ? `${say(error.message)} ${say('Look for {}.', wanted)}` : say('The file could not be read. Try again.'));
       return;
     } finally {
       if (this.#open === mine) this.#reading.set('');
@@ -77,7 +78,7 @@ export class PanelFile {
       await this.#store.savePanelFile({ platform: platform.id, name: file.name, blob: file });
     } catch (error) {
       console.warn('The panel lines were not kept.', error);
-      if (this.#open === mine) this.#problem.set('This browser could not keep the file. It works now, but you will have to bring it again next time.');
+      if (this.#open === mine) this.#problem.set(say('This browser could not keep the file. It works now, but you will have to bring it again next time.'));
     }
   }
 

@@ -1,18 +1,20 @@
 import { ChangeDetectionStrategy, Component, type ElementRef, input, output, viewChild } from '@angular/core';
+import { T } from '../language/t';
 
 /** New skin, project files, and the way to another aircraft. The browser closes it with Escape or a click outside. */
 @Component({
   selector: 'wp-file-menu',
+  imports: [T],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<button #button type="button" class="file" popovertarget="file-menu" [disabled]="disabled()">File</button>
-    <div #menu popover id="file-menu" role="group" aria-label="File" (beforetoggle)="place(button)">
-      <button type="button" (click)="menu.hidePopover(); started.emit()">New skin</button>
+  template: `<button #button type="button" class="file" popovertarget="file-menu" [disabled]="disabled()">{{ 'File' | t }}</button>
+    <div #menu popover id="file-menu" role="group" [attr.aria-label]="'File' | t" (beforetoggle)="place(button)">
+      <button type="button" (click)="menu.hidePopover(); started.emit()">{{ 'New skin' | t }}</button>
       <label>
-        Open project file
+        {{ 'Open project file' | t }}
         <input #file type="file" accept=".wingpainter,.zip" (change)="open(file)" />
       </label>
-      <button type="button" (click)="menu.hidePopover(); saved.emit()">Save project file <kbd>Ctrl+S</kbd></button>
-      <button type="button" (click)="menu.hidePopover(); taken.emit()">Use on another aircraft</button>
+      <button type="button" (click)="menu.hidePopover(); saved.emit()">{{ 'Save project file' | t }} <kbd>Ctrl+S</kbd></button>
+      <button type="button" (click)="menu.hidePopover(); taken.emit()">{{ 'Use on another aircraft' | t }}</button>
     </div>`,
   styles: `
     .file { height: 30px; padding: 0 8px; border: 0; background: transparent; }

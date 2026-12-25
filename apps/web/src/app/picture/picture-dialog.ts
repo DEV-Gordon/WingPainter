@@ -9,6 +9,8 @@ import type { Held3d } from '../viewer/viewer';
 import { drawPicture, loadLetters, pngOf, type Words } from './draw';
 import { ANGLES, BACKGROUNDS, colorOf, FIRST, hasSides, pixelsOf, readChoices, SIDES_OF, SIZES, slugOf, type Choices } from './layout';
 import { recordTurn, TURN, videoCodec } from './whole-turn';
+import { language, say } from '../language/language';
+import { T } from '../language/t';
 
 const KEY = 'wingpainter-picture';
 /** Pixels of the longest side of the preview. */
@@ -25,6 +27,7 @@ const kept = (): Choices => {
 /** A clean picture of the skin, to show it to other people. */
 @Component({
   selector: 'wp-picture-dialog',
+  imports: [T],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './picture-dialog.html',
   styleUrl: './picture-dialog.css',
@@ -78,6 +81,7 @@ export class PictureDialog {
       if (!this.shown()) return;
       this.now();
       this.sharp();
+      language();
       untracked(() => this.#showPreview());
     });
   }
@@ -154,25 +158,25 @@ export class PictureDialog {
   }
 
   protected async save(): Promise<void> {
-    await this.#work('The picture could not be made. Try a smaller size.', async (signal) => {
+    await this.#work(say('The picture could not be made. Try a smaller size.'), async (signal) => {
       const file = `${this.#named(slugOf(this.now()))}.png`;
       const picture = await this.#make();
       if (signal.aborted) return;
       saveFile(picture, file);
-      this.note.set(`${file} is with your downloads.`);
+      this.note.set(say('{} is with your downloads.', file));
     });
   }
 
   protected async copy(): Promise<void> {
-    await this.#work('The picture could not be copied. Use Save picture.', async () => {
+    await this.#work(say('The picture could not be copied. Use Save picture.'), async () => {
       /* The browser only lets it if it is asked at once: the picture comes later. */
       await navigator.clipboard.write([new ClipboardItem({ 'image/png': this.#make() })]);
-      this.note.set('Copied. Paste it where you want.');
+      this.note.set(say('Copied. Paste it where you want.'));
     });
   }
 
   protected async turn(): Promise<void> {
-    await this.#work('The video could not be made. Try again.', async () => {
+    await this.#work(say('The video could not be made. Try again.'), async () => {
       this.#stop = new AbortController();
       const { signal } = this.#stop;
       this.turning.set(0);
@@ -190,7 +194,7 @@ export class PictureDialog {
         signal,
       );
       saveFile(video, file);
-      this.note.set(`${file} is with your downloads.`);
+      this.note.set(say('{} is with your downloads.', file));
     });
   }
 

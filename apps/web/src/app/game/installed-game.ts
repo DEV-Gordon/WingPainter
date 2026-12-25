@@ -2,6 +2,7 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { GameReader, type LargeMaps, type ReadAircraft, type Sizes } from './game-reader';
 import { GameStore } from './game-store';
 import { findGame, FolderError, MATERIALS, placeOfFiles, placeOfHandle, type GamePlace, type Place } from './places';
+import { say } from '../language/language';
 
 /** `asleep`: its folder is known, and the browser has to ask for permission again. */
 export type GameState = 'none' | 'asleep' | 'reading' | 'ready';
@@ -74,7 +75,7 @@ export class InstalledGame {
     } catch (error) {
       if (!(error instanceof DOMException && error.name === 'AbortError')) {
         console.warn('No folder.', error);
-        this.#problem.set('The browser did not open that folder. Use the other way to choose it, below.');
+        this.#problem.set(say('The browser did not open that folder. Use the other way to choose it, below.'));
       }
       return;
     }
@@ -99,7 +100,7 @@ export class InstalledGame {
       const inside = await place.resources.folder('aircrafts');
       const packs = (await Promise.all([place.resources.files(), inside?.files() ?? []])).flat().filter(({ name }) => name.endsWith('.grp'));
       const materials = await place.resources.file(MATERIALS);
-      if (!materials) throw new FolderError(UNREADABLE);
+      if (!materials) throw new FolderError(say(UNREADABLE));
       this.#models.set(await this.#reader.list(packs, materials));
       this.#place = place;
       this.#changes.set(changes && !!place.skins);

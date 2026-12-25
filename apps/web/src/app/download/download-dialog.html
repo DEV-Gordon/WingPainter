@@ -1,7 +1,7 @@
 <dialog #dialog aria-labelledby="download-title" (cancel)="escape($event)" (close)="closed()">
   <div class="top">
     <h1 id="download-title">{{ title() }}</h1>
-    <button type="button" class="icon" [attr.aria-label]="step() === 'busy' ? 'Cancel' : 'Close'" (click)="close()">
+    <button type="button" class="icon" [attr.aria-label]="(step() === 'busy' ? 'Cancel' : 'Close') | t" (click)="close()">
       <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20"><path d="M3 3l14 14M17 3L3 17" /></svg>
     </button>
   </div>
@@ -9,9 +9,9 @@
   <p class="heard" role="status">{{ heard() }}</p>
   @if (step() !== 'help' && worn.layer(); as layer) {
     @if (worn.missing()) {
-      <p class="size">The picture of {{ layer.name }} is not in this browser, so the download does not have it.</p>
+      <p class="size">{{ 'The picture of {} is not in this browser, so the download does not have it.' | t: layer.name }}</p>
     } @else if (!layer.hidden) {
-      <p class="size">This skin starts from {{ layer.name }}, which has an author. Do not share or sell it unless its author lets you.</p>
+      <p class="size">{{ 'This skin starts from {}, which has an author. Do not share or sell it unless its author lets you.' | t: layer.name }}</p>
     }
   }
   @if (step() === 'ask') {
@@ -20,37 +20,37 @@
         @if (notice()) {
           <p class="notice" role="alert">{{ notice() }}</p>
         }
-        <input #name type="text" class="field" autofocus aria-label="Skin name" aria-describedby="download-listed" placeholder="Desert Shark" maxlength="40" [value]="project().name" (input)="rename(name.value)" (blur)="nameAgain()" />
+        <input #name type="text" class="field" autofocus [attr.aria-label]="'Skin name' | t" aria-describedby="download-listed" [placeholder]="'Desert Shark' | t" maxlength="40" [value]="project().name" (input)="rename(name.value)" (blur)="nameAgain()" />
         <p id="download-listed" class="quiet" role="status">{{ listed() }}</p>
         @if (platform().variants.length > 1) {
           <fieldset>
-            <legend>Which variants?</legend>
+            <legend>{{ 'Which variants?' | t }}</legend>
             @if (platform().variants.length > 2) {
-              <button type="button" class="button" (click)="flipAll()">{{ all() ? 'Clear' : 'Select all' }}</button>
+              <button type="button" class="button" (click)="flipAll()">{{ (all() ? 'Clear|selection' : 'Select all') | t }}</button>
             }
             <div class="variants">
               @for (variant of platform().variants; track variant.id) {
-                <label><input #box type="checkbox" [checked]="chosen().includes(variant)" (change)="flip(variant, box)" /> {{ variant.name }}{{ isToTest(variant) ? ' (to test)' : '' }}</label>
+                <label><input #box type="checkbox" [checked]="chosen().includes(variant)" (change)="flip(variant, box)" /> {{ variant.name }}{{ isToTest(variant) ? ' (' + ('to test' | t) + ')' : '' }}</label>
               }
             </div>
           </fieldset>
-          <p class="quiet">They share the same shape, so your paint fits all of them. Each one gets its own folder.</p>
+          <p class="quiet">{{ 'They share the same shape, so your paint fits all of them. Each one gets its own folder.' | t }}</p>
           @if (testing()) {
-            <p role="status">To test: nobody has checked these in the game yet. Look at the skin there before you share it.</p>
+            <p role="status">{{ 'To test: nobody has checked these in the game yet. Look at the skin there before you share it.' | t }}</p>
           }
         }
         <p class="quiet">{{ size() }}</p>
       </div>
       <div class="bottom">
-        <button type="button" class="button" (click)="close()">Cancel</button>
-        <button type="submit" class="button main" [disabled]="!folder()">Download</button>
+        <button type="button" class="button" (click)="close()">{{ 'Cancel' | t }}</button>
+        <button type="submit" class="button main" [disabled]="!folder()">{{ 'Download' | t }}</button>
       </div>
     </form>
   } @else {
     @if (step() === 'busy') {
       <div class="progress">
         <progress max="1" [value]="progress()" [attr.aria-label]="doing()"></progress>
-        <span>{{ progress() < 1 ? doing() + ', ' + (progress() * 100).toFixed(0) + '%' : 'Packing' }}</span>
+        <span>{{ progress() < 1 ? doing() + ', ' + (progress() * 100).toFixed(0) + '%' : ('Packing' | t) }}</span>
       </div>
     }
     @if (step() !== 'help') {
@@ -62,14 +62,14 @@
           <b>1</b>
           <svg width="146" height="98" viewBox="0 0 210 140"><path class="fill" d="M70 60V44h38l10 12h74v72H70z" /><path d="M70 72h122" /><path class="fill" d="M14 14h52v66H14z" /><path d="M40 14v8h-8v8h8v8h-8v8h8v10" /><path class="mark" d="M52 96c6 14 26 18 44 8M88 96l9 8-10 8" /></svg>
         </span>
-        <strong>Unzip it into UserSkins</strong>
+        <strong>{{ 'Unzip it into UserSkins' | t }}</strong>
         <p>
           @if (folders().length > 1) {
-            Put the {{ folders().length }} folders in War Thunder/UserSkins.
+            {{ 'Put the {} folders in War Thunder/UserSkins.' | t: folders().length }}
           } @else {
-            Put the {{ folder() }} folder in War Thunder/UserSkins.
+            {{ 'Put the {} folder in War Thunder/UserSkins.' | t: folder() }}
           }
-          Create UserSkins if it isn't there.
+          {{ 'Create UserSkins if it isn\'t there.' | t }}
         </p>
       </li>
       <li>
@@ -77,27 +77,27 @@
           <b>2</b>
           <svg width="146" height="98" viewBox="0 0 210 140"><path class="fill" d="M10 46h112v44H10z" /><path d="M24 68h62" /><path class="fill" d="M130 46h44v44h-44z" /><path d="M162 62a12 12 0 10 2 10M164 54v9h-9" /><circle class="mark" cx="152" cy="68" r="38" /></svg>
         </span>
-        <strong>Refresh the list in game</strong>
-        <p>Open the {{ chosen().length === 1 ? chosen()[0].name : platform().name }}, go to Customization and press refresh next to User skin.</p>
+        <strong>{{ 'Refresh the list in game' | t }}</strong>
+        <p>{{ 'Open the {}, go to Customization and press refresh next to User skin.' | t: (chosen().length === 1 ? chosen()[0].name : platform().name) }}</p>
       </li>
       <li>
         <span class="picture" aria-hidden="true">
           <b>3</b>
           <svg width="146" height="98" viewBox="0 0 210 140"><path class="fill" d="M105 8c5 8 7 18 7 30l68 38v12l-68-14-3 34 20 14v8l-24-5-24 5v-8l20-14-3-34-68 14V76l68-38c0-12 2-22 7-30z" /><path class="mark" d="M150 118l9 9 18-20" /></svg>
         </span>
-        <strong>Pick your skin and fly</strong>
-        <p>Choose {{ folders().length === 1 ? folder() : 'your skin' }} from the User skin menu. Only you will see it.</p>
+        <strong>{{ 'Pick your skin and fly' | t }}</strong>
+        <p>{{ 'Choose {} from the User skin menu. Only you will see it.' | t: (folders().length === 1 ? folder() : ('your skin' | t)) }}</p>
       </li>
     </ol>
     <div class="bottom">
-      <span class="quiet">{{ step() === 'busy' ? 'You will find it with your downloads.' : step() === 'done' ? folder() + '.zip is with your downloads. Your project stays saved in this browser.' : '' }}</span>
+      <span class="quiet">{{ step() === 'busy' ? ('You will find it with your downloads.' | t) : step() === 'done' ? ('{}.zip is with your downloads. Your project stays saved in this browser.' | t: folder()) : '' }}</span>
       @if (step() === 'busy') {
-        <button type="button" class="button" (click)="close()">Cancel</button>
+        <button type="button" class="button" (click)="close()">{{ 'Cancel' | t }}</button>
       } @else {
         @if (step() === 'done') {
-          <button type="button" class="button" (click)="download()">Download again</button>
+          <button type="button" class="button" (click)="download()">{{ 'Download again' | t }}</button>
         }
-        <button type="button" class="button keep" (click)="close()">Keep painting</button>
+        <button type="button" class="button keep" (click)="close()">{{ 'Keep painting' | t }}</button>
       }
     </div>
   }

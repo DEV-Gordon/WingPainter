@@ -5,10 +5,11 @@ import { editWorn, takeOffSkin } from '../projects/worn-edits';
 import { ColorPicker, Slider } from './controls';
 import { OpenSkin } from './open-skin';
 import { WornSkin } from './worn-skin';
+import { T } from '../language/t';
 
 @Component({
   selector: 'wp-skin-panel',
-  imports: [ColorPicker, Slider],
+  imports: [T, ColorPicker, Slider],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './skin-panel.html',
   styleUrls: ['./panel.css', './skin-panel.css'],

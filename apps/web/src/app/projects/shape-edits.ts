@@ -1,6 +1,7 @@
 import { isSeated, reachOf, SURFACES, textShape, type DrawnShape, type Extent, type FittedShape, type Outline, type PaintLayer, type Platform, type ShapeStroke, type SignShape, type SurfaceName } from '@wingpainter/engine';
 import type { Edit } from './edits';
 import { depthOf, placeIn, type Point } from './places';
+import { inMetres, isMetric } from '../language/names';
 
 /* The shapes of a paint layer: how each one begins, and how it changes. */
 
@@ -9,6 +10,7 @@ export const LONGEST_SIGN = 24;
 
 /** Inches, or feet from a hundred on. */
 export const inInches = (metres: number): string => {
+  if (isMetric()) return inMetres(metres);
   const inches = Math.round(metres / INCH);
   return Math.abs(inches) < 100 ? `${inches} in` : `${(inches / 12).toFixed(1)} ft`;
 };

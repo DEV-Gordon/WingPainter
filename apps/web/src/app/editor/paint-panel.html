@@ -1,37 +1,37 @@
 @if (layer().hidden) {
   <div class="part notice" role="status">
-    <span>This layer is hidden. Show it to paint on it.</span>
-    <span class="answers"><button type="button" class="button yes" (click)="skin.edit(flipHidden(layer().id))">Show layer</button></span>
+    <span>{{ 'This layer is hidden. Show it to paint on it.' | t }}</span>
+    <span class="answers"><button type="button" class="button yes" (click)="skin.edit(flipHidden(layer().id))">{{ 'Show layer' | t }}</button></span>
   </div>
 } @else if (painting.camouflage(); as where) {
   <div class="part notice" role="status">
-    <span>{{ where === 'above' ? 'Camouflage is above this layer and covers it.' : 'Camouflage is still showing underneath. Hide it to see only your own design.' }}</span>
+    <span>{{ (where === 'above' ? 'Camouflage is above this layer and covers it.' : 'Camouflage is still showing underneath. Hide it to see only your own design.') | t }}</span>
     <span class="answers">
-      <button type="button" class="button yes" (click)="skin.edit(flipHidden('camouflage'))">Hide camouflage</button>
+      <button type="button" class="button yes" (click)="skin.edit(flipHidden('camouflage'))">{{ 'Hide camouflage' | t }}</button>
       @if (where === 'below') {
-        <button type="button" class="button" (click)="painting.keepCamouflage()">Keep both</button>
+        <button type="button" class="button" (click)="painting.keepCamouflage()">{{ 'Keep both' | t }}</button>
       }
     </span>
   </div>
 }
 @if (painting.tooMany()) {
-  <p class="part bad" role="alert">This layer holds {{ mostStrokes }} strokes, and no more fit. Add another paint layer.</p>
+  <p class="part bad" role="alert">{{ 'This layer holds {} strokes, and no more fit. Add another paint layer.' | t: mostStrokes }}</p>
 }
 <div class="part">
-  <div class="tools" role="group" aria-label="Tool">
+  <div class="tools" role="group" [attr.aria-label]="'Tool' | t">
     @for (tool of tools; track tool.name) {
-      <button type="button" class="button" [attr.aria-pressed]="painting.tool() === tool.name" [title]="tool.name + ' (' + tool.key + ')'" (click)="painting.choose(tool.name)">
+      <button type="button" class="button" [attr.aria-pressed]="painting.tool() === tool.name" [title]="(tool.name | t) + ' (' + tool.key + ')'" (click)="painting.choose(tool.name)">
         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20"><path [attr.d]="tool.icon" /></svg>
-        {{ tool.name }}
+        {{ tool.name | t }}
       </button>
     }
   </div>
   @if (painting.hasTips()) {
-    <div class="choices four" role="group" aria-label="Brush tip">
+    <div class="choices four" role="group" [attr.aria-label]="'Brush tip' | t">
       @for (each of tips; track each.name) {
         <button type="button" class="choice" [attr.aria-pressed]="!painting.own() && painting.tip() === each.tip" (click)="painting.chooseTip(each.tip)">
           <wp-swatch [rgba]="each.rgba" [width]="width" />
-          <span>{{ each.name }}</span>
+          <span>{{ each.name | t }}</span>
         </button>
       }
       @for (each of ownTips(); track each.brush.id) {
@@ -40,70 +40,70 @@
           <span class="mine">{{ each.brush.name }}</span>
         </button>
       }
-      <label class="choice add" title="Make a tip from an image" [class.busy]="own.reading()">
+      <label class="choice add" [title]="'Make a tip from an image' | t" [class.busy]="own.reading()">
         <span class="plus"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20"><path d="M10 4v12M4 10h12" /></svg></span>
-        <span>{{ own.reading() ? 'Reading' : 'Add tip' }}</span>
-        <input #files type="file" accept="image/*" aria-label="Add tip" [disabled]="own.reading()" (change)="addTip(files)" />
+        <span>{{ (own.reading() ? 'Reading' : 'Add tip') | t }}</span>
+        <input #files type="file" accept="image/*" [attr.aria-label]="'Add tip' | t" [disabled]="own.reading()" (change)="addTip(files)" />
       </label>
     </div>
     @if (own.problem()) {
       <p class="bad" role="alert">{{ own.problem() }}</p>
     }
     @if (noRoom()) {
-      <p class="bad" role="alert">This skin uses {{ mostBrushes }} tips of yours, and no more fit. Choose one of those.</p>
+      <p class="bad" role="alert">{{ 'This skin uses {} tips of yours, and no more fit. Choose one of those.' | t: mostBrushes }}</p>
     }
   }
   @if (painting.tool() === 'Pick color') {
-    <p class="quiet">Click the aircraft to take the color of its paint.</p>
+    <p class="quiet">{{ 'Click the aircraft to take the color of its paint.' | t }}</p>
   }
   @if (painting.tool() !== 'Eraser' && painting.tool() !== 'Shapes') {
-    <wp-color label="Color" [color]="painting.color()" (changed)="painting.color.set($event)" />
-    <div class="quick" role="group" aria-label="Quick colors">
+    <wp-color [label]="'Color' | t" [color]="painting.color()" (changed)="painting.color.set($event)" />
+    <div class="quick" role="group" [attr.aria-label]="'Quick colors' | t">
       @for (color of quick(); track color) {
-        <button type="button" [style.background]="color" [attr.aria-label]="'Use ' + color" [title]="color" [attr.aria-pressed]="painting.color() === color" (click)="painting.color.set(color)"></button>
+        <button type="button" [style.background]="color" [attr.aria-label]="'Use {}' | t: color" [title]="color" [attr.aria-pressed]="painting.color() === color" (click)="painting.color.set(color)"></button>
       }
     </div>
   }
   @if (painting.draws()) {
-    <wp-slider label="Size" [value]="painting.size()" [text]="sizeName()" (changed)="painting.size.set($event)" />
+    <wp-slider [label]="'Size' | t" [value]="painting.size()" [text]="sizeName()" (changed)="painting.size.set($event)" />
     @if (painting.hasTips() && painting.own(); as brush) {
-      <wp-slider label="Spacing" [min]="5" [max]="200" [value]="painting.spacing()" (changed)="painting.spacing.set($event)" />
+      <wp-slider [label]="'Spacing' | t" [min]="5" [max]="200" [value]="painting.spacing()" (changed)="painting.spacing.set($event)" />
       <div class="row turn">
-        <label for="tip-turn">Turn</label>
+        <label for="tip-turn">{{ 'Turn|tip' | t }}</label>
         <select #turn id="tip-turn" class="field" (change)="setTurn(turn.value)">
           @for (each of turns; track each.turn) {
-            <option [value]="each.turn" [selected]="painting.turn() === each.turn">{{ each.name }}</option>
+            <option [value]="each.turn" [selected]="painting.turn() === each.turn">{{ each.name | t }}</option>
           }
         </select>
         @if (own.isMine(brush.id)) {
-          <button type="button" class="button" aria-label="Delete tip" title="Delete tip" (click)="removeTip(brush)">
+          <button type="button" class="button" [attr.aria-label]="'Delete tip' | t" [title]="'Delete tip' | t" (click)="removeTip(brush)">
             <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20"><path d="M3 5h14M8 5V3h4v2M5 5l1 12h8l1-12M8.5 8v6M11.5 8v6" /></svg>
           </button>
         }
       </div>
     } @else if (painting.hasTips() && !painting.tip()) {
-      <wp-slider label="Soft edge" [value]="painting.softness()" (changed)="painting.softness.set($event)" />
+      <wp-slider [label]="'Soft edge' | t" [value]="painting.softness()" (changed)="painting.softness.set($event)" />
     }
     @if (painting.tool() === 'Airbrush') {
-      <wp-slider label="Strength" [min]="1" [value]="painting.spray()" (changed)="painting.spray.set($event)" />
+      <wp-slider [label]="'Strength' | t" [min]="1" [value]="painting.spray()" (changed)="painting.spray.set($event)" />
     } @else {
-      <wp-slider label="Strength" [min]="1" [value]="painting.strength()" (changed)="painting.strength.set($event)" />
+      <wp-slider [label]="'Strength' | t" [min]="1" [value]="painting.strength()" (changed)="painting.strength.set($event)" />
     }
     <label class="check">
       <input #both type="checkbox" [checked]="painting.bothSides()" (change)="painting.bothSides.set(both.checked)" />
-      Paint both sides at once
+      {{ 'Paint both sides at once' | t }}
     </label>
   }
   @if (painting.tool() === 'Fill') {
-    <wp-slider label="Strength" [min]="1" [value]="painting.strength()" (changed)="painting.strength.set($event)" />
+    <wp-slider [label]="'Strength' | t" [min]="1" [value]="painting.strength()" (changed)="painting.strength.set($event)" />
     <div class="row area">
-      <label for="fill-area">Area</label>
+      <label for="fill-area">{{ 'Area' | t }}</label>
       <select #area id="fill-area" class="field" (change)="setArea(area.value)">
         @for (name of areas; track name) {
-          <option [value]="name" [selected]="painting.area() === name">{{ name }}</option>
+          <option [value]="name" [selected]="painting.area() === name">{{ name | t }}</option>
         }
       </select>
-      <button type="button" class="button" aria-label="Fill the area" [disabled]="painting.tooMany()" (click)="painting.fill()">Fill</button>
+      <button type="button" class="button" [attr.aria-label]="'Fill the area' | t" [disabled]="painting.tooMany()" (click)="painting.fill()">{{ 'Fill|verb' | t }}</button>
     </div>
   }
 </div>
@@ -112,25 +112,25 @@
 }
 <div class="part">
   <div class="head">
-    <h3>Layer</h3>
+    <h3>{{ 'Layer' | t }}</h3>
     <span class="acts">
-      <button type="button" class="button" aria-label="Duplicate layer" [title]="painting.full() ? 'Up to ' + mostPaints + ' paint layers' : 'Duplicate layer'" [disabled]="painting.full()" (click)="painting.duplicate()">
+      <button type="button" class="button" [attr.aria-label]="'Duplicate layer' | t" [title]="painting.full() ? ('Up to {} paint layers' | t: mostPaints) : ('Duplicate layer' | t)" [disabled]="painting.full()" (click)="painting.duplicate()">
         <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20"><path d="M7 7h10v10H7zM4 13H3V3h10v1" /></svg>
       </button>
-      <button type="button" class="button" aria-label="Merge with the paint layer below" [title]="painting.target() ? 'Merge with ' + painting.target()!.name : 'There is no visible paint layer right below'" [disabled]="!painting.target()" (click)="painting.merge()">
+      <button type="button" class="button" [attr.aria-label]="'Merge with the paint layer below' | t" [title]="painting.target() ? ('Merge with {}' | t: layerName(painting.target()!.name)) : ('There is no visible paint layer right below' | t)" [disabled]="!painting.target()" (click)="painting.merge()">
         <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20"><path d="M10 2v10M6 8l4 4 4-4M3 17h14" /></svg>
       </button>
-      <button type="button" class="button" aria-label="Delete layer" title="Delete layer" (click)="painting.remove()">
+      <button type="button" class="button" [attr.aria-label]="'Delete layer' | t" [title]="'Delete layer' | t" (click)="painting.remove()">
         <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20"><path d="M3 5h14M8 5V3h4v2M5 5l1 12h8l1-12M8.5 8v6M11.5 8v6" /></svg>
       </button>
     </span>
   </div>
   @if (apart()) {
-    <p class="quiet">Merging needs a visible paint layer right below.</p>
+    <p class="quiet">{{ 'Merging needs a visible paint layer right below.' | t }}</p>
   }
   <div class="name">
-    <input #name type="text" class="field" aria-label="Layer name" maxlength="40" autocomplete="off" [value]="layer().name" (input)="skin.edit(renamePaint(layer().id, name.value))" />
-    <button type="button" class="button" [disabled]="!layer().strokes.length" (click)="skin.edit(clearPaint(layer().id), true)">Clear</button>
+    <input #name type="text" class="field" [attr.aria-label]="'Layer name' | t" maxlength="40" autocomplete="off" [value]="layerName(layer().name)" (input)="skin.edit(renamePaint(layer().id, name.value))" />
+    <button type="button" class="button" [disabled]="!layer().strokes.length" (click)="skin.edit(clearPaint(layer().id), true)">{{ 'Clear|strokes' | t }}</button>
   </div>
-  <wp-slider label="Opacity" [value]="layer().opacity ?? 100" (changed)="skin.edit(setOpacity(layer().id, $event))" />
+  <wp-slider [label]="'Opacity' | t" [value]="layer().opacity ?? 100" (changed)="skin.edit(setOpacity(layer().id, $event))" />
 </div>

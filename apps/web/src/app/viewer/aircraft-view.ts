@@ -5,6 +5,7 @@ import type { Frame } from './frame';
 import type { Pick } from './shape';
 import { SideCube } from './side-cube';
 import { AircraftViewer, NoWebGlError, type FlatView, type Held3d, type PaneId, type Shot, type SkinBrush, type SkinTool } from './viewer';
+import { T } from '../language/t';
 
 export type ViewMode = '3D' | 'Views' | 'Texture';
 
@@ -35,7 +36,7 @@ const VIEWS: readonly { readonly id: FlatView; readonly name: string }[] = [
 /** The aircraft, in 3D, in four flat views, or its flat sheet. */
 @Component({
   selector: 'wp-aircraft-view',
-  imports: [ViewPane, SideCube],
+  imports: [T, ViewPane, SideCube],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './aircraft-view.html',
   styleUrl: './aircraft-view.css',

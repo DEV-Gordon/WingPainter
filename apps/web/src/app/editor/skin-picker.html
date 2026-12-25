@@ -1,16 +1,16 @@
 <dialog #dialog aria-labelledby="skins-title" (close)="closed()">
   <div class="top">
-    <h1 id="skins-title">Skin from your game</h1>
-    <button type="button" class="icon" aria-label="Close" (click)="close()">
+    <h1 id="skins-title">{{ 'Skin from your game' | t }}</h1>
+    <button type="button" class="icon" [attr.aria-label]="'Close' | t" (click)="close()">
       <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20"><path d="M3 3l14 14M17 3L3 17" /></svg>
     </button>
   </div>
   @if (!worn.accepted()) {
     <div class="body">
-      <p><strong>These skins have an author.</strong> Changing one for yourself is fine. Do not share or sell the result unless its author lets you. Do not use skins bought on the market.</p>
+      <p><strong>{{ 'These skins have an author.' | t }}</strong> {{ 'Changing one for yourself is fine. Do not share or sell the result unless its author lets you. Do not use skins bought on the market.' | t }}</p>
     </div>
     <div class="bottom">
-      <button type="button" class="button main" (click)="worn.accept()">I understand</button>
+      <button type="button" class="button main" (click)="worn.accept()">{{ 'I understand' | t }}</button>
     </div>
   } @else {
     <div class="body">
@@ -18,11 +18,11 @@
         <p class="bad" role="alert">{{ worn.problem() }}</p>
       }
       @if (game.state() !== 'ready') {
-        <p>Start from a skin that is already in your UserSkins folder.</p>
+        <p>{{ 'Start from a skin that is already in your UserSkins folder.' | t }}</p>
         <wp-find-game />
       } @else if (offers(); as offers) {
         @if (offers.length) {
-          <p id="skins-about">In your UserSkins folder, for the {{ platform().name }}:</p>
+          <p id="skins-about">{{ 'In your UserSkins folder, for the {}:' | t: platform().name }}</p>
           <ul aria-labelledby="skins-about">
             @for (offer of offers; track offer.skin.name) {
               <li>
@@ -38,37 +38,36 @@
             }
           </ul>
         } @else {
-          <p>There are no skins for the {{ platform().name }} in your UserSkins folder. Your game can make one with its paint:</p>
+          <p>{{ 'There are no skins for the {} in your UserSkins folder. Your game can make one with its paint:' | t: platform().name }}</p>
           <ol>
-            <li>In War Thunder, open the <strong>{{ variant().name }}</strong> and go to <strong>Customization</strong>.</li>
+            <li>{{ 'In War Thunder, open the' | t }} <strong>{{ variant().name }}</strong> {{ 'and go to' | t }} <strong>{{ 'Customization' | t }}</strong>.</li>
             <li>
-              Bottom right, next to <strong>User skin</strong>, press the wand
-              <svg class="wand" role="img" aria-label="wand button" width="24" height="22" viewBox="0 0 24 22"><rect width="24" height="22" rx="2" /><path d="M6 17L14 9" stroke-width="2.2" stroke-linecap="round" /><path d="M17 3v4M15 5h4M19 9v3M17.5 10.5h3M11 3.5V6M9.8 4.8h2.5" stroke-width="1.2" /></svg>.
-              The game creates the folder <strong>template_{{ variant().file }}</strong>.
+              {{ 'Bottom right, next to' | t }} <strong>{{ 'User skin' | t }}</strong>{{ ', press the wand' | t }}
+              <svg class="wand" role="img" [attr.aria-label]="'wand button' | t" width="24" height="22" viewBox="0 0 24 22"><rect width="24" height="22" rx="2" /><path d="M6 17L14 9" stroke-width="2.2" stroke-linecap="round" /><path d="M17 3v4M15 5h4M19 9v3M17.5 10.5h3M11 3.5V6M9.8 4.8h2.5" stroke-width="1.2" /></svg>{{ '. The game creates the folder' | t }} <strong>template_{{ variant().file }}</strong>.
             </li>
             <li>
               @if (game.remembers) {
-                Come back here and look again.
+                {{ 'Come back here and look again.' | t }}
               } @else {
-                Come back here and choose that folder below.
+                {{ 'Come back here and choose that folder below.' | t }}
               }
             </li>
           </ol>
           @if (game.remembers) {
-            <button type="button" class="button" (click)="look()">Look again</button>
+            <button type="button" class="button" (click)="look()">{{ 'Look again' | t }}</button>
           }
         }
       } @else {
-        <p role="status">Looking in your UserSkins folder</p>
+        <p role="status">{{ 'Looking in your UserSkins folder' | t }}</p>
       }
     </div>
     <div class="body more">
-      <p>Is it somewhere else? Choose its folder, or its .tga. Without the .blk of the skin, WingPainter cannot tell which aircraft it is for.</p>
+      <p>{{ 'Is it somewhere else? Choose its folder, or its .tga. Without the .blk of the skin, WingPainter cannot tell which aircraft it is for.' | t }}</p>
       <span class="ways">
-        <label class="button">Choose a folder<input #folder type="file" webkitdirectory aria-label="Choose the folder of a skin" [disabled]="worn.busy()" (change)="bring(folder)" /></label>
-        <label class="button">Choose files<input #files type="file" multiple accept=".tga,.dds,.blk" aria-label="Choose the files of a skin" [disabled]="worn.busy()" (change)="bring(files)" /></label>
+        <label class="button">{{ 'Choose a folder' | t }}<input #folder type="file" webkitdirectory [attr.aria-label]="'Choose the folder of a skin' | t" [disabled]="worn.busy()" (change)="bring(folder)" /></label>
+        <label class="button">{{ 'Choose files' | t }}<input #files type="file" multiple accept=".tga,.dds,.blk" [attr.aria-label]="'Choose the files of a skin' | t" [disabled]="worn.busy()" (change)="bring(files)" /></label>
       </span>
-      <p class="quiet">The browser may call it an upload, but nothing is sent. Your folder is only read.</p>
+      <p class="quiet">{{ 'The browser may call it an upload, but nothing is sent. Your folder is only read.' | t }}</p>
     </div>
   }
 </dialog>

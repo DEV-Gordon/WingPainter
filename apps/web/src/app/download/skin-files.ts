@@ -1,4 +1,5 @@
 import { blkFile, textureFile, type Platform, type Texture, type Variant } from '@wingpainter/engine';
+import { say } from '../language/language';
 
 /** Names Windows keeps for itself. */
 const RESERVED = /^(con|nul|prn|aux|com\d|lpt\d)$/i;
@@ -61,10 +62,10 @@ const square = (side: number) => `${side} × ${side}`;
 export const sizeNote = (variants: readonly Variant[]): string => {
   const textures = variants.flatMap((v) => v.textures);
   const sides = [...new Set(textures.map(sideOf))].sort((a, b) => b - a);
-  const said = sides.map(square).join(' and ');
+  const said = sides.map(square).join(say(' and '));
   const largest = Math.max(...textures.map(({ size = 0 }) => size));
-  if (largest > LARGE) return `${said}. The game has this aircraft at ${square(largest)}, which is too large to paint in a browser.`;
-  if (textures.every((texture) => texture.size === sideOf(texture))) return `${said}, the ${sides.length > 1 ? 'sizes' : 'size'} of this aircraft in the game.`;
+  if (largest > LARGE) return say('{}. The game has this aircraft at {}, which is too large to paint in a browser.', said, square(largest));
+  if (textures.every((texture) => texture.size === sideOf(texture))) return say(sides.length > 1 ? '{}, the sizes of this aircraft in the game.' : '{}, the size of this aircraft in the game.', said);
   return `${said}.`;
 };
 

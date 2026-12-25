@@ -1,3 +1,4 @@
+import { say } from '../language/language';
 /** A folder that the user chose. It can only be read. */
 export interface Place {
   readonly name: string;
@@ -115,7 +116,7 @@ export const findGame = async (chosen: Place): Promise<GamePlace> => {
     const resources = await walk(chosen, path);
     if (resources && (await isResources(resources))) return { resources, textures: null, skins: null };
   }
-  if (INSIDE.test(chosen.name)) throw new FolderError(`${chosen.name} is a folder inside the game. Go up and choose the one called War Thunder.`);
-  if (await walk(chosen, ['content', 'base'])) throw new FolderError(`The game in ${chosen.name} is not complete. Let Steam or its launcher check its files, then choose it again.`);
-  throw new FolderError(`War Thunder is not in ${chosen.name || 'that folder'}. Choose the folder called War Thunder, which is usually in Steam, steamapps, common.`);
+  if (INSIDE.test(chosen.name)) throw new FolderError(say('{} is a folder inside the game. Go up and choose the one called War Thunder.', chosen.name));
+  if (await walk(chosen, ['content', 'base'])) throw new FolderError(say('The game in {} is not complete. Let Steam or its launcher check its files, then choose it again.', chosen.name));
+  throw new FolderError(say('War Thunder is not in {}. Choose the folder called War Thunder, which is usually in Steam, steamapps, common.', chosen.name || say('that folder')));
 };

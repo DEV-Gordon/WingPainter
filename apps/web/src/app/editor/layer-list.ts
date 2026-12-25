@@ -11,47 +11,50 @@ import { PaintPicture } from './paint-picture';
 import { PanelFile } from './panel-file';
 import { SMALL } from '../engine/sheet-reader';
 import { WornSkin } from './worn-skin';
+import { T } from '../language/t';
+import { say } from '../language/language';
+import { layerName, placeName } from '../language/names';
 
 const WIDTH = 88;
 const HEIGHT = 64;
 
 export const titleOf = (layer: Layer): string => {
-  if (layer.kind === 'paint') return layer.name.trim() || 'Paint';
-  if (layer.kind === 'skin') return layer.name.trim() || 'Skin';
-  return { base: 'Base', camouflage: 'Camouflage', numbers: 'Numbers', marks: 'Images, text', weathering: 'Weathering' }[layer.kind];
+  if (layer.kind === 'paint') return layerName(layer.name.trim()) || say('Paint');
+  if (layer.kind === 'skin') return layer.name.trim() || say('Skin');
+  return say({ base: 'Base', camouflage: 'Camouflage', numbers: 'Numbers', marks: 'Images, text', weathering: 'Weathering' }[layer.kind]);
 };
 
 export const noteOf = (layer: Layer, hasLines: boolean): string => {
   switch (layer.kind) {
     case 'base':
-      return BASE_COLORS.find(({ hex }) => hex === layer.color)?.name ?? layer.color;
+      return say(BASE_COLORS.find(({ hex }) => hex === layer.color)?.name ?? layer.color);
     case 'camouflage':
-      return layer.pattern;
+      return say(layer.pattern);
     case 'numbers': {
       const { places } = layer;
-      return `${layer.text.trim() || 'No text'}, ${places.length === 0 ? 'not placed' : places.length === 1 ? places[0].name.toLowerCase() : `${places.length} places`}`;
+      return `${layer.text.trim() || say('No text')}, ${places.length === 0 ? say('not placed') : places.length === 1 ? placeName(places[0].name).toLowerCase() : say('{} places', places.length)}`;
     }
     case 'marks': {
       const [first] = layer.items;
-      return !first ? 'Empty' : layer.items.length > 1 ? `${layer.items.length} items` : labelOf(first);
+      return !first ? say('Empty') : layer.items.length > 1 ? say('{} items', layer.items.length) : labelOf(first);
     }
     case 'weathering': {
-      const names = (['lines', 'soot', 'fading', 'dirt'] as const).filter((name) => layer[name] && (name !== 'lines' || hasLines)).join(', ');
-      return names ? names[0].toUpperCase() + names.slice(1) : 'Off';
+      const names = (['lines', 'soot', 'fading', 'dirt'] as const).filter((name) => layer[name] && (name !== 'lines' || hasLines)).map((name) => say(name)).join(', ');
+      return names ? names[0].toUpperCase() + names.slice(1) : say('Off');
     }
     case 'skin':
-      return 'From your game';
+      return say('From your game');
     case 'paint':
-      if (!layer.strokes.length) return 'Empty';
-      if (layer.strokes.some(({ tool }) => tool !== 'shape')) return 'Free painting';
-      return layer.strokes.length === 1 ? 'One shape' : `${layer.strokes.length} shapes`;
+      if (!layer.strokes.length) return say('Empty');
+      if (layer.strokes.some(({ tool }) => tool !== 'shape')) return say('Free painting');
+      return layer.strokes.length === 1 ? say('One shape') : say('{} shapes', layer.strokes.length);
   }
 };
 
 /** The layers, from top to bottom. */
 @Component({
   selector: 'wp-layer-list',
-  imports: [MarkPicture, PaintPicture, Swatch],
+  imports: [T, MarkPicture, PaintPicture, Swatch],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './layer-list.html',
   styleUrl: './layer-list.css',

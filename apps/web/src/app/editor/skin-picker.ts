@@ -8,11 +8,12 @@ import { Swatch } from './controls';
 import type { FoundSkin } from './found-skins';
 import { OpenSkin } from './open-skin';
 import { WornSkin, type Offer } from './worn-skin';
+import { T } from '../language/t';
 
 /** Lists the skins of the user's own folder for the open aircraft. The first time, it says whose they are. */
 @Component({
   selector: 'wp-skin-picker',
-  imports: [FindGame, Swatch],
+  imports: [T, FindGame, Swatch],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './skin-picker.html',
   styleUrl: './skin-picker.css',

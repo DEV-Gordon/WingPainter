@@ -3,11 +3,13 @@ import { caught, inFeet, isShared, largest, SMALLEST, zonesOf } from '../project
 import { Slider } from './controls';
 import { Marks } from './marks';
 import { OpenSkin } from './open-skin';
+import { T } from '../language/t';
+import { placeName } from '../language/names';
 
 /** The places of the selected mark, and the settings of one of them. */
 @Component({
   selector: 'wp-where',
-  imports: [Slider],
+  imports: [T, Slider],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './where.html',
   styleUrls: ['./panel.css', './where.css'],
@@ -29,5 +31,6 @@ export class Where {
   protected readonly smallest = SMALLEST;
   protected readonly largest = computed(() => largest(this.marks.kind()));
   protected readonly inFeet = inFeet;
+  protected readonly placeName = placeName;
   protected readonly caught = caught;
 }

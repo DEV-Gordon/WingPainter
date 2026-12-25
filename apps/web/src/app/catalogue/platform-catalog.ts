@@ -5,6 +5,7 @@ import { GameStore, type KeptAircraft } from '../game/game-store';
 import { InstalledGame } from '../game/installed-game';
 import { listAircraft, type CatalogueFile, type ListedAircraft } from './catalogue';
 import { StaticPlatforms } from './static-platforms';
+import { say } from '../language/language';
 
 /** Why an aircraft cannot be opened, and what to do. */
 export class AircraftError extends Error {}
@@ -85,7 +86,7 @@ export class GamePlatformCatalog extends PlatformCatalog {
     this.#ready = this.#start();
     this.#ready.catch((error: unknown) => {
       console.warn('No catalogue.', error);
-      this.#problem.set('The list of aircraft could not be loaded. Check your connection and reload the page.');
+      this.#problem.set(say('The list of aircraft could not be loaded. Check your connection and reload the page.'));
     });
   }
 
@@ -108,7 +109,7 @@ export class GamePlatformCatalog extends PlatformCatalog {
     if (old) return old;
     const name = this.#find(id)?.entry.aircraft.find(({ model }) => platformIdOf(model) === id)?.name;
     if (!name) return null;
-    throw new AircraftError(`The ${name} is read from your game. Go to the list of aircraft, find your War Thunder, and open it again.`);
+    throw new AircraftError(say('The {} is read from your game. Go to the list of aircraft, find your War Thunder, and open it again.', name));
   }
 
   #hold(id: string): Promise<Held | null> {
@@ -139,7 +140,7 @@ export class GamePlatformCatalog extends PlatformCatalog {
     } catch (error) {
       console.warn(`${found.model} was not read.`, error);
       if (before) return before;
-      throw new AircraftError(`The ${name} could not be read from your game. Let Steam or its launcher check the files of the game, then try again. The other aircraft still work.`, { cause: error });
+      throw new AircraftError(say('The {} could not be read from your game. Let Steam or its launcher check the files of the game, then try again. The other aircraft still work.', name), { cause: error });
     } finally {
       this.#reading.set(null);
     }
@@ -227,7 +228,7 @@ export class GamePlatformCatalog extends PlatformCatalog {
       return await this.#game.shape(found.model);
     } catch (error) {
       console.warn(`${found.model} was not read.`, error);
-      throw new AircraftError(`The ${this.nameOf(id)} could not be read from your game. Let Steam or its launcher check the files of the game, then try again.`, { cause: error });
+      throw new AircraftError(say('The {} could not be read from your game. Let Steam or its launcher check the files of the game, then try again.', this.nameOf(id)), { cause: error });
     }
   }
 

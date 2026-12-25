@@ -1,11 +1,12 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { InstalledGame } from './installed-game';
+import { T } from '../language/t';
 
 /** Asks for the folder of the game, and says what became of it. */
 @Component({
   selector: 'wp-find-game',
-  imports: [NgTemplateOutlet],
+  imports: [T, NgTemplateOutlet],
   host: { '[class.main]': 'main()' },
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './find-game.html',

@@ -6,10 +6,12 @@ import { Slider, Variation } from './controls';
 import { OpenSkin } from './open-skin';
 import { PanelFile } from './panel-file';
 import { reliefNamesOf } from './relief-names';
+import { T } from '../language/t';
+import { say } from '../language/language';
 
 @Component({
   selector: 'wp-weathering-panel',
-  imports: [Slider, Variation],
+  imports: [T, Slider, Variation],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './weathering-panel.html',
   styleUrls: ['./panel.css', './weathering-panel.css'],
@@ -65,7 +67,7 @@ export class WeatheringPanel {
     if (file !== this.variant().file) return;
     this.#found(found);
     if (found) return;
-    this.missing.set(this.file.isAsleep() ? 'The browser was not allowed to read the folder of your game. Press Look again and allow it.' : `It is not there yet. Press the wand of the ${name} and wait until the game says that it is done.`);
+    this.missing.set(this.file.isAsleep() ? say('The browser was not allowed to read the folder of your game. Press Look again and allow it.') : say('It is not there yet. Press the wand of the {} and wait until the game says that it is done.', name));
   }
 
   protected edit(change: Partial<WeatheringLayer>): void {

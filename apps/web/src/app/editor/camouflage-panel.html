@@ -1,59 +1,59 @@
 <div class="part">
   <div class="head">
-    <h3>Schemes</h3>
-    <div class="segments" role="group" aria-label="Scheme origin">
+    <h3>{{ 'Schemes' | t }}</h3>
+    <div class="segments" role="group" [attr.aria-label]="'Scheme origin' | t">
       @for (each of sides; track each.id) {
-        <button type="button" [attr.aria-pressed]="side() === each.id" (click)="side.set(each.id)">{{ each.name }}</button>
+        <button type="button" [attr.aria-pressed]="side() === each.id" (click)="side.set(each.id)">{{ each.name | t }}</button>
       }
     </div>
   </div>
-  <div class="choices" role="group" aria-label="Schemes">
+  <div class="choices" role="group" [attr.aria-label]="'Schemes' | t">
     @for (each of schemes(); track each.scheme.name) {
       <button type="button" class="choice" [attr.aria-pressed]="wearsScheme(each.scheme, layer(), underside())" (click)="skin.edit(applyScheme(each.scheme))">
         <wp-swatch [rgba]="each.rgba" [width]="width" />
-        <span>{{ each.scheme.name }}</span>
+        <span>{{ each.scheme.name | t }}</span>
       </button>
     }
   </div>
 </div>
 <div class="part">
-  <h3>Pattern</h3>
-  <div class="choices" role="group" aria-label="Pattern">
+  <h3>{{ 'Pattern' | t }}</h3>
+  <div class="choices" role="group" [attr.aria-label]="'Pattern' | t">
     @for (each of patterns; track each.name) {
-      <button type="button" class="choice" [attr.aria-pressed]="layer().pattern === each.name" [title]="each.name === 'Solid' ? 'One color' : 'Click again for another one'" (click)="skin.edit(choosePattern(each.name))">
+      <button type="button" class="choice" [attr.aria-pressed]="layer().pattern === each.name" [title]="(each.name === 'Solid' ? 'One color' : 'Click again for another one') | t" (click)="skin.edit(choosePattern(each.name))">
         <wp-swatch [rgba]="each.rgba()" [width]="width" />
-        <span>{{ each.name }}</span>
+        <span>{{ each.name | t }}</span>
       </button>
     }
   </div>
 </div>
 <div class="part">
-  <wp-variation [seed]="seed()" shuffle="Shuffle pattern" hint=" (R)" (changed)="skin.edit(setSeed($event))" />
-  <wp-slider label="Size" [min]="40" [max]="250" [value]="layer().size" (changed)="skin.edit(editCamouflage({ size: $event }))" />
+  <wp-variation [seed]="seed()" [shuffle]="'Shuffle pattern' | t" hint=" (R)" (changed)="skin.edit(setSeed($event))" />
+  <wp-slider [label]="'Size' | t" [min]="40" [max]="250" [value]="layer().size" (changed)="skin.edit(editCamouflage({ size: $event }))" />
 </div>
 <div class="part">
   <div class="head">
-    <h3>Colors</h3>
-    <button type="button" class="button" [disabled]="original()" title="Back to the original colors" (click)="skin.edit(resetColors)">Reset</button>
+    <h3>{{ 'Colors' | t }}</h3>
+    <button type="button" class="button" [disabled]="original()" [title]="'Back to the original colors' | t" (click)="skin.edit(resetColors)">{{ 'Reset' | t }}</button>
   </div>
   @for (color of colors(); track $index) {
-    <wp-color [label]="'Color ' + ($index + 1)" [color]="color" (changed)="skin.edit(setColor($index, $event))" />
+    <wp-color [label]="'Color {}' | t: $index + 1" [color]="color" (changed)="skin.edit(setColor($index, $event))" />
   }
 </div>
 <div class="part">
   <label class="check">
     <input #cover type="checkbox" [checked]="layer().coversUnderside" [disabled]="!underside().on" (change)="skin.edit(editCamouflage({ coversUnderside: cover.checked }))" />
-    Cover the underside too
+    {{ 'Cover the underside too' | t }}
   </label>
 </div>
 <div class="part">
   <label class="row">
-    Area
+    {{ 'Area' | t }}
     <select #area class="field" [value]="layer().area" (change)="setArea(area.value)">
       @for (name of areas; track name) {
-        <option [value]="name" [selected]="layer().area === name">{{ name }}</option>
+        <option [value]="name" [selected]="layer().area === name">{{ name | t }}</option>
       }
     </select>
   </label>
-  <wp-slider label="Opacity" [value]="layer().opacity ?? 100" (changed)="skin.edit(setOpacity(layer().id, $event))" />
+  <wp-slider [label]="'Opacity' | t" [value]="layer().opacity ?? 100" (changed)="skin.edit(setOpacity(layer().id, $event))" />
 </div>

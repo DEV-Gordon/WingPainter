@@ -1,26 +1,26 @@
 @switch (game.state()) {
   @case ('reading') {
-    <p aria-live="polite">Looking for the aircraft in your game</p>
+    <p aria-live="polite">{{ 'Looking for the aircraft in your game' | t }}</p>
   }
   @case ('ready') {
-    <p>These are the aircraft in your game.</p>
-    <ng-container [ngTemplateOutlet]="ways" [ngTemplateOutletContext]="{ label: 'Change folder', main: false }" />
+    <p>{{ 'These are the aircraft in your game.' | t }}</p>
+    <ng-container [ngTemplateOutlet]="ways" [ngTemplateOutletContext]="{ label: 'Change folder' | t, main: false }" />
   }
   @case ('asleep') {
-    <button type="button" class="button" [class.main]="main()" (click)="game.wake()">Open my War Thunder</button>
-    <p class="quiet">The browser asks again if this page may read the folder.</p>
+    <button type="button" class="button" [class.main]="main()" (click)="game.wake()">{{ 'Open my War Thunder' | t }}</button>
+    <p class="quiet">{{ 'The browser asks again if this page may read the folder.' | t }}</p>
   }
   @default {
     @if (away) {
-      <p><strong>Open this page on the computer where you play.</strong> The aircraft are read from your War Thunder, which is not on this device.</p>
+      <p><strong>{{ 'Open this page on the computer where you play.' | t }}</strong> {{ 'The aircraft are read from your War Thunder, which is not on this device.' | t }}</p>
       <p class="quiet">
-        Did you copy its folder here?
-        <label class="other">Choose the copy<input #copy type="file" webkitdirectory aria-label="Choose the copy of the folder" (change)="choose(copy)" /></label>
+        {{ 'Did you copy its folder here?' | t }}
+        <label class="other">{{ 'Choose the copy' | t }}<input #copy type="file" webkitdirectory [attr.aria-label]="'Choose the copy of the folder' | t" (change)="choose(copy)" /></label>
       </p>
     } @else {
-      <ng-container [ngTemplateOutlet]="ways" [ngTemplateOutletContext]="{ label: 'Find my War Thunder', main: main() }" />
-      <p>The folder is only read, and nothing leaves this computer.</p>
-      <p class="quiet">Usually in <span class="folder">Steam / steamapps / common / War Thunder</span></p>
+      <ng-container [ngTemplateOutlet]="ways" [ngTemplateOutletContext]="{ label: 'Find my War Thunder' | t, main: main() }" />
+      <p>{{ 'The folder is only read, and nothing leaves this computer.' | t }}</p>
+      <p class="quiet">{{ 'Usually in' | t }} <span class="folder">Steam / steamapps / common / War Thunder</span></p>
     }
   }
 }
@@ -29,9 +29,8 @@
 }
 @if (!away && game.remembers && (game.state() === 'none' || game.state() === 'asleep' || game.problem())) {
   <p class="quiet">
-    Does the browser refuse the folder, as it does with Program Files?
-    <label class="other">Choose it another way<input #other type="file" webkitdirectory aria-label="Choose the folder another way" (change)="choose(other)" /></label>.
-    It may call it an upload, but nothing is sent.
+    {{ 'Does the browser refuse the folder, as it does with Program Files?' | t }}
+    <label class="other">{{ 'Choose it another way' | t }}<input #other type="file" webkitdirectory [attr.aria-label]="'Choose the folder another way' | t" (change)="choose(other)" /></label>{{ '. It may call it an upload, but nothing is sent.' | t }}
   </p>
 }
 
@@ -41,7 +40,7 @@
   } @else {
     <label class="button" [class.main]="main">{{ label }}<input #files type="file" webkitdirectory [attr.aria-label]="label" (change)="choose(files)" /></label>
     @if (game.state() === 'none') {
-      <p class="quiet">The browser may call it an upload, but nothing is sent.</p>
+      <p class="quiet">{{ 'The browser may call it an upload, but nothing is sent.' | t }}</p>
     }
   }
 </ng-template>

@@ -1,32 +1,33 @@
 <header>
   <a class="brand" routerLink="/">WingPainter</a>
+  <wp-language-button />
   <wp-look-button />
 </header>
 <main>
-  <h1>Credits and licences</h1>
-  <p>WingPainter, for War Thunder. Not affiliated with Gaijin Entertainment. War Thunder is a trademark of its owner. This site holds no files of the game.</p>
+  <h1>{{ 'Credits and licences' | t }}</h1>
+  <p>{{ 'WingPainter, for War Thunder. Not affiliated with Gaijin Entertainment. War Thunder is a trademark of its owner. This site holds no files of the game.' | t }}</p>
 
   <section>
-    <h2>The app</h2>
-    <p>Free software. The app published here is under the <a href="licences/gpl-3.0.txt">GNU General Public License, version 3</a>. It comes without any warranty.</p>
-    <p>You can read, change and share <a href="https://github.com/DEV-Gordon/WingPainter" rel="noopener">its source code</a>. Our own source files are under the <a href="licences/mit.txt">MIT licence</a>.</p>
-    <p>What reads the aircraft from your game comes from <a href="https://github.com/Leo-romeo/WTSkinStudio" rel="noopener">WT Skin Studio</a>, by its authors, and through it from Dagor Asset Explorer. That part is under the GPL-3.</p>
-    <p>The libraries inside: <a href="3rdpartylicenses.txt">their notices</a>.</p>
-    <p>The names, countries and ranks of the aircraft come from <a href="https://github.com/gszabi99/War-Thunder-Datamine" rel="noopener">War-Thunder-Datamine</a>.</p>
+    <h2>{{ 'The app' | t }}</h2>
+    <p>{{ 'Free software. The app published here is under the' | t }} <a href="licences/gpl-3.0.txt">{{ 'GNU General Public License, version 3' | t }}</a>{{ '. It comes without any warranty.' | t }}</p>
+    <p>{{ 'You can read, change and share' | t }} <a href="https://github.com/DEV-Gordon/WingPainter" rel="noopener">{{ 'its source code' | t }}</a>{{ '. Our own source files are under the' | t }} <a href="licences/mit.txt">{{ 'MIT licence' | t }}</a>.</p>
+    <p>{{ 'What reads the aircraft from your game comes from' | t }} <a href="https://github.com/Leo-romeo/WTSkinStudio" rel="noopener">WT Skin Studio</a>{{ ', by its authors, and through it from Dagor Asset Explorer. That part is under the GPL-3.' | t }}</p>
+    <p>{{ 'The libraries inside:' | t }} <a href="3rdpartylicenses.txt">{{ 'their notices' | t }}</a>.</p>
+    <p>{{ 'The names, countries and ranks of the aircraft come from' | t }} <a href="https://github.com/gszabi99/War-Thunder-Datamine" rel="noopener">War-Thunder-Datamine</a>.</p>
   </section>
 
   <section>
-    <h2>Drawings and models</h2>
+    <h2>{{ 'Drawings and models' | t }}</h2>
     <ul>
-      <li>The Su-25 of the first screen: our own model, drawn from a plan by Kaboldy and painted here. <a href="https://creativecommons.org/licenses/by-sa/3.0/" rel="noopener">CC BY-SA 3.0</a>.</li>
-      <li>A-10 and F-15, by <a href="https://commons.wikimedia.org/wiki/User:Kaboldy" rel="noopener">Kaboldy</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/" rel="noopener">CC BY-SA 3.0</a>.</li>
-      <li>Su-25, based on a drawing by Kaboldy, under the same licence.</li>
-      <li>F/A-18, by NASA, public domain.</li>
+      <li>{{ 'The Su-25 of the first screen: our own model, drawn from a plan by Kaboldy and painted here.' | t }} <a href="https://creativecommons.org/licenses/by-sa/3.0/" rel="noopener">CC BY-SA 3.0</a>.</li>
+      <li>{{ 'A-10 and F-15, by' | t }} <a href="https://commons.wikimedia.org/wiki/User:Kaboldy" rel="noopener">Kaboldy</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/" rel="noopener">CC BY-SA 3.0</a>.</li>
+      <li>{{ 'Su-25, based on a drawing by Kaboldy, under the same licence.' | t }}</li>
+      <li>{{ 'F/A-18, by NASA, public domain.' | t }}</li>
     </ul>
   </section>
 
   <section>
-    <h2>Fonts</h2>
+    <h2>{{ 'Fonts' | t }}</h2>
     <ul>
       @for (font of fonts; track font.file) {
         <li><a [href]="'fonts/licenses/' + font.file + '.txt'">{{ font.name }}</a></li>
@@ -35,7 +36,7 @@
   </section>
 
   <section>
-    <h2>Your files</h2>
-    <p>There is no server behind this page. Your images, your skins and the files of your game stay in your browser. No accounts, no analytics, no trackers.</p>
+    <h2>{{ 'Your files' | t }}</h2>
+    <p>{{ 'There is no server behind this page. Your images, your skins and the files of your game stay in your browser. No accounts, no analytics, no trackers.' | t }}</p>
   </section>
 </main>

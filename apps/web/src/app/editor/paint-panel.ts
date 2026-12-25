@@ -8,6 +8,8 @@ import { OpenSkin } from './open-skin';
 import { OwnTips } from './own-tips';
 import { Painting, type ToolName } from './painting';
 import { ShapesPanel } from './shapes-panel';
+import { T } from '../language/t';
+import { inMetres, isMetric, layerName } from '../language/names';
 
 const WIDTH = 116;
 const TOOLS: readonly { readonly name: ToolName; readonly key: string; readonly icon: string }[] = [
@@ -36,13 +38,14 @@ const TURNS: readonly { readonly turn: Turn; readonly name: string }[] = [
 ];
 
 const inFeet = (metres: number) => {
+  if (isMetric()) return inMetres(metres);
   const feet = metres * 3.28084;
   return feet < 1 ? `${Math.max(1, Math.round(feet * 12))} in` : `${feet.toFixed(1)} ft`;
 };
 
 @Component({
   selector: 'wp-paint-panel',
-  imports: [ColorPicker, ShapesPanel, Slider, Swatch],
+  imports: [T, ColorPicker, ShapesPanel, Slider, Swatch],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './paint-panel.html',
   styleUrls: ['./panel.css', './paint-panel.css'],
@@ -66,6 +69,7 @@ export class PaintPanel {
     const mine = [...(camouflage ? colorsOf(camouflage, camouflage.pattern) : []), ...(base ? [base.color, base.underside.color] : [])];
     return [...new Set([...mine, ...ALWAYS].map((color) => color.toLowerCase()))].slice(0, MOST_COLORS);
   });
+  protected readonly layerName = layerName;
   protected readonly sizeName = computed(() => inFeet(this.painting.radius() * 2));
 
   /** Only a mouse can ask a button why it is off. */

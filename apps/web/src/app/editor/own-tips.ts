@@ -6,6 +6,7 @@ import { LONGEST } from '../projects/names';
 import { brushesIn } from '../projects/paint-edits';
 import { ProjectStore } from '../projects/project-store';
 import { OpenSkin } from './open-skin';
+import { say } from '../language/language';
 
 /** The tips that the user made from images. */
 @Injectable()
@@ -41,7 +42,7 @@ export class OwnTips {
     try {
       const cover = await this.#read(file);
       if (!cover) {
-        this.#problem.set(`${file.name} has a single tone, so it would leave no mark. Use a dark drawing on a light background, or one with transparency.`);
+        this.#problem.set(say('{} has a single tone, so it would leave no mark. Use a dark drawing on a light background, or one with transparency.', file.name));
         return null;
       }
       const brush = ownBrush(file.name.replace(/\.[^.]*$/, '').slice(0, LONGEST) || 'My tip', cover);
@@ -50,12 +51,12 @@ export class OwnTips {
       this.#mine.update((mine) => [...mine, brush]);
       await this.#store.saveBrush(brush).catch((error: unknown) => {
         console.warn('Tip not kept.', error);
-        this.#problem.set('This browser could not keep the tip. It works until you close the page, and stays in the skins that use it.');
+        this.#problem.set(say('This browser could not keep the tip. It works until you close the page, and stays in the skins that use it.'));
       });
       return brush;
     } catch (error) {
       console.warn(`${file.name} was not read.`, error);
-      this.#problem.set(`${file.name} is not an image that this browser can read. Use a PNG or a JPG.`);
+      this.#problem.set(say('{} is not an image that this browser can read. Use a PNG or a JPG.', file.name));
       return null;
     } finally {
       this.#reading.set(false);
@@ -69,7 +70,7 @@ export class OwnTips {
       this.#mine.update((mine) => mine.filter((brush) => brush.id !== id));
     } catch (error) {
       console.warn('Tip not deleted.', error);
-      this.#problem.set('The tip could not be deleted. Try again.');
+      this.#problem.set(say('The tip could not be deleted. Try again.'));
     }
   }
 

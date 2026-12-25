@@ -1,19 +1,19 @@
 @if (worn.missing()) {
   <div class="part notice" role="status">
-    <span>The picture of <strong>{{ layer().name }}</strong> is not in this browser, so this layer is empty. A project file never holds it. Bring that skin from your game.</span>
-    <span class="answers"><button type="button" class="button yes" (click)="replaced.emit()">Choose the skin</button></span>
+    <span>{{ 'The picture of' | t }} <strong>{{ layer().name }}</strong> {{ 'is not in this browser, so this layer is empty. A project file never holds it. Bring that skin from your game.' | t }}</span>
+    <span class="answers"><button type="button" class="button yes" (click)="replaced.emit()">{{ 'Choose the skin' | t }}</button></span>
   </div>
 } @else if (layer().hidden) {
   <div class="part notice" role="status">
-    <span>This layer is hidden.</span>
-    <span class="answers"><button type="button" class="button yes" (click)="skin.edit(flipHidden(layer().id))">Show layer</button></span>
+    <span>{{ 'This layer is hidden.' | t }}</span>
+    <span class="answers"><button type="button" class="button yes" (click)="skin.edit(flipHidden(layer().id))">{{ 'Show layer' | t }}</button></span>
   </div>
 } @else if (covered()) {
   <div class="part notice" role="status">
-    <span>The camouflage covers this skin.</span>
+    <span>{{ 'The camouflage covers this skin.' | t }}</span>
     <span class="answers">
-      <button type="button" class="button yes" (click)="skin.edit(flipHidden('camouflage'))">Hide camouflage</button>
-      <button type="button" class="button" (click)="worn.keepBoth()">Keep both</button>
+      <button type="button" class="button yes" (click)="skin.edit(flipHidden('camouflage'))">{{ 'Hide camouflage' | t }}</button>
+      <button type="button" class="button" (click)="worn.keepBoth()">{{ 'Keep both' | t }}</button>
     </span>
   </div>
 }
@@ -21,26 +21,26 @@
   <p class="part bad" role="alert">{{ worn.problem() }}</p>
 }
 <div class="part">
-  <p class="quiet">It is a flat picture: what is drawn on it can be covered, not moved, and its camouflage cannot be changed.</p>
+  <p class="quiet">{{ 'It is a flat picture: what is drawn on it can be covered, not moved, and its camouflage cannot be changed.' | t }}</p>
   <span class="answers">
-    <button type="button" class="button" (click)="replaced.emit()">Replace</button>
-    <button type="button" class="button" (click)="skin.edit(takeOffSkin, true)">Delete layer</button>
+    <button type="button" class="button" (click)="replaced.emit()">{{ 'Replace' | t }}</button>
+    <button type="button" class="button" (click)="skin.edit(takeOffSkin, true)">{{ 'Delete layer' | t }}</button>
   </span>
   @if (!worn.missing() && worn.held()) {
-    <p class="quiet">It takes {{ size() }} in this browser, and goes away with your skin. Project files do not hold it.</p>
+    <p class="quiet">{{ 'It takes {} in this browser, and goes away with your skin. Project files do not hold it.' | t: size() }}</p>
   }
 </div>
 <div class="part">
-  <wp-slider label="Opacity" [value]="layer().opacity ?? 100" (changed)="skin.edit(setOpacity(layer().id, $event))" />
+  <wp-slider [label]="'Opacity' | t" [value]="layer().opacity ?? 100" (changed)="skin.edit(setOpacity(layer().id, $event))" />
   @for (each of settings(); track each.key) {
-    <wp-slider [label]="each.name" [min]="-100" [value]="each.value" [text]="'' + each.value" (changed)="set(each.key, $event)" />
+    <wp-slider [label]="each.name | t" [min]="-100" [value]="each.value" [text]="'' + each.value" (changed)="set(each.key, $event)" />
   }
 </div>
 <div class="part">
-  <h3>Tint</h3>
-  <wp-color label="Tint color" [color]="layer().tint.color" (changed)="tint({ color: $event, amount: layer().tint.amount || 50 })" />
-  <wp-slider label="Amount" [value]="layer().tint.amount" (changed)="tint({ amount: $event })" />
+  <h3>{{ 'Tint' | t }}</h3>
+  <wp-color [label]="'Tint color' | t" [color]="layer().tint.color" (changed)="tint({ color: $event, amount: layer().tint.amount || 50 })" />
+  <wp-slider [label]="'Amount' | t" [value]="layer().tint.amount" (changed)="tint({ amount: $event })" />
 </div>
 <div class="part">
-  <button type="button" class="button" (click)="reset()">Back to the original</button>
+  <button type="button" class="button" (click)="reset()">{{ 'Back to the original' | t }}</button>
 </div>

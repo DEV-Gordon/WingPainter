@@ -66,6 +66,7 @@ There is no server. Your images, your projects and the files of your game never 
 | Taking a skin to another aircraft | Done, to be checked in the game |
 | Starting from a skin that is already in `UserSkins` | Done, to be checked in the game |
 | Pictures and a video of the skin, to show it | Done |
+| English and Spanish, with a button | Done |
 | Tablets, keyboard and screen readers | Done, to be tried on a real tablet |
 | Aircraft from the user's own game (`packages/game-files`) | Done, to be checked in the game |
 | Public site | Ready to build, with nothing of the game in it |

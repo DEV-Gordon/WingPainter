@@ -9,10 +9,13 @@ import { MarkPicture } from './mark-picture';
 import { Marks } from './marks';
 import { OpenSkin } from './open-skin';
 import { Where } from './where';
+import { T } from '../language/t';
+import { say } from '../language/language';
+import { placeName } from '../language/names';
 
 @Component({
   selector: 'wp-marks-panel',
-  imports: [ColorPicker, LetteringSettings, MarkPicture, Slider, Where],
+  imports: [T, ColorPicker, LetteringSettings, MarkPicture, Slider, Where],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './marks-panel.html',
   styleUrls: ['./panel.css', './marks-panel.css'],
@@ -36,7 +39,7 @@ export class MarksPanel {
   protected readonly setOpacity = setOpacity;
 
   protected noteOf({ places }: Mark): string {
-    return places.length === 0 ? 'Not placed' : places.length === 1 ? places[0].name : `${places.length} places`;
+    return places.length === 0 ? say('Not placed') : places.length === 1 ? placeName(places[0].name) : say('{} places', places.length);
   }
 
   /** Ready to be written over. */

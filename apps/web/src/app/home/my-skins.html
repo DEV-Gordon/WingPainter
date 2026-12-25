@@ -1,11 +1,11 @@
 <div class="tools">
   <div class="title">
-    <h1>My skins</h1>
-    <span role="status">{{ found().length }} {{ found().length === 1 ? 'skin' : 'skins' }}</span>
+    <h1>{{ 'My skins' | t }}</h1>
+    <span role="status">{{ (found().length === 1 ? '{} skin' : '{} skins') | t: found().length }}</span>
   </div>
   <div class="find">
-    <input #box type="search" class="field" aria-label="Search skins" placeholder="Search a skin or an aircraft" [value]="search()" (input)="search.set(box.value)" />
-    <button type="button" class="button" (click)="started.emit()">New skin</button>
+    <input #box type="search" class="field" [attr.aria-label]="'Search skins' | t" [placeholder]="'Search a skin or an aircraft' | t" [value]="search()" (input)="search.set(box.value)" />
+    <button type="button" class="button" (click)="started.emit()">{{ 'New skin' | t }}</button>
   </div>
 </div>
 <ul class="list">
@@ -16,7 +16,7 @@
         @if (naming() === skin.id) {
           <div class="row">
             <wp-skin-picture [skin]="skin" />
-            <input #field type="text" class="field" aria-label="Skin name" maxlength="40" [value]="skin.name" (keydown.enter)="rename(skin, field.value)" (keydown.escape)="naming.set('')" (blur)="rename(skin, field.value)" />
+            <input #field type="text" class="field" [attr.aria-label]="'Skin name' | t" maxlength="40" [value]="skin.name" (keydown.enter)="rename(skin, field.value)" (keydown.escape)="naming.set('')" (blur)="rename(skin, field.value)" />
           </div>
         } @else {
           <button type="button" class="row" [attr.aria-expanded]="isOpen" (click)="choose(skin)" (dblclick)="open(skin)">
@@ -33,21 +33,21 @@
       @if (isOpen) {
         <div class="details">
           @if (asking() === skin.id) {
-            <div class="question" role="alertdialog" [attr.aria-label]="'Delete ' + nameOf(skin)">
-              <p><strong>Delete {{ nameOf(skin) }}?</strong> It is saved only in this browser and cannot be recovered. Skins you already downloaded are not affected.</p>
+            <div class="question" role="alertdialog" [attr.aria-label]="'Delete {}' | t: nameOf(skin)">
+              <p><strong>{{ 'Delete {}?' | t: nameOf(skin) }}</strong> {{ 'It is saved only in this browser and cannot be recovered. Skins you already downloaded are not affected.' | t }}</p>
               <div class="actions">
-                <button type="button" class="button bad" (click)="erase(skin)">Delete skin</button>
-                <button #keeper type="button" class="button" (click)="keepIt()">Keep it</button>
+                <button type="button" class="button bad" (click)="erase(skin)">{{ 'Delete skin' | t }}</button>
+                <button #keeper type="button" class="button" (click)="keepIt()">{{ 'Keep it' | t }}</button>
               </div>
             </div>
           } @else if (canOpen(skin)) {
             <div class="actions">
-              <a class="button main" [routerLink]="['/editor', skin.platform]" [queryParams]="{ skin: skin.id }"><span>Continue {{ nameOf(skin) }}</span></a>
+              <a class="button main" [routerLink]="['/editor', skin.platform]" [queryParams]="{ skin: skin.id }"><span>{{ 'Continue {}' | t: nameOf(skin) }}</span></a>
             </div>
           } @else if (game.state() === 'ready') {
-            <p>The {{ aircraftOf(skin) }} is not in this War Thunder. Choose the folder of one that has it.</p>
+            <p>{{ 'The {} is not in this War Thunder. Choose the folder of one that has it.' | t: aircraftOf(skin) }}</p>
           } @else {
-            <p>The {{ aircraftOf(skin) }} is read from your game. Find your War Thunder to go on.</p>
+            <p>{{ 'The {} is read from your game. Find your War Thunder to go on.' | t: aircraftOf(skin) }}</p>
           }
           @if (problem()) {
             <p class="bad" role="alert">{{ problem() }}</p>
@@ -59,6 +59,6 @@
       }
     </li>
   } @empty {
-    <li class="none">No skin matches. <button type="button" class="link" (click)="search.set('')">Clear search</button></li>
+    <li class="none">{{ 'No skin matches.' | t }} <button type="button" class="link" (click)="search.set('')">{{ 'Clear search' | t }}</button></li>
   }
 </ul>

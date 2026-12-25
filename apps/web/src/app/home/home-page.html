@@ -1,9 +1,10 @@
 <header>
   <strong class="brand">WingPainter</strong>
-  <span class="tagline">Paint a War Thunder skin in your browser. Free, no account.</span>
+  <span class="tagline">{{ 'Paint a War Thunder skin in your browser. Free, no account.' | t }}</span>
+  <wp-language-button />
   <wp-look-button />
   <label class="button file">
-    Open project file
+    {{ 'Open project file' | t }}
     <input #file type="file" accept=".wingpainter,.zip" [disabled]="opening()" (change)="openFile(file)" />
   </label>
 </header>
@@ -25,11 +26,11 @@
         } @else if (cover()) {
           <div class="cover">
             @defer (on immediate) {
-              <wp-aircraft-view name="Our own Su-25" [shape]="cover()" [turning]="turning" />
+              <wp-aircraft-view [name]="'Our own Su-25' | t" [shape]="cover()" [turning]="turning" />
             }
           </div>
         }
-        <p class="pitch">Paint any aircraft of rank VI and up, on the shape that is in your own game.</p>
+        <p class="pitch">{{ 'Paint any aircraft of rank VI and up, on the shape that is in your own game.' | t }}</p>
         <wp-find-game [main]="true" />
       </div>
       @if (drawing) {
@@ -41,20 +42,20 @@
     }
   </div>
 
-  <section [attr.aria-label]="tab() === 'skins' ? 'My skins' : 'Choose an aircraft'" wpKeepFocus>
+  <section [attr.aria-label]="(tab() === 'skins' ? 'My skins' : 'Choose an aircraft') | t" wpKeepFocus>
     @if (taken(); as skin) {
       <div class="taking">
-        <p>Choose the aircraft for <strong>{{ nameOf(skin.project) }}</strong>, the skin of the {{ skin.from.name }}. It gets a copy, and yours does not change.</p>
+        <p>{{ 'Choose the aircraft for' | t }} <strong>{{ nameOf(skin.project) }}</strong>{{ ', the skin of the {}. It gets a copy, and yours does not change.' | t: skin.from.name }}</p>
         @if (notTaken()) {
           <p class="bad" role="alert">{{ notTaken() }}</p>
         }
         <p role="status" [hidden]="!going()">{{ going() ? reading() : '' }}@if (read()) {<span aria-hidden="true">, {{ read() }} %</span>}</p>
-        <a class="button" [routerLink]="['/editor', skin.from.id]" [queryParams]="{ skin: skin.project.id }">Back to the skin</a>
+        <a class="button" [routerLink]="['/editor', skin.from.id]" [queryParams]="{ skin: skin.project.id }">{{ 'Back to the skin' | t }}</a>
       </div>
     } @else if (shelf.skins().length) {
-      <div class="segments tabs" role="group" aria-label="List">
-        <button type="button" [attr.aria-pressed]="tab() === 'skins'" (click)="chosenTab.set('skins')">My skins</button>
-        <button type="button" [attr.aria-pressed]="tab() === 'aircraft'" (click)="chosenTab.set('aircraft')">Aircraft</button>
+      <div class="segments tabs" role="group" [attr.aria-label]="'List' | t">
+        <button type="button" [attr.aria-pressed]="tab() === 'skins'" (click)="chosenTab.set('skins')">{{ 'My skins' | t }}</button>
+        <button type="button" [attr.aria-pressed]="tab() === 'aircraft'" (click)="chosenTab.set('aircraft')">{{ 'Aircraft' | t }}</button>
       </div>
     }
     @if (shown()) {
@@ -72,7 +73,7 @@
     }
     <wp-kept-aircraft />
     <footer>
-      Not affiliated with Gaijin Entertainment. Model of the Su-25 and drawings of the A-10 and F-15 based on Kaboldy, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>. F/A-18 from a drawing by NASA. <a routerLink="/credits">Credits and licences</a>
+      {{ 'Not affiliated with Gaijin Entertainment. Model of the Su-25 and drawings of the A-10 and F-15 based on Kaboldy,' | t }} <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>{{ '. F/A-18 from a drawing by NASA.' | t }} <a routerLink="/credits">{{ 'Credits and licences' | t }}</a>
     </footer>
   </section>
 </main>

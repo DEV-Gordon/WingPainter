@@ -3,6 +3,7 @@ import { ProjectFileError } from '../projects/project-file-error';
 import type { Images } from '../projects/project-zip';
 import { ProjectStore } from '../projects/project-store';
 import { shrink } from './shrink';
+import { say } from '../language/language';
 
 interface Picture {
   readonly blob: Blob;
@@ -55,7 +56,7 @@ export class SkinImages {
     const read = await Promise.all(
       [...images].map(async ([id, png]) => {
         const picture = await pictureOf(new Blob([png], { type: 'image/png' })).catch((cause: unknown) => {
-          throw new ProjectFileError('An image of this project is damaged, so it was not opened.', { cause });
+          throw new ProjectFileError(say('An image of this project is damaged, so it was not opened.'), { cause });
         });
         return { id, png, picture };
       }),

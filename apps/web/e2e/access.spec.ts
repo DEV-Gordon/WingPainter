@@ -3,8 +3,8 @@ import { AxeBuilder } from '@axe-core/playwright';
 import type { Locator, Page } from '@playwright/test';
 import type { PaintLayer, PathStroke, Project } from '@wingpainter/engine';
 import { strFromU8, unzipSync } from 'fflate';
-import sharp from 'sharp';
-import { expect, openEditor, painted, pixelsOf, showAircraft, skinMenu, test } from './site';
+import { TABLETS, walk, wrongForFingers, wrongForMouse } from './walk';
+import { expect, openEditor, painted, pixelsOf, test } from './site';
 
 const MAGENTA = '#ff00ff';
 const magenta = (r: number, g: number, b: number) => r > 110 && b > 110 && g < 90;
@@ -49,80 +49,6 @@ const handsOf = async (page: Page) => {
   return { touch, pen };
 };
 
-const TABLETS = [
-  { width: 1024, height: 768 },
-  { width: 820, height: 1180 },
-];
-
-/** Every screen that has something of its own, one after another. */
-const walk = async (page: Page, see: (name: string) => Promise<void>) => {
-  await page.goto('');
-  await expect(page.getByRole('status')).toContainText(/aircraft|skin/);
-  await see('choosing an aircraft');
-  await openEditor(page);
-  await see('camouflage');
-  for (const name of ['Base', 'Numbers', 'Weathering', 'Images']) {
-    await row(page, name).click();
-    if (name === 'Images') {
-      await see('no images');
-      await page.getByRole('button', { name: 'Add Star' }).click();
-      await see('an image');
-      await page.getByRole('button', { name: 'Add text' }).click();
-    }
-    await see(name.toLowerCase());
-  }
-  await page.getByRole('button', { name: 'Add', exact: true }).click();
-  await see('the menu to add');
-  await page.getByRole('button', { name: 'Paint layer', exact: true }).click();
-  await see('painting');
-  const drawing = await sharp({ create: { width: 40, height: 40, channels: 3, background: '#ffffff' } }).composite([{ input: { create: { width: 9, height: 30, channels: 3, background: '#000000' } } }]).png().toBuffer();
-  await settings(page).getByLabel('Add tip').setInputFiles({ name: 'A tip with a very long name.png', mimeType: 'image/png', buffer: drawing });
-  await expect(settings(page).getByLabel('Turn')).toBeVisible();
-  await see('an own tip');
-  await page.getByRole('button', { name: 'Take a picture' }).click();
-  await expect(page.getByRole('dialog').getByRole('status')).toHaveText('');
-  await page.getByRole('dialog').getByRole('button', { name: 'Color', exact: true }).click();
-  await see('taking a picture');
-  await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: 'Views', exact: true }).click();
-  await settings(page).getByRole('button', { name: 'Fill', exact: true }).click();
-  await see('filling');
-  await settings(page).getByRole('button', { name: 'Shapes', exact: true }).click();
-  await settings(page).getByRole('button', { name: 'Stripes', exact: true }).click();
-  await see('shapes on the aircraft');
-  await settings(page).getByRole('button', { name: 'Signs', exact: true }).click();
-  await settings(page).getByRole('button', { name: 'Own text', exact: true }).press('Enter');
-  await see('signs');
-  await settings(page).getByRole('button', { name: 'Draw', exact: true }).click();
-  await settings(page).getByRole('button', { name: 'Ring', exact: true }).press('Enter');
-  await see('drawn shapes');
-  await page.getByRole('button', { name: 'Texture', exact: true }).click();
-  await page.getByRole('button', { name: 'File', exact: true }).click();
-  await see('the file menu');
-  await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: 'How to install' }).click();
-  await see('how to install');
-  await page.keyboard.press('Escape');
-  await page.keyboard.press('Control+e');
-  await expect(page.getByRole('button', { name: 'Download again' })).toBeVisible();
-  await see('downloaded');
-  await page.keyboard.press('Escape');
-  await page.getByRole('banner').getByLabel('Skin name').fill('A name as long as they can be, of 40 ones');
-  await page.getByRole('link', { name: 'WingPainter' }).click();
-  await expect(page.getByRole('heading', { name: 'My skins' })).toBeVisible();
-  await see('my skins');
-  const name = 'A name as long as they can be, of 40 one';
-  await page.getByRole('button', { name: `More for ${name}` }).click();
-  await see('what a skin can do');
-  await page.keyboard.press('Escape');
-  await skinMenu(page, name, 'Delete');
-  await see('deleting a skin');
-  await skinMenu(page, name, 'Rename');
-  await see('renaming a skin');
-  await showAircraft(page);
-  await see('aircraft with skins');
-};
-
 for (const viewport of TABLETS) {
   const size = `${viewport.width} × ${viewport.height}`;
 
@@ -131,28 +57,7 @@ for (const viewport of TABLETS) {
 
     test('AC-009-1 AC-009-3 nothing is cut, the page does not scroll and fingers can hit everything', async ({ page }) => {
       await walk(page, async (name) => {
-        const wrong = await page.evaluate(() => {
-          const nameOf = (e: Element) => `${e.tagName.toLowerCase()} "${(e.getAttribute('aria-label') ?? e.textContent ?? '').trim().slice(0, 30)}"`;
-          const found: string[] = [];
-          const top = document.querySelector('dialog[open]') ?? document.body;
-          for (const e of top.querySelectorAll<HTMLElement>('*')) {
-            if (!e.checkVisibility({ visibilityProperty: true }) || getComputedStyle(e).clipPath !== 'none') continue;
-            const { left, right } = e.getBoundingClientRect();
-            if (right > innerWidth + 1 || left < -1) found.push(`${nameOf(e)} is outside`);
-            const { display } = getComputedStyle(e);
-            /* The name of a file of the user ends in dots, and is whole in its title. */
-            const shortened = getComputedStyle(e).textOverflow === 'ellipsis' && !!e.closest('[title]');
-            if (e.clientWidth && display !== 'inline' && !shortened && !e.matches('input, select') && e.scrollWidth > e.clientWidth + 1) found.push(`${nameOf(e)} is cut: ${e.scrollWidth} in ${e.clientWidth} px`);
-            if (!e.matches('a, button, input, select, textarea')) continue;
-            /* An input is hit anywhere on its label. */
-            const target = (e.closest('label') ?? e).getBoundingClientRect();
-            if (target.width < 36 || target.height < 36) found.push(`${nameOf(e)} is small: ${target.width.toFixed()} × ${target.height.toFixed()}`);
-          }
-          const { scrollHeight, scrollWidth } = document.documentElement;
-          if (scrollHeight > innerHeight || scrollWidth > innerWidth) found.push('the page scrolls');
-          return [...new Set(found)];
-        });
-        expect.soft(wrong, name).toEqual([]);
+        expect.soft(await wrongForFingers(page), name).toEqual([]);
       });
     });
   });
@@ -160,15 +65,7 @@ for (const viewport of TABLETS) {
   test(`AC-009-1 with a mouse nothing is cut at ${size} either`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await walk(page, async (name) => {
-      const wrong = await page.evaluate(() =>
-        [...document.querySelectorAll<HTMLElement>('body *')]
-          .filter((e) => e.checkVisibility({ visibilityProperty: true }) && getComputedStyle(e).clipPath === 'none' && getComputedStyle(e).display !== 'inline' && !e.matches('input, select'))
-          .filter((e) => getComputedStyle(e).textOverflow !== 'ellipsis' || !e.closest('[title]'))
-          .filter((e) => (e.clientWidth && e.scrollWidth > e.clientWidth + 1) || e.getBoundingClientRect().right > innerWidth + 1)
-          .map((e) => `${e.tagName} ${e.className} ${e.textContent.trim().slice(0, 30)}`),
-      );
-      expect.soft(wrong, name).toEqual([]);
-      expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight && document.documentElement.scrollWidth <= innerWidth), name).toBe(true);
+      expect.soft(await wrongForMouse(page), name).toEqual([]);
     });
   });
 }

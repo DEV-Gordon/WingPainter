@@ -3,6 +3,8 @@ import { labelOf } from './mark-edits';
 import { MOST_PAINTS, paintsOf } from './paint-edits';
 import { freeZone, largest, placeIn, SMALLEST, ZONES, zonesOf, type MarkKind, type Point } from './places';
 import { nameOfShape } from './shape-edits';
+import { say, sayIfKnown } from '../language/language';
+import { layerName, placeName } from '../language/names';
 
 /* Takes a skin to another aircraft: a copy, already adapted. */
 
@@ -103,7 +105,7 @@ const placesTo = (trip: Trip, land: Land, places: readonly Place[], kind: MarkKi
       const ratio = b.size / a.size;
       const size = sized(place.size * ratio);
       const at: Point = [b.x + (place.x - a.x) * ratio, b.y + (place.y - a.y) * ratio, sideOf(place.z) * Math.max(0, Math.abs(b.z) + (Math.abs(place.z) - Math.abs(a.z)) * ratio)];
-      if (size < place.size / 2) notes.small.push(kind === 'numbers' ? `The number on the ${place.id}` : `“${what}” on the ${place.id}`);
+      if (size < place.size / 2) notes.small.push(kind === 'numbers' ? say('The number on the {}', placeName(place.id)) : say('“{}” on the {}', what, placeName(place.id)));
       const [x, y, z] = land({ axis: b.axis, at, width: size, height: size, toward: pointOf(b), loose: true }) ?? pointOf(b);
       return { ...place, axis: b.axis, x, y, z, size };
     }
@@ -111,15 +113,18 @@ const placesTo = (trip: Trip, land: Land, places: readonly Place[], kind: MarkKi
       const like = zonesLike(trip, place);
       const zone = like.find((name) => !used.has(name)) ?? like[0] ?? freeZone(to, [...used].map((id) => ({ id })));
       const size = sized((place.size / placeIn(from, place.id, kind).size) * placeIn(to, zone, kind).size);
-      notes.moved.push(`${kind === 'numbers' ? 'The number' : `“${what}”`} on the ${place.id} is now on the ${zone}, because this aircraft has no such place.`);
+      notes.moved.push(kind === 'numbers'
+          ? say('The number on the {} is now on the {}, because this aircraft has no such place.', placeName(place.id), placeName(zone))
+          : say('“{}” on the {} is now on the {}, because this aircraft has no such place.', what, placeName(place.id), placeName(zone)),
+      );
       return inZone(place, zone, size);
     }
     const size = sized(place.size * growth);
-    if (size < place.size / 2) notes.small.push(kind === 'numbers' ? `The number “${place.name}”` : `“${what}”`);
+    if (size < place.size / 2) notes.small.push(kind === 'numbers' ? say('The number “{}”', placeName(place.name)) : `“${what}”`);
     const at = seatOf(trip, land, place, place.size, place.size, growth);
     if (at) return { ...place, x: at[0], y: at[1], z: at[2], size };
     const zone = freeZone(to, [...used].map((id) => ({ id })));
-    notes.moved.push(`${kind === 'numbers' ? 'The number' : `“${what}”`} is now on the ${zone}, because there is no room where it was.`);
+    notes.moved.push(kind === 'numbers' ? say('The number is now on the {}, because there is no room where it was.', placeName(zone)) : say('“{}” is now on the {}, because there is no room where it was.', what, placeName(zone)));
     return inZone(place, zone, size);
   });
 };
@@ -196,7 +201,7 @@ export const toAnother = (project: Project, trip: Trip, land: Land): Adapted => 
       if (stroke.tool === 'group') return [{ ...stroke, strokes: strokesTo(stroke.strokes) }];
       if (stroke.tool !== 'shape') return [stroke];
       const shape = shapeTo(stroke, trip, land, growth);
-      if (!shape) notes.left.push(nameOfShape(stroke));
+      if (!shape) notes.left.push(sayIfKnown(nameOfShape(stroke)));
       return shape ? [shape] : [];
     });
 
@@ -234,12 +239,12 @@ export const toAnother = (project: Project, trip: Trip, land: Land): Adapted => 
   return {
     project: { format, version, id: newId(), platform: trip.to.id, name, ...(brushes && { brushes }), layers },
     looks: [
-      ...(worn ? [`The skin “${worn.name}” stayed behind, because it is a flat picture made for the ${trip.from.name}.`] : []),
-      ...(hidden ? ['Your freehand paint is hidden, because it was made for another shape.'] : []),
-      ...(crowded.length ? [`The shapes of ${listed(crowded.map((name) => `“${name}”`))} are hidden with it: there was no room for one more layer.`] : []),
+      ...(worn ? [say('The skin “{}” stayed behind, because it is a flat picture made for the {}.', worn.name, trip.from.name)] : []),
+      ...(hidden ? [say('Your freehand paint is hidden, because it was made for another shape.')] : []),
+      ...(crowded.length ? [say('The shapes of {} are hidden with it: there was no room for one more layer.', listed(crowded.map((name) => `“${layerName(name)}”`)))] : []),
       ...new Set(notes.moved),
-      ...(notes.small.length ? [`Less than half as large as before: ${listed(notes.small)}.`] : []),
-      ...(notes.left.length ? [`Left out, because this aircraft has no place for it: ${listed(notes.left)}.`] : []),
+      ...(notes.small.length ? [say('Less than half as large as before: {}.', listed(notes.small))] : []),
+      ...(notes.left.length ? [say('Left out, because this aircraft has no place for it: {}.', listed(notes.left))] : []),
     ],
   };
 };

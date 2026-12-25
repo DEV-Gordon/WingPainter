@@ -1,14 +1,14 @@
 <canvas #canvas aria-hidden="true" [class.grid]="mode() === 'Views'"></canvas>
 @if (noWebGl()) {
   <p class="message" role="alert">
-    <strong>The aircraft cannot be shown here.</strong>
-    WingPainter needs WebGL 2. Open it in a recent Chrome, Edge or Firefox. If you already use one, turn on hardware acceleration in its settings.
+    <strong>{{ 'The aircraft cannot be shown here.' | t }}</strong>
+    {{ 'WingPainter needs WebGL 2. Open it in a recent Chrome, Edge or Firefox. If you already use one, turn on hardware acceleration in its settings.' | t }}
   </p>
 }
 @if (viewer(); as viewer) {
   @switch (mode()) {
     @case ('3D') {
-      <div class="pane" wpPane="3d" [viewer]="viewer" role="application" tabindex="0" [attr.aria-description]="about() || null" [attr.aria-label]="name() + ' in 3D. The arrow keys turn it, with Shift they move it; comma and full stop roll it; plus and minus zoom.'"></div>
+      <div class="pane" wpPane="3d" [viewer]="viewer" role="application" tabindex="0" [attr.aria-description]="about() || null" [attr.aria-label]="'{} in 3D. The arrow keys turn it, with Shift they move it; comma and full stop roll it; plus and minus zoom.' | t: name()"></div>
       @if (cube()) {
         <wp-side-cube (look)="viewer.lookFrom($event)" />
       }
@@ -18,9 +18,9 @@
         @for (view of views; track view.id) {
           @if (!alone() || alone() === view.id) {
             <div class="cell">
-              <div class="pane" [wpPane]="view.id" [viewer]="viewer" role="application" tabindex="0" [attr.aria-description]="about() || null" [attr.aria-label]="name() + ', ' + view.name.toLowerCase() + ' view. The arrow keys move it; plus and minus zoom.'"></div>
-              <button type="button" class="button" [attr.aria-label]="alone() ? 'Show the four views' : 'Enlarge the ' + view.name.toLowerCase() + ' view'" (click)="enlarge(view.id)">
-                {{ view.name }}
+              <div class="pane" [wpPane]="view.id" [viewer]="viewer" role="application" tabindex="0" [attr.aria-description]="about() || null" [attr.aria-label]="'{}, {} view. The arrow keys move it; plus and minus zoom.' | t: name() : (view.name | t).toLowerCase()"></div>
+              <button type="button" class="button" [attr.aria-label]="alone() ? ('Show the four views' | t) : ('Enlarge the {} view' | t: (view.name | t).toLowerCase())" (click)="enlarge(view.id)">
+                {{ view.name | t }}
                 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 20 20"><path [attr.d]="alone() ? 'M8 2v6H2M12 18v-6h6' : 'M12 2h6v6M8 18H2v-6'" /></svg>
               </button>
             </div>
@@ -29,7 +29,7 @@
       </div>
     }
     @case ('Texture') {
-      <div class="pane" wpPane="texture" [viewer]="viewer" role="application" tabindex="0" [attr.aria-description]="about() || null" [attr.aria-label]="'Flat texture of the ' + name() + '. The arrow keys move it; plus and minus zoom.'"></div>
+      <div class="pane" wpPane="texture" [viewer]="viewer" role="application" tabindex="0" [attr.aria-description]="about() || null" [attr.aria-label]="'Flat texture of the {}. The arrow keys move it; plus and minus zoom.' | t: name()"></div>
     }
   }
 }

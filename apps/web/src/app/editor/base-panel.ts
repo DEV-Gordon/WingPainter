@@ -5,6 +5,7 @@ import { newProject } from '../projects/new-project';
 import { BASE_COLORS } from './base-colors';
 import { ColorPicker, Slider, Variation } from './controls';
 import { OpenSkin } from './open-skin';
+import { T } from '../language/t';
 
 const POINTS = 73;
 const edges = EDGES.map((name) => ({ name, path: `M0 40${edgeProfile(name, POINTS).map((h, i) => `L${i} ${(40 - h * 40).toFixed(1)}`).join('')}L72 40z` }));
@@ -13,7 +14,7 @@ const SHAPE = ['color', 'edge', 'height', 'depth', 'length', 'softness'] as cons
 
 @Component({
   selector: 'wp-base-panel',
-  imports: [ColorPicker, Slider, Variation],
+  imports: [T, ColorPicker, Slider, Variation],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './base-panel.html',
   styleUrl: './panel.css',

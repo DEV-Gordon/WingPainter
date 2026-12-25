@@ -7,6 +7,7 @@ import { ProjectStore, type WornRow } from '../projects/project-store';
 import { wearSkin, wornIn } from '../projects/worn-edits';
 import { looseSkin, skinIn, type FoundSkin } from './found-skins';
 import { OpenSkin } from './open-skin';
+import { say } from '../language/language';
 
 const NOTICE = 'wingpainter-authors';
 
@@ -120,14 +121,14 @@ export class WornSkin {
       folders.map(async (folder): Promise<Offer | null> => {
         try {
           const search = await skinIn(folder.name, await folder.files(), platform);
-          if ('lost' in search) return { skin: { name: folder.name, sheets: [] }, picture: null, note: `${search.lost} is not in its folder` };
+          if ('lost' in search) return { skin: { name: folder.name, sheets: [] }, picture: null, note: say('{} is not in its folder', search.lost) };
           if (!('skin' in search)) return null;
           try {
             const { side, picture } = await this.#reader.look(search.skin.sheets.find((sheet) => sheet !== null)!);
             return { skin: search.skin, picture, note: `${side} × ${side}` };
           } catch (error) {
             if (!(error instanceof SheetFileError)) throw error;
-            return { skin: search.skin, picture: null, note: 'It cannot be read' };
+            return { skin: search.skin, picture: null, note: say('It cannot be read') };
           }
         } catch (error) {
           console.warn(`${folder.name} was not read.`, error);
@@ -143,7 +144,6 @@ export class WornSkin {
   async bring(files: readonly File[], platform: Platform): Promise<boolean> {
     if (!files.length || this.#busy()) return false;
     this.#problem.set('');
-    const not = `not for the ${platform.name}`;
     /* The folder of all the skins may have been chosen. */
     const folders = new Map<string, File[]>();
     for (const file of files) {
@@ -158,19 +158,19 @@ export class WornSkin {
       const name = path.split('/').at(-1) || blk.name.replace(/\.blk$/i, '');
       const search = await skinIn(name, inside, platform);
       if ('skin' in search) found.push(search.skin);
-      else if ('lost' in search) why ||= `${name} is not complete: ${search.lost} is missing.`;
-      else if (search.not === 'this aircraft') why ||= `${name} is for another aircraft, ${not}.`;
-      else why ||= `${blk.name} does not say what the skin changes. Choose the folder of another skin.`;
+      else if ('lost' in search) why ||= say('{} is not complete: {} is missing.', name, search.lost);
+      else if (search.not === 'this aircraft') why ||= say('{} is for another aircraft, not for the {}.', name, platform.name);
+      else why ||= say('{} does not say what the skin changes. Choose the folder of another skin.', blk.name);
     }
-    if (found.length > 1) return this.#fail(`There are ${found.length} skins for the ${platform.name} in that folder. Choose the folder of one of them.`);
+    if (found.length > 1) return this.#fail(say('There are {} skins for the {} in that folder. Choose the folder of one of them.', found.length, platform.name));
     if (found.length) return this.wear(found[0]);
     if (why) return this.#fail(why);
     const sheets = files.filter(({ name }) => /\.(tga|dds)$/i.test(name));
-    if (files[0].webkitRelativePath) return this.#fail('There is no skin in that folder. Choose the one that holds its .blk and its .tga, inside UserSkins.');
-    if (sheets.length !== 1) return this.#fail(sheets.length ? 'Choose only the .tga with the paint, or all the files of the skin with its .blk.' : `${files[0].name} is not a skin. Choose its .tga.`);
+    if (files[0].webkitRelativePath) return this.#fail(say('There is no skin in that folder. Choose the one that holds its .blk and its .tga, inside UserSkins.'));
+    if (sheets.length !== 1) return this.#fail(sheets.length ? say('Choose only the .tga with the paint, or all the files of the skin with its .blk.') : say('{} is not a skin. Choose its .tga.', files[0].name));
     const loose = looseSkin(sheets[0], platform, this.#others());
-    if (loose === 'relief') return this.#fail(`${sheets[0].name} is the relief of a skin. Its paint is the one without _n.`);
-    if (loose === 'another aircraft') return this.#fail(`${sheets[0].name} is for another aircraft, ${not}.`);
+    if (loose === 'relief') return this.#fail(say('{} is the relief of a skin. Its paint is the one without _n.', sheets[0].name));
+    if (loose === 'another aircraft') return this.#fail(say('{} is for another aircraft, not for the {}.', sheets[0].name, platform.name));
     return this.wear(loose);
   }
 
@@ -191,7 +191,7 @@ export class WornSkin {
     this.#problem.set('');
     this.#busy.set(true);
     try {
-      if (!sheets.length) return this.#fail(`${name} is not complete: its .tga is missing.`);
+      if (!sheets.length) return this.#fail(say('{} is not complete: its .tga is missing.', name));
       for (const sheet of sheets) if (sheet) await this.#reader.look(sheet);
       const row: WornRow = { id: crypto.randomUUID(), name, sheets };
       let kept = true;
@@ -208,11 +208,11 @@ export class WornSkin {
       }
       this.#skin.edit(wearSkin(name, row.id), true);
       this.#skin.selected.set('skin');
-      if (!kept) this.#fail('This browser has no room to keep the skin. It works now, but you will have to bring it again next time.');
+      if (!kept) this.#fail(say('This browser has no room to keep the skin. It works now, but you will have to bring it again next time.'));
       return true;
     } catch (error) {
       console.warn(`${name} was not used.`, error);
-      return this.#fail(error instanceof SheetFileError ? `${name}: ${error.message}` : `${name} could not be read. Try again.`);
+      return this.#fail(error instanceof SheetFileError ? `${name}: ${say(error.message)}` : say('{} could not be read. Try again.', name));
     } finally {
       this.#busy.set(false);
     }

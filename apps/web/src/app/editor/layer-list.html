@@ -36,21 +36,21 @@
         </span>
         <span class="words">
           <strong>{{ title }}</strong>
-          <span class="note">{{ layer.kind === 'skin' && worn.missing() ? 'Not in this browser' : noteOf(layer, !!file.name()) }}</span>
+          <span class="note">{{ layer.kind === 'skin' && worn.missing() ? ('Not in this browser' | t) : noteOf(layer, !!file.name()) }}</span>
         </span>
       </button>
       @if (layer.kind !== 'base') {
         @if (free && on) {
           <span class="sort">
-            <button type="button" [disabled]="at === 0" [attr.aria-label]="'Move ' + title + ' up'" title="Move up" (click)="skin.edit(moveLayer(layer.id, at - 1))">
+            <button type="button" [disabled]="at === 0" [attr.aria-label]="'Move {} up' | t: title" [title]="'Move up' | t" (click)="skin.edit(moveLayer(layer.id, at - 1))">
               <svg aria-hidden="true" width="12" height="8" viewBox="0 0 12 8"><path d="M1 6.5l5-5 5 5" /></svg>
             </button>
-            <button type="button" [disabled]="at === lowest()" [attr.aria-label]="'Move ' + title + ' down'" title="Move down" (click)="skin.edit(moveLayer(layer.id, at + 1))">
+            <button type="button" [disabled]="at === lowest()" [attr.aria-label]="'Move {} down' | t: title" [title]="'Move down' | t" (click)="skin.edit(moveLayer(layer.id, at + 1))">
               <svg aria-hidden="true" width="12" height="8" viewBox="0 0 12 8"><path d="M1 1.5l5 5 5-5" /></svg>
             </button>
           </span>
         }
-        <button type="button" class="icon" [attr.aria-label]="(layer.hidden ? 'Show ' : 'Hide ') + title" [title]="(layer.hidden ? 'Show ' : 'Hide ') + title" (click)="skin.edit(flipHidden(layer.id))">
+        <button type="button" class="icon" [attr.aria-label]="(layer.hidden ? 'Show {}' : 'Hide {}') | t: title" [title]="(layer.hidden ? 'Show {}' : 'Hide {}') | t: title" (click)="skin.edit(flipHidden(layer.id))">
           <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20">
             <path d="M1.5 10S4.5 4.5 10 4.5 18.5 10 18.5 10 15.5 15.5 10 15.5 1.5 10 1.5 10z" /><circle cx="10" cy="10" r="2.5" />
             @if (layer.hidden) {

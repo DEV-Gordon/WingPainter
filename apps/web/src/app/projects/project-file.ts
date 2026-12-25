@@ -6,6 +6,7 @@ import { MOST_PAINTS } from './paint-edits';
 import { DAMAGED, NEWER, NOT_ONE, ProjectFileError } from './project-file-error';
 import { readAs, type Schema } from './schema';
 import { upgrade } from './version1';
+import { say } from '../language/language';
 
 const fieldsOf = (json: unknown): Readonly<Record<string, unknown>> => (typeof json === 'object' && json !== null ? (json as Record<string, unknown>) : {});
 
@@ -13,12 +14,12 @@ const fieldsOf = (json: unknown): Readonly<Record<string, unknown>> => (typeof j
 export const platformOf = (json: unknown): string => {
   const { format, version, platform, artplane, aircraft, doc } = fieldsOf(json);
   const old = artplane !== undefined;
-  if (!old && format !== 'wingpainter') throw new ProjectFileError(NOT_ONE);
+  if (!old && format !== 'wingpainter') throw new ProjectFileError(say(NOT_ONE));
   const number = old ? artplane : version;
   const last = old ? 1 : 4;
-  if (typeof number === 'number' && number > last) throw new ProjectFileError(NEWER);
+  if (typeof number === 'number' && number > last) throw new ProjectFileError(say(NEWER));
   const id = old ? aircraft : platform;
-  if ((number !== last && (old || (number !== 2 && number !== 3))) || typeof id !== 'string' || (old && !doc)) throw new ProjectFileError(DAMAGED);
+  if ((number !== last && (old || (number !== 2 && number !== 3))) || typeof id !== 'string' || (old && !doc)) throw new ProjectFileError(say(DAMAGED));
   return id;
 };
 

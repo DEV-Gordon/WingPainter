@@ -9,6 +9,7 @@ import type { Frame } from '../viewer/frame';
 import type { Pick } from '../viewer/shape';
 import type { SkinTool } from '../viewer/viewer';
 import { OpenSkin } from './open-skin';
+import { say } from '../language/language';
 
 const NUDGE = 0.02;
 const ARROWS: Readonly<Record<string, readonly [right: number, up: number]>> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
@@ -238,7 +239,7 @@ export class Marks implements SkinTool {
       }
     }
     this.reading.set(false);
-    if (bad.length) this.problem.set(`${bad.join(', ')} ${bad.length > 1 ? 'are not images' : 'is not an image'} this browser can read. Use PNG, JPG or WebP.`);
+    if (bad.length) this.problem.set(say(bad.length > 1 ? '{} are not images this browser can read. Use PNG, JPG or WebP.' : '{} is not an image this browser can read. Use PNG, JPG or WebP.', bad.join(', ')));
     return read;
   }
 }

@@ -1,36 +1,37 @@
 <header>
-  <h1 class="heard">{{ platform() ? 'Paint the ' + platform()!.name : 'WingPainter' }}</h1>
+  <h1 class="heard">{{ platform() ? ('Paint the {}' | t: platform()!.name) : 'WingPainter' }}</h1>
   <a class="brand" routerLink="/">WingPainter</a>
   <wp-file-menu [disabled]="!project()" (started)="startNew()" (opened)="openFile($event)" (saved)="saveProject()" (taken)="takeAway()" />
-  <button type="button" class="icon" aria-label="Undo" title="Undo (Ctrl+Z)" [disabled]="!skin.canUndo()" (click)="skin.undo()">
+  <button type="button" class="icon" [attr.aria-label]="'Undo' | t" [title]="'Undo (Ctrl+Z)' | t" [disabled]="!skin.canUndo()" (click)="skin.undo()">
     <svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20"><path stroke-width="2" d="M7 4L3 8l4 4M3 8h8a5 5 0 010 10H8" /></svg>
   </button>
-  <button type="button" class="icon" aria-label="Redo" title="Redo (Ctrl+Y)" [disabled]="!skin.canRedo()" (click)="skin.redo()">
+  <button type="button" class="icon" [attr.aria-label]="'Redo' | t" [title]="'Redo (Ctrl+Y)' | t" [disabled]="!skin.canRedo()" (click)="skin.redo()">
     <svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20"><path stroke-width="2" d="M13 4l4 4-4 4M17 8H9a5 5 0 000 10h3" /></svg>
   </button>
   <div class="name">
     @if (project(); as project) {
-      <input #name type="text" class="field" aria-label="Skin name" placeholder="Name your skin" maxlength="40" [value]="project.name" (input)="rename(name.value)" (blur)="skin.nameAgain()" />
+      <input #name type="text" class="field" [attr.aria-label]="'Skin name' | t" [placeholder]="'Name your skin' | t" maxlength="40" [value]="project.name" (input)="rename(name.value)" (blur)="skin.nameAgain()" />
       @if (fileProblem()) {
         <span class="bad" role="alert">{{ fileProblem() }}</span>
       }
       <span role="status" [class.bad]="saving() === 'not saved'" [hidden]="fileProblem()">
         @switch (saving()) {
-          @case ('saved') { Saved in this browser }
-          @case ('not saved') { Not saved: this browser does not allow it. Use File, Save project file. }
+          @case ('saved') { {{ 'Saved in this browser' | t }} }
+          @case ('not saved') { {{ 'Not saved: this browser does not allow it. Use File, Save project file.' | t }} }
         }
       </span>
     }
   </div>
+  <wp-language-button />
   <wp-look-button />
-  <button type="button" class="how photo" aria-label="Take a picture" title="Take a picture" [disabled]="!painted()" (click)="picture()?.start()">
+  <button type="button" class="how photo" [attr.aria-label]="'Take a picture' | t" [title]="'Take a picture' | t" [disabled]="!painted()" (click)="picture()?.start()">
     <svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20"><path d="M2.5 6h3.6l1.3-2h5.2l1.3 2h3.6v10h-15z" /><circle cx="10" cy="10.8" r="2.9" /></svg>
-    <span>Take a picture</span>
+    <span>{{ 'Take a picture' | t }}</span>
   </button>
-  <button type="button" class="how help" [disabled]="!project()" (click)="download()?.help()">How to install</button>
-  <button type="button" class="button main" title="Download (Ctrl+E)" [disabled]="!project()" (click)="download()?.start()">
+  <button type="button" class="how help" [disabled]="!project()" (click)="download()?.help()">{{ 'How to install' | t }}</button>
+  <button type="button" class="button main" [title]="'Download (Ctrl+E)' | t" [disabled]="!project()" (click)="download()?.start()">
     <svg aria-hidden="true" width="14" height="14" viewBox="0 0 20 20"><path stroke-width="2.4" d="M10 2v10M5.5 8l4.5 4.5L14.5 8M3 17h14" /></svg>
-    Download
+    {{ 'Download' | t }}
   </button>
 </header>
 @if (project(); as project) {
@@ -43,37 +44,37 @@
   }
 }
 <div class="work">
-  <section class="layers" aria-label="Layers" wpKeepFocus>
+  <section class="layers" [attr.aria-label]="'Layers' | t" wpKeepFocus>
     <div class="title">
-      <h2>Layers</h2>
+      <h2>{{ 'Layers' | t }}</h2>
       <wp-add-menu (skinWanted)="picker()?.start()" />
     </div>
     <wp-layer-list />
     <div class="aircraft">
       <span>
         <strong>{{ platform()?.name }}</strong>
-        <span class="quiet">{{ platform()?.about }}</span>
+        <span class="quiet">{{ sayEach(platform()?.about ?? '') }}</span>
       </span>
-      <a class="button" routerLink="/">Change</a>
+      <a class="button" routerLink="/">{{ 'Change' | t }}</a>
     </div>
   </section>
 
   <main>
-    <div class="modes" role="group" aria-label="Viewer mode">
+    <div class="modes" role="group" [attr.aria-label]="'Viewer mode' | t">
       @for (name of modes; track name) {
-        <button type="button" [attr.aria-pressed]="mode() === name" (click)="mode.set(name)">{{ name }}</button>
+        <button type="button" [attr.aria-pressed]="mode() === name" (click)="mode.set(name)">{{ name | t }}</button>
       }
     </div>
     @if (doubts().length) {
       <div class="doubts" role="note">
-        <p>{{ doubts().join(' ') }}</p>
-        <button type="button" class="button" (click)="closeDoubts()">Got it</button>
+        <p>{{ said() }}</p>
+        <button type="button" class="button" (click)="closeDoubts()">{{ 'Got it' | t }}</button>
       </div>
     }
     @if (looks().length) {
-      <div class="doubts" role="note" aria-label="What to look at">
+      <div class="doubts" role="note" [attr.aria-label]="'What to look at' | t">
         <p>{{ looks().join(' ') }}</p>
-        <button type="button" class="button" (click)="looks.set([])">Got it</button>
+        <button type="button" class="button" (click)="looks.set([])">{{ 'Got it' | t }}</button>
       </div>
     }
     <div class="stage">
@@ -81,7 +82,7 @@
         <wp-aircraft-view [name]="platform.name" [about]="about()" [shape]="shape()" [mode]="mode()" [sheet]="sheet()" [outlines]="outlines()" [tool]="marks.layer() ? marks : null" [brush]="painting.layer() ? painting : null" [ring]="painting.ring()" [placing]="marks.placing()" [cube]="true" [frame]="frame()" (picked)="marks.click($event)" (opened)="opened.set(true)" (unsupported)="unsupported.set(true)" (failed)="fail($event)" />
       }
       @if (problem()) {
-        <p class="message" role="alert">{{ problem() }} <a routerLink="/">Choose an aircraft</a></p>
+        <p class="message" role="alert">{{ problem() }} <a routerLink="/">{{ 'Choose an aircraft' | t }}</a></p>
       }
       <div role="status">
         @if (!problem() && !painted() && !unsupported()) {
@@ -91,30 +92,30 @@
     </div>
     <div class="status">
       @for (hint of hints(); track hint.key) {
-        <span><strong>{{ hint.key }}</strong> {{ hint.does }}</span>
+        <span><strong>{{ hint.key | t }}</strong> {{ hint.does | t }}</span>
       }
       @if (mode() === 'Texture') {
-        <label><input #outline type="checkbox" [checked]="showOutlines()" (change)="showOutlines.set(outline.checked)" /> Part outlines</label>
+        <label><input #outline type="checkbox" [checked]="showOutlines()" (change)="showOutlines.set(outline.checked)" /> {{ 'Part outlines' | t }}</label>
         @if (sheets().length > 1) {
-          <span class="segments" role="group" aria-label="Texture shown">
+          <span class="segments" role="group" [attr.aria-label]="'Texture shown' | t">
             @for (n of sheets(); track n) {
-              <button type="button" [attr.aria-pressed]="sheet() === n" (click)="sheet.set(n)">Texture {{ n + 1 }}</button>
+              <button type="button" [attr.aria-pressed]="sheet() === n" (click)="sheet.set(n)">{{ 'Texture {}' | t: (n + 1) }}</button>
             }
           </span>
         }
       }
       <span class="reset">
         @if (mode() === '3D') {
-          <button type="button" (click)="view()?.level()">Level</button>
+          <button type="button" (click)="view()?.level()">{{ 'Level' | t }}</button>
         }
-        <button type="button" (click)="view()?.resetView()">Reset view</button>
+        <button type="button" (click)="view()?.resetView()">{{ 'Reset view' | t }}</button>
       </span>
     </div>
   </main>
 
-  <section class="settings" aria-label="Layer settings" wpKeepFocus>
+  <section class="settings" [attr.aria-label]="'Layer settings' | t" wpKeepFocus>
     @if (layer(); as layer) {
-      <h2>{{ layer.kind === 'marks' ? 'Images and text' : titleOf(layer) }}</h2>
+      <h2>{{ layer.kind === 'marks' ? ('Images and text' | t) : titleOf(layer) }}</h2>
       @switch (layer.kind) {
         @case ('camouflage') {
           <wp-camouflage-panel [layer]="layer" [underside]="base()!.underside" [home]="platform()!.side" />

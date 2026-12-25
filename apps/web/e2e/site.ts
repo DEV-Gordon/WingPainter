@@ -29,15 +29,18 @@ export const test = base.extend<{ errors: string[]; toy: void }>({
 });
 export { expect };
 
-export const openEditor = async (page: Page, id = 'toy') => {
+/** Finds what a text of the app is on the page, when it is in another language. */
+export type Say = (text: string) => string;
+
+export const openEditor = async (page: Page, id = 'toy', say?: Say) => {
   await page.goto(`#/editor/${id}`);
-  await painted(page);
+  await painted(page, say);
 };
 
 /** Waits until the skin is on the aircraft. */
-export const painted = async (page: Page) => {
-  await expect(page.getByRole('banner').getByLabel('Skin name')).toBeVisible();
-  await expect(page.getByText(/^(Opening the aircraft|Painting)$/)).toHaveCount(0);
+export const painted = async (page: Page, say: Say = (text) => text) => {
+  await expect(page.getByRole('banner').getByLabel(say('Skin name'))).toBeVisible();
+  await expect(page.getByText(new RegExp(`^(${say('Opening the aircraft')}|${say('Painting')})$`))).toHaveCount(0);
   await page.waitForTimeout(200);
 };
 

@@ -4,6 +4,7 @@ import { applyScheme, choosePattern, colorsOf, editCamouflage, originalColors, r
 import { SCHEMES } from '../projects/schemes';
 import { ColorPicker, Slider, Swatch, Variation } from './controls';
 import { OpenSkin } from './open-skin';
+import { T } from '../language/t';
 
 const WIDTH = 144;
 const HEIGHT = 84;
@@ -11,7 +12,7 @@ const schemes = SCHEMES.map((scheme) => ({ scheme, rgba: schemeSwatch(scheme, WI
 
 @Component({
   selector: 'wp-camouflage-panel',
-  imports: [ColorPicker, Slider, Swatch, Variation],
+  imports: [T, ColorPicker, Slider, Swatch, Variation],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './camouflage-panel.html',
   styleUrl: './panel.css',

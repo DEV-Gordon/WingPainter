@@ -17,6 +17,9 @@ import { MySkins } from './my-skins';
 import { SkinShelf } from './skin-shelf';
 import { StageView } from './stage-view';
 import { nameOf } from './words';
+import { T } from '../language/t';
+import { say, sayEach } from '../language/language';
+import { LanguageButton } from '../language/language-button';
 
 /** Drawings of some aircraft, for when their shape is not there. */
 const DRAWINGS: Readonly<Record<string, string | undefined>> = { 'A-10': 'img/a10.webp', 'F-15A, C and J': 'img/f15.webp' };
@@ -27,7 +30,7 @@ const KINDS = { fighter: 'Fighter', attacker: 'Attacker', bomber: 'Bomber' } as 
 
 @Component({
   selector: 'wp-home-page',
-  imports: [RouterLink, AircraftList, FindGame, KeptAircraftRow, KeepFocus, LookButton, MySkins, AircraftView, StageView],
+  imports: [T, RouterLink, AircraftList, FindGame, KeptAircraftRow, KeepFocus, LanguageButton, LookButton, MySkins, AircraftView, StageView],
   providers: [SkinShelf],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './home-page.html',
@@ -48,7 +51,7 @@ export class HomePage {
   protected readonly notTaken = signal('');
   protected readonly reading = computed(() => {
     const reading = this.#catalog.reading();
-    return reading ? `Reading the ${reading.name} from your game` : `Opening the ${this.going()}`;
+    return reading ? say('Reading the {} from your game', reading.name) : say('Opening the {}', this.going());
   });
   protected readonly read = computed(() => Math.round((this.#catalog.reading()?.done ?? 0) * 100));
 
@@ -106,7 +109,7 @@ export class HomePage {
   }
 
   protected aboutOf({ category, whose, rank }: ListedAircraft): string {
-    return `${KINDS[category]}, ${whose}, rank ${roman(rank)}`;
+    return say('{}, {}, rank {}', say(KINDS[category]), sayEach(whose), roman(rank));
   }
 
   protected choose(aircraft: ListedAircraft): void {
@@ -133,12 +136,12 @@ export class HomePage {
       /* Here, and not in the editor: if it cannot be read, nobody has left the skin. */
       const platform = await this.#catalog.platform(id);
       if (this.#left || this.taken() !== skin) return;
-      if (!platform) throw new AircraftError(`The ${name} cannot be painted here. Choose another aircraft.`);
+      if (!platform) throw new AircraftError(say('The {} cannot be painted here. Choose another aircraft.', name));
       this.#files.leave(skin, id);
       await this.#router.navigate(['/editor', id], { queryParams: { skin: NEW } });
     } catch (error) {
       if (!(error instanceof AircraftError)) console.error(error);
-      this.notTaken.set(error instanceof AircraftError ? error.message : `The ${name} could not be opened. Your skin is as it was. Try again.`);
+      this.notTaken.set(error instanceof AircraftError ? error.message : say('The {} could not be opened. Your skin is as it was. Try again.', name));
     } finally {
       this.going.set('');
     }
@@ -156,7 +159,7 @@ export class HomePage {
       this.#files.leave(opened);
       await this.#router.navigate(['/editor', opened.project.platform], { queryParams: { skin: NEW } });
     } catch (error) {
-      this.fileProblem.set(error instanceof Error ? error.message : UNREADABLE);
+      this.fileProblem.set(error instanceof Error ? error.message : say(UNREADABLE));
     } finally {
       this.opening.set(false);
     }

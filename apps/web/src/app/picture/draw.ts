@@ -1,6 +1,7 @@
 import { Vector3 } from 'three';
 import type { Held3d, Shot } from '../viewer/viewer';
 import { colorOf, fitting, fourViews, labelOf, wayOf, WAYS, type Choices } from './layout';
+import { say } from '../language/language';
 
 /** What takes the pictures: the view of the editor. */
 export interface Camera {
@@ -13,12 +14,12 @@ export interface Words {
   readonly aircraft: string;
 }
 
-const MADE = 'Made with WingPainter';
+const made = () => say('Made with WingPainter');
 const FAMILY = 'B612, sans-serif';
 
 /** The letters have to be there before they are drawn. */
 export const loadLetters = ({ skin, aircraft }: Words): Promise<unknown> =>
-  Promise.all([document.fonts.load(`700 40px ${FAMILY}`, skin || '0'), document.fonts.load(`400 40px ${FAMILY}`, aircraft + MADE)]).catch(() => {});
+  Promise.all([document.fonts.load(`700 40px ${FAMILY}`, skin || '0'), document.fonts.load(`400 40px ${FAMILY}`, aircraft + made())]).catch(() => {});
 
 const isDark = (color: string): boolean => {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16));
@@ -47,7 +48,7 @@ const writeLabel = (x: CanvasRenderingContext2D, background: string | null, { sk
   const write = writer(x, background);
   const base = height - sizes.room;
   const wide = width - 2 * sizes.room;
-  write(MADE, 400, sizes.made, width - sizes.room, base, wide * 0.3, 'right');
+  write(made(), 400, sizes.made, width - sizes.room, base, wide * 0.3, 'right');
   write(aircraft, 400, sizes.aircraft, sizes.room, base, wide * 0.65);
   if (skin.trim()) write(skin.trim(), 700, sizes.name, sizes.room, base - sizes.aircraft * 1.5, wide);
 };
@@ -85,7 +86,7 @@ export const drawPicture = (camera: Camera, choices: Choices, words: Words, widt
     for (const { view, x: left, y: top, width: w, height: h } of cells) {
       const { from, up } = WAYS[view];
       if (!lay({ width: w, height: h, from: new Vector3(...from), up: new Vector3(...up), metresPerPixel, ...look }, left, top)) return null;
-      if (choices.label) write(view, 400, letters, left + room, top + room, w);
+      if (choices.label) write(say(view), 400, letters, left + room, top + room, w);
     }
   } else {
     const { from, up } = wayOf(choices);

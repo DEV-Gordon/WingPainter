@@ -106,6 +106,7 @@ test('AC-019-4 rename, duplicate and delete change only that skin', async ({ pag
   await expect(card(page, 'Tiger')).toBeVisible();
   /* Escape leaves it as it was. */
   await skinMenu(page, 'Other', 'Rename');
+  await expect(field).toBeFocused();
   await page.keyboard.type('Nothing');
   await page.keyboard.press('Escape');
   await expect(card(page, 'Other')).toBeVisible();

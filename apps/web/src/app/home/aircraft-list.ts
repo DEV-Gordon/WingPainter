@@ -4,6 +4,8 @@ import { countriesOf, findAircraft, NO_FILTERS, RANKS, roman, type Category, typ
 import { PlatformCatalog } from '../catalogue/platform-catalog';
 import { platformIdOf } from '../game/game-platform';
 import type { SavedSkin } from '../projects/project-store';
+import { T } from '../language/t';
+import { sayEach } from '../language/language';
 
 const CATEGORIES: readonly { readonly id: Category | ''; readonly name: string }[] = [
   { id: '', name: 'All' },
@@ -16,7 +18,7 @@ const MOST_RECENT = 5;
 /** Every aircraft, one row each, to choose which one to paint. */
 @Component({
   selector: 'wp-aircraft-list',
-  imports: [RouterLink],
+  imports: [T, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './aircraft-list.html',
   styleUrls: ['./list.css', './aircraft-list.css'],
@@ -59,6 +61,7 @@ export class AircraftList {
   protected readonly categories = CATEGORIES;
   protected readonly ranks = RANKS;
   protected readonly roman = roman;
+  protected readonly sayEach = sayEach;
   protected readonly variantOf = ({ file }: ListedAircraft) => platformIdOf(file);
   /** The row to show, once it is there. */
   readonly #wanted = signal('');
