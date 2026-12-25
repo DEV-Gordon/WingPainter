@@ -7,6 +7,7 @@ import { DownloadDialog } from '../download/download-dialog';
 import { SkinArt } from '../engine/art';
 import { SkinImages } from '../engine/skin-images';
 import { SkinPainter } from '../engine/skin-painter';
+import { keepSite } from '../keep-site';
 import { fingers } from '../look/fingers';
 import { KeepFocus } from '../look/keep-focus';
 import { LookButton } from '../look/look-button';
@@ -309,6 +310,10 @@ export class EditorPage {
         this.#art.draw,
         (picture, changed) => {
           this.view()?.show(picture, changed);
+          if (!this.painted()) {
+            keepSite();
+            this.#catalog.keep(platform).catch((error: unknown) => console.warn('The aircraft still needs the network.', error));
+          }
           this.painted.set(true);
         },
         (error) => this.fail(error),

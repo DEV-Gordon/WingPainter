@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, type ElementRef, inject, input, signal, viewChild } from '@angular/core';
-import type { Platform, Project, Variant } from '@wingpainter/engine';
+import type { Platform, Variant } from '@wingpainter/engine';
 import { OpenSkin } from '../editor/open-skin';
 import type { SkinPainter } from '../engine/skin-painter';
 import { packSkin, saveFile } from './save';
@@ -17,8 +17,10 @@ type Step = 'ask' | 'busy' | 'done' | 'help';
 export class DownloadDialog {
   readonly #skin = inject(OpenSkin);
   readonly platform = input.required<Platform>();
-  readonly project = input.required<Project>();
   readonly painter = input.required<SkinPainter>();
+
+  /** From its source: an input would be a moment late for who types the name and downloads at once. */
+  protected readonly project = computed(() => this.#skin.project()!);
 
   protected readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
   protected readonly step = signal<Step>('ask');
@@ -75,7 +77,11 @@ export class DownloadDialog {
     else this.dialog().nativeElement.close();
   }
 
-  /** Browsers close it by themselves if Escape is pressed again and again. */
+  /** Browsers close it by themselves if Escape is pressed again and again. They tell it late: it may be open again. */
+  protected closed(): void {
+    if (!this.isOpen) this.stop();
+  }
+
   protected stop(): void {
     this.#stop.abort();
   }
@@ -103,6 +109,7 @@ export class DownloadDialog {
 
   protected async download(): Promise<void> {
     if (!this.folder() || this.step() === 'busy') return;
+    this.#stop.abort();
     const { signal } = (this.#stop = new AbortController());
     const project = this.project();
     const variants = this.chosen();
@@ -114,6 +121,8 @@ export class DownloadDialog {
       saveFile(await packSkin(skinFiles(project.name, variants), sheets, signal), `${this.folder()}.zip`);
       this.step.set('done');
     } catch (error) {
+      /* Another one has begun, and the window is about that one. */
+      if (this.#stop.signal !== signal) return;
       if (!signal.aborted) console.warn('Not downloaded.', error);
       this.notice.set(signal.aborted ? 'Stopped. Nothing was downloaded, and your skin is as you left it.' : 'The skin could not be painted. Your project is safe. Check your connection and try again.');
       this.step.set('ask');

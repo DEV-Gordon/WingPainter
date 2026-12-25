@@ -1,4 +1,4 @@
-<dialog #dialog aria-labelledby="download-title" (cancel)="escape($event)" (close)="stop()">
+<dialog #dialog aria-labelledby="download-title" (cancel)="escape($event)" (close)="closed()">
   <div class="top">
     <h1 id="download-title">{{ title() }}</h1>
     <button type="button" class="icon" [attr.aria-label]="step() === 'busy' ? 'Cancel' : 'Close'" (click)="close()">

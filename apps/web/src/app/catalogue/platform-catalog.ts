@@ -10,6 +10,8 @@ export abstract class PlatformCatalog {
   abstract shape(id: string): Promise<ArrayBuffer>;
   /** Absolute address of a map or a picture of a platform. */
   abstract picture(id: string, name: string): string;
+  /** Holds everything the editor can ask of a platform, so that it needs no network. Only the last one is held. */
+  abstract keep(platform: Platform): Promise<void>;
 }
 
 const ROOT = 'platforms/';
@@ -26,6 +28,11 @@ export class StaticPlatformCatalog extends PlatformCatalog {
   #platforms: Promise<readonly Platform[]> | undefined;
   /** The last shape: the editor opens the one the first screen was showing. */
   #shape: { readonly id: string; readonly file: Promise<ArrayBuffer>; readonly stop: AbortController } | undefined;
+
+  /** Addresses in memory of the pictures of the aircraft that is held. */
+  #kept: { readonly id: string; readonly pictures: ReadonlyMap<string, string> } | undefined;
+  /** The aircraft that was asked for last. */
+  #keeping = '';
 
   override async models(): Promise<readonly Model[]> {
     const [file, platforms] = await Promise.all([import('../../../../../data/catalog.json'), this.#all()]);
@@ -50,7 +57,20 @@ export class StaticPlatformCatalog extends PlatformCatalog {
   }
 
   override picture(id: string, name: string): string {
-    return new URL(`${ROOT}${id}/maps/${name}.webp`, document.baseURI).href;
+    const kept = this.#kept?.id === id ? this.#kept.pictures.get(name) : undefined;
+    return kept ?? new URL(`${ROOT}${id}/maps/${name}.webp`, document.baseURI).href;
+  }
+
+  override async keep({ id, variants }: Platform): Promise<void> {
+    this.#keeping = id;
+    if (this.#kept?.id === id) return;
+    const sheets = Math.max(...variants.map(({ textures }) => textures.length));
+    const outlines = Array.from({ length: sheets }, (_, i) => (i ? `outlines-${i + 1}` : 'outlines'));
+    const names = [...new Set(variants.flatMap(({ textures }) => textures.map(({ map }) => map))), ...outlines];
+    const files = await Promise.all(names.map(async (name) => [name, await (await getFile(this.picture(id, name))).blob()] as const));
+    if (this.#keeping !== id) return;
+    for (const address of this.#kept?.pictures.values() ?? []) URL.revokeObjectURL(address);
+    this.#kept = { id, pictures: new Map(files.map(([name, file]) => [name, URL.createObjectURL(file)])) };
   }
 
   #all(): Promise<readonly Platform[]> {

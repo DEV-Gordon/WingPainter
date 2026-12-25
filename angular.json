@@ -34,7 +34,7 @@
                 "ignore": [
                   "fonts/*.woff2",
                   "img/f16.webp",
-                  "platforms/*/maps/{cover,hero,left,right,top,bottom}.webp"
+                  "platforms/**/*"
                 ]
               }
             ]
@@ -48,12 +48,32 @@
                   "maximumWarning": "500kB",
                   "maximumError": "700kB"
                 }
-              ]
+              ],
+              "optimization": {
+                "scripts": true,
+                "styles": {
+                  "minify": true,
+                  "inlineCritical": false
+                },
+                "fonts": false
+              }
             },
             "development": {
               "optimization": false,
               "sourceMap": true,
-              "extractLicenses": false
+              "extractLicenses": false,
+              "assets": [
+                {
+                  "glob": "**/*",
+                  "input": "public",
+                  "output": "/",
+                  "ignore": [
+                    "fonts/*.woff2",
+                    "img/f16.webp",
+                    "platforms/*/maps/{cover,hero,left,right,top,bottom}.webp"
+                  ]
+                }
+              ]
             }
           },
           "defaultConfiguration": "production"

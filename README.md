@@ -56,7 +56,7 @@ There is no server. Your images, your projects and the files of your game never 
 | Weathering | Done |
 | Free painting | Done, to be checked in the game |
 | Tablets, keyboard and screen readers | Done, to be tried on a real tablet |
-| Public site | Waits for permission to use the shapes of the aircraft |
+| Public site | Ready to build, with nothing of the game in it. It opens once the app reads the aircraft from the user's own game |
 
 The order of work is in [`specs/000-roadmap.md`](specs/000-roadmap.md).
 
@@ -73,6 +73,8 @@ npm run dev
 
 Open http://localhost:4200. A copy of this repository has the whole catalogue, with every aircraft as Planned: the maps are not published, so there is nothing to paint.
 
+`npm run build` leaves the site in `dist/web`, for any static host. It fails if it holds anything of the game.
+
 ## Stack
 Angular 22 and TypeScript, Three.js for the viewer, and a painting engine with no framework that runs in a worker. Static files only.
 
@@ -88,10 +90,11 @@ Angular 22 and TypeScript, Three.js for the viewer, and a painting engine with n
 | `data/` | Schemes, patterns and the catalogue of aircraft |
 | `schemas/` | Shape of a project file and of a platform |
 | `tests/golden/` | Results the new engine must reproduce |
-| `public/` | Fonts and drawings the app ships |
+| `public/` | Fonts, drawings and licences the app ships |
+| `tools/` | What runs after a build: the check of its contents, the content policy and the worker for no network |
 
 ## Credits and licences
-- **Code:** MIT, see [`LICENSE`](LICENSE).
+- **Code:** MIT, see [`LICENSE`](LICENSE). The app as it is published is GPL-3, see [`public/licences/gpl-3.0.txt`](public/licences/gpl-3.0.txt).
 - **Drawings** in `public/img/` and `reference/prototype/img/`, not covered by MIT: the A-10 and F-15 are by Kaboldy, and the Su-25 is based on a drawing by Kaboldy, all CC BY-SA. The F/A-18 is by NASA. The F-15 also appears in the first picture on this page.
 - **Models** in `own-models/`: the Su-25 is drawn from the plan by Kaboldy, CC BY-SA 3.0. The F/A-18A, F-35A and F-84F are drawn from public domain plans. Sources in [`own-models/README.md`](own-models/README.md).
 - **Fonts:** SIL Open Font License or Apache 2.0, see `public/fonts/licenses/`.

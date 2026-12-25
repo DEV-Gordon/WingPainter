@@ -9,7 +9,8 @@ const webOnly = [...new Set([...Object.keys(globals.browser), ...Object.keys(glo
 export default tseslint.config(
   { ignores: ['**/node_modules/', '**/dist/', 'reference/', 'own-models/', 'public/', 'coverage/', '**/.angular/', 'playwright-report/', 'test-results/'] },
   { files: ['**/*.{js,ts}'], extends: [js.configs.recommended, ...tseslint.configs.recommended] },
-  { files: ['apps/web/e2e/*.js'], languageOptions: { globals: globals.node } },
+  { files: ['apps/web/e2e/*.js', 'tools/*.js'], languageOptions: { globals: globals.node } },
+  { files: ['tools/sw.js'], languageOptions: { globals: globals.serviceworker } },
   {
     files: ['apps/web/src/**/*.ts'],
     extends: angular.configs.tsRecommended,

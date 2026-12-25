@@ -17,6 +17,25 @@ const withVariants = async (page: Page) => {
   await page.route('**/toy/platform.json', (route) => route.fulfill({ json: { ...toy, variants } }));
 };
 
+test('a download right after typing the name, or after closing the last one, is not lost', async ({ page }) => {
+  await openEditor(page);
+  /* All in one go, faster than any hand: the page gets no time in between. */
+  const first = page.waitForEvent('download');
+  await page.getByRole('banner').getByLabel('Skin name').evaluate((field: HTMLInputElement) => {
+    field.value = 'Fast';
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+    field.dispatchEvent(new KeyboardEvent('keydown', { key: 'e', ctrlKey: true, bubbles: true }));
+  });
+  expect((await first).suggestedFilename()).toBe('Fast.zip');
+  await expect(page.getByRole('dialog')).toContainText('Your skin is ready');
+  const second = page.waitForEvent('download');
+  await page.getByRole('dialog').evaluate((dialog: HTMLDialogElement) => {
+    dialog.close();
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'e', ctrlKey: true, bubbles: true }));
+  });
+  expect((await second).suggestedFilename()).toBe('Fast.zip');
+});
+
 test('AC-004-1 a named skin downloads at once, with both textures', async ({ page }) => {
   await openEditor(page);
   await page.getByRole('banner').getByLabel('Skin name').fill('Tiburón del Desierto #1');

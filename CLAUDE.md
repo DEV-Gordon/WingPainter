@@ -34,7 +34,7 @@ Carlos talks in Spanish; answer him in Spanish. Everything in the repository is 
 - Check current versions before installing. If a peer dependency complains, fix the version; never use `--force`.
 
 ## Commands
-`npm run dev` (the app, at http://localhost:4200) · `npm run test` · `npm run lint` · `npm run typecheck` · `npm run build` (static files, in `dist/web`) · `npm run test:e2e` · `npm run ci` (all but `dev`)
+`npm run dev` (the app, at http://localhost:4200) · `npm run test` · `npm run lint` · `npm run typecheck` · `npm run build` (the public site, in `dist/web`, without aircraft; it fails if it holds anything of the game) · `npm run test:e2e` · `npm run ci` (all but `dev`)
 
 The browser tests need `npx playwright install chromium` once. They paint an invented aircraft, so they also run without `public/platforms/`.
 

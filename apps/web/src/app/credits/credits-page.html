@@ -1,0 +1,39 @@
+<header>
+  <a class="brand" routerLink="/">WingPainter</a>
+  <wp-look-button />
+</header>
+<main>
+  <h1>Credits and licences</h1>
+  <p>WingPainter, for War Thunder. Not affiliated with Gaijin Entertainment. War Thunder is a trademark of its owner. This site holds no files of the game.</p>
+
+  <section>
+    <h2>The app</h2>
+    <p>Free software. The app published here is under the <a href="licences/gpl-3.0.txt">GNU General Public License, version 3</a>. It comes without any warranty.</p>
+    <p>You can read, change and share <a href="https://github.com/DEV-Gordon/WingPainter" rel="noopener">its source code</a>. Our own source files are under the <a href="licences/mit.txt">MIT licence</a>.</p>
+    <p>The libraries inside: <a href="3rdpartylicenses.txt">their notices</a>.</p>
+    <p>The names, countries and ranks of the aircraft come from <a href="https://github.com/gszabi99/War-Thunder-Datamine" rel="noopener">War-Thunder-Datamine</a>.</p>
+  </section>
+
+  <section>
+    <h2>Drawings</h2>
+    <ul>
+      <li>A-10 and F-15, by <a href="https://commons.wikimedia.org/wiki/User:Kaboldy" rel="noopener">Kaboldy</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/" rel="noopener">CC BY-SA 3.0</a>.</li>
+      <li>Su-25, based on a drawing by Kaboldy, under the same licence.</li>
+      <li>F/A-18, by NASA, public domain.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Fonts</h2>
+    <ul>
+      @for (font of fonts; track font.file) {
+        <li><a [href]="'fonts/licenses/' + font.file + '.txt'">{{ font.name }}</a></li>
+      }
+    </ul>
+  </section>
+
+  <section>
+    <h2>Your files</h2>
+    <p>There is no server behind this page. Your images, your skins and the files of your game stay in your browser. No accounts, no analytics, no trackers.</p>
+  </section>
+</main>

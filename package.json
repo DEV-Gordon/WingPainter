@@ -12,7 +12,7 @@
   ],
   "scripts": {
     "dev": "ng serve",
-    "build": "ng build",
+    "build": "ng build && node tools/finish-build.js",
     "test": "vitest run",
     "test:e2e": "npm run build && playwright test",
     "typecheck": "tsc -p packages/engine && tsc -p packages/engine/test && ngc -p apps/web/tsconfig.json --noEmit && tsc -p apps/web/tsconfig.worker.json && tsc -p apps/web/test && tsc -p apps/web/e2e",
