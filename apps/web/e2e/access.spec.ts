@@ -77,6 +77,15 @@ const walk = async (page: Page, see: (name: string) => Promise<void>) => {
   await page.getByRole('button', { name: 'Views', exact: true }).click();
   await settings(page).getByRole('button', { name: 'Fill', exact: true }).click();
   await see('filling');
+  await settings(page).getByRole('button', { name: 'Shapes', exact: true }).click();
+  await settings(page).getByRole('button', { name: 'Stripes', exact: true }).click();
+  await see('shapes on the aircraft');
+  await settings(page).getByRole('button', { name: 'Signs', exact: true }).click();
+  await settings(page).getByRole('button', { name: 'Own text', exact: true }).press('Enter');
+  await see('signs');
+  await settings(page).getByRole('button', { name: 'Draw', exact: true }).click();
+  await settings(page).getByRole('button', { name: 'Ring', exact: true }).press('Enter');
+  await see('drawn shapes');
   await page.getByRole('button', { name: 'Texture', exact: true }).click();
   await page.getByRole('button', { name: 'File', exact: true }).click();
   await see('the file menu');

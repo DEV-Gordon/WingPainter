@@ -1,7 +1,8 @@
 import { rgb, type Rgb } from './maths';
 import { inArea, type PositionMap } from './map';
-import type { PaintLayer, PathStroke, Stroke } from './project';
+import type { PaintLayer, PathStroke, ShapeStroke, Stroke } from './project';
 import { makeNoise, mulberry } from './random';
+import { placeShape, type PlacedShape } from './shapes';
 import { TIPS } from './tips';
 
 /* Free painting. A stroke is a tool, a colour and a path of points on the skin. It keeps its shape at any resolution
@@ -55,6 +56,47 @@ const cellsOf = (map: PositionMap, side: number): Cells => {
   const cells = new Map([...slots].map(([key, i]) => [key, points.subarray(starts[i], next[i])]));
   sizes.set(side, cells);
   return cells;
+};
+
+/** Runs through the points that may be inside a shape. */
+const eachIn = (map: PositionMap, { boxes }: PlacedShape, visit: (k: number) => void): void => {
+  /* The coarse cells: a shape is seldom as thin as a brush. */
+  for (const [key, points] of cellsOf(map, COARSE)) {
+    const cell = [(key >>> 20) - 512, ((key >> 10) & 1023) - 512, (key & 1023) - 512];
+    if (boxes.some(([low, high]) => cell.every((c, i) => c * COARSE <= high[i] && (c + 1) * COARSE >= low[i]))) for (let i = 0; i < points.length; i++) visit(points[i]);
+  }
+};
+
+/** The points a shape paints, and what it leaves on each: red, green, blue and coverage, multiplied by its strength. */
+interface Stamp {
+  readonly points: readonly number[];
+  readonly paint: readonly number[];
+}
+
+const stampOf = (map: PositionMap, shape: ShapeStroke): Stamp => {
+  const placed = placeShape(map, shape);
+  const { position } = map;
+  const out = new Float64Array(4);
+  const points: number[] = [];
+  const paint: number[] = [];
+  eachIn(map, placed, (k) => {
+    if (!placed.sample(k, position[k * 3], position[k * 3 + 1], position[k * 3 + 2], out)) return;
+    points.push(k);
+    for (let c = 0; c < 4; c++) paint.push(out[c] * shape.strength);
+  });
+  return { points, paint };
+};
+
+/** Lays entry `n` of a stamp on the colour of its point. */
+const press = (wet: Wet, { paint }: Stamp, n: number) => {
+  const v = paint[n * 4 + 3];
+  for (let c = 0; c < 4; c++) wet[c] = round(wet[c] * (1 - v) + paint[n * 4 + c] * (c === 3 ? FULL : LEVEL));
+};
+
+/** The last shape of a list that paints a point of the map. */
+export const shapeOver = (map: PositionMap, strokes: readonly Stroke[], k: number): ShapeStroke | null => {
+  const out = new Float64Array(4);
+  return strokes.findLast((s): s is ShapeStroke => s.tool === 'shape' && placeShape(map, s).sample(k, map.position[k * 3], map.position[k * 3 + 1], map.position[k * 3 + 2], out)) ?? null;
 };
 
 const sprayGrain = makeNoise(mulberry(99));
@@ -245,6 +287,29 @@ interface Covered {
 const MOST_COVERED = 60;
 const MOST_BYTES = 48 * 2 ** 20;
 
+/** What there is below and above the shape that is being changed. It is painted alone, over and over. */
+interface Pivot {
+  readonly index: number;
+  readonly before: readonly Stroke[];
+  readonly after: readonly Stroke[];
+  readonly below: StrokeBuffer;
+  /** What the strokes above do to any colour: how much of it they let through, and what they add. */
+  readonly through: Float32Array;
+  readonly adds: Float32Array;
+  points: readonly number[];
+}
+
+/** The shape that is the only difference between two lists, by its place. Or -1. */
+const changedShape = (a: readonly Stroke[], b: readonly Stroke[]): number => {
+  if (a.length !== b.length) return -1;
+  const n = a.findIndex((stroke, i) => stroke !== b[i]);
+  if (n < 0) return -1;
+  const [was, is] = [a[n], b[n]];
+  if (was.tool !== 'shape' || is.tool !== 'shape' || was.id !== is.id) return -1;
+  for (let i = n + 1; i < a.length; i++) if (a[i] !== b[i]) return -1;
+  return n;
+};
+
 /** The strokes of a layer on one map. It follows the list of the layer, and only does what is new or was taken back. */
 export class PaintedStrokes {
   readonly buffer: StrokeBuffer;
@@ -253,9 +318,93 @@ export class PaintedStrokes {
   #covered: Covered[] = [];
   #bytes = 0;
   #coverage: Coverage | null = null;
+  #pivot: Pivot | null = null;
 
   constructor(private readonly map: PositionMap) {
     this.buffer = emptyStrokes(map);
+  }
+
+  /**
+   * Like `follow`, but if a shape is all that changed, only what it covers is painted again, however much there is over
+   * it. The result may be off by a fraction of a level: for what shows while it is dragged. Gives the points that
+   * changed, or null if it had to be `follow`.
+   */
+  followShape(strokes: readonly Stroke[]): Int32Array | null {
+    const n = changedShape(this.#strokes, strokes);
+    if (n < 0) {
+      this.follow(strokes);
+      return null;
+    }
+    const { map, buffer } = this;
+    const pivot = this.#pivotAt(n);
+    const stamp = stampOf(map, strokes[n] as ShapeStroke);
+    const wet: Wet = [0, 0, 0, 0];
+    const show = (k: number) => {
+      for (let c = 0; c < 4; c++) buffer[k * 4 + c] = Math.min(FULL, round(wet[c] * pivot.through[k] + pivot.adds[k * 4 + c]));
+    };
+    const read = (k: number) => {
+      for (let c = 0; c < 4; c++) wet[c] = pivot.below[k * 4 + c];
+    };
+    for (const k of pivot.points) {
+      read(k);
+      show(k);
+    }
+    stamp.points.forEach((k, i) => {
+      read(k);
+      press(wet, stamp, i);
+      show(k);
+    });
+    const changed = Int32Array.from(new Set([...pivot.points, ...stamp.points]));
+    pivot.points = stamp.points;
+    this.#strokes = strokes;
+    /* What was covered up is no longer what is there. */
+    this.#covered = [];
+    this.#bytes = 0;
+    return changed;
+  }
+
+  #pivotAt(index: number): Pivot {
+    const now = this.#strokes;
+    const kept = this.#pivot;
+    const same = (a: readonly Stroke[], from: number) => a.every((stroke, i) => stroke === now[from + i]);
+    if (kept?.index === index && kept.before.length + kept.after.length === now.length - 1 && same(kept.before, 0) && same(kept.after, index + 1)) return kept;
+    const { map } = this;
+    const before = now.slice(0, index);
+    const after = now.slice(index + 1);
+    const below = new PaintedStrokes(map);
+    below.follow(before);
+    const through = new Float32Array(map.count).fill(1);
+    const adds = new Float32Array(map.count * 4);
+    let coverage: Coverage | null = null;
+    for (const stroke of after) {
+      const lay = (k: number, v: number, add: (c: number) => number) => {
+        through[k] *= 1 - v;
+        for (let c = 0; c < 4; c++) adds[k * 4 + c] = adds[k * 4 + c] * (1 - v) + add(c);
+      };
+      if (stroke.tool === 'shape') {
+        const { points, paint } = stampOf(map, stroke);
+        points.forEach((k, i) => lay(k, paint[i * 4 + 3], (c) => paint[i * 4 + c] * (c === 3 ? FULL : LEVEL)));
+      } else if (stroke.tool === 'group') {
+        const layer = new PaintedStrokes(map);
+        layer.follow(stroke.strokes);
+        for (let k = 0; k < map.count; k++) if (layer.buffer[k * 4 + 3]) lay(k, (layer.buffer[k * 4 + 3] / FULL) * stroke.strength, (c) => layer.buffer[k * 4 + c] * stroke.strength);
+      } else {
+        const ink = stroke.tool === 'fill' ? rgb(stroke.color) : inkOf(stroke);
+        const add = (v: number) => (c: number) => (ink ? (c === 3 ? 255 : ink[c]) * v * LEVEL : 0);
+        if (stroke.tool === 'fill') {
+          for (const k of pointsWhere(map, (k) => !map.fixed[k] && inArea(stroke.area, map.part[k]))) lay(k, stroke.strength, add(stroke.strength));
+          continue;
+        }
+        coverage ??= new Coverage(map);
+        coverage.add(stroke);
+        for (const k of coverage.take()) {
+          const v = coverage.at[k] * stroke.strength;
+          coverage.at[k] = 0;
+          lay(k, v, add(v));
+        }
+      }
+    }
+    return (this.#pivot = { index, before, after, below: below.buffer, through, adds, points: stampOf(map, now[index] as ShapeStroke).points });
   }
 
   /** How many strokes of a list are already here, if nothing has to be painted again to get to it. */
@@ -270,6 +419,8 @@ export class PaintedStrokes {
 
   follow(strokes: readonly Stroke[]): void {
     if (strokes === this.#strokes) return;
+    /* As large as the picture, and only good while a shape is being changed. */
+    this.#pivot = null;
     const same = this.sharedWith(strokes);
     if (this.#strokes.length - same <= this.#covered.length) for (let n = this.#strokes.length; n > same; n--) this.#takeBack();
     else {
@@ -300,6 +451,17 @@ export class PaintedStrokes {
         const f = 1 - (layer.buffer[i + 3] / FULL) * stroke.strength;
         for (let c = 0; c < 4; c++) buffer[i + c] = round(buffer[i + c] * f + layer.buffer[i + c] * stroke.strength);
       }
+      return;
+    }
+    if (stroke.tool === 'shape') {
+      const stamp = stampOf(map, stroke);
+      if (remember) this.#remember(stamp.points);
+      const wet: Wet = [0, 0, 0, 0];
+      stamp.points.forEach((k, n) => {
+        for (let c = 0; c < 4; c++) wet[c] = buffer[k * 4 + c];
+        press(wet, stamp, n);
+        for (let c = 0; c < 4; c++) buffer[k * 4 + c] = wet[c];
+      });
       return;
     }
     let points: readonly number[];

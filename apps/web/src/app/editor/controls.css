@@ -1,6 +1,6 @@
 :host { display: block; }
 :host:is(wp-slider, wp-variation) { display: grid; grid-template-columns: 64px minmax(0, 1fr) 40px; align-items: center; gap: 8px; }
-output { text-align: right; }
+output { text-align: right; white-space: nowrap; }
 input[type='range'] { width: 100%; margin: 0; accent-color: var(--ctl); }
 .button { width: 32px; height: 28px; padding: 0; justify-self: end; }
 .field { height: 28px; }

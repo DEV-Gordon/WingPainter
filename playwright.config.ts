@@ -3,7 +3,7 @@ import { defineConfig } from '@playwright/test';
 const PORT = 4300;
 const SITE = `http://localhost:${PORT}/wingpainter/`;
 
-const SPEED = /AC-003-6|AC-008-3/;
+const SPEED = /AC-003-6|AC-008-3|AC-013-7/;
 
 export default defineConfig({
   testDir: 'apps/web/e2e',

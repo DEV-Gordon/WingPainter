@@ -1,6 +1,6 @@
 import type { Material } from '../read/materials';
 import type { Model, Part } from '../read/model';
-import { areasOfParts, findFin, isOnFin, sideView } from './areas';
+import { areasOfParts, findFin, isOnFin, sideView, surfacesOfParts } from './areas';
 import { draftOf, type Measures } from './draft';
 import { findMuzzles, findNozzles } from './engines';
 import { glbOf, type MeshPart } from './mesh';
@@ -156,6 +156,7 @@ export const measureAircraft = (model: Model, materials: readonly Material[], on
 
   /* Areas. */
   const areas = areasOfParts(soup, samples, seen);
+  const surfaces = surfacesOfParts(names);
   const still = indicesOf(count, (t) => !gear[t] && !load[t]);
   const outer = new Float32Array(still.length * 9);
   still.forEach((t, i) => outer.set(corners.subarray(t * 9, t * 9 + 9), i * 9));
@@ -238,7 +239,7 @@ export const measureAircraft = (model: Model, materials: readonly Material[], on
   });
   onProgress(0.7);
 
-  const skin = { corners, normals, sheet: soup.sheet, texture, rank, seen, shadeAt, areaAt, isBottom, looksDown: down };
+  const skin = { corners, normals, sheet: soup.sheet, texture, rank, seen, shadeAt, areaAt, surfaceOf: (t: number) => surfaces[part[t]], isBottom, looksDown: down };
   const maps = sorted.textures.map((_, n) => {
     const map = drawSheet(skin, n, measures.range);
     onProgress(0.7 + (0.25 * (n + 1)) / sorted.textures.length);

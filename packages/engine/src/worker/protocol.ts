@@ -1,4 +1,5 @@
 import type { MapOptions } from '../map';
+import type { Outline } from '../outline';
 import type { Artwork } from '../marks';
 import type { PanelLinesProblem } from '../panel-lines';
 import type { Platform } from '../platform';
@@ -24,6 +25,9 @@ export type Job =
   /** `layer` is the one that the stroke will go to. */
   | { readonly kind: 'start stroke'; readonly project: SentProject; readonly layer: string; readonly brush: Brush }
   | { readonly kind: 'draw stroke'; readonly map: string; readonly path: readonly number[]; readonly pressure?: readonly number[] | undefined }
+  /** The one on top that paints a texel, of those of a layer. */
+  | { readonly kind: 'shape at'; readonly map: string; readonly project: SentProject; readonly layer: string; readonly column: number; readonly row: number }
+  | { readonly kind: 'outline'; readonly maps: readonly string[] }
   | { readonly kind: 'colour at'; readonly map: string; readonly project: SentProject; readonly column: number; readonly row: number };
 
 /** The texels of a picture that changed, and their colours: RGBA, one after another. */
@@ -32,7 +36,7 @@ export interface Patch {
   readonly rgba: Uint8ClampedArray<ArrayBuffer>;
 }
 
-export type Result = Uint8Array<ArrayBuffer> | Uint8ClampedArray<ArrayBuffer> | Patch | string | null;
+export type Result = Uint8Array<ArrayBuffer> | Uint8ClampedArray<ArrayBuffer> | Patch | Outline | string | null;
 
 export type Request = { readonly id: number; readonly job: Job } | { readonly cancel: number };
 

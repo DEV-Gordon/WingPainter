@@ -1,4 +1,4 @@
-import { BODY, TAIL, WING } from '@wingpainter/engine';
+import { BODY, SURFACES, TAIL, WING, type SurfaceName } from '@wingpainter/engine';
 import { dot, indicesOf, Near } from './near';
 import { canvasOf, draw, spread, type Canvas } from './raster';
 import type { Samples } from './sky';
@@ -7,6 +7,25 @@ import { crossOf, type Soup } from './soup';
 const WINGS = /^(wing|flap|slat|aileron|flaperon|elevon|spoiler|pylon)/;
 const TAILS = /^(rudder|elevator|stab)/;
 export const areaOfName = (name: string) => (WINGS.test(name) ? WING : TAILS.test(name) ? TAIL : BODY);
+const STEERING: readonly (readonly [RegExp, SurfaceName])[] = [
+  [/^rudder/, 'Rudder'],
+  [/^elevator/, 'Elevators'],
+  /* Without elevators of its own, the whole tail plane moves. */
+  [/^stab/, 'Elevators'],
+  /* The game calls the spoilers `aileron_interceptor`. */
+  [/^(aileron(?!_interceptor)|flaperon|elevon)/, 'Ailerons'],
+  [/^(wing_)?flap/, 'Flaps'],
+];
+
+/** The control surface that each part is, as a map counts them: 0 for none. */
+export const surfacesOfParts = (names: readonly string[]): Uint8Array => {
+  const hasElevators = names.some((name) => name.startsWith('elevator'));
+  return Uint8Array.from(names, (name) => {
+    const surface = STEERING.find(([fits]) => fits.test(name))?.[1];
+    return !surface || (hasElevators && name.startsWith('stab')) ? 0 : SURFACES.indexOf(surface) + 1;
+  });
+};
+
 /** Parts that set the area of the doors and small pieces around them. */
 const isOwner = (name: string) => areaOfName(name) !== BODY || /^(fuse|tail)/.test(name);
 

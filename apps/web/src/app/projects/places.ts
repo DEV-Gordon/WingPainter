@@ -18,7 +18,7 @@ export const placeIn = (platform: Platform, zone: string, kind: MarkKind): Place
   return { id: zone, name: zone, axis, x: x + dx, y: y + dy, z, size: kind === 'numbers' ? number : image, rotation: 0, bothSides: true, mirrored: false };
 };
 
-export const freeZone = (platform: Platform, places: readonly Place[]): string => {
+export const freeZone = (platform: Platform, places: readonly Pick<Place, 'id'>[]): string => {
   const used = new Set(places.map((place) => place.id));
   const isBad = (zone: string) => Number(platform.shared?.includes(zone) ?? false);
   const zones = FREE_FIRST.filter((zone) => zone in platform.zones).sort((a, b) => isBad(a) - isBad(b));
@@ -26,7 +26,7 @@ export const freeZone = (platform: Platform, places: readonly Place[]): string =
 };
 
 /** Whether both sides wear the same paint where a mark is. A mark that was moved out of its zone is not judged. */
-export const isShared = ({ shared, zones }: Platform, { id, x, y, z }: Place): boolean => {
+export const isShared = ({ shared, zones }: Platform, { id, x, y, z }: Pick<Place, 'id' | 'x' | 'y' | 'z'>): boolean => {
   if (!shared?.includes(id)) return false;
   const [, zx, zy, zz, size] = zones[id];
   return Math.hypot(x - zx, y - zy, Math.abs(z) - Math.abs(zz)) < size;
@@ -38,7 +38,7 @@ export const firstZone = ({ shared, zones }: Platform): string => ['Nose', 'Inta
 export type Point = readonly [number, number, number];
 
 /** Depth of a mark on a side. Near the middle, as on a fin, what counts is the side it was put on. */
-const depthOf = (z: number, nz: number) => (Math.abs(z) < 0.3 ? (nz < 0 ? -1 : 1) * Math.max(Math.abs(z), 0.001) : z);
+export const depthOf = (z: number, nz: number) => (Math.abs(z) < 0.3 ? (nz < 0 ? -1 : 1) * Math.max(Math.abs(z), 0.001) : z);
 
 /** A mark right where the aircraft was clicked. */
 export const placeAt = (point: Point, normal: Point, kind: MarkKind, places: readonly Place[]): Place => {
@@ -50,7 +50,7 @@ export const placeAt = (point: Point, normal: Point, kind: MarkKind, places: rea
 };
 
 /** Where a mark goes when it is dragged from one point of the skin to another. Null where it cannot be. */
-export const dragged = (place: Place, copy: boolean, from: Point, to: Point, normal: Point): Partial<Place> | null => {
+export const dragged = (place: Pick<Place, 'axis' | 'x' | 'y' | 'z'>, copy: boolean, from: Point, to: Point, normal: Point): Partial<Place> | null => {
   const [, ny, nz] = normal;
   /* The copy moves as the mirror of the original. */
   const side = copy ? -1 : 1;

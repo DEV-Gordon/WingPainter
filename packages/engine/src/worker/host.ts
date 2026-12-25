@@ -1,12 +1,13 @@
 import { decodeMap, type PositionMap } from '../map';
 import type { Artwork } from '../marks';
+import { outlineOf } from '../outline';
 import { paint } from '../paint';
 import { findJoints, PanelLinesError, readPanelLines, type PanelLines } from '../panel-lines';
 import type { Platform } from '../platform';
 import type { Project } from '../project';
 import { prepare, type Recipe } from '../recipe';
 import { CancelledError, paintBands, sheetBands } from '../sheet';
-import { LiveStroke, type Brush } from '../strokes';
+import { LiveStroke, shapeOver, type Brush } from '../strokes';
 import type { Failure, Job, Patch, Port, Reply, Request, Result } from './protocol';
 import { strokeReceiver } from './strokes-by-id';
 
@@ -33,6 +34,7 @@ const pointNear = (map: PositionMap, column: number, row: number): number => {
 
 const buffersOf = (result: Result): ArrayBuffer[] => {
   if (result === null || typeof result === 'string') return [];
+  if ('body' in result) return [];
   return 'texels' in result ? [result.texels.buffer, result.rgba.buffer] : [result.buffer];
 };
 
@@ -133,6 +135,14 @@ export const serveEngine = (port: Port, pause: () => Promise<void>): void => {
         let live = on.get(map);
         if (!live) on.set(map, (live = new LiveStroke(map, layer, brush)));
         return paintSome(map, recipe, live.follow(job.path, job.pressure), live);
+      }
+      case 'outline':
+        return outlineOf(job.maps.map(mapCalled));
+      case 'shape at': {
+        const map = mapCalled(job.map);
+        const k = pointNear(map, job.column, job.row);
+        const layer = project!.layers.find(({ id }) => id === job.layer);
+        return k < 0 || layer?.kind !== 'paint' ? null : (shapeOver(map, layer.strokes, k)?.id ?? null);
       }
       case 'colour at': {
         const recipe = recipeFor(project!);

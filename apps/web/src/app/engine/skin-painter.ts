@@ -1,4 +1,4 @@
-import { connectEngine, type Brush, type EngineClient, type Platform, type Project } from '@wingpainter/engine';
+import { connectEngine, type Brush, type EngineClient, type Outline, type Platform, type Project } from '@wingpainter/engine';
 import { contentOf, drawnIn, type Drawn, type Drawable } from './art';
 import { PixelReader } from './pixels';
 
@@ -135,6 +135,19 @@ export class SkinPainter {
     await this.#ready;
     const scale = (this.#previews[texture]?.size ?? 1024) / 2048;
     return this.#engine.colourAt(preview(texture), project, Math.floor(column * scale), Math.floor(row * scale));
+  }
+
+  /** Id of the shape of a layer that is under a point of the sheet of 2048, the one on top. */
+  async shapeAt(project: Project, layer: string, texture: number, [column, row]: readonly [number, number]): Promise<string | null> {
+    await this.#ready;
+    const scale = (this.#previews[texture]?.size ?? 1024) / 2048;
+    return this.#engine.shapeAt(preview(texture), project, layer, Math.floor(column * scale), Math.floor(row * scale));
+  }
+
+  /** Where the parts of the aircraft end. */
+  async outline(): Promise<Outline | null> {
+    await this.#ready;
+    return this.#engine.outline(this.#textures.map((_, n) => preview(n)));
   }
 
   /**

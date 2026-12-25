@@ -52,7 +52,9 @@ const paintedOn = (map: PositionMap, step: PaintStep, platform: Platform): Paint
 const strokesOf = (map: PositionMap, step: PaintStep, platform: Platform): StrokeBuffer => {
   const { map: whole, start } = map.within ?? { map, start: 0 };
   const painted = paintedOn(whole, step, platform);
-  painted.follow(step.strokes);
+  /* A preview may be off by a hair while a shape is dragged. What is painted by bands never is. */
+  if (map.within) painted.follow(step.strokes);
+  else painted.followShape(step.strokes);
   return map.within ? painted.buffer.subarray(start * 4, (start + map.count) * 4) : painted.buffer;
 };
 

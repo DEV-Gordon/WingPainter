@@ -87,15 +87,23 @@ export type Look = (x: number, y: number) => Touch | null;
 /** A point of the page, and how hard the pen presses there, from 0 to 1. A mouse and a finger always give 1. */
 export type PenPoint = readonly [x: number, y: number, pressure: number];
 
+/** The keys that are down. */
+export interface Held {
+  readonly shift: boolean;
+  readonly alt: boolean;
+}
+
 /** Has the left button for itself, also outside the aircraft. The right one moves the view. */
 export interface SkinBrush {
   /** False if there is nothing to do until the next press. */
   start(look: Look, point: PenPoint): boolean;
   /** Every point the pointer went through since the last time. */
-  move(points: readonly PenPoint[]): void;
+  move(points: readonly PenPoint[], held: Held): void;
   end(): void;
   /** Forget it: the gesture was to move the view. */
   cancel(): void;
+  /** True if the key was for it. */
+  key(event: KeyboardEvent): boolean;
 }
 
 interface Pane {
@@ -630,7 +638,7 @@ export class AircraftViewer {
     element.addEventListener(
       'keydown',
       (e) => {
-        if (this.tool?.key(e)) return e.preventDefault();
+        if (this.tool?.key(e) || this.#brush?.key(e)) return e.preventDefault();
         if (!this.#byKey(pane, e.key)) return;
         e.preventDefault();
         pane.moved = true;
@@ -656,7 +664,7 @@ export class AircraftViewer {
       (e) => {
         if (at?.pointer === e.pointerId) {
           const all = e.getCoalescedEvents();
-          at.brush.move((all.length ? all : [e]).map(at.point));
+          at.brush.move((all.length ? all : [e]).map(at.point), { shift: e.shiftKey, alt: e.altKey });
         }
         if (this.#brush) this.#hover(at?.pointer === e.pointerId || (!e.buttons && e.pointerType !== 'touch') ? look(e.clientX, e.clientY) : null);
       },

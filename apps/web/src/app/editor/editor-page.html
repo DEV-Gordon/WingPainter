@@ -64,7 +64,7 @@
     }
     <div class="stage">
       @if (platform(); as platform) {
-        <wp-aircraft-view [name]="platform.name" [about]="about()" [shape]="shape()" [mode]="mode()" [sheet]="sheet()" [outlines]="outlines()" [tool]="marks.layer() ? marks : null" [brush]="painting.layer() ? painting : null" [ring]="painting.ring()" [placing]="marks.placing()" [frame]="marks.frame()" (picked)="marks.click($event)" (opened)="opened.set(true)" (unsupported)="unsupported.set(true)" (failed)="fail($event)" />
+        <wp-aircraft-view [name]="platform.name" [about]="about()" [shape]="shape()" [mode]="mode()" [sheet]="sheet()" [outlines]="outlines()" [tool]="marks.layer() ? marks : null" [brush]="painting.layer() ? painting : null" [ring]="painting.ring()" [placing]="marks.placing()" [frame]="frame()" (picked)="marks.click($event)" (opened)="opened.set(true)" (unsupported)="unsupported.set(true)" (failed)="fail($event)" />
       }
       @if (problem()) {
         <p class="message" role="alert">{{ problem() }} <a routerLink="/">Choose an aircraft</a></p>

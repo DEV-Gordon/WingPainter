@@ -37,7 +37,9 @@ export class DexieProjectStore extends ProjectStore {
   }
 
   override async load(id: string): Promise<Project | null> {
-    return (await this.#skins.get(id))?.project ?? null;
+    const project = (await this.#skins.get(id))?.project;
+    /* Those kept before there were shapes only differ in the number. */
+    return project ? { ...project, version: 3 } : null;
   }
 
   override async save(project: Project): Promise<void> {

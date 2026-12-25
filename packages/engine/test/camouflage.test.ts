@@ -11,7 +11,7 @@ const camouflage = (pattern: PatternName, seed: number, more: Partial<Camouflage
 const base = (underside: Partial<BaseLayer['underside']> = {}): BaseLayer => ({
   kind: 'base', id: 'b', color: WHITE, underside: { on: true, color: '#0000ff', edge: 'Wavy', height: 50, depth: 50, length: 100, softness: 0, seed: 1, ...underside },
 });
-const project = (platform: Platform, ...layers: Project['layers']): Project => ({ format: 'wingpainter', version: 2, id: 'x', platform: platform.id, name: '', layers });
+const project = (platform: Platform, ...layers: Project['layers']): Project => ({ format: 'wingpainter', version: 3, id: 'x', platform: platform.id, name: '', layers });
 const picture = (map: PositionMap, platform: Platform, ...layers: Project['layers']) => {
   const out = new Uint8ClampedArray(map.width * map.height * 4);
   paint(map, prepare(project(platform, ...layers), platform), out);

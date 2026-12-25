@@ -13,6 +13,7 @@ export const prototypeLines = (tga: ArrayBuffer) => engine.linesFromTga(tga) as 
 const oldStroke = (q: Stroke): any => {
   if (q.tool === 'group') return { t: 'group', a: q.strength, strokes: q.strokes.map(oldStroke) };
   if (q.tool === 'fill') return { t: 'fill', c: q.color, area: q.area, a: q.strength };
+  if (q.tool === 'shape') throw new Error('The prototype has no shapes.');
   return { t: { brush: 'brush', airbrush: 'air', eraser: 'erase' }[q.tool], c: q.color, r: q.radius, s: q.softness, a: q.strength, m: q.bothSides, b: q.tip, k: q.tipSeed, p: q.path };
 };
 

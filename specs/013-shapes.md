@@ -48,7 +48,9 @@ Hazard stripes, arrow, rescue triangle, ejection seat triangle, walkway outline,
 - **Engine.** A shape is a new kind of entry in `strokes`: what it is, its measures in metres and its place in space (D09). A function says how much of a 3D point it covers, with an edge of one texel, so it is sharp at any size. No pixels are stored.
 - **Project.** Version 3 of the format. Versions 1 and 2 open the same as today.
 - **Control surfaces.** The map only knows wing, fuselage and tail. The model names its parts, so reading an aircraft also writes which control surface each texel is, in bits of the map that are free. The kept aircraft are read again once, when the folder of the game is there. Until then, and on maps made before, that row is not offered and everything else works.
-- **Leading edges and tips** need the outline of the wing and of the fin, which the measuring already works out and does not keep. The platform gets a field for them.
+- **Leading edges and tips** need the outline of the wing and of the fin. It is worked out from the maps when the aircraft opens (`packages/engine/src/outline.ts`), not kept in the platform as this spec first said. That way it is also there for an aircraft that was kept before, without the folder of the game.
+- **A shape on the aircraft** takes those measures with it when it is made, so an old project does not change if the outline is worked out better one day.
+- **Merged layers** keep their shapes and paint them the same, but they are no longer in the list.
 
 ## Order of work
 1. Engine and project: the entry, and the shapes on the aircraft. Panel, list and settings.

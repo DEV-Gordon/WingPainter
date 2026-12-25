@@ -1,6 +1,8 @@
 export { EDGES, type EdgeName } from './edge';
-export { BODY, decodeMap, TAIL, WING, type AreaName, type MapOptions, type PositionMap } from './map';
+export { hasLetter, textShape } from './glyphs';
+export { BODY, decodeMap, SURFACES, TAIL, WING, type AreaName, type MapOptions, type PositionMap, type SurfaceName } from './map';
 export { markAt, reachOf, type ArtSize, type Artwork } from './marks';
+export { outlineOf, type Extent, type Outline } from './outline';
 export { paint } from './paint';
 export { findJoints, PanelLinesError, readPanelLines, type PanelLines, type PanelLinesProblem } from './panel-lines';
 export { defaultSeed, PATTERN_NAMES, PATTERNS, type PatternName } from './patterns';
@@ -8,6 +10,7 @@ export { blkFile, textureFile } from './platform';
 export type * from './platform';
 export type * from './project';
 export { prepare, type Assets, type Recipe } from './recipe';
+export { isSeated, shapeAt } from './shapes';
 export { CancelledError, exportSheet, type CancelSignal } from './sheet';
 export { LiveStroke, mergePaint, type Brush } from './strokes';
 export { edgeProfile, patternSwatch, schemeSwatch, tipSwatch, weatherSwatch, type SchemeColours } from './swatches';

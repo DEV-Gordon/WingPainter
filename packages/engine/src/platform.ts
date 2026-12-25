@@ -2,7 +2,7 @@
 export type Side = 'East' | 'West';
 export type Axis = 'side' | 'top' | 'bottom';
 type Range = readonly [number, number];
-type SpanLine = readonly (readonly [number, number])[];
+export type SpanLine = readonly (readonly [number, number])[];
 
 export interface Texture {
   /** Name of the position map. */

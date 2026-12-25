@@ -37,7 +37,7 @@ export abstract class PlatformCatalog {
 }
 
 /** Grows when the measuring gives other results, so that what was kept is read again when the game is there. */
-const MADE = 2;
+const MADE = 3;
 
 interface Held extends KeptAircraft {
   readonly addresses: ReadonlyMap<string, string>;

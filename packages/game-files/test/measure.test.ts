@@ -1,4 +1,4 @@
-import type { Gun } from '@wingpainter/engine';
+import { decodeMap, outlineOf, type Gun } from '@wingpainter/engine';
 import { expect, test } from 'vitest';
 import { measureAircraft, readModel, type Aircraft } from '../src/index';
 import { modelFile, skeletonFile, type InventedPart } from './support/files';
@@ -15,7 +15,7 @@ const at = ({ maps, measures }: Aircraft, [column, row]: Cell, u: number, v: num
   const y = Math.floor(((row + 0.05 + 0.9 * v) / 12) * width);
   const texel = (tile: number, channel: number) => rgba[((tile * width + y) * width + x) * 4 + channel];
   const metres = (c: number) => ((texel(0, c) * 16 + (texel(1, c) >> 4)) / 4095) * 2 * measures.range - measures.range;
-  return { fixed: texel(0, 0) === 255, shade: texel(2, 0) / 200, area: texel(1, 2) & 3, y: metres(1), z: metres(2), below: (texel(1, 0) & 8) > 0, unsure: (texel(1, 0) & 4) > 0 };
+  return { fixed: texel(0, 0) === 255, shade: texel(2, 0) / 200, area: texel(1, 2) & 3, surface: texel(1, 1) & 15, y: metres(1), z: metres(2), below: (texel(1, 0) & 8) > 0, unsure: (texel(1, 0) & 4) > 0 };
 };
 const guns = ({ measures }: Aircraft) => measures.gun as readonly Gun[];
 const noIntake = 'The air intake could not be found';
@@ -128,4 +128,25 @@ test('AC-012-13 The places where both sides wear the same paint are told apart, 
   expect(shared).toEqual(['Wing tops', 'Under wings']);
   expect(doubts).toEqual(measure(jet()).measures.doubts);
   expect(measure(jet()).measures.shared).toEqual([]);
+});
+
+test('AC-013-9 The map says what each control surface is: the rudder, up to its hinge, and not the fin', () => {
+  const plane = measure(jet());
+  const [rudder, elevators, ailerons, flaps] = [1, 2, 3, 4];
+  expect(at(plane, CELL.rudder, 0.5, 0.4).surface).toBe(rudder);
+  expect(at(plane, CELL.fin, 0.5, 0.4).surface).toBe(0);
+  expect(at(plane, CELL.stab, 0.5, 0.4).surface).toBe(elevators);
+  expect(at(plane, CELL.flap, 0.5, 0.4).surface).toBe(flaps);
+  for (const cell of [CELL.wing, CELL.body]) expect(at(plane, cell, 0.5, 0.4).surface).toBe(0);
+  const maps = plane.maps.map(({ texture }) => decodeMap(texture.rgba, texture.width, texture.height, { metresPerTexel: plane.measures.step.texture, range: plane.measures.range }));
+  const outline = outlineOf(maps)!;
+  expect(Object.keys(outline.surfaces)).toEqual(['Rudder', 'Elevators', 'Flaps']);
+  /* From its hinge back: the fin goes on ahead of it. */
+  expect(outline.surfaces.Rudder![1][0]).toBeCloseTo(-5.02, 1);
+  expect(outline.fin!.extent[1][0]).toBeCloseTo(-3.2, 1);
+  expect(outline.wing!.extent[1][2]).toBeCloseTo(5, 1);
+  const named = (name: string) => measure([...jet({ tail: false }), box(name, CELL.stab, [-5.6, -0.04, 0.5], [-4.2, 0.04, 2.2]), box('stab1', [9, 3], [-4.2, -0.04, 0.5], [-3.6, 0.04, 2.2])]);
+  /* With elevators, the plane they hang from does not move. */
+  expect(at(named('elevator_r'), [9, 3], 0.5, 0.4).surface).toBe(0);
+  for (const [name, surface] of [['elevator_r', elevators], ['flaperon_r', ailerons], ['elevon1_r', ailerons], ['aileron_interceptor_r', 0]] as const) expect(at(named(name), CELL.stab, 0.5, 0.4).surface, name).toBe(surface);
 });

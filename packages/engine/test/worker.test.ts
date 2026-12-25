@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { connectEngine, decodeMap, exportSheet, paint, prepare, serveEngine, type EngineClient, type PaintLayer, type PathStroke, type Port, type Project, type Stroke } from '../src';
+import { connectEngine, decodeMap, exportSheet, outlineOf, paint, prepare, serveEngine, type EngineClient, type PaintLayer, type PathStroke, type Port, type Project, type Stroke } from '../src';
 import { MessageChannel, type MessagePort } from 'node:worker_threads';
 import { RANGE, samePicture, SIDE, STEP, toyArt, toyMap, toyPlatform, toyProject, toyStrokes, toyTga } from './support/toy';
 
@@ -112,5 +112,23 @@ describe('drawing in a worker', () => {
     const near = [1, 3, 5].map((i) => Math.abs(parseInt(color.slice(i, i + 2), 16) - parseInt('d3222a'.slice(i - 1, i + 1), 16)));
     expect(Math.max(...near)).toBeLessThanOrEqual(1);
     expect(await client.colourAt('sheet', bare, 300, 400)).toBeNull();
+  });
+});
+
+describe('shapes in a worker', () => {
+  it('knows the outline of the aircraft, and which shape is on a texel', async () => {
+    const client = await start();
+    const outline = (await client.outline(['sheet']))!;
+    expect(outline).toEqual(outlineOf([map()]));
+    const base = { tool: 'shape', strength: 1, sides: 'Both', color: '#ff0000' } as const;
+    const strokes: readonly Stroke[] = [
+      { ...base, id: 'nose', shape: 'Nose', tip: 5, length: 3, topOnly: false, width: 1 },
+      { ...base, id: 'band', shape: 'Band', on: 'Fuselage', at: 4, middle: 0, width: 0.5, angle: 0, count: 1, second: '#ffffff' },
+      { tool: 'fill', color: '#00ff00', area: 'Whole aircraft', strength: 1 },
+    ];
+    const project = toyProject();
+    const layers = project.layers.map((l) => (l.kind === 'paint' ? { ...l, strokes } : l));
+    const at = (x: number) => client.shapeAt('sheet', { ...project, layers }, 'p1', Math.round(x / (STEP * 0.98)) + SIDE / 2, 60);
+    expect([await at(4), await at(3), await at(0)]).toEqual(['band', 'nose', null]);
   });
 });

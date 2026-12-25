@@ -1,0 +1,185 @@
+<div class="part">
+  <span class="segments groups" role="group" aria-label="Kind of shape">
+    @for (name of groups; track name) {
+      <button type="button" [attr.aria-pressed]="group() === name" (click)="group.set(name)">{{ name }}</button>
+    }
+  </span>
+  @switch (group()) {
+    @case ('On the aircraft') {
+      @if (shapes.offered(); as offered) {
+        <div class="names" role="group" aria-label="On the aircraft">
+          @for (name of offered; track name) {
+            <button type="button" class="button" [disabled]="painting.tooMany()" (click)="addFitted(name)">{{ name }}</button>
+          }
+        </div>
+      } @else {
+        <p class="quiet" role="status">Measuring the aircraft</p>
+      }
+    }
+    @case ('Draw') {
+      <div class="names" role="group" aria-label="Draw">
+        @for (name of drawn; track name) {
+          <button type="button" class="button" [attr.aria-pressed]="armed() === name" [disabled]="painting.tooMany()" (click)="arm({ drawn: name }, $event)">{{ name }}</button>
+        }
+      </div>
+    }
+    @case ('Signs') {
+      <div class="names" role="group" aria-label="Signs">
+        @for (name of signs; track name) {
+          <button type="button" class="button" [attr.aria-pressed]="armed() === name" [disabled]="painting.tooMany()" (click)="arm({ sign: name }, $event)">{{ name }}</button>
+        }
+      </div>
+    }
+  }
+  @if (armed()) {
+    <p class="quiet" role="status">{{ group() === 'Signs' ? 'Click the aircraft to place it.' : 'Drag on the aircraft, from corner to corner.' }}</p>
+  }
+  @if (!shape()) {
+    <wp-color label="Color" [color]="painting.color()" (changed)="pick($event)" />
+    <div class="quick" role="group" aria-label="Quick colors">
+      @for (color of quick(); track color) {
+        <button type="button" [style.background]="color" [attr.aria-label]="'Use ' + color" [title]="color" [attr.aria-pressed]="painting.color() === color" (click)="pick(color)"></button>
+      }
+    </div>
+    <label class="check"><input #next type="checkbox" [checked]="painting.bothSides()" (change)="painting.bothSides.set(next.checked)" /> Paint both sides at once</label>
+  }
+</div>
+@if (shape(); as shape) {
+  <div class="part" role="group" aria-label="Selected shape">
+    <div class="head">
+      <h3>{{ nameOfShape(shape) }}</h3>
+      <button type="button" class="button" (click)="shapes.remove()">Delete</button>
+    </div>
+    @if (shapes.backwards()) {
+      <p class="shared" role="note">Left and right wear the same paint here, so this looks backwards on one side.</p>
+    }
+    @for (each of colors(); track each.label) {
+      <wp-color [label]="each.label" [color]="each.color" (changed)="shapes.change(each.change($event))" />
+    }
+    <div class="quick" role="group" aria-label="Quick colors">
+      @for (color of quick(); track color) {
+        <button type="button" [style.background]="color" [attr.aria-label]="'Use ' + color" [title]="color" [attr.aria-pressed]="colors()[0]?.color === color" (click)="pick(color)"></button>
+      }
+    </div>
+    @if (fitted(); as shape) {
+      @switch (shape.shape) {
+        @case ('Wing tips') {
+          <wp-slider label="Width" [min]="1" [max]="inches(most().tips)" [value]="inches(shape.width)" [text]="inInches(shape.width)" (changed)="shapes.change({ width: metres($event) })" />
+        }
+        @case ('Fin tip') {
+          <wp-slider label="Width" [min]="1" [max]="inches(most().tips)" [value]="inches(shape.width)" [text]="inInches(shape.width)" (changed)="shapes.change({ width: metres($event) })" />
+        }
+        @case ('Nose') {
+          <wp-slider label="Length" [min]="1" [max]="inches(most().nose)" [value]="inches(shape.length)" [text]="inInches(shape.length)" (changed)="shapes.change({ length: metres($event) })" />
+          <label class="check"><input #top type="checkbox" [checked]="shape.topOnly" (change)="topOnly(top.checked)" /> Top only</label>
+          @if (shape.topOnly) {
+            <wp-slider label="Width" [min]="4" [max]="80" [value]="inches(shape.width)" [text]="inInches(shape.width)" (changed)="shapes.change({ width: metres($event) })" />
+          }
+        }
+        @case ('Band') {
+          @if (shapes.outline()?.wing) {
+            <div class="row">
+              <label for="band-on">Around</label>
+              <select #on id="band-on" class="field" (change)="bandOn(on.value)">
+                @for (name of ['Fuselage', 'Wings']; track name) {
+                  <option [value]="name" [selected]="shape.on === name">{{ name }}</option>
+                }
+              </select>
+            </div>
+          }
+          <wp-slider label="Place" [min]="inches(most().from)" [max]="inches(most().to)" [value]="inches(shape.at)" [text]="inInches(shape.at - most().from)" (changed)="shapes.change({ at: metres($event) })" />
+          <wp-slider label="Width" [min]="1" [max]="80" [value]="inches(shape.width)" [text]="inInches(shape.width)" (changed)="shapes.change({ width: metres($event) })" />
+          <wp-slider label="Angle" [min]="-60" [max]="60" [value]="shape.angle" [text]="shape.angle + '°'" (changed)="shapes.change({ angle: caught($event) })" />
+          <wp-slider label="Stripes" [min]="1" [max]="12" [value]="shape.count" [text]="'' + shape.count" (changed)="shapes.change({ count: $event })" />
+        }
+        @case ('Leading edges') {
+          <wp-slider label="Width" [min]="1" [max]="40" [value]="inches(shape.width)" [text]="inInches(shape.width)" (changed)="shapes.change({ width: metres($event) })" />
+          @if (shapes.outline()?.wing && shapes.outline()?.fin) {
+            <div class="row">
+              <label for="edges-of">Of</label>
+              <select #of id="edges-of" class="field" (change)="edgesOf(of.value)">
+                @for (name of ['Wings and fin', 'Wings', 'Fin']; track name) {
+                  <option [value]="name" [selected]="name === (shape.wings.length ? (shape.fin.length ? 'Wings and fin' : 'Wings') : 'Fin')">{{ name }}</option>
+                }
+              </select>
+            </div>
+          }
+        }
+      }
+    }
+    @if (seated(); as shape) {
+      @if (shape.shape === 'Sign') {
+        @if (shape.sign === 'Text') {
+          <div class="row">
+            <label for="sign-text">Text</label>
+            <input #text id="sign-text" type="text" class="field" autocomplete="off" [attr.maxlength]="longest" [value]="shape.text ?? ''" (input)="write({ text: text.value })" />
+          </div>
+          @if (unknown()) {
+            <p class="quiet" role="status">Some of these letters cannot be painted. Use an image or a text layer for them.</p>
+          }
+          <wp-slider label="Height" [min]="1" [max]="80" [value]="inches(shape.height)" [text]="inInches(shape.height)" (changed)="write({ height: metres($event) })" />
+        }
+      } @else {
+        <div class="row">
+          <label for="shape-fill">Paint</label>
+          <select #fill id="shape-fill" class="field" (change)="paintAs(fill.value)">
+            @for (name of ['Fill', 'Border', 'Fill and border']; track name) {
+              <option [value]="name" [selected]="name === paintOf(shape)">{{ name }}</option>
+            }
+          </select>
+        </div>
+        @if (shape.border; as border) {
+          <wp-slider label="Border" [min]="1" [max]="40" [value]="inches(border.width)" [text]="inInches(border.width)" (changed)="shapes.change({ border: { color: border.color, width: metres($event) } })" />
+        }
+        @if (shape.shape === 'Polygon') {
+          <wp-slider label="Sides" [min]="5" [max]="8" [value]="shape.corners ?? 6" [text]="'' + (shape.corners ?? 6)" (changed)="shapes.change({ corners: $event })" />
+        }
+        @if (shape.shape === 'Rectangle') {
+          <wp-slider label="Round" [value]="shape.round ?? 0" (changed)="shapes.change({ round: $event })" />
+        }
+        <wp-slider label="Soft edge" [value]="shape.softness ?? 0" (changed)="shapes.change({ softness: $event })" />
+      }
+      @if (shape.shape !== 'Sign' || shape.sign !== 'Text') {
+        <wp-slider label="Width" [min]="1" [max]="max(200, inches(shape.width))" [value]="inches(shape.width)" [text]="inInches(shape.width)" (changed)="shapes.change({ width: metres($event) })" />
+        <wp-slider label="Height" [min]="1" [max]="max(200, inches(shape.height))" [value]="inches(shape.height)" [text]="inInches(shape.height)" (changed)="shapes.change({ height: metres($event) })" />
+      }
+      <wp-slider label="Angle" [min]="-180" [max]="180" [value]="shape.rotation" [text]="shape.rotation + '°'" (changed)="shapes.change({ rotation: caught($event) })" />
+      <div class="row">
+        <label for="shape-to">Move to</label>
+        <select #to id="shape-to" class="field" (change)="shapes.moveTo(to.value); to.value = ''">
+          <option value="" selected>Choose a place</option>
+          @for (zone of shapes.zones(); track zone) {
+            <option [value]="zone">{{ zone }}</option>
+          }
+        </select>
+      </div>
+      <label class="check"><input #both type="checkbox" [checked]="shape.bothSides" (change)="shapes.change({ bothSides: both.checked })" /> Paint both sides at once</label>
+    }
+    <wp-slider label="Strength" [min]="1" [value]="round(shape.strength * 100)" (changed)="shapes.change({ strength: $event / 100 })" />
+    @if (fitted(); as shape) {
+      <label class="check"><input #pair type="checkbox" [checked]="shape.sides === 'Both'" (change)="setSides(pair.checked ? 'Both' : 'Right')" /> Paint both sides at once</label>
+      @if (shape.sides !== 'Both') {
+        <span class="segments" role="group" aria-label="Side">
+          @for (side of ['Left', 'Right']; track side) {
+            <button type="button" [attr.aria-pressed]="shape.sides === side" (click)="setSides(side)">{{ side }}</button>
+          }
+        </span>
+      }
+    }
+  </div>
+}
+@if (shapes.list().length) {
+  <div class="part">
+    <h3>Shapes in this layer</h3>
+    <ul>
+      @for (each of shapes.list(); track each.id) {
+        <li>
+          <button type="button" [attr.aria-pressed]="each.id === shape()?.id" (click)="shapes.choose(each.id === shape()?.id ? '' : each.id)">
+            <i aria-hidden="true" [style.background]="colorOf(each)"></i>
+            <span>{{ nameOfShape(each) }}</span>
+          </button>
+        </li>
+      }
+    </ul>
+  </div>
+}

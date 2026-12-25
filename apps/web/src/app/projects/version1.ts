@@ -3,7 +3,7 @@ import { FONT_NAMES } from '../engine/fonts';
 import { newProject } from './new-project';
 import { SCHEMES } from './schemes';
 
-/* The projects of the prototype. Everything here is still unchecked: the result goes through the schema of version 2. */
+/* The projects of the prototype. Everything here is still unchecked: the result goes through the schema of version 3. */
 
 type Fields = Readonly<Record<string, unknown>>;
 const fields = (value: unknown): Fields => (typeof value === 'object' && value !== null ? (value as Fields) : {});
@@ -34,7 +34,7 @@ const itemOf = (value: unknown, n: number): Fields => {
   return { ...common, image: given({ source: String(src).replace(/^img:/, 'file:'), shape, softness: soft, border, borderColor, flipped: !!flip }) };
 };
 
-/** `{ artplane: 1, aircraft, doc }` as version 2. */
+/** `{ artplane: 1, aircraft, doc }` as version 3. */
 export const upgrade = (doc: Fields, platform: Platform): Fields => {
   const fresh = newProject(platform);
   const start = fresh.layers.find((l) => l.kind === 'base')!;
@@ -73,7 +73,7 @@ export const upgrade = (doc: Fields, platform: Platform): Fields => {
   const underside = given({ on, color: doc['under'], edge: shape, height, depth, length, softness: soft, seed: seed ?? seeds[pattern] });
   return {
     format: 'wingpainter',
-    version: 2,
+    version: 3,
     id: fresh.id,
     platform: platform.id,
     name: doc['name'] ?? '',

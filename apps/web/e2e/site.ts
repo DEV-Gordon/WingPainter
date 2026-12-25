@@ -66,7 +66,7 @@ export const pixelsOf = async (locator: Locator) => {
 
 export const projectOf = (id: string, platform: string, name: string, layers: readonly Layer[] = []): Project => ({
   format: 'wingpainter',
-  version: 2,
+  version: 3,
   id,
   platform,
   name,

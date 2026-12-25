@@ -35,7 +35,9 @@ export const noteOf = (layer: Layer, hasLines: boolean): string => {
       return names ? names[0].toUpperCase() + names.slice(1) : 'Off';
     }
     case 'paint':
-      return layer.strokes.length ? 'Free painting' : 'Empty';
+      if (!layer.strokes.length) return 'Empty';
+      if (layer.strokes.some(({ tool }) => tool !== 'shape')) return 'Free painting';
+      return layer.strokes.length === 1 ? 'One shape' : `${layer.strokes.length} shapes`;
   }
 };
 

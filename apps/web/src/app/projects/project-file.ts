@@ -14,10 +14,10 @@ export const platformOf = (json: unknown): string => {
   const old = artplane !== undefined;
   if (!old && format !== 'wingpainter') throw new ProjectFileError(NOT_ONE);
   const number = old ? artplane : version;
-  const last = old ? 1 : 2;
+  const last = old ? 1 : 3;
   if (typeof number === 'number' && number > last) throw new ProjectFileError(NEWER);
   const id = old ? aircraft : platform;
-  if (number !== last || typeof id !== 'string' || (old && !doc)) throw new ProjectFileError(DAMAGED);
+  if ((number !== last && (old || number !== 2)) || typeof id !== 'string' || (old && !doc)) throw new ProjectFileError(DAMAGED);
   return id;
 };
 
@@ -52,8 +52,11 @@ const complete = (project: Project, platform: Platform): Project => {
         const colors = known(layer.colors).map(([name, mine]) => [name, PATTERNS[name].colors.map((color, i) => mine[i] ?? color)]);
         return { ...layer, id: layer.kind, seeds: Object.fromEntries(known(layer.seeds)), colors: Object.fromEntries(colors) };
       }
-      case 'paint':
-        return layer;
+      case 'paint': {
+        const used = new Set<string>();
+        const strokes = layer.strokes.map((stroke) => (stroke.tool === 'shape' ? withOwnIds([stroke], used, () => crypto.randomUUID())[0] : stroke));
+        return { ...layer, strokes };
+      }
       default:
         return { ...layer, id: layer.kind };
     }
@@ -72,7 +75,7 @@ const complete = (project: Project, platform: Platform): Project => {
 };
 
 const wholePaths = (layers: readonly Layer[]): boolean => {
-  const whole = (strokes: Extract<Layer, { kind: 'paint' }>['strokes']): boolean => strokes.every((s) => (s.tool === 'group' ? whole(s.strokes) : s.tool === 'fill' || s.path.length % 6 === 0));
+  const whole = (strokes: Extract<Layer, { kind: 'paint' }>['strokes']): boolean => strokes.every((s) => (s.tool === 'group' ? whole(s.strokes) : s.tool === 'fill' || s.tool === 'shape' || s.path.length % 6 === 0));
   return layers.every((l) => l.kind !== 'paint' || whole(l.strokes));
 };
 
@@ -81,7 +84,7 @@ export const projectFrom = (json: unknown, platform: Platform): Project => {
   if (platformOf(json) !== platform.id) throw new Error(`The project is not for ${platform.id}.`);
   try {
     const raw = fieldsOf(json);
-    const project = readAs(schema as unknown as Schema, raw['artplane'] === undefined ? raw : upgrade(fieldsOf(raw['doc']), platform)) as Project;
+    const project = readAs(schema as unknown as Schema, raw['artplane'] === undefined ? { ...raw, version: 3 } : upgrade(fieldsOf(raw['doc']), platform)) as Project;
     if (!wholePaths(project.layers)) throw new Error('A stroke has half a point.');
     return complete(project, platform);
   } catch (cause) {

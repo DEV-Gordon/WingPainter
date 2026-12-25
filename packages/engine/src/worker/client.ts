@@ -1,4 +1,5 @@
 import type { MapOptions } from '../map';
+import type { Outline } from '../outline';
 import type { Artwork } from '../marks';
 import { PanelLinesError } from '../panel-lines';
 import type { Platform } from '../platform';
@@ -32,6 +33,10 @@ export interface EngineClient {
   drawStroke(map: string, path: readonly number[], pressure?: readonly number[]): Promise<Patch>;
   /** The paint on a texel, without the shade of its place. Null where there is no skin. */
   colourAt(map: string, project: Project, column: number, row: number): Promise<string | null>;
+  /** Id of the shape of a layer on a texel, the one on top. */
+  shapeAt(map: string, project: Project, layer: string, column: number, row: number): Promise<string | null>;
+  /** Where the parts of the aircraft end, from the maps of all its textures. */
+  outline(maps: readonly string[]): Promise<Outline | null>;
   /** The `.tga`. */
   exportSheet(map: string, project: Project, onProgress?: (done: number) => void, signal?: Cancellation): Promise<Uint8Array<ArrayBuffer>>;
   /** Call it after stopping the worker: whatever was waiting fails as cancelled. */
@@ -106,6 +111,8 @@ export const connectEngine = (port: Port): EngineClient => {
     startStroke: (project, layer, brush) => ask(() => ({ kind: 'start stroke', project: sender.pack(project), layer, brush })),
     drawStroke: (map, path, pressure) => ask({ kind: 'draw stroke', map, path, pressure }),
     colourAt: (map, project, column, row) => ask(() => ({ kind: 'colour at', map, project: sender.pack(project), column, row })),
+    shapeAt: (map, project, layer, column, row) => ask(() => ({ kind: 'shape at', map, project: sender.pack(project), layer, column, row })),
+    outline: (maps) => ask({ kind: 'outline', maps }),
     exportSheet: (map, project, onProgress, signal) => ask(() => ({ kind: 'export', map, project: sender.pack(project) }), { signal, onProgress }),
     dispose: () => {
       closed = true;

@@ -1,10 +1,10 @@
 import type { EdgeName } from './edge';
-import type { AreaName } from './map';
+import type { AreaName, SurfaceName } from './map';
 import type { PatternName } from './patterns';
-import type { Axis } from './platform';
+import type { Axis, SpanLine } from './platform';
 import type { TipName } from './tips';
 
-/** A project, version 2. See `schemas/project.schema.json`. Percentages go from 0 to 100. */
+/** A project, version 3. See `schemas/project.schema.json`. Percentages go from 0 to 100. */
 interface Common {
   readonly id: string;
   readonly hidden?: boolean;
@@ -132,7 +132,73 @@ export interface GroupStroke {
   readonly strokes: readonly Stroke[];
 }
 
-export type Stroke = PathStroke | FillStroke | GroupStroke;
+/** A shape keeps its measures, in metres, so it can be changed later. It is painted in its turn, like any stroke. */
+interface ShapeBase {
+  readonly tool: 'shape';
+  /** Its own in the layer. */
+  readonly id: string;
+  readonly strength: number;
+}
+
+export type Sides = 'Both' | 'Left' | 'Right';
+
+/** A fin seen from behind: its height and its distance from the middle, below and above. */
+export type Lean = readonly [y0: number, z0: number, y1: number, z1: number];
+
+/** One that takes its place from the aircraft. */
+interface FittedBase extends ShapeBase {
+  readonly sides: Sides;
+  readonly color: string;
+}
+
+export type FittedShape = FittedBase &
+  (
+    | { readonly shape: 'Wing tips'; readonly tip: number; readonly width: number }
+    | { readonly shape: 'Fin tip'; readonly tip: number; readonly width: number; readonly lean: Lean }
+    | { readonly shape: 'Nose'; readonly tip: number; readonly length: number; readonly topOnly: boolean; /** Only if it is on top. */ readonly width: number }
+    /** `count` stripes, one next to another, with the two colours in turn. `at` is along the body or across the wings, and `middle` is where it turns. */
+    | { readonly shape: 'Band'; readonly on: 'Fuselage' | 'Wings'; readonly at: number; readonly middle: number; readonly width: number; readonly angle: number; readonly count: number; readonly second: string }
+    /** The edges by how far from the middle, and by height. An empty one is not painted. */
+    | { readonly shape: 'Leading edges'; readonly width: number; readonly wings: SpanLine; readonly fin: SpanLine; readonly lean?: Lean }
+    | { readonly shape: 'Control surface'; readonly surface: SurfaceName }
+  );
+
+/** One that sits anywhere. It is laid on the skin along its axis, as far as `reach`. */
+interface SeatedBase extends ShapeBase {
+  readonly axis: Axis;
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+  readonly reach: number;
+  readonly width: number;
+  readonly height: number;
+  readonly rotation: number;
+  readonly bothSides: boolean;
+}
+
+export interface DrawnShape extends SeatedBase {
+  readonly shape: 'Rectangle' | 'Ellipse' | 'Triangle' | 'Polygon';
+  /** Of a polygon. */
+  readonly corners?: number;
+  /** Without it, only the border shows. */
+  readonly color?: string;
+  readonly border?: { readonly color: string; readonly width: number };
+  /** Percentages. */
+  readonly round?: number;
+  readonly softness?: number;
+}
+
+export interface SignShape extends SeatedBase {
+  readonly shape: 'Sign';
+  readonly sign: 'Hazard stripes' | 'Arrow' | 'Rescue' | 'Ejection seat' | 'Walkway' | 'Text';
+  readonly text?: string;
+  readonly color: string;
+  readonly second: string;
+}
+
+export type ShapeStroke = FittedShape | DrawnShape | SignShape;
+
+export type Stroke = PathStroke | FillStroke | GroupStroke | ShapeStroke;
 
 export interface PaintLayer extends Common {
   readonly kind: 'paint';
@@ -144,7 +210,7 @@ export type Layer = BaseLayer | CamouflageLayer | NumbersLayer | MarksLayer | We
 
 export interface Project {
   readonly format: 'wingpainter';
-  readonly version: 2;
+  readonly version: 3;
   readonly id: string;
   readonly platform: string;
   readonly name: string;

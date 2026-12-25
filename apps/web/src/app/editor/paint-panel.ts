@@ -6,6 +6,7 @@ import { fingers } from '../look/fingers';
 import { ColorPicker, Slider, Swatch } from './controls';
 import { OpenSkin } from './open-skin';
 import { Painting, type ToolName } from './painting';
+import { ShapesPanel } from './shapes-panel';
 
 const WIDTH = 116;
 const TOOLS: readonly { readonly name: ToolName; readonly key: string; readonly icon: string }[] = [
@@ -13,6 +14,7 @@ const TOOLS: readonly { readonly name: ToolName; readonly key: string; readonly 
   { name: 'Airbrush', key: 'A', icon: 'M6 8h7v10H6zM8 8V5h3v3M15 5h.1M17.5 3h.1M17.5 7h.1' },
   { name: 'Line', key: 'L', icon: 'M3 17L17 3' },
   { name: 'Eraser', key: 'E', icon: 'M8 17l-5-5 9-9 5 5-9 9zM7 8l5 5M8 17h9' },
+  { name: 'Shapes', key: 'S', icon: 'M3 3h8v8H3zM17 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0' },
   { name: 'Fill', key: 'F', icon: 'M8 3l8 8-6 6-7-7 7-7M4 10h11M17.5 13c1 2 1 3 0 4-1-1-1-2 0-4' },
   { name: 'Pick color', key: 'I', icon: 'M12 5l3 3M10 7l-7 7v3h3l7-7M11 6l3-3c2-1 4 1 3 3l-3 3' },
 ];
@@ -33,7 +35,7 @@ const inFeet = (metres: number) => {
 
 @Component({
   selector: 'wp-paint-panel',
-  imports: [ColorPicker, Slider, Swatch],
+  imports: [ColorPicker, ShapesPanel, Slider, Swatch],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './paint-panel.html',
   styleUrls: ['./panel.css', './paint-panel.css'],

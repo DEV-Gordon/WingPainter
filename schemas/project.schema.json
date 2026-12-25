@@ -1,14 +1,14 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "wingpainter-project-2",
-  "title": "WingPainter project, version 2",
-  "description": "Version 1 is the prototype's. See specs/006-projects.md for how to read it.",
+  "$id": "wingpainter-project-3",
+  "title": "WingPainter project, version 3",
+  "description": "Version 2 is the same without shapes. Version 1 is the prototype's: see specs/006-projects.md for how to read it.",
   "type": "object",
   "required": ["format", "version", "id", "platform", "name", "layers"],
   "additionalProperties": false,
   "properties": {
     "format": { "const": "wingpainter" },
-    "version": { "const": 2 },
+    "version": { "const": 3 },
     "id": { "type": "string", "format": "uuid" },
     "platform": { "type": "string", "examples": ["su-25", "fa-18a"] },
     "name": { "type": "string", "maxLength": 40 },
@@ -108,7 +108,49 @@
           }
         },
         { "type": "object", "required": ["tool", "color", "area", "strength"], "properties": { "tool": { "const": "fill" }, "color": { "$ref": "#/$defs/hex" }, "area": { "$ref": "#/$defs/area" }, "strength": { "type": "number", "minimum": 0, "maximum": 1 } } },
-        { "type": "object", "required": ["tool", "strength", "strokes"], "properties": { "tool": { "const": "group" }, "strength": { "type": "number", "minimum": 0, "maximum": 1 }, "strokes": { "type": "array", "maxItems": 5000, "items": { "$ref": "#/$defs/stroke" } } } }
+        { "type": "object", "required": ["tool", "strength", "strokes"], "properties": { "tool": { "const": "group" }, "strength": { "type": "number", "minimum": 0, "maximum": 1 }, "strokes": { "type": "array", "maxItems": 5000, "items": { "$ref": "#/$defs/stroke" } } } },
+        { "allOf": [{ "$ref": "#/$defs/shape" }], "type": "object", "required": ["tool"], "properties": { "tool": { "const": "shape" } } }
+      ]
+    },
+    "metres": { "type": "number", "minimum": -32, "maximum": 32 },
+    "width": { "type": "number", "minimum": 0.01, "maximum": 64 },
+    "line": { "type": "array", "maxItems": 32, "description": "Pairs: how far along, and x", "items": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "$ref": "#/$defs/metres" } } },
+    "lean": { "type": "array", "minItems": 4, "maxItems": 4, "description": "Height and distance from the middle of a fin, below and above", "items": { "$ref": "#/$defs/metres" } },
+    "fitted": {
+      "type": "object", "description": "A shape that takes its place from the aircraft", "required": ["sides", "color"],
+      "properties": { "sides": { "enum": ["Both", "Left", "Right"] }, "color": { "$ref": "#/$defs/hex" } }
+    },
+    "seated": {
+      "type": "object", "description": "A shape laid on the skin along its axis, as far as its reach", "required": ["axis", "x", "y", "z", "reach", "width", "height", "rotation", "bothSides"],
+      "properties": {
+        "axis": { "enum": ["side", "top", "bottom"] }, "x": { "$ref": "#/$defs/metres" }, "y": { "$ref": "#/$defs/metres" }, "z": { "$ref": "#/$defs/metres" },
+        "reach": { "type": "number", "minimum": 0, "maximum": 5 }, "width": { "$ref": "#/$defs/width" }, "height": { "$ref": "#/$defs/width" }, "rotation": { "type": "number", "minimum": -180, "maximum": 180 }, "bothSides": { "type": "boolean" }
+      }
+    },
+    "shape": {
+      "type": "object", "description": "Exact, with its measures in metres", "required": ["id", "strength", "shape"],
+      "properties": { "id": { "type": "string", "maxLength": 64 }, "strength": { "type": "number", "minimum": 0, "maximum": 1 } },
+      "oneOf": [
+        { "allOf": [{ "$ref": "#/$defs/fitted" }], "type": "object", "required": ["tip", "width"], "properties": { "shape": { "const": "Wing tips" }, "tip": { "$ref": "#/$defs/metres" }, "width": { "$ref": "#/$defs/width" } } },
+        { "allOf": [{ "$ref": "#/$defs/fitted" }], "type": "object", "required": ["tip", "width", "lean"], "properties": { "shape": { "const": "Fin tip" }, "tip": { "$ref": "#/$defs/metres" }, "width": { "$ref": "#/$defs/width" }, "lean": { "$ref": "#/$defs/lean" } } },
+        { "allOf": [{ "$ref": "#/$defs/fitted" }], "type": "object", "required": ["tip", "length", "topOnly", "width"], "properties": { "shape": { "const": "Nose" }, "tip": { "$ref": "#/$defs/metres" }, "length": { "$ref": "#/$defs/width" }, "topOnly": { "type": "boolean" }, "width": { "$ref": "#/$defs/width" } } },
+        {
+          "allOf": [{ "$ref": "#/$defs/fitted" }], "type": "object", "required": ["on", "at", "middle", "width", "angle", "count", "second"],
+          "properties": { "shape": { "const": "Band" }, "on": { "enum": ["Fuselage", "Wings"] }, "at": { "$ref": "#/$defs/metres" }, "middle": { "$ref": "#/$defs/metres" }, "width": { "$ref": "#/$defs/width" }, "angle": { "type": "number", "minimum": -60, "maximum": 60 }, "count": { "type": "integer", "minimum": 1, "maximum": 12 }, "second": { "$ref": "#/$defs/hex" } }
+        },
+        { "allOf": [{ "$ref": "#/$defs/fitted" }], "type": "object", "required": ["width", "wings", "fin"], "properties": { "shape": { "const": "Leading edges" }, "width": { "$ref": "#/$defs/width" }, "wings": { "$ref": "#/$defs/line" }, "fin": { "$ref": "#/$defs/line" }, "lean": { "$ref": "#/$defs/lean" } } },
+        { "allOf": [{ "$ref": "#/$defs/fitted" }], "type": "object", "required": ["surface"], "properties": { "shape": { "const": "Control surface" }, "surface": { "enum": ["Rudder", "Elevators", "Ailerons", "Flaps"] } } },
+        {
+          "allOf": [{ "$ref": "#/$defs/seated" }], "type": "object",
+          "properties": {
+            "shape": { "enum": ["Rectangle", "Ellipse", "Triangle", "Polygon"] }, "corners": { "type": "integer", "minimum": 5, "maximum": 8 }, "color": { "$ref": "#/$defs/hex", "description": "Without it, only the border shows" },
+            "border": { "type": "object", "required": ["color", "width"], "properties": { "color": { "$ref": "#/$defs/hex" }, "width": { "$ref": "#/$defs/width" } } }, "round": { "$ref": "#/$defs/percent" }, "softness": { "$ref": "#/$defs/percent" }
+          }
+        },
+        {
+          "allOf": [{ "$ref": "#/$defs/seated" }], "type": "object", "required": ["sign", "color", "second"],
+          "properties": { "shape": { "const": "Sign" }, "sign": { "enum": ["Hazard stripes", "Arrow", "Rescue", "Ejection seat", "Walkway", "Text"] }, "text": { "type": "string", "maxLength": 24 }, "color": { "$ref": "#/$defs/hex" }, "second": { "$ref": "#/$defs/hex" } }
+        }
       ]
     }
   }

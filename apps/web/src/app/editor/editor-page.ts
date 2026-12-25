@@ -29,6 +29,7 @@ import { OpenSkin } from './open-skin';
 import { PaintPanel } from './paint-panel';
 import { Painting } from './painting';
 import { PanelFile } from './panel-file';
+import { Shapes } from './shapes';
 import { WeatheringPanel } from './weathering-panel';
 
 /** Where letters write instead of shuffling. */
@@ -88,7 +89,7 @@ const MARKS = [
 @Component({
   selector: 'wp-editor-page',
   imports: [RouterLink, KeepFocus, LookButton, AddMenu, AircraftView, BasePanel, CamouflagePanel, DownloadDialog, FileMenu, LayerList, MarksPanel, NumbersPanel, PaintPanel, WeatheringPanel],
-  providers: [OpenSkin, SkinImages, SkinArt, Marks, Painting, PanelFile],
+  providers: [OpenSkin, SkinImages, SkinArt, Marks, Shapes, Painting, PanelFile],
   host: { '(document:keydown)': 'onKey($event)', '(document:dragover)': 'refuse($event)', '(document:drop)': 'refuse($event)' },
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './editor-page.html',
@@ -104,6 +105,8 @@ export class EditorPage {
   protected readonly skin = inject(OpenSkin);
   protected readonly marks = inject(Marks);
   protected readonly painting = inject(Painting);
+  readonly #shapes = inject(Shapes);
+  protected readonly frame = computed(() => (!this.painting.layer() ? this.marks.frame() : this.painting.tool() === 'Shapes' ? this.#shapes.frame() : null));
 
   /** Id of the platform, from the address. */
   readonly id = input.required<string>();
@@ -152,6 +155,8 @@ export class EditorPage {
     const tool = this.painting.tool();
     if (tool === 'Pick color') return [{ key: 'Click the aircraft', does: 'take that color' }, ...this.#moving()];
     if (tool === 'Fill') return [{ key: 'Click the aircraft', does: 'fill it' }, ...this.#moving()];
+    if (tool === 'Shapes') return [...this.#withShapes(), ...this.#moving()];
+    if (tool === 'Line') return [{ key: 'Drag on the aircraft', does: 'paint' }, { key: 'Shift', does: 'straight angles' }, ...this.#moving()];
     return [{ key: 'Drag on the aircraft', does: tool === 'Eraser' ? 'erase' : 'paint' }, { key: '[ and ]', does: 'brush size' }, ...this.#moving()];
   });
   readonly #withFingers = computed(() => {
@@ -160,12 +165,18 @@ export class EditorPage {
       const tool = this.painting.tool();
       if (tool === 'Pick color') return [{ key: 'Tap the aircraft', does: 'take that color' }, two];
       if (tool === 'Fill') return [{ key: 'Tap the aircraft', does: 'fill it' }, two];
+      if (tool === 'Shapes') return [this.#shapes.armed() ? { key: 'One finger', does: 'draws or places it' } : { key: 'One finger', does: 'selects and moves a shape' }, two];
       return [{ key: 'One finger', does: tool === 'Eraser' ? 'erases' : 'paints' }, two];
     }
     const moves = WITH_FINGERS[this.mode()];
     if (this.mode() === 'Texture' || !this.marks.owner()) return moves;
     if (this.marks.placing()) return [{ key: 'Tap the aircraft', does: 'to place it there' }, ...moves.slice(0, 2)];
     return this.marks.owner()?.places.length ? [{ key: 'Tap a mark', does: 'select it' }, { key: 'Drag', does: 'move it' }, moves[1]] : moves;
+  });
+  readonly #withShapes = computed(() => {
+    const armed = this.#shapes.armed();
+    if (armed) return 'drawn' in armed ? [{ key: 'Drag', does: 'draw it' }, { key: 'Shift', does: 'square' }, { key: 'Alt', does: 'from the center' }] : [{ key: 'Click the aircraft', does: 'to place it there' }];
+    return this.#shapes.list().length ? [{ key: 'Click a shape', does: 'select it' }, { key: 'Drag', does: 'move it' }, { key: 'Arrows', does: 'nudge it' }] : [{ key: 'Choose a shape', does: 'to begin' }];
   });
   /** With a brush, the left button is not for the view. */
   readonly #moving = computed(() => [...(this.mode() === '3D' ? [{ key: 'Right drag', does: 'turn' }, { key: 'Shift and right drag', does: 'move' }] : [{ key: 'Right drag', does: 'move the view' }]), { key: 'Wheel', does: 'zoom' }]);
@@ -335,6 +346,7 @@ export class EditorPage {
       );
       this.painter.set(painter);
       this.painting.painter.set(painter);
+      this.#shapes.painter.set(painter);
       const [shape, project] = await Promise.all([this.#catalog.shape(id), this.skin.lastOf(platform), this.#panelFile.open(platform, painter)]);
       if (this.id() !== id || this.#left) return;
       this.skin.open(project);
@@ -363,6 +375,7 @@ export class EditorPage {
     this.#panelFile.close();
     this.painting.cancel();
     this.painting.painter.set(null);
+    this.#shapes.painter.set(null);
     untracked(this.painter)?.dispose();
     this.painter.set(null);
   }

@@ -39,7 +39,7 @@
   @if (painting.tool() === 'Pick color') {
     <p class="quiet">Click the aircraft to take the color of its paint.</p>
   }
-  @if (painting.tool() !== 'Eraser') {
+  @if (painting.tool() !== 'Eraser' && painting.tool() !== 'Shapes') {
     <wp-color label="Color" [color]="painting.color()" (changed)="painting.color.set($event)" />
     <div class="quick" role="group" aria-label="Quick colors">
       @for (color of quick(); track color) {
@@ -75,6 +75,9 @@
     </div>
   }
 </div>
+@if (painting.tool() === 'Shapes') {
+  <wp-shapes-panel [quick]="quick()" />
+}
 <div class="part">
   <div class="head">
     <h3>Layer</h3>

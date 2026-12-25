@@ -5,7 +5,7 @@ import { RANGE, samePicture, SIDE, STEP, toyMap, toyPlatform, toyStrokes } from 
 const openMap = () => decodeMap(toyMap(), SIDE, SIDE * 3, { metresPerTexel: STEP, range: RANGE });
 const layer = (strokes: readonly Stroke[], more: Partial<PaintLayer> = {}): PaintLayer => ({ kind: 'paint', id: 'p', name: 'Paint 1', strokes, ...more });
 const projectOf = (...layers: PaintLayer[]): Project => ({
-  format: 'wingpainter', version: 2, id: 'x', platform: 'toy', name: '',
+  format: 'wingpainter', version: 3, id: 'x', platform: 'toy', name: '',
   layers: [...layers, { kind: 'base', id: 'b', color: '#8090a0', underside: { on: false, color: '#ffffff', edge: 'Straight', height: 0, depth: 0, length: 100, softness: 0, seed: 1 } }],
 });
 const map = openMap();

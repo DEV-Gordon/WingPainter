@@ -1,6 +1,7 @@
 import { closeSync, existsSync, openSync, readdirSync, readFileSync, readSync } from 'node:fs';
 import { join } from 'node:path';
 import { listPack, listSize, Materials, measureAircraft, PACK_HEAD, readModel, type Aircraft, type Resource } from '../../src/index';
+import { sortParts } from '../../src/measure/sort';
 
 const folder = process.env['WAR_THUNDER'] ?? '';
 const resources = join(folder, 'content/base/res');
@@ -29,7 +30,11 @@ export const openGame = () => {
     if (!found) throw new Error(`The game has no ${key}.`);
     return cut(found.path, found.offset, found.size);
   };
-  return (model: string): Aircraft => measureAircraft(readModel(read(`model ${model}`), read(`skeleton ${model}_skeleton`)), materials.of(model) ?? []);
+  const modelOf = (model: string) => readModel(read(`model ${model}`), read(`skeleton ${model}_skeleton`));
+  const measure = (model: string): Aircraft => measureAircraft(modelOf(model), materials.of(model) ?? []);
+  /** The names of the parts that wear the skin. */
+  const partsOf = (model: string) => sortParts(modelOf(model), materials.of(model) ?? []).skin.flat().map(({ name }) => name.toLowerCase());
+  return Object.assign(measure, { partsOf });
 };
 
 interface Catalogue {

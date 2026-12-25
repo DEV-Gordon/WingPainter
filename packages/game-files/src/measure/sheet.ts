@@ -14,6 +14,8 @@ export interface Skin {
   readonly seen: Uint8Array;
   /** How light it is drawn where it has no paint; 0 if it has. */
   readonly shadeAt: (triangle: number, x: number, y: number, z: number) => number;
+  /** The control surface of a triangle, as the map counts them: 0 for none. */
+  readonly surfaceOf: (triangle: number) => number;
   readonly areaAt: (triangle: number, x: number, y: number, z: number, nz: number) => number;
   /** Whether nothing hides a point from right below. */
   readonly isBottom: (x: number, y: number, z: number) => boolean;
@@ -79,6 +81,7 @@ export const drawSheet = (skin: Skin, texture: number, range: number): SheetMap 
       rgba[low + at + c] = (whole & 15) << 4;
     });
     rgba[low + at + 2] |= area;
+    rgba[low + at + 1] |= skin.surfaceOf(t);
     if (shade) rgba[at] = 255;
     rgba[aux + at] = (shade || 1) * 200;
     rgba[aux + at + 1] = nibble(ny) * 16 + nibble(nz);

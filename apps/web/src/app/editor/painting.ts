@@ -3,17 +3,25 @@ import type { AreaName, Brush, FillStroke, PaintLayer, PathStroke, TipName } fro
 import type { SkinPainter } from '../engine/skin-painter';
 import { addPaint, addStroke, copyPaint, dropPaint, LONGEST_PATH, mergeDown, mergeTarget, MOST_PAINTS, MOST_STROKES, paintsOf } from '../projects/paint-edits';
 import { StrokePath } from '../projects/stroke-path';
-import type { Look, PenPoint, SkinBrush, Touch } from '../viewer/viewer';
+import type { Held, Look, PenPoint, SkinBrush, Touch } from '../viewer/viewer';
 import { OpenSkin } from './open-skin';
+import { Shapes } from './shapes';
 
-export type ToolName = 'Brush' | 'Airbrush' | 'Line' | 'Eraser' | 'Fill' | 'Pick color';
-export const TOOL_KEYS: Readonly<Record<string, ToolName>> = { b: 'Brush', a: 'Airbrush', l: 'Line', e: 'Eraser', f: 'Fill', i: 'Pick color' };
+export type ToolName = 'Brush' | 'Airbrush' | 'Line' | 'Eraser' | 'Shapes' | 'Fill' | 'Pick color';
+export const TOOL_KEYS: Readonly<Record<string, ToolName>> = { b: 'Brush', a: 'Airbrush', l: 'Line', e: 'Eraser', s: 'Shapes', f: 'Fill', i: 'Pick color' };
 
 /** Pixels of the screen between two looks at the skin, and the most of them each time. */
 const STEP = 3;
 const MOST_LOOKS = 200;
 /** What a tip needs to show what it does. */
 const ROOMY = 60;
+
+/** The end of a line, turned to the nearest 15° on the screen. */
+const straight = ([x, y]: PenPoint, [toX, toY]: PenPoint): readonly [number, number] => {
+  const angle = (Math.round((Math.atan2(toY - y, toX - x) * 12) / Math.PI) * Math.PI) / 12;
+  const long = Math.hypot(toX - x, toY - y);
+  return [x + long * Math.cos(angle), y + long * Math.sin(angle)];
+};
 
 interface Stroke {
   readonly layer: string;
@@ -31,6 +39,7 @@ interface Stroke {
 @Injectable()
 export class Painting implements SkinBrush {
   readonly #skin = inject(OpenSkin);
+  readonly #shapes = inject(Shapes);
 
   readonly painter = signal<SkinPainter | null>(null);
   /** The layer whose settings show, if it is one of paint. */
@@ -67,7 +76,7 @@ export class Painting implements SkinBrush {
   /** In metres: from an inch to six feet across. */
   readonly radius = computed(() => 0.012 * 75 ** (this.size() / 100));
   readonly hasTips = computed(() => ['Brush', 'Line', 'Eraser'].includes(this.tool()));
-  readonly draws = computed(() => !['Fill', 'Pick color'].includes(this.tool()));
+  readonly draws = computed(() => !['Shapes', 'Fill', 'Pick color'].includes(this.tool()));
   readonly ring = computed(() => (this.layer() && !this.layer()!.hidden && this.draws() ? this.radius() : 0));
 
   readonly #keeping = signal<ReadonlySet<string>>(new Set());
@@ -154,6 +163,7 @@ export class Painting implements SkinBrush {
       this.#click = touch && (() => void this.#pick(touch));
       return !!touch;
     }
+    if (tool === 'Shapes') return (!this.tooMany() || !this.#shapes.armed()) && this.#shapes.start(look, point, this.color(), this.bothSides());
     if (layer.hidden || this.tooMany()) return false;
     if (tool === 'Fill') {
       this.#click = look(point[0], point[1]) && (() => this.fill());
@@ -176,11 +186,12 @@ export class Painting implements SkinBrush {
     return true;
   }
 
-  move(points: readonly PenPoint[]): void {
+  move(points: readonly PenPoint[], held: Held): void {
+    if (this.#shapes.busy) return this.#shapes.move(points.at(-1)!, held);
     const stroke = this.#stroke;
     if (!stroke) return;
     if (stroke.from) {
-      const [x, y] = points.at(-1)!;
+      const [x, y] = held.shift ? straight(stroke.from, points.at(-1)!) : points.at(-1)!;
       /* One strength from end to end: the most it was pressed. */
       const pressure = (stroke.most = Math.max(stroke.most, ...points.map((point) => point[2])));
       stroke.path = new StrokePath(stroke.brush.radius);
@@ -199,6 +210,7 @@ export class Painting implements SkinBrush {
   }
 
   end(): void {
+    if (this.#shapes.busy) return this.#shapes.end();
     const click = this.#click;
     this.#click = null;
     click?.();
@@ -212,6 +224,7 @@ export class Painting implements SkinBrush {
   }
 
   cancel(): void {
+    if (this.#shapes.busy) return this.#shapes.cancel();
     this.#click = null;
     if (!this.#stroke) return;
     this.#stroke = null;
@@ -220,13 +233,15 @@ export class Painting implements SkinBrush {
 
   /** True while the button is down: nothing else may change the skin. */
   get busy(): boolean {
-    return !!(this.#stroke || this.#click);
+    return !!(this.#stroke || this.#click) || this.#shapes.busy;
   }
 
-  key({ key, ctrlKey, metaKey, altKey }: KeyboardEvent): boolean {
+  key(event: KeyboardEvent): boolean {
+    const { key, ctrlKey, metaKey, altKey } = event;
     if (!this.layer() || ctrlKey || metaKey || altKey) return false;
     if (key === 'Escape' && this.busy) this.cancel();
     else if (this.busy) return false;
+    else if (this.tool() === 'Shapes' && this.#shapes.key(event)) return true;
     else if (key === '[' || key === ']') this.size.update((size) => Math.min(100, Math.max(0, size + (key === '[' ? -5 : 5))));
     else if (TOOL_KEYS[key.toLowerCase()]) this.choose(TOOL_KEYS[key.toLowerCase()]);
     else return false;

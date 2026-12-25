@@ -7,6 +7,10 @@ export type AreaName = 'Whole aircraft' | 'Wings' | 'Fuselage' | 'Tail';
 const AREA_PART: Readonly<Record<AreaName, number>> = { 'Whole aircraft': -1, Wings: WING, Fuselage: BODY, Tail: TAIL };
 export const inArea = (area: AreaName, part: number) => AREA_PART[area] === -1 || AREA_PART[area] === part;
 
+/** What moves to steer, in the order of the numbers of the map: 0 is anything else. */
+export const SURFACES = ['Rudder', 'Elevators', 'Ailerons', 'Flaps'] as const;
+export type SurfaceName = (typeof SURFACES)[number];
+
 /** What `below` says of a point. */
 export const NOT_BELOW = 0;
 export const SEEN_FROM_BELOW = 1;
@@ -41,6 +45,8 @@ export interface PositionMap {
   readonly fixed: Uint8Array;
   readonly below: Uint8Array;
   readonly part: Uint8Array;
+  /** Which control surface, from 1. All 0 on a map that does not say it. */
+  readonly surface: Uint8Array;
 }
 
 export interface MapOptions {
@@ -76,6 +82,7 @@ export const decodeMap = (rgba: Uint8Array | Uint8ClampedArray, width: number, h
     fixed: new Uint8Array(count),
     below: new Uint8Array(count),
     part: new Uint8Array(count),
+    surface: new Uint8Array(count),
   };
   for (let i = 0, k = 0; i < texels; i++) {
     const high = i * 4;
@@ -88,6 +95,7 @@ export const decodeMap = (rgba: Uint8Array | Uint8ClampedArray, width: number, h
     map.fixed[k] = rgba[high] === 255 ? 1 : 0;
     map.below[k] = rgba[low] & 8 ? SEEN_FROM_BELOW : rgba[low] & 4 ? UNSURE : NOT_BELOW;
     map.part[k] = rgba[low + 2] & 3;
+    map.surface[k] = rgba[low + 1] & 7;
     map.shade[k] = rgba[aux] / 200;
     map.normalY[k] = (rgba[aux + 1] >> 4) / 7.5 - 1;
     map.normalZ[k] = (rgba[aux + 1] & 15) / 7.5 - 1;
@@ -136,5 +144,6 @@ export const bandOf = (map: PositionMap, from: number, to: number): PositionMap 
     fixed: map.fixed.subarray(a, b),
     below: map.below.subarray(a, b),
     part: map.part.subarray(a, b),
+    surface: map.surface.subarray(a, b),
   };
 };
