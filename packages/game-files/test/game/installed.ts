@@ -1,6 +1,6 @@
 import { closeSync, existsSync, openSync, readdirSync, readFileSync, readSync } from 'node:fs';
 import { join } from 'node:path';
-import { listPack, listSize, Materials, measureAircraft, PACK_HEAD, readModel, type Aircraft, type Resource } from '../../src/index';
+import { bareShape, listPack, listSize, Materials, measureAircraft, PACK_HEAD, readModel, type Aircraft, type Resource } from '../../src/index';
 import { sortParts } from '../../src/measure/sort';
 
 const folder = process.env['WAR_THUNDER'] ?? '';
@@ -36,7 +36,8 @@ export const openGame = () => {
   const partsOf = (model: string) => sortParts(modelOf(model), materials.of(model) ?? []).skin.flat().map(({ name }) => name.toLowerCase());
   /** What its materials call its textures, the main one first. */
   const texturesOf = (model: string) => sortParts(modelOf(model), materials.of(model) ?? []).textures;
-  return Object.assign(measure, { partsOf, texturesOf });
+  const shapeOf = (model: string) => bareShape(modelOf(model), materials.of(model) ?? []);
+  return Object.assign(measure, { shapeOf, partsOf, texturesOf });
 };
 
 interface Catalogue {

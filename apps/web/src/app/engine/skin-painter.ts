@@ -116,6 +116,11 @@ export class SkinPainter {
     if (!this.#busy) void this.#paintNext();
   }
 
+  /** Waits until the last project is on screen. */
+  async settled(): Promise<void> {
+    while (!this.#closed && (this.#busy || this.#next || this.#lives.length)) await new Promise((resolve) => setTimeout(resolve, 16));
+  }
+
   /** Begins a stroke on a layer. Until it ends, only what it changes is painted. */
   startStroke(project: Project, layer: string, brush: Brush): void {
     if (project !== this.#last) {

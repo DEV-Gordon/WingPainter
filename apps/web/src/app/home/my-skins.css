@@ -1,0 +1,5 @@
+.find { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+.card { display: flex; align-items: center; padding-right: 8px; }
+.card .row { flex: 1; min-width: 0; justify-content: flex-start; padding-right: 8px; }
+.about { min-width: 0; overflow-wrap: anywhere; }
+.about > * { display: block; }

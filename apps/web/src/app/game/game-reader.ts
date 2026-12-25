@@ -29,13 +29,13 @@ export interface AircraftFiles {
   readonly materials: readonly Material[];
 }
 
-type Asked = { readonly packs: readonly File[]; readonly materials: File } | { readonly texturePacks: readonly File[] } | { readonly model: string } | { readonly filesOf: string };
+type Asked = { readonly packs: readonly File[]; readonly materials: File } | { readonly texturePacks: readonly File[] } | { readonly model: string } | { readonly bare: string } | { readonly filesOf: string };
 export type GameRequest = { readonly id: number } & Asked;
 /** The models that are there, and a text for each that changes when the game changes it. */
 type Models = ReadonlyMap<string, string>;
 /** The side of each texture of the game, by the name that the materials give it. */
 export type Sizes = ReadonlyMap<string, number>;
-export type GameAnswer = { readonly id: number } & ({ readonly models: Models } | { readonly sizes: Sizes } | { readonly done: number } | { readonly files: AircraftFiles } | { readonly aircraft: ReadAircraft } | { readonly failure: string });
+export type GameAnswer = { readonly id: number } & ({ readonly models: Models } | { readonly sizes: Sizes } | { readonly done: number } | { readonly files: AircraftFiles } | { readonly aircraft: ReadAircraft } | { readonly shape: ArrayBuffer } | { readonly failure: string });
 
 interface Job {
   readonly end: (answer: GameAnswer) => void;
@@ -48,6 +48,9 @@ export class GameReader {
   #worker: Worker | null = null;
   readonly #jobs = new Map<number, Job>();
   #last = 0;
+  /** The last shape that was asked for, and the one that is being read. */
+  #wanted: object = {};
+  #shaping: Promise<unknown> = Promise.resolve();
 
   async list(packs: readonly File[], materials: File): Promise<Models> {
     const answer = await this.#ask({ packs, materials });
@@ -59,6 +62,18 @@ export class GameReader {
     const answer = await this.#ask({ model }, progress);
     if (!('aircraft' in answer)) throw new Error('The aircraft was not read.');
     return answer.aircraft;
+  }
+
+  /** Only its shape, without what the editor needs, in a tenth of the time. Null if another one was asked for before its turn. */
+  async shape(model: string): Promise<ArrayBuffer | null> {
+    const mine = (this.#wanted = {});
+    await this.#shaping;
+    if (this.#wanted !== mine) return null;
+    const work = this.#ask({ bare: model });
+    this.#shaping = work.catch(() => {});
+    const answer = await work;
+    if (!('shape' in answer)) throw new Error('The shape was not read.');
+    return answer.shape;
   }
 
   async sizes(texturePacks: readonly File[]): Promise<Sizes> {

@@ -1,10 +1,10 @@
 # 006 Projects
 
 ## Saving
-The project saves itself 400 ms after the last change, with its images and the panel-line file, in IndexedDB. Behind a `ProjectStore` interface, so a server could replace it. One open skin per platform for now; the store must not assume it.
+The project saves itself 400 ms after the last change, with its images and the panel-line file, in IndexedDB. Behind a `ProjectStore` interface, so a server could replace it. Several skins for each platform, each with its address (spec 019).
 
 ## History
-Undo and redo, 60 steps. Dragging a slider or a mark is one step. A stroke is one step. New skin and Open project are steps too, so nothing is lost by accident.
+Undo and redo, 60 steps. Dragging a slider or a mark is one step. A stroke is one step. New skin and Open project leave the skin that was open in My skins, so nothing is lost by accident (spec 019). Only where the browser cannot save are they steps of undo.
 
 ## Project files
 **Save project file** (Ctrl+S) writes `<name>.wingpainter`: a ZIP with `project.json` (see `schemas/project.schema.json`) and `images/<id>.png`. The game's `_n` file never goes in. **Open project file** also works from the first screen, and opens the right platform.

@@ -9,181 +9,67 @@
 </header>
 <main>
   <div class="stage">
-    @if (now(); as model) {
-      @if (shape()) {
-        @defer (on immediate) {
-          <wp-aircraft-view [name]="model.name" [shape]="shape()" />
+    @if (shown(); as shown) {
+      @defer (on immediate) {
+        <wp-stage-view [name]="shown.aircraft" [platform]="shown.platform" [skin]="shown.skin" />
+      }
+      <div class="caption">
+        <h2>{{ shown.title }}</h2>
+        <p>{{ shown.about }}</p>
+      </div>
+    } @else if (isReady()) {
+      @let drawing = tab() === 'aircraft' ? drawings[aircraft()?.entry ?? ''] : undefined;
+      <div class="planned" [class.first]="!drawing">
+        @if (drawing) {
+          <img [src]="drawing" alt="" width="380" />
+        } @else if (cover()) {
+          <div class="cover">
+            @defer (on immediate) {
+              <wp-aircraft-view name="Our own Su-25" [shape]="cover()" [turning]="turning" />
+            }
+          </div>
         }
-      } @else {
-        <div class="planned" [class.first]="!target() && !drawings[model.name]">
-          @if (drawings[model.name]; as drawing) {
-            <img [src]="drawing" alt="" width="380" />
-          } @else if (!target() && cover()) {
-            <div class="cover">
-              @defer (on immediate) {
-                <wp-aircraft-view name="Our own Su-25" [shape]="cover()" [turning]="turning" />
-              }
-            </div>
-          }
-          @if (target()) {
-            <p>Its shape is read from your game when you start painting. It takes a few seconds, only the first time.</p>
-          } @else {
-            <p class="pitch">Paint any aircraft of rank VI and up, on the shape that is in your own game.</p>
-            <wp-find-game [main]="true" />
-          }
+        <p class="pitch">Paint any aircraft of rank VI and up, on the shape that is in your own game.</p>
+        <wp-find-game [main]="true" />
+      </div>
+      @if (drawing) {
+        <div class="caption">
+          <h2>{{ aircraft()?.name }}</h2>
+          <p>{{ aboutOf(aircraft()!) }}</p>
         </div>
       }
-      <div class="caption" [hidden]="!target() && !drawings[model.name]">
-        <div>
-          <h2>{{ model.name }}</h2>
-          <p>{{ about() }}</p>
-        </div>
-        <dl>
-          @for (fact of facts(); track fact.what) {
-            <div>
-              <dt>{{ fact.what }}</dt>
-              <dd>{{ fact.is }}</dd>
-            </div>
-          }
-        </dl>
-      </div>
     }
   </div>
 
-  <section aria-label="Choose an aircraft" wpKeepFocus>
+  <section [attr.aria-label]="tab() === 'skins' ? 'My skins' : 'Choose an aircraft'" wpKeepFocus>
     @if (taken(); as skin) {
       <div class="taking">
-        @if (inTheWay(); as asked) {
-          <div role="alertdialog" [attr.aria-label]="'Replace ' + nameOf(asked.skin)">
-            <p><strong>Replace {{ nameOf(asked.skin) }}?</strong> It is the skin of the {{ asked.aircraft.name }}, and {{ nameOf(skin.project) }} would take its place.</p>
-            <p role="status" [hidden]="!asked.note">{{ asked.note }}</p>
-            <div class="answers">
-              <button type="button" class="button bad" (click)="go(asked.aircraft)">Replace it</button>
-              <button type="button" class="button" (click)="saveFirst()">Save it to a file first</button>
-              <button #canceller type="button" class="button" (click)="cancel()">Cancel</button>
-            </div>
-          </div>
-        } @else {
-          <p>Choose the aircraft for <strong>{{ nameOf(skin.project) }}</strong>, the skin of the {{ skin.from.name }}. It gets a copy, and yours does not change.</p>
-          @if (notTaken()) {
-            <p class="bad" role="alert">{{ notTaken() }}</p>
-          }
-          <p role="status" [hidden]="!going()">{{ going() ? reading() : '' }}@if (read()) {<span aria-hidden="true">, {{ read() }} %</span>}</p>
-          <div class="answers">
-            <a class="button" [routerLink]="['/editor', skin.from.id]">Back to the skin</a>
-          </div>
+        <p>Choose the aircraft for <strong>{{ nameOf(skin.project) }}</strong>, the skin of the {{ skin.from.name }}. It gets a copy, and yours does not change.</p>
+        @if (notTaken()) {
+          <p class="bad" role="alert">{{ notTaken() }}</p>
         }
+        <p role="status" [hidden]="!going()">{{ going() ? reading() : '' }}@if (read()) {<span aria-hidden="true">, {{ read() }} %</span>}</p>
+        <a class="button" [routerLink]="['/editor', skin.from.id]" [queryParams]="{ skin: skin.project.id }">Back to the skin</a>
+      </div>
+    } @else if (shelf.skins().length) {
+      <div class="segments tabs" role="group" aria-label="List">
+        <button type="button" [attr.aria-pressed]="tab() === 'skins'" (click)="chosenTab.set('skins')">My skins</button>
+        <button type="button" [attr.aria-pressed]="tab() === 'aircraft'" (click)="chosenTab.set('aircraft')">Aircraft</button>
       </div>
     }
-    @if (target()) {
+    @if (shown()) {
       <wp-find-game class="game" />
     }
     @if (fileProblem()) {
       <p class="notice bad" role="alert">{{ fileProblem() }}</p>
     }
-    <div class="tools">
-      <div class="title">
-        <h1>Choose an aircraft</h1>
-        <span role="status">{{ count() }}</span>
-      </div>
-      <input #search type="search" class="field" aria-label="Search aircraft" placeholder="Search any aircraft or variant" [value]="filters().search" (input)="set({ search: search.value })" />
-      <div class="segments" role="group" aria-label="Category">
-        @for (category of categories; track category.id) {
-          <button type="button" [attr.aria-pressed]="filters().category === category.id" (click)="set({ category: category.id })">{{ category.name }}</button>
-        }
-      </div>
-      <div class="selects">
-        <select #country class="field" aria-label="Country" [value]="filters().country" (change)="set({ country: country.value })">
-          <option value="">Any country</option>
-          @for (name of countries(); track name) {
-            <option [value]="name">{{ name }}</option>
-          }
-        </select>
-        <select #rank class="field" aria-label="Rank" [value]="filters().rank" (change)="set({ rank: +rank.value })">
-          <option value="0">Any rank</option>
-          @for (number of ranks; track number) {
-            <option [value]="number">Rank {{ roman(number) }}</option>
-          }
-        </select>
-        <select #order class="field" aria-label="Order" [value]="filters().order" (change)="setOrder(order.value)">
-          <option value="ready">Ready first</option>
-          <option value="many">Most aircraft</option>
-          <option value="name">Name</option>
-        </select>
-      </div>
-    </div>
-
-    <ul class="list">
-      @for (item of found(); track item.model.name) {
-        @let model = item.model;
-        @let way = onlyWay(model);
-        @let here = isHere(model);
-        @let open = model === now() && !way && !here;
-        <li [class.open]="open">
-          <button type="button" class="row" [attr.aria-expanded]="way || here ? null : open" [disabled]="here || !!going()" (click)="press(model)">
-            <span>
-              <strong>{{ model.name }}</strong>
-              <span class="quiet">{{ summaryOf(model) }}</span>
-            </span>
-            <span class="state" [class.ready]="canPaint(model) && !here">{{ here ? 'Has this skin' : stateOf(model) }}</span>
-          </button>
-          @if (open) {
-            <div class="details">
-              @if (target() && taken()) {
-                <p>Each one has a shape of its own.</p>
-              } @else if (target(); as platform) {
-                @let mine = skin();
-                <div class="actions">
-                  <a class="button main" [routerLink]="['/editor', platform]"><span>{{ mine ? 'Continue ' + nameOf(mine) : 'Start painting' }}</span></a>
-                  @if (mine) {
-                    <button #eraser type="button" class="button" [attr.aria-label]="'Delete ' + nameOf(mine)" [attr.aria-expanded]="asking()" (click)="ask()">Delete</button>
-                  }
-                </div>
-                @if (mine && asking()) {
-                  <div class="question" role="alertdialog" [attr.aria-label]="'Delete ' + nameOf(mine)">
-                    <p><strong>Delete {{ nameOf(mine) }}?</strong> It is saved only in this browser and cannot be recovered. Skins you already downloaded are not affected.</p>
-                    @if (notDeleted()) {
-                      <p class="bad" role="alert">It could not be deleted. Reload the page and try again.</p>
-                    }
-                    <div class="actions">
-                      <button type="button" class="button bad" (click)="erase(mine)">Delete skin</button>
-                      <button #keeper type="button" class="button" (click)="keepIt()">Keep it</button>
-                    </div>
-                  </div>
-                }
-              } @else {
-                <p class="quiet">Find your War Thunder to paint it.</p>
-              }
-              <h3>{{ isChoice() && target() ? 'Choose which one to paint' : model.aircraft.length === 1 ? 'One aircraft' : model.aircraft.length + ' aircraft' }}</h3>
-              <ul class="covers">
-                @for (aircraft of model.aircraft; track aircraft.file) {
-                  <li [class.quiet]="!fits(aircraft, filters())" [class.picked]="!taken() && isChoice() && aircraft.paintedOn && aircraft.paintedOn === target()">
-                    @if (taken() && aircraft.paintedOn) {
-                      <button type="button" [disabled]="aircraft.paintedOn === taken()!.from.id || !!going()" (click)="use(aircraft)">{{ aircraft.name }}</button>
-                    } @else if (isChoice() && aircraft.paintedOn) {
-                      <button type="button" [attr.aria-pressed]="aircraft.paintedOn === target()" (click)="pick(aircraft)">{{ aircraft.name }}</button>
-                    } @else {
-                      <span>{{ aircraft.name }}</span>
-                    }
-                    <span>{{ aircraft.country }}{{ aircraft.operator ? ' (' + aircraft.operator + ')' : '' }}</span>
-                    <span>{{ roman(aircraft.rank) }}</span>
-                    <span>{{ aircraft.state }}</span>
-                  </li>
-                }
-              </ul>
-            </div>
-          }
-        </li>
-      } @empty {
-        <li class="none">
-          @if (problem()) {
-            <p class="bad" role="alert">{{ problem() }}</p>
-          } @else if (models().length) {
-            No aircraft matches these filters. <button type="button" class="link" (click)="clear()">Clear filters</button>
-          }
-        </li>
+    @if (isReady()) {
+      @if (tab() === 'skins') {
+        <wp-my-skins [skin]="skin()" [(search)]="search" (chosen)="chosenSkin.set($event)" (started)="chosenTab.set('aircraft')" />
+      } @else {
+        <wp-aircraft-list [aircraft]="aircraft()" [skins]="shelf.skins()" [taken]="taken()?.from?.id ?? ''" [busy]="!!going()" (chosen)="choose($event)" (skinsWanted)="showSkins($event)" />
       }
-    </ul>
+    }
     <wp-kept-aircraft />
     <footer>
       Not affiliated with Gaijin Entertainment. Model of the Su-25 and drawings of the A-10 and F-15 based on Kaboldy, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>. F/A-18 from a drawing by NASA. <a routerLink="/credits">Credits and licences</a>

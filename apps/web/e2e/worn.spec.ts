@@ -5,7 +5,7 @@ import type { Page, TestInfo } from '@playwright/test';
 import type { Project } from '@wingpainter/engine';
 import { strFromU8, unzipSync } from 'fflate';
 import { chooserGives, gameFiles, withLargeTextures, written, type Files } from './invented-game';
-import { expect, openEditor, painted, pixelsOf, test } from './site';
+import { expect, openEditor, painted, pixelsOf, skinMenu, test } from './site';
 
 type Color = readonly [number, number, number];
 /** A sheet of 32 bits as the game writes them, with other colours in each texel unless it is of one. */
@@ -41,7 +41,7 @@ const openSu25 = async (page: Page, files: Files) => {
   await page.addInitScript(() => document.addEventListener('readystatechange', () => delete document.documentElement.dataset['aircraft']));
   await chooserGives(page, files);
   await page.getByRole('button', { name: 'Find my War Thunder' }).click();
-  await expect(page.getByRole('status')).toHaveText('4 models, 5 aircraft');
+  await expect(page.getByRole('status')).toHaveText('5 aircraft');
   await page.getByRole('button', { name: /^Su-25/ }).click();
   await page.getByRole('link', { name: 'Start painting' }).click();
   await painted(page);
@@ -363,10 +363,9 @@ test('AC-017-10 deleting the skin frees the room of its picture, and so does rep
   await saved(page);
   expect(await wornKept(page)).toBe(2);
   await page.getByRole('link', { name: 'WingPainter' }).click();
-  await expect(page.getByRole('heading', { name: 'Choose an aircraft' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'My skins' })).toBeVisible();
   await expect.poll(() => wornKept(page)).toBe(1);
-  await page.getByRole('button', { name: /^B-52/ }).first().click();
-  await page.getByRole('button', { name: 'Delete Gone' }).click();
+  await skinMenu(page, 'Gone', 'Delete');
   await page.getByRole('button', { name: 'Delete skin' }).click();
   await expect.poll(() => wornKept(page)).toBe(0);
 });

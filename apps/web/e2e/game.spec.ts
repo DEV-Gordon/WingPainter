@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { unzipSync } from 'fflate';
 import { chooserGives, gameFiles, onDisk, written } from './invented-game';
-import { expect, keep, painted, projectOf, test } from './site';
+import { expect, home, keep, painted, projectOf, showAircraft, test } from './site';
 
 const FIND = { name: 'Find my War Thunder' };
 const row = (name: string) => ({ name: new RegExp(`^${name}`) });
@@ -20,7 +20,7 @@ test('AC-012-1 AC-012-2 AC-012-8 from the folder to a skin, without writing or s
     if (request.method() !== 'GET' || request.postData() || request.url().length > 300) sent.push(`${request.method()} ${request.url()}`);
   });
   await page.getByRole('button', FIND).click();
-  await expect(page.getByRole('status')).toHaveText('4 models, 5 aircraft');
+  await expect(page.getByRole('status')).toHaveText('5 aircraft');
   await expect(page.getByRole('button', row('Spitfire'))).toHaveCount(0);
   await page.getByRole('button', row('Su-25')).click();
   await page.getByRole('link', { name: 'Start painting' }).click();
@@ -39,7 +39,7 @@ test('AC-012-1 AC-012-2 AC-012-8 from the folder to a skin, without writing or s
 test('AC-012-3 while an aircraft is read, the page is not frozen, and it says how much is left', async ({ page }) => {
   await chooserGives(page, files);
   await page.getByRole('button', FIND).click();
-  await expect(page.getByRole('status')).toContainText('4 models');
+  await expect(page.getByRole('status')).toHaveText('5 aircraft');
   await page.evaluate(() => {
     const page = window as unknown as { longest: number };
     page.longest = 0;
@@ -62,9 +62,8 @@ test('AC-012-3 while an aircraft is read, the page is not frozen, and it says ho
 test('AC-012-7 an aircraft that was opened opens without the folder, with its skin', async ({ page }) => {
   await chooserGives(page, files);
   await page.getByRole('button', FIND).click();
-  await expect(page.getByRole('status')).toHaveText('4 models, 5 aircraft');
-  await page.getByRole('button', row('A-10')).click();
-  await page.getByRole('button', { name: 'A-10C', exact: true }).click();
+  await expect(page.getByRole('status')).toHaveText('5 aircraft');
+  await page.getByRole('button', row('A-10C')).click();
   await page.getByRole('link', { name: 'Start painting' }).click();
   await painted(page);
   await page.getByRole('banner').getByLabel('Skin name').fill('Warthog');
@@ -77,22 +76,22 @@ test('AC-012-7 an aircraft that was opened opens without the folder, with its sk
   });
   await page.goto('');
   await page.reload();
-  await expect(page.getByRole('status')).toHaveText('159 models, 405 aircraft');
-  await page.getByRole('button', row('A-10')).click();
+  await showAircraft(page);
+  await expect(page.getByRole('status')).toHaveText('405 aircraft');
+  await page.getByRole('button', { name: 'My skins' }).click();
   await page.getByRole('link', { name: 'Continue Warthog' }).click();
   await painted(page);
   await expect(page.getByRole('banner').getByLabel('Skin name')).toHaveValue('Warthog');
-  await page.getByRole('link', { name: 'WingPainter' }).click();
+  await home(page);
   await page.getByRole('button', { name: 'Open my War Thunder' }).click();
-  await expect(page.getByRole('status')).toHaveText('4 models, 5 aircraft');
+  await expect(page.getByRole('status')).toHaveText('5 aircraft');
 });
 
 test('AC-012-7 a skin of before opens the same on the shape of the game', async ({ page }) => {
   await keep(page, [projectOf('old', 'su-25', 'Red seven')]);
   await chooserGives(page, files);
+  await expect(page.getByText('The Su-25 is read from your game. Find your War Thunder to go on.')).toBeVisible();
   await page.getByRole('button', FIND).click();
-  await expect(page.getByRole('status')).toHaveText('4 models, 5 aircraft');
-  await page.getByRole('button', row('Su-25')).click();
   await page.getByRole('link', { name: 'Continue Red seven' }).click();
   await painted(page);
   await expect(page.getByRole('banner').getByLabel('Skin name')).toHaveValue('Red seven');
@@ -101,7 +100,7 @@ test('AC-012-7 a skin of before opens the same on the shape of the game', async 
 test('AC-012-13 what was assumed is said in one line, once', async ({ page }) => {
   await chooserGives(page, files);
   await page.getByRole('button', FIND).click();
-  await expect(page.getByRole('status')).toHaveText('4 models, 5 aircraft');
+  await expect(page.getByRole('status')).toHaveText('5 aircraft');
   await page.getByRole('button', row('F-15A')).click();
   await page.getByRole('link', { name: 'Start painting' }).click();
   await painted(page);
@@ -114,12 +113,15 @@ test('AC-012-13 what was assumed is said in one line, once', async ({ page }) =>
   await expect(page.getByRole('note')).toHaveCount(0);
 });
 
-test('AC-012-6 a damaged aircraft says so with its name, and the others still work', async ({ page }) => {
+test('AC-012-6 AC-019-7 a damaged aircraft says so with its name, and the others still work', async ({ page }) => {
   await chooserGives(page, files);
   await page.getByRole('button', FIND).click();
-  await expect(page.getByRole('status')).toHaveText('4 models, 5 aircraft');
+  await expect(page.getByRole('status')).toHaveText('5 aircraft');
   await page.getByRole('button', row('F-4')).first().click();
+  /* Its shape cannot be shown, and the list still works. */
+  await expect(page.getByRole('alert')).toContainText('The F-4C Phantom II could not be read from your game.');
   await page.getByRole('link', { name: 'Start painting' }).click();
+  await expect(page.getByRole('link', { name: 'Choose an aircraft' })).toBeVisible();
   await expect(page.getByRole('alert')).toContainText('could not be read from your game. Let Steam or its launcher check the files');
   await expect(page.getByRole('alert')).toContainText('F-4C');
   await page.getByRole('link', { name: 'Choose an aircraft' }).click();
@@ -143,7 +145,7 @@ test('AC-012-6 a folder that is not the game, or one inside it, says which one t
   await expect(page.getByRole('alert')).toContainText('War Thunder is not in Holiday. Choose the folder called War Thunder');
   /* The one above, and one with the shapes. */
   await choose('');
-  await expect(page.getByRole('status')).toHaveText('4 models, 5 aircraft');
+  await expect(page.getByRole('status')).toHaveText('5 aircraft');
   await expect(page.getByRole('alert')).toHaveCount(0);
 });
 
@@ -151,7 +153,7 @@ test('AC-012-6 choosing a damaged game after a good one leaves the good one', as
   const other = Object.fromEntries(Object.entries(files).map(([path, bytes]) => [`Old/War Thunder/${path}`, path.endsWith('dynModelDesc.bin') ? new Uint8Array(40).fill(9) : bytes]));
   await chooserGives(page, { ...files, ...other });
   await page.getByRole('button', FIND).click();
-  await expect(page.getByRole('status')).toHaveText('4 models, 5 aircraft');
+  await expect(page.getByRole('status')).toHaveText('5 aircraft');
   await page.evaluate(() => ((window as unknown as { chosen: string }).chosen = 'War Thunder/Old'));
   await page.getByRole('button', { name: 'Change folder' }).click();
   await expect(page.getByRole('alert')).toContainText('The folder could not be read.');
@@ -167,7 +169,7 @@ test('AC-012-6 in Program Files, where the browser refuses the folder, there is 
   await page.getByRole('button', FIND).click();
   await expect(page.getByText('Does the browser refuse the folder, as it does with Program Files?')).toBeVisible();
   await page.getByLabel('Choose the folder another way').setInputFiles(join(folder, 'content'));
-  await expect(page.getByRole('status')).toHaveText('4 models, 5 aircraft');
+  await expect(page.getByRole('status')).toHaveText('5 aircraft');
   await page.getByLabel('Choose the folder another way').waitFor({ state: 'detached' });
 });
 
@@ -176,7 +178,7 @@ test('AC-012-1 a browser without a folder button uses the plain chooser', async 
   await page.addInitScript(() => delete (window as { showDirectoryPicker?: unknown }).showDirectoryPicker);
   await page.goto('');
   await page.getByLabel('Find my War Thunder').setInputFiles(folder);
-  await expect(page.getByRole('status')).toHaveText('4 models, 5 aircraft');
+  await expect(page.getByRole('status')).toHaveText('5 aircraft');
   await page.getByRole('button', row('Su-25')).click();
   await page.getByRole('link', { name: 'Start painting' }).click();
   await painted(page);
@@ -193,7 +195,7 @@ test('without the game, an aircraft that was never read says what to do', async 
 test('AC-012-13 a number on a place that both sides share says that it reads backwards', async ({ page }) => {
   await chooserGives(page, files);
   await page.getByRole('button', FIND).click();
-  await expect(page.getByRole('status')).toHaveText('4 models, 5 aircraft');
+  await expect(page.getByRole('status')).toHaveText('5 aircraft');
   await page.getByRole('button', row('F-15A')).click();
   await page.getByRole('link', { name: 'Start painting' }).click();
   await painted(page);
@@ -209,7 +211,7 @@ test('AC-012-13 a number on a place that both sides share says that it reads bac
 test('AC-012-7 the aircraft that were kept can be deleted, and the skins stay', async ({ page }) => {
   await chooserGives(page, files);
   await page.getByRole('button', FIND).click();
-  await expect(page.getByRole('status')).toHaveText('4 models, 5 aircraft');
+  await expect(page.getByRole('status')).toHaveText('5 aircraft');
   await expect(page.getByText('kept in this browser')).toHaveCount(0);
   await page.getByRole('button', row('Su-25')).click();
   await page.getByRole('link', { name: 'Start painting' }).click();
@@ -227,7 +229,6 @@ test('AC-012-7 the aircraft that were kept can be deleted, and the skins stay', 
   await page.getByRole('button', { name: 'Delete aircraft' }).click();
   await expect(page.getByText('kept in this browser')).toHaveCount(0);
   /* The game is still there: it is read again, with its skin. */
-  await page.getByRole('button', row('Su-25')).click();
   await page.getByRole('link', { name: 'Continue Stays here' }).click();
   await painted(page);
 });

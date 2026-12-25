@@ -129,6 +129,11 @@ export class InstalledGame {
     return this.#reader.read(model, progress);
   }
 
+  /** Only its shape. Null if another one was asked for meanwhile. */
+  shape(model: string): Promise<ArrayBuffer | null> {
+    return this.#reader.shape(model);
+  }
+
   /** The folders of `UserSkins`, as they are now. */
   async skins(): Promise<readonly Place[]> {
     try {

@@ -1,4 +1,4 @@
-import { listPack, listSize, listTextures, Materials, measureAircraft, nameAtFullSize, PACK_HEAD, readModel, TEXTURES_HEAD, texturesSize, type Resource } from '@wingpainter/game-files';
+import { bareShape, listPack, listSize, listTextures, Materials, measureAircraft, nameAtFullSize, PACK_HEAD, readModel, TEXTURES_HEAD, texturesSize, type Resource } from '@wingpainter/game-files';
 import type { AircraftFiles, GameAnswer, GameRequest, PictureFile } from './game-reader';
 import { pngOf } from './png';
 
@@ -11,7 +11,7 @@ interface Found extends Resource {
 let found: ReadonlyMap<string, Found> = new Map();
 let materials: Materials | null = null;
 
-const answer = (message: GameAnswer) => self.postMessage(message);
+const answer = (message: GameAnswer, transfer: Transferable[] = []) => self.postMessage(message, { transfer });
 const bytesOf = async (file: Blob) => new Uint8Array(await file.arrayBuffer());
 
 /** Several at a time. One that is damaged costs only what it holds. */
@@ -76,10 +76,17 @@ const read = async (id: number, model: string): Promise<void> => {
   answer({ id, aircraft: { measures: aircraft.measures, textures: aircraft.textures, relief: aircraft.relief, shape: new Blob([aircraft.shape]), pictures } });
 };
 
+const readShape = async (id: number, model: string): Promise<void> => {
+  const { shape, skeleton, materials } = filesOf(model);
+  const { buffer } = bareShape(readModel(await bytesOf(shape), await bytesOf(skeleton)), materials);
+  answer({ id, shape: buffer }, [buffer]);
+};
+
 self.addEventListener('message', async ({ data }: MessageEvent<GameRequest>) => {
   const { id } = data;
   try {
     if ('model' in data) return await read(id, data.model);
+    if ('bare' in data) return await readShape(id, data.bare);
     if ('filesOf' in data) return answer({ id, files: filesOf(data.filesOf) });
     if ('texturePacks' in data) return answer({ id, sizes: await sizesOf(data.texturePacks) });
     await list(data.packs, data.materials);

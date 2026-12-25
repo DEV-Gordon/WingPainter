@@ -30,6 +30,7 @@ import {
   Vector2,
   Vector3,
   WebGLRenderer,
+  WebGLRenderTarget,
 } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { flatten, pickFlat } from './flat-skin';
@@ -122,6 +123,22 @@ export interface SkinBrush {
   key(event: KeyboardEvent): boolean;
 }
 
+/** A picture of the aircraft, whole, from one place. Without a background, it is transparent. */
+export interface Shot {
+  readonly width: number;
+  readonly height: number;
+  /** From where, and what is up. By default, as the 3D view starts. */
+  readonly from?: Vector3;
+  readonly up?: Vector3;
+  readonly background?: string;
+}
+
+/** The largest piece of a picture that is drawn at once, in pixels. */
+const PIECE = 2048;
+const SAMPLES = 4;
+const toLinear = Float32Array.from({ length: 256 }, (_, i) => (i <= 10 ? i / 255 / 12.92 : ((i / 255 + 0.055) / 1.055) ** 2.4));
+const toByte = (light: number) => Math.round(255 * (light <= 0.0031308 ? light * 12.92 : 1.055 * light ** (1 / 2.4) - 0.055));
+
 interface Pane {
   readonly id: PaneId;
   readonly element: HTMLElement;
@@ -168,6 +185,14 @@ const addRows = (texture: DataTexture, changed: Int32Array): void => {
   for (const [first, last] of rows.values()) texture.addUpdateRange(first * 4, (last - first + 1) * 4);
 };
 
+/** At its edges the aircraft comes mixed with black: takes it out, and leaves how much there is of each. */
+const clearEdges = (rgba: Uint8ClampedArray): void => {
+  for (let i = 0; i < rgba.length; i += 4) {
+    const alpha = rgba[i + 3] / 255;
+    if (alpha && alpha < 1) for (let c = i; c < i + 3; c++) rgba[c] = toByte(Math.min(1, toLinear[rgba[c]] / alpha));
+  }
+};
+
 /**
  * Shows the aircraft in one canvas. Each pane is an element laid over it: it says where that view goes and receives the
  * mouse. Nothing is drawn while nothing changes.
@@ -191,6 +216,7 @@ export class AircraftViewer {
   readonly #flats = new Map<number, Mesh>();
   #hovered: Pick | null = null;
   #ringRadius = 0;
+  #framed: Frame | null = null;
   #brush: SkinBrush | null = null;
   /** Once a pen is used, fingers only move the view. */
   #pen = false;
@@ -200,6 +226,7 @@ export class AircraftViewer {
   readonly #panes = new Map<PaneId, Pane>();
   readonly #places = new Map<PaneId, Place>();
   #shape: Shape | null = null;
+  #opening: ArrayBuffer | null = null;
   readonly #box = new Box3(new Vector3(-8, -1, -6), new Vector3(8, 3, 6));
   #points: readonly Vector3[] = [];
   /** The space bar is down: the left button moves the view, whoever had it. */
@@ -254,12 +281,13 @@ export class AircraftViewer {
     this.#listenSpace(this.#keys.signal);
   }
 
-  /** Shows another aircraft, without paint until `setPicture`. */
-  async open(glb: ArrayBuffer): Promise<void> {
+  /** Shows another aircraft, without paint until `setPicture`. False if there is a newer one, or nobody to see it. */
+  async open(glb: ArrayBuffer): Promise<boolean> {
+    this.#opening = glb;
     const shape = await readShape(glb);
-    if (this.#closed) {
+    if (this.#closed || this.#opening !== glb) {
       for (const mesh of meshesOf(shape)) mesh.geometry.dispose();
-      return;
+      return false;
     }
     this.#clearShape();
     this.#shape = shape;
@@ -284,6 +312,7 @@ export class AircraftViewer {
     this.#places.clear();
     for (const pane of this.#panes.values()) this.#fit(pane);
     this.requestFrame();
+    return true;
   }
 
   /** Lays a painted sheet on its part of the aircraft. With `changed`, only those texels are other than before. */
@@ -340,8 +369,58 @@ export class AircraftViewer {
     this.requestFrame();
   }
 
+  /** Draws the aircraft apart from the screen, with the light of the 3D view and nothing else around. Null without one. */
+  shoot({ width, height, from = START, up = UP, background }: Shot): ImageData | null {
+    if (!this.#shape || this.#closed) return null;
+    const camera = new PerspectiveCamera(FIELD_OF_VIEW, width / height);
+    const { center, radius } = this.#box.getBoundingSphere(new Sphere());
+    const target = center.clone();
+    const { position, turn } = standAt(target, from, up, this.#frameSpace(target, camera.aspect, from, up));
+    camera.position.copy(position);
+    camera.quaternion.copy(turn);
+    camera.near = radius / 100;
+    camera.far = radius * 30;
+    camera.updateMatrixWorld();
+    const piece = (size: number) => Math.min(PIECE, size);
+    /* The card turns the light into colours, as it does for the screen. */
+    const sheet = new WebGLRenderTarget(piece(width), piece(height), { samples: SAMPLES, colorSpace: SRGBColorSpace });
+    const picture = new ImageData(width, height);
+    const renderer = this.#renderer;
+    const frame = this.#framed;
+    this.setFrame(null);
+    this.#ring.set(null, 0);
+    try {
+      this.#light({ up: new Vector3(0, 1, 0).applyQuaternion(turn), back: new Vector3(0, 0, 1).applyQuaternion(turn) });
+      renderer.setRenderTarget(sheet);
+      renderer.setClearColor(background ?? '#000000', background ? 1 : 0);
+      for (let top = 0; top < height; top += PIECE)
+        for (let left = 0; left < width; left += PIECE) {
+          const [w, h] = [piece(width - left), piece(height - top)];
+          sheet.viewport.set(0, 0, w, h);
+          sheet.scissor.set(0, 0, w, h);
+          camera.setViewOffset(width, height, left, top, w, h);
+          renderer.setRenderTarget(sheet);
+          renderer.clear();
+          renderer.render(this.#scene, camera);
+          const pixels = new Uint8Array(w * h * 4);
+          renderer.readRenderTargetPixels(sheet, 0, 0, w, h, pixels);
+          /* The card begins at the bottom. */
+          for (let row = 0; row < h; row++) picture.data.set(pixels.subarray((h - 1 - row) * w * 4, (h - row) * w * 4), ((top + row) * width + left) * 4);
+        }
+    } finally {
+      renderer.setRenderTarget(null);
+      renderer.setClearColor('#000000', 0);
+      sheet.dispose();
+      this.setFrame(frame);
+      this.#hover(this.#hovered);
+    }
+    if (!background) clearEdges(picture.data);
+    return picture;
+  }
+
   /** Draws a frame around a mark, wherever it lands. Null takes it off. */
   setFrame(frame: Frame | null): void {
+    this.#framed = frame;
     this.#selection.set(frame, getComputedStyle(this.canvas).getPropertyValue('--accent'));
     this.requestFrame();
   }
@@ -984,7 +1063,7 @@ export class AircraftViewer {
   }
 
   /** In 3D, light from above and a little from the front. Flat views are for reading colours: even light, no shadows. */
-  #light(view: FreeCamera | null): void {
+  #light(view: { readonly up: Vector3; readonly back: Vector3 } | null): void {
     const inSpace = !!view;
     this.#sky.intensity = Math.PI * (inSpace ? 0.52 : 1);
     this.#sky.groundColor = new Color(inSpace ? '#8d9497' : '#ffffff');

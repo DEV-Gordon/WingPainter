@@ -46,21 +46,19 @@ test('AC-006-2 save, new skin, open: the project is identical', async ({ page })
   await choose(page, first.name, first.bytes);
   await expect(name(page)).toHaveValue('Tiburón #1');
   const second = await save(page);
-  expect(projectIn(second.bytes)).toEqual(projectIn(first.bytes));
+  /* It is another skin with the same in it. */
+  const { id, ...same } = projectIn(second.bytes);
+  expect(id).not.toBe(projectIn(first.bytes).id);
+  expect({ ...same, id: projectIn(first.bytes).id }).toEqual(projectIn(first.bytes));
   const image = Object.keys(inside)[1];
   expect(Buffer.from(unzipSync(second.bytes)[image]).equals(Buffer.from(inside[image]))).toBe(true);
 
-  /* Both are steps: nothing is lost by accident. */
-  await undo(page).click();
-  await expect(name(page)).toHaveValue('');
-  await undo(page).click();
-  await expect(name(page)).toHaveValue('Tiburón #1');
-  await redo(page).click();
-  await expect(name(page)).toHaveValue('');
-  await expect.poll(async () => (await kept(page)).skins.length).toBe(1);
+  /* Nothing is lost by accident: the first one is still there, and nobody changed the one in between. */
+  await expect(undo(page)).toBeDisabled();
+  await expect.poll(async () => (await kept(page)).skins.length).toBe(2);
 });
 
-test('from the first screen, a project opens its aircraft, and Undo brings back the skin that was there', async ({ page }) => {
+test('AC-019-2 from the first screen, a project opens its aircraft, and the skin that was there stays', async ({ page }) => {
   await openEditor(page);
   await name(page).fill('Mine');
   const { bytes } = await save(page);
@@ -70,9 +68,10 @@ test('from the first screen, a project opens its aircraft, and Undo brings back 
   await page.getByLabel('Open project file').setInputFiles({ name: 'theirs.wingpainter', mimeType: '', buffer: Buffer.from(zipSync({ 'project.json': strToU8(JSON.stringify(project)) })) });
   await painted(page);
   await expect(name(page)).toHaveValue('Theirs');
-  await undo(page).click();
-  await expect(name(page)).toHaveValue('Mine');
   await expect(undo(page)).toBeDisabled();
+  await page.getByRole('link', { name: 'WingPainter' }).click();
+  await expect(page.getByRole('button', { name: /^Theirs/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Mine/ })).toBeVisible();
 });
 
 test('AC-006-4 a bad file gives a message and leaves the skin alone', async ({ page }) => {
@@ -111,10 +110,11 @@ test('an image of a file never replaces the one of another skin', async ({ page 
   const project = withImage(projectIn(bytes));
   const png = (background: string) => sharp({ create: { width: 30, height: 30, channels: 3, background } }).png().toBuffer();
   const [red, blue] = [await png('#ff0000'), await png('#0000ff')];
-  const packed = (image: Buffer) => zipSync({ 'project.json': strToU8(JSON.stringify(project)), 'images/bad.png': new Uint8Array(image) });
-  await choose(page, 'red.wingpainter', packed(red));
+  const packed = (image: Buffer, title: string) => zipSync({ 'project.json': strToU8(JSON.stringify({ ...project, name: title })), 'images/bad.png': new Uint8Array(image) });
+  await choose(page, 'red.wingpainter', packed(red, 'Red'));
   await expect.poll(async () => (await kept(page)).images).toEqual(['bad']);
-  await choose(page, 'blue.wingpainter', packed(blue));
+  await choose(page, 'blue.wingpainter', packed(blue, 'Blue'));
+  await expect(name(page)).toHaveValue('Blue');
   await expect.poll(async () => (await kept(page)).images.length).toBe(2);
   const now = Object.entries(unzipSync((await save(page)).bytes)).find(([path]) => path.startsWith('images/'))!;
   expect(now[0]).not.toBe('images/bad.png');
@@ -234,6 +234,12 @@ for (const [what, break_] of [
     expect(projectIn(bytes).name).toBe('Mine');
     await undo(page).click();
     await expect(page.getByText('Nothing here yet')).toBeVisible();
+    /* A new skin would lose this one, so it only takes its place. */
+    await file(page);
+    await page.getByRole('button', { name: 'New skin' }).click();
+    await expect(name(page)).toHaveValue('');
+    await undo(page).click();
+    await expect(name(page)).toHaveValue('Mine');
   });
 
 test('AC-006-3 a golden project of version 1 opens from the first screen', async ({ page, context }) => {
@@ -244,7 +250,7 @@ test('AC-006-3 a golden project of version 1 opens from the first screen', async
   await page.getByLabel('Open project file').setInputFiles({ name: 'Golden.wingpainter.zip', mimeType: 'application/zip', buffer: Buffer.from(zipSync({ 'project.json': new Uint8Array(text) })) });
   await painted(page);
   await expect(name(page)).toHaveValue('Golden');
-  await expect(page).toHaveURL(/su-25$/);
+  await expect(page).toHaveURL(/su-25\?skin=[0-9a-f-]+$/);
   await expect(page.getByRole('button', { name: /^Paint 1/ })).toBeVisible();
   const { pattern } = JSON.parse(text.toString()).doc as { pattern: string };
   expect(camouflageOf(projectIn((await save(page)).bytes)).pattern).toBe(pattern);
@@ -257,7 +263,7 @@ test('a project of another aircraft takes the editor there', async ({ page }) =>
   await openEditor(page);
   const { bytes } = await save(page);
   await choose(page, 'other.wingpainter', zipSync({ 'project.json': strToU8(JSON.stringify({ ...projectIn(bytes), platform: 'toy-2', name: 'Far away' })) }));
-  await expect(page).toHaveURL(/toy-2$/);
+  await expect(page).toHaveURL(/toy-2\?skin=[0-9a-f-]+$/);
   await expect(name(page)).toHaveValue('Far away');
   await painted(page);
 });

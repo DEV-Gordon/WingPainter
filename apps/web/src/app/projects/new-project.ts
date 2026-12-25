@@ -4,8 +4,8 @@ import { SCHEMES } from './schemes';
 
 const SEED = 1482;
 
-/** The skin every aircraft opens with. */
-export const newProject = (platform: Platform): Project => {
+/** The skin every aircraft opens with. With a `variant`, the download offers that one first. */
+export const newProject = (platform: Platform, variant?: string): Project => {
   const { start, side } = platform;
   const scheme = SCHEMES.find((s) => s.name === start.scheme && s.side === side);
   if (!scheme) throw new Error(`${platform.name} starts with ${start.scheme}, which is not an ${side}ern scheme.`);
@@ -16,6 +16,7 @@ export const newProject = (platform: Platform): Project => {
     id: crypto.randomUUID(),
     platform: platform.id,
     name: '',
+    ...(platform.variants.length > 1 && platform.variants.some(({ id }) => id === variant) ? { variants: [variant!] } : {}),
     layers: [
       { kind: 'weathering', id: 'weathering', lines: 70, soot: 0, fading: 0, dirt: 0, seed: 310 },
       { kind: 'marks', id: 'marks', items: [] },

@@ -3,7 +3,7 @@ import type { Platform } from '@wingpainter/engine';
 import { platformIdOf, platformOf, withSizes } from '../game/game-platform';
 import { GameStore, type KeptAircraft } from '../game/game-store';
 import { InstalledGame } from '../game/installed-game';
-import { buildModels, type CatalogueFile, type Model } from './catalogue';
+import { listAircraft, type CatalogueFile, type ListedAircraft } from './catalogue';
 import { StaticPlatforms } from './static-platforms';
 
 /** Why an aircraft cannot be opened, and what to do. */
@@ -12,14 +12,21 @@ export class AircraftError extends Error {}
 /** Where aircraft come from. The screens do not know whether it is the game, this browser or a file of the site. */
 export abstract class PlatformCatalog {
   /** The whole catalogue, or what the user's game has once it is known. Empty until it is loaded. */
-  abstract readonly models: Signal<readonly Model[]>;
+  abstract readonly aircraft: Signal<readonly ListedAircraft[]>;
   /** Why there is no list, or empty. */
   abstract readonly problem: Signal<string>;
   /** The aircraft that is being read from the game, and how much of it, from 0 to 1. */
   abstract readonly reading: Signal<{ readonly name: string; readonly done: number } | null>;
   /** Null if there is no such platform. An `AircraftError` if there is and it cannot be opened. */
   abstract platform(id: string): Promise<Platform | null>;
-  /** Its mesh, if it can be had at once: nothing is read from the game for it. */
+  /** The name of a platform, or of the aircraft of `variant` that wears it, also when it is not in the game. Null if nobody knows it. */
+  abstract nameOf(id: string, variant?: string): string | null;
+  /** Whether it opens without the game. */
+  abstract isKept(id: string): boolean;
+  /**
+   * Its mesh, to look at it. It may come straight from the game, without what the editor works out. Null if there is
+   * none, or if another one was asked for meanwhile. An `AircraftError` if it cannot be read.
+   */
   abstract preview(id: string): Promise<ArrayBuffer | null>;
   abstract shape(id: string): Promise<ArrayBuffer>;
   /** Address of a map or a picture of a platform that is open. */
@@ -62,9 +69,9 @@ export class GamePlatformCatalog extends PlatformCatalog {
   readonly #reading = signal<{ readonly name: string; readonly done: number } | null>(null);
   override readonly problem = this.#problem.asReadonly();
   override readonly reading = this.#reading.asReadonly();
-  override readonly models = computed(() => {
+  override readonly aircraft = computed(() => {
     const file = this.#file();
-    return file ? buildModels(file, this.#platforms(), { installed: this.#game.models(), kept: this.#kept() }) : [];
+    return file ? listAircraft(file, this.#platforms(), { installed: this.#game.models(), kept: this.#kept() }) : [];
   });
 
   /** The aircraft opened since the page did. The addresses are of files on the disk of the browser, not in memory. */
@@ -201,7 +208,30 @@ export class GamePlatformCatalog extends PlatformCatalog {
     return null;
   }
 
+  override nameOf(id: string, variant?: string): string | null {
+    const all = this.#file()?.platforms.flatMap(({ aircraft }) => aircraft.filter(({ model }) => platformIdOf(model) === id)) ?? [];
+    const { name } = all.find(({ file }) => platformIdOf(file) === variant) ?? all[0] ?? this.#platforms().find((platform) => platform.id === id) ?? {};
+    return name ?? null;
+  }
+
+  override isKept(id: string): boolean {
+    return this.#kept().has(id) || this.#platforms().some((platform) => platform.id === id);
+  }
+
   override async preview(id: string): Promise<ArrayBuffer | null> {
+    const kept = await this.#keptShape(id);
+    if (kept) return kept;
+    const found = this.#find(id);
+    if (!found || !this.#game.models()?.has(found.model)) return null;
+    try {
+      return await this.#game.shape(found.model);
+    } catch (error) {
+      console.warn(`${found.model} was not read.`, error);
+      throw new AircraftError(`The ${this.nameOf(id)} could not be read from your game. Let Steam or its launcher check the files of the game, then try again.`, { cause: error });
+    }
+  }
+
+  async #keptShape(id: string): Promise<ArrayBuffer | null> {
     if (this.#kept().has(id) || this.#held.has(id)) return (this.#held.get(id) ?? (await this.#load(id)))?.shape.arrayBuffer() ?? null;
     return this.#platforms().some((platform) => platform.id === id) ? this.#static.shape(id) : null;
   }

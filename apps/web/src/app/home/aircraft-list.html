@@ -1,0 +1,82 @@
+<div class="tools">
+  <div class="title">
+    <h1>Choose an aircraft</h1>
+    <span role="status">{{ found().length }} aircraft</span>
+  </div>
+  <input #search type="search" class="field" aria-label="Search aircraft" placeholder="Search any aircraft" [value]="filters().search" (input)="set({ search: search.value })" />
+  <div class="segments" role="group" aria-label="Category">
+    @for (category of categories; track category.id) {
+      <button type="button" [attr.aria-pressed]="filters().category === category.id" (click)="set({ category: category.id })">{{ category.name }}</button>
+    }
+  </div>
+  <div class="selects">
+    <select #country class="field" aria-label="Country" [value]="filters().country" (change)="set({ country: country.value })">
+      <option value="">Any country</option>
+      @for (name of countries(); track name) {
+        <option [value]="name">{{ name }}</option>
+      }
+    </select>
+    <select #rank class="field" aria-label="Rank" [value]="filters().rank" (change)="set({ rank: +rank.value })">
+      <option value="0">Any rank</option>
+      @for (number of ranks; track number) {
+        <option [value]="number">Rank {{ roman(number) }}</option>
+      }
+    </select>
+    <select #order class="field" aria-label="Order" [value]="filters().order" (change)="setOrder(order.value)">
+      <option value="name">By name</option>
+      <option value="rank">By rank</option>
+    </select>
+  </div>
+  @if (recent().length) {
+    <div class="recent" role="group" aria-label="Recent aircraft">
+      <span class="quiet">Recent</span>
+      @for (one of recent(); track one.file) {
+        <button type="button" class="button" [attr.aria-label]="'Recent: ' + one.name" (click)="chooseRecent(one)">{{ one.name }}</button>
+      }
+    </div>
+  }
+</div>
+<ul class="list">
+  @for (one of found(); track one.file) {
+    @let has = !!taken() && one.paintedOn === taken();
+    @let isOpen = one.file === aircraft()?.file && (!taken() || !one.paintedOn);
+    <li [class.open]="isOpen" [attr.data-file]="one.file">
+      <button type="button" class="row" [attr.aria-expanded]="taken() && one.paintedOn ? null : isOpen" [disabled]="has || busy()" (click)="chosen.emit(one)">
+        <span>
+          <strong>{{ one.name }}</strong>
+          <span class="quiet">{{ one.whose }}</span>
+        </span>
+        <span class="quiet">{{ has ? 'Has this skin' : 'Rank ' + roman(one.rank) }}</span>
+      </button>
+      @if (isOpen) {
+        <div class="details">
+          @if (one.paintedOn; as platform) {
+            @let skins = skinsOn().get(platform) ?? 0;
+            @let others = (sharing().get(platform) ?? 1) - 1;
+            <div class="actions">
+              <a class="button main" [routerLink]="['/editor', platform]" [queryParams]="{ skin: 'new', variant: variantOf(one) }"><span>Start painting</span></a>
+              @if (skins) {
+                <button type="button" class="button" (click)="skinsWanted.emit(one)">{{ skins }} {{ skins === 1 ? 'skin' : 'skins' }}</button>
+              }
+            </div>
+            @if (others) {
+              <p class="quiet">It shares its shape and its skins with {{ others }} more aircraft.</p>
+            }
+          } @else {
+            <p>Find your War Thunder to paint it.</p>
+          }
+        </div>
+      }
+    </li>
+  } @empty {
+    <li class="none">
+      @if (problem()) {
+        <p class="bad" role="alert">{{ problem() }}</p>
+      } @else if (all().length) {
+        No aircraft matches these filters. <button type="button" class="link" (click)="clear()">Clear filters</button>
+      } @else {
+        That War Thunder has no aircraft of rank VI and up. Choose its folder again, once the game is up to date.
+      }
+    </li>
+  }
+</ul>

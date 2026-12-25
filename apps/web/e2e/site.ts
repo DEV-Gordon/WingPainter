@@ -79,7 +79,7 @@ export const projectOf = (id: string, platform: string, name: string, layers: re
 /** Puts skins and images in the browser's storage, as the site keeps them. */
 export const keep = async (page: Page, projects: readonly Project[], images: readonly string[] = []) => {
   await page.goto('');
-  await expect(page.getByRole('status')).toContainText('models');
+  await expect(page.getByRole('status')).toContainText(/aircraft|skin/);
   await page.evaluate(
     async ({ projects, images }) => {
       const db = await new Promise<IDBDatabase>((resolve, reject) => {
@@ -112,6 +112,26 @@ export const kept = (page: Page) =>
     db.close();
     return found;
   });
+
+/** From the editor to the list of aircraft of the first screen. */
+export const home = async (page: Page) => {
+  await page.getByRole('link', { name: 'WingPainter' }).click();
+  await showAircraft(page);
+};
+
+/** The list of aircraft, also when there are skins to go on with. */
+export const showAircraft = async (page: Page) => {
+  await expect(page.getByRole('heading', { name: /^(My skins|Choose an aircraft)$/ })).toBeVisible();
+  const tab = page.getByRole('group', { name: 'List' }).getByRole('button', { name: 'Aircraft' });
+  if (await tab.count()) await tab.click();
+  await expect(page.getByRole('heading', { name: 'Choose an aircraft' })).toBeVisible();
+};
+
+/** What can be done with a skin of the list. */
+export const skinMenu = async (page: Page, name: string, what: string) => {
+  await page.getByRole('button', { name: `More for ${name}`, exact: true }).click();
+  await page.getByRole('group', { name, exact: true }).getByRole('button', { name: what, exact: true }).click();
+};
 
 /** Short strokes all over the wings of the invented aircraft. */
 export const manyStrokes = (count: number): PathStroke[] =>

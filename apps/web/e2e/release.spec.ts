@@ -4,7 +4,7 @@ import { type AddressInfo } from 'node:net';
 import { extname, join, normalize } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { unzipSync } from 'fflate';
-import { expect, openEditor, painted, test } from './site';
+import { expect, openEditor, painted, showAircraft, test } from './site';
 import { toyFiles } from './toy-files';
 
 const FOLDER = '/WingPainter/';
@@ -58,7 +58,7 @@ test.describe('the published site', () => {
   test('AC-010-1 AC-012-9 it holds no aircraft, and still opens with the whole catalogue', async ({ page, errors }) => {
     const { site, sent, stop } = await publish(false);
     await page.goto(site);
-    await expect(page.getByRole('status')).toHaveText('159 models, 405 aircraft');
+    await expect(page.getByRole('status')).toHaveText('405 aircraft');
     await expect(page.getByRole('button', { name: 'Find my War Thunder' })).toBeVisible();
     expect(sent.filter(({ path }) => path.includes('platforms'))).toEqual([]);
     expect(errors).toEqual([]);
@@ -113,7 +113,9 @@ test.describe('the published site', () => {
 
     await page.goto('about:blank');
     await page.goto(site);
-    await expect(page.getByRole('status')).toHaveText('159 models, 405 aircraft');
+    await expect(page.getByRole('button', { name: /^No network/ })).toBeVisible();
+    await showAircraft(page);
+    await expect(page.getByRole('status')).toHaveText('405 aircraft');
     /* The aircraft are not part of the site. */
     errors.length = 0;
   });
@@ -124,7 +126,7 @@ test.describe('the published site', () => {
     context.on('request', (request) => asked.add(new URL(request.url()).origin));
     const { origin } = new URL(site);
     await page.goto(site);
-    await expect(page.getByRole('status')).toContainText('models');
+    await expect(page.getByRole('status')).toContainText(/aircraft|skin/);
     await page.getByRole('link', { name: 'Credits and licences' }).click();
     await expect(page.getByRole('heading', { name: 'Credits and licences' })).toBeVisible();
     await page.goto(`${site}#/editor/toy`);
@@ -166,7 +168,7 @@ test.describe('the published site', () => {
     });
     const three = () => sent.some(({ path, body }) => path.endsWith('.js') && body.includes('WebGLRenderer'));
     await page.goto(site);
-    await expect(page.getByRole('status')).toContainText('models');
+    await expect(page.getByRole('status')).toContainText(/aircraft|skin/);
     await page.waitForTimeout(1000);
     expect(three()).toBe(false);
     letItCome();

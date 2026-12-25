@@ -176,7 +176,7 @@ export class WornSkin {
 
   /** The aircraft of the game, by the names that their files have. */
   #others(): ReadonlySet<string> {
-    return new Set([...this.#catalog.models().flatMap(({ aircraft }) => aircraft.map(({ file }) => file)), ...(this.#game.models()?.keys() ?? [])]);
+    return new Set([...this.#catalog.aircraft().map(({ file }) => file), ...(this.#game.models()?.keys() ?? [])]);
   }
 
   #fail(why: string): false {

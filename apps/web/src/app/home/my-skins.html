@@ -1,0 +1,64 @@
+<div class="tools">
+  <div class="title">
+    <h1>My skins</h1>
+    <span role="status">{{ found().length }} {{ found().length === 1 ? 'skin' : 'skins' }}</span>
+  </div>
+  <div class="find">
+    <input #box type="search" class="field" aria-label="Search skins" placeholder="Search a skin or an aircraft" [value]="search()" (input)="search.set(box.value)" />
+    <button type="button" class="button" (click)="started.emit()">New skin</button>
+  </div>
+</div>
+<ul class="list">
+  @for (skin of found(); track skin.id) {
+    @let isOpen = skin.id === this.skin()?.id;
+    <li [class.open]="isOpen">
+      <div class="card">
+        @if (naming() === skin.id) {
+          <div class="row">
+            <wp-skin-picture [skin]="skin" />
+            <input #field type="text" class="field" aria-label="Skin name" maxlength="40" [value]="skin.name" (keydown.enter)="rename(skin, field.value)" (keydown.escape)="naming.set('')" (blur)="rename(skin, field.value)" />
+          </div>
+        } @else {
+          <button type="button" class="row" [attr.aria-expanded]="isOpen" (click)="choose(skin)" (dblclick)="open(skin)">
+            <wp-skin-picture [skin]="skin" />
+            <span class="about">
+              <strong>{{ nameOf(skin) }}</strong>
+              <span class="quiet">{{ aircraftOf(skin) }}</span>
+              <span class="quiet">{{ dateOf(skin.updated) }}</span>
+            </span>
+          </button>
+        }
+        <wp-skin-menu [id]="skin.id" [name]="nameOf(skin)" (renamed)="startNaming(skin)" (duplicated)="duplicate(skin)" (saved)="saveFile(skin)" (deleted)="ask(skin)" />
+      </div>
+      @if (isOpen) {
+        <div class="details">
+          @if (asking() === skin.id) {
+            <div class="question" role="alertdialog" [attr.aria-label]="'Delete ' + nameOf(skin)">
+              <p><strong>Delete {{ nameOf(skin) }}?</strong> It is saved only in this browser and cannot be recovered. Skins you already downloaded are not affected.</p>
+              <div class="actions">
+                <button type="button" class="button bad" (click)="erase(skin)">Delete skin</button>
+                <button #keeper type="button" class="button" (click)="keepIt()">Keep it</button>
+              </div>
+            </div>
+          } @else if (canOpen(skin)) {
+            <div class="actions">
+              <a class="button main" [routerLink]="['/editor', skin.platform]" [queryParams]="{ skin: skin.id }"><span>Continue {{ nameOf(skin) }}</span></a>
+            </div>
+          } @else if (game.state() === 'ready') {
+            <p>The {{ aircraftOf(skin) }} is not in this War Thunder. Choose the folder of one that has it.</p>
+          } @else {
+            <p>The {{ aircraftOf(skin) }} is read from your game. Find your War Thunder to go on.</p>
+          }
+          @if (problem()) {
+            <p class="bad" role="alert">{{ problem() }}</p>
+          }
+          @if (note()) {
+            <p class="quiet">{{ note() }}</p>
+          }
+        </div>
+      }
+    </li>
+  } @empty {
+    <li class="none">No skin matches. <button type="button" class="link" (click)="search.set('')">Clear search</button></li>
+  }
+</ul>

@@ -17,7 +17,7 @@ test.beforeEach(async ({ page }) => {
 const openSu25 = async (page: Page, game: Files) => {
   await chooserGives(page, game);
   await page.getByRole('button', { name: 'Find my War Thunder' }).click();
-  await expect(page.getByRole('status')).toHaveText('4 models, 5 aircraft');
+  await expect(page.getByRole('status')).toHaveText('5 aircraft');
   await page.getByRole('button', { name: /^Su-25/ }).click();
   await page.getByRole('link', { name: 'Start painting' }).click();
   await painted(page);

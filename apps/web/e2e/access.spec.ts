@@ -3,7 +3,7 @@ import { AxeBuilder } from '@axe-core/playwright';
 import type { Locator, Page } from '@playwright/test';
 import type { PaintLayer, PathStroke, Project } from '@wingpainter/engine';
 import { strFromU8, unzipSync } from 'fflate';
-import { expect, openEditor, painted, pixelsOf, test } from './site';
+import { expect, openEditor, painted, pixelsOf, showAircraft, skinMenu, test } from './site';
 
 const MAGENTA = '#ff00ff';
 const magenta = (r: number, g: number, b: number) => r > 110 && b > 110 && g < 90;
@@ -56,7 +56,7 @@ const TABLETS = [
 /** Every screen that has something of its own, one after another. */
 const walk = async (page: Page, see: (name: string) => Promise<void>) => {
   await page.goto('');
-  await expect(page.getByRole('status')).toContainText('models');
+  await expect(page.getByRole('status')).toContainText(/aircraft|skin/);
   await see('choosing an aircraft');
   await openEditor(page);
   await see('camouflage');
@@ -95,6 +95,21 @@ const walk = async (page: Page, see: (name: string) => Promise<void>) => {
   await page.keyboard.press('Escape');
   await page.keyboard.press('Control+e');
   await see('downloading');
+  await page.keyboard.press('Escape');
+  await page.getByRole('banner').getByLabel('Skin name').fill('A name as long as they can be, of 40 ones');
+  await page.getByRole('link', { name: 'WingPainter' }).click();
+  await expect(page.getByRole('heading', { name: 'My skins' })).toBeVisible();
+  await see('my skins');
+  const name = 'A name as long as they can be, of 40 one';
+  await page.getByRole('button', { name: `More for ${name}` }).click();
+  await see('what a skin can do');
+  await page.keyboard.press('Escape');
+  await skinMenu(page, name, 'Delete');
+  await see('deleting a skin');
+  await skinMenu(page, name, 'Rename');
+  await see('renaming a skin');
+  await showAircraft(page);
+  await see('aircraft with skins');
 };
 
 for (const viewport of TABLETS) {
@@ -158,7 +173,7 @@ for (const look of ['dark', 'light'])
 
 test('AC-009-5 with only the keyboard: an aircraft, a scheme, a name and the download', async ({ page }) => {
   await page.goto('');
-  await expect(page.getByRole('status')).toContainText('models');
+  await expect(page.getByRole('status')).toContainText(/aircraft|skin/);
   /** Goes forward until what has the focus is what we look for, as anyone would. */
   const tabTo = async (target: Locator) => {
     for (let i = 0; i < 80; i++) {

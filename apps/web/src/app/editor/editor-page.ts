@@ -1,3 +1,4 @@
+import type { Project } from '@wingpainter/engine';
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, input, linkedSignal, signal, untracked, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { AircraftError, PlatformCatalog } from '../catalogue/platform-catalog';
@@ -11,14 +12,17 @@ import { keepSite } from '../keep-site';
 import { fingers } from '../look/fingers';
 import { KeepFocus } from '../look/keep-focus';
 import { LookButton } from '../look/look-button';
+import { newProject } from '../projects/new-project';
 import { findLayer, editWeathering, randomSeed, setSeed } from '../projects/edits';
 import { needsOutline, takeToAnother } from '../projects/another-aircraft';
 import { ProjectFileError, UNREADABLE } from '../projects/project-file-error';
 import { packProject } from '../projects/project-zip';
 import { ProjectFiles, type OpenedFile } from '../projects/project-files';
-import { imagesOf, renameImages } from '../projects/project-store';
+import { imagesOf, ProjectStore, renameImages } from '../projects/project-store';
 import { TakenSkin, type Taken } from '../projects/taken-skin';
 import { AircraftView, type ViewMode } from '../viewer/aircraft-view';
+import { fileOf } from '../viewer/picture-file';
+import { NEW } from './address';
 import { AddMenu } from './add-menu';
 import { BasePanel } from './base-panel';
 import { CamouflagePanel } from './camouflage-panel';
@@ -27,7 +31,7 @@ import { LayerList, noteOf, titleOf } from './layer-list';
 import { Marks } from './marks';
 import { MarksPanel } from './marks-panel';
 import { NumbersPanel } from './numbers-panel';
-import { OpenSkin } from './open-skin';
+import { OpenSkin, type Origin } from './open-skin';
 import { PaintPanel } from './paint-panel';
 import { Painting } from './painting';
 import { PanelFile } from './panel-file';
@@ -42,6 +46,12 @@ const WRITING = 'input:not([type=range], [type=checkbox], [type=color]), select,
 
 /** Where the arrows and Delete already do something. */
 const TYPING = 'input, select, textarea';
+
+/** How long nothing must change before the skin has its picture taken. */
+const STILL = 2500;
+/** Leaving does not wait longer than this for it. */
+const PATIENCE = 1500;
+const PICTURE = { width: 320, height: 180 };
 
 const HINTS: Readonly<Record<ViewMode, readonly { readonly key: string; readonly does: string }[]>> = {
   '3D': [
@@ -106,6 +116,7 @@ export class EditorPage {
   readonly #art = inject(SkinArt);
   readonly #images = inject(SkinImages);
   readonly #files = inject(ProjectFiles);
+  readonly #store = inject(ProjectStore);
   readonly #taken = inject(TakenSkin);
   readonly #router = inject(Router);
   readonly #panelFile = inject(PanelFile);
@@ -118,6 +129,11 @@ export class EditorPage {
 
   /** Id of the platform, from the address. */
   readonly id = input.required<string>();
+  /** Id of the skin, or `new`. Old addresses have none. */
+  // eslint-disable-next-line @angular-eslint/no-input-rename -- `skin` is what is open; this is what the address asks for.
+  readonly address = input<string | undefined>(undefined, { alias: 'skin' });
+  /** The aircraft that was chosen, when several share the platform. */
+  readonly variant = input<string>();
 
   protected readonly view = viewChild(AircraftView);
   protected readonly download = viewChild(DownloadDialog);
@@ -197,11 +213,30 @@ export class EditorPage {
   protected readonly painter = signal<SkinPainter | null>(null);
   /** The page is gone: whatever arrives late is ignored. */
   #left = false;
+  /** The last time an aircraft was opened: whatever was for another one is ignored. */
+  #visit = {};
+  /** The skin that the address was last changed for. */
+  #addressed = '';
+  /** Whatever changes now is part of opening it. */
+  #settling = false;
+  /** The one that the kept picture shows. */
+  #pictured: Project | null = null;
 
   constructor() {
     effect(() => {
       const id = this.id();
-      untracked(() => void this.#open(id));
+      const address = this.address();
+      untracked(() => void this.#go(id, address));
+    });
+    const skin = computed(() => this.project()?.id);
+    effect(() => {
+      const [id, kept] = [skin(), this.skin.kept()];
+      if (id) untracked(() => this.#setAddress(id, kept ? id : NEW));
+    });
+    effect((onCleanup) => {
+      if (!this.project() || !this.painted()) return;
+      const waiting = setTimeout(() => this.download()?.isOpen || void this.#takePicture(), STILL);
+      onCleanup(() => clearTimeout(waiting));
     });
     effect(() => {
       const project = this.project();
@@ -229,6 +264,47 @@ export class EditorPage {
       this.#close();
       void this.skin.close();
     });
+  }
+
+  /** Before going to another page. It never says no. */
+  async leave(): Promise<true> {
+    await Promise.race([this.#takePicture(), new Promise((resolve) => setTimeout(resolve, PATIENCE))]);
+    return true;
+  }
+
+  /** Keeps how the skin looks, for the list of skins. */
+  async #takePicture(): Promise<void> {
+    const [project, painter, visit] = [this.project(), this.painter(), this.#visit];
+    if (!project || !painter || !this.painted() || !this.skin.kept() || project === this.#pictured) return;
+    try {
+      await Promise.all([painter.settled(), this.skin.save()]);
+      const pixels = visit === this.#visit && project === this.project() ? this.view()?.shoot(PICTURE) : null;
+      if (!pixels) return;
+      await this.#store.savePicture(project.id, await fileOf(pixels, 'image/webp'));
+      this.#pictured = project;
+    } catch (error) {
+      console.warn('The skin has no picture.', error);
+    }
+  }
+
+  #setAddress(id: string, skin: string): void {
+    const before = this.#addressed;
+    this.#addressed = id;
+    if (this.address() === skin || this.#left) return;
+    /* Going back goes to the skin that was open before this one. */
+    void this.#router.navigate(['/editor', this.id()], { queryParams: { skin }, replaceUrl: !before || before === id || this.#settling });
+  }
+
+  protected async startNew(): Promise<void> {
+    const platform = this.platform();
+    if (platform) await this.#swap(newProject(platform, this.project()?.variants?.[0]), 'new');
+  }
+
+  async #swap(project: Project, comes: Origin): Promise<void> {
+    await this.#takePicture();
+    this.fileProblem.set('');
+    this.looks.set([]);
+    await this.skin.swap(project, comes);
   }
 
   protected rename(name: string): void {
@@ -316,7 +392,7 @@ export class EditorPage {
       if (this.id() !== id || this.#left) return;
       if (file.project.platform === id) return await this.#start(file);
       this.#files.leave(file);
-      await this.#router.navigate(['/editor', file.project.platform]);
+      await this.#router.navigate(['/editor', file.project.platform], { queryParams: { skin: NEW } });
     } catch (error) {
       this.#sayWhy(error);
     }
@@ -329,7 +405,9 @@ export class EditorPage {
     const used = new Set(imagesOf(project));
     const ids = await this.#images.adopt(new Map([...images].filter(([image]) => used.has(image))));
     if (this.id() !== id || this.#left) return;
-    this.skin.replace(renameImages(project, ids));
+    /* A skin of its own, whatever it was in the browser it comes from. */
+    await this.#swap({ ...renameImages(project, ids), id: crypto.randomUUID() }, 'from outside');
+    if (this.id() !== id || this.#left) return;
     this.looks.set(looks);
   }
 
@@ -351,9 +429,24 @@ export class EditorPage {
     event.dataTransfer.dropEffect = 'none';
   }
 
-  async #open(id: string): Promise<void> {
+  /** Where the address says. */
+  async #go(id: string, skin: string | undefined): Promise<void> {
+    const [project, platform, visit] = [this.project(), this.platform(), this.#visit];
+    if (!project || platform?.id !== id) return this.#open(id, skin);
+    if ((this.skin.kept() ? project.id : NEW) === skin) return;
+    const found = await this.skin.find(platform, skin);
+    if (visit !== this.#visit || this.address() !== skin || found.project.id === this.project()?.id) return;
+    await this.#swap(found.project, found.isNew ? 'new' : 'kept');
+  }
+
+  async #open(id: string, skin: string | undefined): Promise<void> {
+    const visit = (this.#visit = {});
+    const isOver = () => visit !== this.#visit || this.#left;
+    this.#addressed = '';
+    this.#settling = true;
     this.#close();
     await this.skin.close();
+    if (isOver()) return;
     this.opened.set(false);
     this.painted.set(false);
     this.problem.set('');
@@ -364,7 +457,7 @@ export class EditorPage {
     this.shape.set(null);
     try {
       const platform = await this.#catalog.platform(id);
-      if (this.id() !== id || this.#left) return;
+      if (isOver()) return;
       if (!platform) {
         this.problem.set('This aircraft is not in the list. Choose another one.');
         return;
@@ -388,9 +481,9 @@ export class EditorPage {
       this.painter.set(painter);
       this.painting.painter.set(painter);
       this.#shapes.painter.set(painter);
-      const [shape, project] = await Promise.all([this.#catalog.shape(id), this.skin.lastOf(platform), this.#panelFile.open(platform, painter)]);
-      if (this.id() !== id || this.#left) return;
-      this.skin.open(project);
+      const [shape, { project, isNew }] = await Promise.all([this.#catalog.shape(id), this.skin.find(platform, skin, this.variant()), this.#panelFile.open(platform, painter)]);
+      if (isOver()) return;
+      this.skin.open(project, !isNew);
       const file = this.#files.take(id);
       if (file)
         await this.#start(file).catch((error: unknown) => {
@@ -398,11 +491,12 @@ export class EditorPage {
           console.error(error);
           this.fileProblem.set(`The skin of the ${file.from.name} could not be brought here. It is still on its aircraft.`);
         });
-      if (this.id() !== id || this.#left) return;
+      if (isOver()) return;
       this.shape.set(shape);
       this.doubts.set(this.#catalog.doubts(id));
+      this.#settling = false;
     } catch (error) {
-      if (this.id() === id && !this.#left) this.fail(error);
+      if (!isOver()) this.fail(error);
     }
   }
 

@@ -1,10 +1,14 @@
 import { DestroyRef, inject, Injectable, signal } from '@angular/core';
 import type { Platform, Project } from '@wingpainter/engine';
+import { NEW } from './address';
 import type { Edit } from '../projects/edits';
 import { Gestures } from '../projects/gestures';
 import { History } from '../projects/history';
 import { newProject } from '../projects/new-project';
 import { imagesOf, ProjectStore, wornBy } from '../projects/project-store';
+
+/** A new skin is kept from its first change on, and one from outside at once. */
+export type Origin = 'new' | 'kept' | 'from outside';
 
 /** How long after the last change the skin is saved. */
 const SAVE_AFTER = 400;
@@ -21,6 +25,10 @@ export class OpenSkin {
   /** Id of the layer whose settings show. */
   readonly selected = signal('camouflage');
   readonly note = signal<'' | 'saved' | 'not saved'>('');
+
+  /** It is in this browser, or was going to be. A new one that nobody changed is not. */
+  readonly #kept = signal(false);
+  readonly kept = this.#kept.asReadonly();
 
   readonly #history = new History<Project>();
   readonly #gestures: Gestures;
@@ -68,19 +76,32 @@ export class OpenSkin {
     if (after) this.#show(after);
   }
 
-  /** Swaps the whole skin for another one, which takes its place in the browser too. Undo brings the last one back. */
-  replace(project: Project): void {
-    this.edit(({ id }) => ({ ...project, id }), true);
-    this.selected.set('camouflage');
-  }
-
-  startOver(): void {
-    const platform = this.platform();
-    if (platform) this.replace(newProject(platform));
+  /** Leaves this skin as it is and goes on with another one of the same aircraft. */
+  async swap(project: Project, comes: Origin): Promise<void> {
+    /* A change can arrive while the one before is being saved. */
+    do await this.save();
+    while (this.#unsaved && this.note() === 'saved');
+    if (this.#unsaved) {
+      /* It cannot be kept, so it would be lost: the other one takes its place, and Undo brings it back. */
+      this.edit(({ id }) => ({ ...project, id }), true);
+      this.selected.set('camouflage');
+      return;
+    }
+    const [images, worn] = [[...this.#images], [...this.#worn]];
+    this.#images.clear();
+    this.#worn.clear();
+    this.open(project, comes !== 'new');
+    if (comes === 'from outside') {
+      this.#unsaved = project;
+      await this.save();
+    }
+    /* The other one may use the same images: it has to be there first. */
+    if (!this.#unsaved) await this.#drop(images, worn);
   }
 
   #show(project: Project): void {
     this.#project.set(project);
+    this.#kept.set(true);
     this.#note(project);
     this.#count();
     if (!project.layers.some((layer) => layer.id === this.selected())) this.selected.set('camouflage');
@@ -111,8 +132,10 @@ export class OpenSkin {
     }
   }
 
-  open(project: Project): void {
+  open(project: Project, kept = true): void {
     this.#project.set(project);
+    this.#kept.set(kept);
+    this.note.set('');
     this.#note(project);
     this.#history.clear();
     this.#count();
@@ -124,11 +147,14 @@ export class OpenSkin {
     for (const worn of wornBy(project)) this.#worn.add(worn);
   }
 
+  async #drop(images: readonly string[], worn: readonly string[]): Promise<void> {
+    await Promise.all([this.#store.dropImages(images), this.#store.dropWorn(worn)]).catch((error: unknown) => console.warn('Images not erased.', error));
+  }
+
   async close(): Promise<void> {
     await this.save();
     /* Nobody can come back to the images that were taken off. If the skin was not saved, the saved one may use them. */
-    if (!this.#unsaved)
-      await Promise.all([this.#store.dropImages([...this.#images]), this.#store.dropWorn([...this.#worn])]).catch((error: unknown) => console.warn('Images not erased.', error));
+    if (!this.#unsaved) await this.#drop([...this.#images], [...this.#worn]);
     this.#images.clear();
     this.#worn.clear();
     this.#project.set(null);
@@ -136,15 +162,19 @@ export class OpenSkin {
     this.note.set('');
   }
 
-  /** The last skin of a platform, or a new one. */
-  async lastOf(platform: Platform): Promise<Project> {
+  /** The skin with that id, or the newest one of the platform. A new one if there is none, or if that is what is `wanted`. */
+  async find(platform: Platform, wanted: string | undefined, variant?: string): Promise<{ readonly project: Project; readonly isNew: boolean }> {
     try {
-      const last = (await this.#store.list()).find((skin) => skin.platform === platform.id);
-      const project = last && (await this.#store.load(last.id));
-      if (project) return project;
+      if (wanted !== NEW) {
+        const project = wanted ? await this.#store.load(wanted) : null;
+        if (project?.platform === platform.id) return { project, isNew: false };
+        const last = (await this.#store.list()).find((skin) => skin.platform === platform.id);
+        const newest = last && (await this.#store.load(last.id));
+        if (newest) return { project: newest, isNew: false };
+      }
     } catch (error) {
       console.warn('Saved skins cannot be read.', error);
     }
-    return newProject(platform);
+    return { project: newProject(platform, variant), isNew: true };
   }
 }

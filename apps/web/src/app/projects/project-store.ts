@@ -6,6 +6,10 @@ export interface SavedSkin {
   readonly name: string;
   /** Milliseconds since 1970. */
   readonly updated: number;
+  /** The first of the variants that were chosen for it, if any. */
+  readonly variant?: string | undefined;
+  /** What it is mostly painted with. */
+  readonly colors: readonly string[];
 }
 
 /** The relief file of an aircraft, which its user's game wrote. */
@@ -31,6 +35,14 @@ export abstract class ProjectStore {
   abstract save(project: Project): Promise<void>;
   /** Erases a skin, and the images and the skin below it that only it used. */
   abstract remove(id: string): Promise<void>;
+  /** Changes only its name, not when it was painted. */
+  abstract rename(id: string, name: string): Promise<void>;
+  /** Makes another one like it, and gives its id. Null if it is gone. */
+  abstract duplicate(id: string, name: string): Promise<string | null>;
+
+  /** How a skin looked when it was last open. It goes away with it. */
+  abstract savePicture(id: string, picture: Blob): Promise<void>;
+  abstract loadPicture(id: string): Promise<Blob | null>;
 
   abstract saveImage(id: string, blob: Blob): Promise<void>;
   abstract loadImage(id: string): Promise<Blob | null>;
@@ -70,6 +82,13 @@ export const imagesOf = (project: Project): string[] =>
   project.layers
     .flatMap((layer) => (layer.kind === 'marks' ? layer.items : []))
     .flatMap(({ image }) => (image?.source.startsWith('file:') ? [image.source.slice(5)] : []));
+
+/** The colours of its camouflage, or of its base. */
+export const colorsIn = (project: Project): readonly string[] => {
+  const camouflage = project.layers.find((layer) => layer.kind === 'camouflage' && !layer.hidden);
+  if (camouflage?.kind === 'camouflage') return camouflage.colors[camouflage.pattern] ?? [];
+  return project.layers.flatMap((layer) => (layer.kind === 'base' ? [layer.color] : []));
+};
 
 /** Id of the skin a project starts from, if it does. */
 export const wornBy = (project: Project): string[] => project.layers.flatMap((layer) => (layer.kind === 'skin' ? [layer.picture] : []));

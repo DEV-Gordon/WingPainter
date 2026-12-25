@@ -1,0 +1,6 @@
+.selects { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.selects .field { padding: 0 4px; }
+.recent { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.recent .button { padding: 0 8px; }
+/* Hundreds of rows: only those in sight are drawn. */
+.list > li { content-visibility: auto; contain-intrinsic-size: auto 49px; }

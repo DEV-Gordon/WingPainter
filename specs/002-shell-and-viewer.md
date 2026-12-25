@@ -3,7 +3,7 @@
 Choose an aircraft and see it, turning, with its default skin.
 
 ## Screens
-- **Choose an aircraft** (`01`): list on the right, large view on the left with name, span, length and countries.
+- **Choose an aircraft** (`01`), as it was until spec 019 changed the list: list on the right, large view on the left with name, span, length and countries.
   - The list comes from `data/catalog.json`: 159 platforms, 405 aircraft. Each row says how many aircraft it covers, its ranks and its state: Ready, "2 ready, 8 to test", or Planned.
   - Search finds platforms, aircraft and file names, ignoring spaces and hyphens: "fa18c" works. Filters for category, country and rank (VI to IX). Order: ready first, most aircraft, name.
   - Choosing a row opens it and lists its aircraft with country, rank and state. A planned one says that its model is not ready and cannot be painted.

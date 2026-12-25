@@ -3,7 +3,7 @@ import type { Picture } from '../engine/skin-painter';
 import type { Frame } from './frame';
 import type { Pick } from './shape';
 import { SideCube } from './side-cube';
-import { AircraftViewer, NoWebGlError, type FlatView, type PaneId, type SkinBrush, type SkinTool } from './viewer';
+import { AircraftViewer, NoWebGlError, type FlatView, type PaneId, type Shot, type SkinBrush, type SkinTool } from './viewer';
 
 export type ViewMode = '3D' | 'Views' | 'Texture';
 
@@ -99,7 +99,7 @@ export class AircraftView {
       const shape = this.shape();
       if (viewer && shape)
         viewer.open(shape).then(
-          () => this.opened.emit(),
+          (isShown) => isShown && this.opened.emit(),
           (error: unknown) => this.failed.emit(error),
         );
     });
@@ -117,6 +117,11 @@ export class AircraftView {
 
   show({ texture, rgba, size }: Picture, changed?: Int32Array): void {
     this.viewer()?.setPicture(texture, rgba, size, changed);
+  }
+
+  /** A picture of the aircraft with what it wears now. Null if there is none yet. */
+  shoot(shot: Shot): ImageData | null {
+    return this.viewer()?.shoot(shot) ?? null;
   }
 
   resetView(): void {

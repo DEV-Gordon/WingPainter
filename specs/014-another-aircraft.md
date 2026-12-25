@@ -11,7 +11,7 @@ One design for a whole squadron. The user takes the skin they have open to anoth
 
 Leaving the list without choosing goes back to the skin as it was.
 
-**When that aircraft already has a skin**, there is one open skin for each (spec 006), so the app asks first: it names the skin that would be replaced, and offers **Replace it**, **Save it to a file first** and **Cancel**. Replacing is one step of undo, like Open project.
+**Until spec 019**, when that aircraft already had a skin, there was one open skin for each (spec 006), so the app asks first: it names the skin that would be replaced, and offers **Replace it**, **Save it to a file first** and **Cancel**. Replacing is one step of undo, like Open project.
 
 Aircraft that share a model do not need this: one skin already serves them all, in the download.
 
@@ -54,7 +54,7 @@ Adapting strokes to another shape, taking a skin to many aircraft at once, and k
 - **AC-014-3** Base, camouflage and weathering keep every setting. Numbers and images in a zone are in that zone, in proportion.
 - **AC-014-4** Every mark that is taken lies on the skin of the new aircraft: none floats or is out of sight. Tried between all the invented aircraft, and on the installed game with one of each category.
 - **AC-014-5** Strokes are there and hidden, fills and shapes show, and the line says it.
-- **AC-014-6** An aircraft that has a skin asks before replacing it. Undo brings it back, and Cancel changes nothing.
+- **AC-014-6** (gone with spec 019: the skin is one more) An aircraft that has a skin asks before replacing it. Undo brings it back, and Cancel changes nothing.
 - **AC-014-7** To another aircraft and back: marks in zones end where they were, within 1 cm, unless one of the two did not have the zone.
 - **AC-014-8** An aircraft that cannot be read leaves the skin as it was, with a message.
 - **AC-014-9** With the keyboard only, and with a finger.
