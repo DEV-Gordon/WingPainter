@@ -3,7 +3,7 @@
 Screen `05`. A layer, off by default, with four strengths and one variation.
 
 - **Soot:** behind the engines and the gun. **Fading:** sun-bleached, stronger on top. **Dirt:** streaks along the airflow, mud behind the wheels, scuffs where people walk.
-- **Panel lines and rivets, optional.** The user brings `<file>_n.tga`, which their own game writes. The panel explains it in three steps: open the aircraft in Customization, press the wand next to User skin, bring the file from `UserSkins/template_<file>`. It stays in the browser, once per platform. With it, dirt also gathers in the joints and streaks start on real rivets.
+- **Panel lines and rivets, optional.** The user brings `<file>_n.tga`, which their own game writes. The panel says what it is for and asks for one thing: to press the wand next to User skin, in Customization. Then it finds the file in `UserSkins/template_<file>` by itself, or the user brings it (spec 020). It stays in the browser, once per platform. With it, dirt also gathers in the joints and streaks start on real rivets.
 
 Lines and dirt darken the colour that is below. They never replace it.
 

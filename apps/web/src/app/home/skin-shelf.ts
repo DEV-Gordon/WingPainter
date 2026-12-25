@@ -1,6 +1,7 @@
 import { inject, Injectable, signal } from '@angular/core';
-import { copyName, LONGEST } from './words';
+import { LONGEST } from '../projects/names';
 import { imagesOf, ProjectStore, type SavedSkin } from '../projects/project-store';
+import { copyName } from './words';
 
 /** The skins that are in this browser, and what can be done with them without opening them. */
 @Injectable()

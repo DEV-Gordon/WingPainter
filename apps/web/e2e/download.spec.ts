@@ -54,11 +54,18 @@ test('AC-004-1 a named skin downloads at once, with both textures', async ({ pag
   await expect(dialog(page)).toHaveCount(0);
 });
 
-test('asks for a name the game can list', async ({ page }) => {
+test('with variants to choose it asks, also for a name the game can list', async ({ page }) => {
+  await withVariants(page);
   await openEditor(page);
   await main(page).click();
   const name = dialog(page).getByLabel('Skin name');
   await expect(name).toBeFocused();
+  await expect(name).toHaveValue('Toy Tactical');
+  await expect(dialog(page)).toContainText('The game will list it as Toy_Tactical.');
+  /* Writing takes the place of the automatic one. */
+  await page.keyboard.type('Fox');
+  await expect(name).toHaveValue('Fox');
+  await name.fill('');
   await expect(go(page)).toBeDisabled();
   await name.fill('★★★');
   await expect(dialog(page)).toContainText('Use at least one letter');

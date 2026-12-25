@@ -1,4 +1,4 @@
-import { inject, Injectable, signal } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
 import { PanelLinesError, type Platform } from '@wingpainter/engine';
 import type { SkinPainter } from '../engine/skin-painter';
 import { ProjectStore } from '../projects/project-store';
@@ -84,6 +84,17 @@ export class PanelFile {
   /** The file that the game wrote for the template of an aircraft, if it is there. */
   inGame(aircraft: string, wanted: string): Promise<File | null> {
     return this.#game.relief(aircraft, wanted);
+  }
+
+  /** Whether a file that the game writes from now on will be found. */
+  readonly canLook = this.#game.seesTemplates;
+  /** The browser has to ask before reading the folder. */
+  readonly isAsleep = computed(() => this.#game.state() === 'asleep');
+
+  /** The same, and asks for permission to read the folder if the browser forgot it. */
+  async lookAgain(aircraft: string, wanted: string): Promise<File | null> {
+    if (this.#game.state() === 'asleep') await this.#game.wake();
+    return this.inGame(aircraft, wanted);
   }
 
   async remove(): Promise<void> {

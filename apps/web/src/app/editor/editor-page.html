@@ -10,7 +10,7 @@
   </button>
   <div class="name">
     @if (project(); as project) {
-      <input #name type="text" class="field" aria-label="Skin name" placeholder="Name your skin" maxlength="40" [value]="project.name" (input)="rename(name.value)" />
+      <input #name type="text" class="field" aria-label="Skin name" placeholder="Name your skin" maxlength="40" [value]="project.name" (input)="rename(name.value)" (blur)="skin.nameAgain()" />
       @if (fileProblem()) {
         <span class="bad" role="alert">{{ fileProblem() }}</span>
       }

@@ -4,6 +4,7 @@ import { NEW } from './address';
 import type { Edit } from '../projects/edits';
 import { Gestures } from '../projects/gestures';
 import { History } from '../projects/history';
+import { freeName, isAutomatic, isTaken, nameAfter } from '../projects/names';
 import { newProject } from '../projects/new-project';
 import { imagesOf, ProjectStore, wornBy } from '../projects/project-store';
 
@@ -41,6 +42,8 @@ export class OpenSkin {
   #saving = 0;
   /** When the oldest change that is not saved was made. */
   #since = 0;
+  /** The names of the other skins, which this one does not take by itself. */
+  #others: readonly string[] = [];
   /** Every image this skin has had while open. */
   readonly #images = new Set<string>();
   /** Every skin it has started from while open. */
@@ -58,8 +61,10 @@ export class OpenSkin {
   /** Makes a change. The changes of one gesture are one step of the history, unless this one goes `alone`. */
   edit(change: Edit, alone = false): void {
     const before = this.#project();
-    const after = before && change(before);
-    if (!after || after === before) return;
+    const changed = before && change(before);
+    if (!changed || changed === before) return;
+    const platform = this.platform();
+    const after = platform ? nameAfter(before, changed, platform, this.#others) : changed;
     this.#history.record(before, alone ? null : this.#gestures.current, this.#gestures.held);
     this.#show(after);
   }
@@ -76,11 +81,34 @@ export class OpenSkin {
     if (after) this.#show(after);
   }
 
+  /** An empty name is nobody's choice: it gets one again. It is no step of the history. */
+  nameAgain(): void {
+    const [project, platform] = [this.#project(), this.platform()];
+    if (project && platform && !project.name.trim()) this.#show({ ...project, name: freeName(project, platform, this.#others) });
+  }
+
+  /** The skin with a name, and one that no other skin has unless the user wrote it. */
+  #withName(project: Project, platform: Platform): Project {
+    const { name } = project;
+    return name.trim() && !(isAutomatic(project, platform) && isTaken(name, this.#others)) ? project : { ...project, name: freeName(project, platform, this.#others) };
+  }
+
+  async #readNames(but: string): Promise<void> {
+    try {
+      this.#others = (await this.#store.list()).filter(({ id }) => id !== but).map(({ name }) => name);
+    } catch (error) {
+      console.warn('Saved skins cannot be read.', error);
+    }
+  }
+
   /** Leaves this skin as it is and goes on with another one of the same aircraft. */
-  async swap(project: Project, comes: Origin): Promise<void> {
+  async swap(next: Project, comes: Origin): Promise<void> {
     /* A change can arrive while the one before is being saved. */
     do await this.save();
     while (this.#unsaved && this.note() === 'saved');
+    await this.#readNames(next.id);
+    const platform = this.platform();
+    const project = platform && comes !== 'kept' ? this.#withName(next, platform) : next;
     if (this.#unsaved) {
       /* It cannot be kept, so it would be lost: the other one takes its place, and Undo brings it back. */
       this.edit(({ id }) => ({ ...project, id }), true);
@@ -166,15 +194,21 @@ export class OpenSkin {
   async find(platform: Platform, wanted: string | undefined, variant?: string): Promise<{ readonly project: Project; readonly isNew: boolean }> {
     try {
       if (wanted !== NEW) {
-        const project = wanted ? await this.#store.load(wanted) : null;
-        if (project?.platform === platform.id) return { project, isNew: false };
-        const last = (await this.#store.list()).find((skin) => skin.platform === platform.id);
-        const newest = last && (await this.#store.load(last.id));
-        if (newest) return { project: newest, isNew: false };
+        let project = wanted ? await this.#store.load(wanted) : null;
+        if (project?.platform !== platform.id) {
+          const last = (await this.#store.list()).find((skin) => skin.platform === platform.id);
+          project = last ? await this.#store.load(last.id) : null;
+        }
+        if (project) {
+          await this.#readNames(project.id);
+          return { project, isNew: false };
+        }
       }
     } catch (error) {
       console.warn('Saved skins cannot be read.', error);
     }
-    return { project: newProject(platform, variant), isNew: true };
+    const project = newProject(platform, variant);
+    await this.#readNames(project.id);
+    return { project: this.#withName(project, platform), isNew: true };
   }
 }

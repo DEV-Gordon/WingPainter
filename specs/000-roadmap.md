@@ -21,7 +21,7 @@ Each spec ends in something Carlos can try. Do not start one before the one abov
 | 017 Start from a skin | Change a skin the user already has in `UserSkins` | Yes | 2026-12-25 |
 | 018 Free view | Turn and move the aircraft any way, also while painting | | 2026-12-25 |
 | 019 First screen | My skins, several for each aircraft, a list of exact aircraft and their shape | Yes | 2026-12-25 |
-| 020 Touches | Names by themselves, and a clearer way to the panel lines. To be written | | |
+| 020 Touches | Names by themselves, and a clearer way to the panel lines | | 2026-12-25 |
 | 021 Own brushes | Paint with a tip made from the user's image. To be written | Yes | |
 | 015 Pictures | A clean picture of the skin, to show it | | |
 | 022 Spanish | The interface in English and in Spanish. To be written | | |

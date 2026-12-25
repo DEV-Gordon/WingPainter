@@ -1,5 +1,4 @@
-/** Letters in the name of a skin. */
-export const LONGEST = 40;
+import { LONGEST } from '../projects/names';
 
 export const nameOf = (skin: { readonly name: string }): string => skin.name || 'Untitled skin';
 

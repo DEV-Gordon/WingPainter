@@ -3,7 +3,7 @@
 The reason the tool exists. Screens `08` and `09`.
 
 ## Flow
-1. **Download** or Ctrl+E. If the skin has no name, or the platform has several variants, a dialog asks for the name and the variants. At least one variant stays chosen; with more than two there is **Select all**. Variants that are not Ready say "(to test)", with a warning to look at the skin in the game before sharing it. The choice is remembered.
+1. **Download** or Ctrl+E. If the platform has several variants, a dialog asks for them, and shows the name to change it. Every skin has a name from the start (spec 020). At least one variant stays chosen; with more than two there is **Select all**. Variants that are not Ready say "(to test)", with a warning to look at the skin in the game before sharing it. The choice is remembered.
 2. A progress bar while it paints.
 3. The browser saves the ZIP and the dialog shows three steps: unzip into `War Thunder/UserSkins`, refresh the list in Customization, choose the skin. **How to install** shows the same steps at any time.
 

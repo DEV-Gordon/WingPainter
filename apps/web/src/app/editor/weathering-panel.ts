@@ -34,14 +34,38 @@ export class WeatheringPanel {
   protected readonly over = signal(false);
   /** The file, when the user already made the template: there is nothing to look for. */
   protected readonly inGame = signal<File | null>(null);
+  /** The user asked to look again, and it is still not there. */
+  protected readonly missing = signal('');
 
   constructor() {
     effect((onCleanup) => {
       let current = true;
       onCleanup(() => (current = false));
       this.inGame.set(null);
-      void this.file.inGame(this.variant().file, this.wanted()).then((file) => current && this.inGame.set(file));
+      this.missing.set('');
+      const [{ file }, wanted] = [this.variant(), this.wanted()];
+      /* Coming back from the game is when the file may have appeared. */
+      const look = () => void this.file.inGame(file, wanted).then((found) => current && this.#found(found));
+      window.addEventListener('focus', look);
+      onCleanup(() => window.removeEventListener('focus', look));
+      this.file.canLook();
+      look();
     });
+  }
+
+  #found(file: File | null): void {
+    this.inGame.set(file);
+    if (file) this.missing.set('');
+  }
+
+  protected async lookAgain(): Promise<void> {
+    const { file, name } = this.variant();
+    this.missing.set('');
+    const found = await this.file.lookAgain(file, this.wanted());
+    if (file !== this.variant().file) return;
+    this.#found(found);
+    if (found) return;
+    this.missing.set(this.file.isAsleep() ? 'The browser was not allowed to read the folder of your game. Press Look again and allow it.' : `It is not there yet. Press the wand of the ${name} and wait until the game says that it is done.`);
   }
 
   protected edit(change: Partial<WeatheringLayer>): void {

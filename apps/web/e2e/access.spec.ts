@@ -94,7 +94,8 @@ const walk = async (page: Page, see: (name: string) => Promise<void>) => {
   await see('how to install');
   await page.keyboard.press('Escape');
   await page.keyboard.press('Control+e');
-  await see('downloading');
+  await expect(page.getByRole('button', { name: 'Download again' })).toBeVisible();
+  await see('downloaded');
   await page.keyboard.press('Escape');
   await page.getByRole('banner').getByLabel('Skin name').fill('A name as long as they can be, of 40 ones');
   await page.getByRole('link', { name: 'WingPainter' }).click();
@@ -197,13 +198,10 @@ test('AC-009-5 with only the keyboard: an aircraft, a scheme, a name and the dow
   await page.keyboard.press('Space');
   await expect(scheme).toHaveAttribute('aria-pressed', 'true');
   await tabTo(page.getByRole('button', { name: 'Download' }));
-  await page.keyboard.press('Enter');
-  const dialog = page.getByRole('dialog');
-  await expect(dialog.getByLabel('Skin name')).toBeFocused();
-  await page.keyboard.type('Keyboard fox');
   const file = page.waitForEvent('download');
   await page.keyboard.press('Enter');
-  expect((await file).suggestedFilename()).toBe('Keyboard_fox.zip');
+  const dialog = page.getByRole('dialog');
+  expect((await file).suggestedFilename()).toMatch(/^Toy_[A-Z].+\.zip$/);
   await expect(dialog.getByRole('status')).toContainText('Your skin is ready');
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);

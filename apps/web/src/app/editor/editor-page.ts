@@ -12,6 +12,7 @@ import { keepSite } from '../keep-site';
 import { fingers } from '../look/fingers';
 import { KeepFocus } from '../look/keep-focus';
 import { LookButton } from '../look/look-button';
+import { isAutomatic } from '../projects/names';
 import { newProject } from '../projects/new-project';
 import { findLayer, editWeathering, randomSeed, setSeed } from '../projects/edits';
 import { needsOutline, takeToAnother } from '../projects/another-aircraft';
@@ -414,7 +415,9 @@ export class EditorPage {
   async #adapt({ project, from, was }: Taken) {
     const [to, painter] = [this.platform()!, this.painter()!];
     const is = needsOutline(project) ? await painter.outline() : null;
-    return takeToAnother(project, { from, to, was, is }, (wishes) => painter.land(wishes));
+    const taken = await takeToAnother(project, { from, to, was, is }, (wishes) => painter.land(wishes));
+    /* A name that the skin got by itself says the other aircraft. */
+    return isAutomatic(project, from) ? { ...taken, project: { ...taken.project, name: '' } } : taken;
   }
 
   #sayWhy(error: unknown): void {

@@ -295,12 +295,13 @@ test('AC-017-7 the first time it says whose they are, before anything shows, and
   await picker(page).getByRole('button', { name: 'I understand' }).click();
   await picker(page).getByRole('button', { name: /^template_su_25/ }).click();
   await expect(picker(page)).toBeHidden();
-  const dialog = page.getByRole('dialog', { name: 'Download your skin' });
+  const dialog = page.getByRole('dialog', { name: 'Your skin is ready' });
   await page.keyboard.press('Control+e');
   await expect(dialog).toContainText('This skin starts from template_su_25, which has an author. Do not share or sell it unless its author lets you.');
   await page.keyboard.press('Escape');
   await settings(page).getByRole('button', { name: 'Delete layer' }).click();
   await page.keyboard.press('Control+e');
+  await expect(dialog).toBeVisible();
   await expect(dialog).not.toContainText('has an author');
   await page.keyboard.press('Escape');
   await page.reload();

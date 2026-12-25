@@ -30,6 +30,7 @@ export class DownloadDialog {
   protected readonly project = computed(() => this.#skin.project()!);
 
   protected readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
+  protected readonly field = viewChild<ElementRef<HTMLInputElement>>('name');
   protected readonly step = signal<Step>('ask');
   protected readonly progress = signal(0);
   protected readonly notice = signal('');
@@ -81,6 +82,8 @@ export class DownloadDialog {
     this.step.set('ask');
     this.dialog().nativeElement.showModal();
     if (this.folder() && this.platform().variants.length === 1) void this.download();
+    /* Writing takes the place of the name it has. */
+    else this.field()?.nativeElement.select();
   }
 
   help(): void {
@@ -110,6 +113,10 @@ export class DownloadDialog {
 
   protected rename(name: string): void {
     this.#skin.edit((project) => ({ ...project, name }));
+  }
+
+  protected nameAgain(): void {
+    this.#skin.nameAgain();
   }
 
   protected flip(variant: Variant, box: HTMLInputElement): void {

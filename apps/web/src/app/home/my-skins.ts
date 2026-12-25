@@ -80,7 +80,8 @@ export class MySkins {
   protected async rename(skin: SavedSkin, name: string): Promise<void> {
     if (this.naming() !== skin.id) return;
     this.naming.set('');
-    if (name.trim() !== skin.name) await this.#try(() => this.shelf.rename(skin.id, name), 'The skin could not be renamed. Try again.');
+    /* Without a name there is nothing to find it by. */
+    if (name.trim() && name.trim() !== skin.name) await this.#try(() => this.shelf.rename(skin.id, name), 'The skin could not be renamed. Try again.');
   }
 
   protected async duplicate(skin: SavedSkin): Promise<void> {

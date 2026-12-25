@@ -8,7 +8,7 @@ const card = (page: Page, title: string) => page.getByRole('listitem').getByRole
 const newSkin = async (page: Page) => {
   await page.getByRole('button', { name: 'File', exact: true }).click();
   await page.getByRole('button', { name: 'New skin' }).click();
-  await expect(name(page)).toHaveValue('');
+  await expect(name(page)).toHaveValue('Toy Tactical');
 };
 const toSkins = async (page: Page) => {
   await page.getByRole('link', { name: 'WingPainter' }).click();

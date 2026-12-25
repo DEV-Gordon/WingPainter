@@ -40,7 +40,7 @@ test('AC-006-2 save, new skin, open: the project is identical', async ({ page })
 
   await file(page);
   await page.getByRole('button', { name: 'New skin' }).click();
-  await expect(name(page)).toHaveValue('');
+  await expect(name(page)).toHaveValue('Toy Tactical');
   await expect(page.getByText('Empty', { exact: true })).toBeVisible();
 
   await choose(page, first.name, first.bytes);
@@ -168,7 +168,7 @@ test('two quick drags are two steps, and a word or a row of arrows is one', asyn
   await name(page).click();
   await page.keyboard.type('Shark');
   await undo(page).click();
-  await expect(name(page)).toHaveValue('');
+  await expect(name(page)).toHaveValue('Toy Tactical');
   await undo(page).click();
   await expect(size(page)).toHaveValue(second);
   await undo(page).click();
@@ -237,7 +237,7 @@ for (const [what, break_] of [
     /* A new skin would lose this one, so it only takes its place. */
     await file(page);
     await page.getByRole('button', { name: 'New skin' }).click();
-    await expect(name(page)).toHaveValue('');
+    await expect(name(page)).toHaveValue('Toy Tactical');
     await undo(page).click();
     await expect(name(page)).toHaveValue('Mine');
   });

@@ -1,4 +1,4 @@
-import { inject, Injectable, signal } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
 import { GameReader, type LargeMaps, type ReadAircraft, type Sizes } from './game-reader';
 import { GameStore } from './game-store';
 import { findGame, FolderError, MATERIALS, placeOfFiles, placeOfHandle, type GamePlace, type Place } from './places';
@@ -20,6 +20,9 @@ export class InstalledGame {
   /** The models that are there, or null while it is not known. */
   readonly models = this.#models.asReadonly();
   readonly problem = this.#problem.asReadonly();
+  readonly #changes = signal(false);
+  /** Whether the templates that the user makes from now on can be seen: the browser lets it look at the folder again. */
+  readonly seesTemplates = computed(() => this.#state() === 'asleep' || (this.#state() === 'ready' && this.#changes()));
   /** Whether the browser can remember a folder. */
   readonly remembers = 'showDirectoryPicker' in window;
 
@@ -84,10 +87,11 @@ export class InstalledGame {
 
   async use(files: Iterable<File>): Promise<void> {
     this.#problem.set('');
-    await (this.#looking = this.#look(placeOfFiles(files)));
+    await (this.#looking = this.#look(placeOfFiles(files), false));
   }
 
-  async #look(chosen: Place): Promise<void> {
+  /** The files of the plain chooser are those of that moment, so the folder never `changes`. */
+  async #look(chosen: Place, changes = true): Promise<void> {
     const before = this.#state();
     this.#state.set('reading');
     try {
@@ -98,6 +102,7 @@ export class InstalledGame {
       if (!materials) throw new FolderError(UNREADABLE);
       this.#models.set(await this.#reader.list(packs, materials));
       this.#place = place;
+      this.#changes.set(changes && !!place.skins);
       this.#sizes = this.#readSizes(place);
       this.#state.set('ready');
     } catch (error) {
@@ -137,7 +142,7 @@ export class InstalledGame {
   /** The folders of `UserSkins`, as they are now. */
   async skins(): Promise<readonly Place[]> {
     try {
-      return (await this.#place?.skins?.folders()) ?? [];
+      return (await (await this.#place?.skins?.())?.folders()) ?? [];
     } catch (error) {
       console.warn('No skins.', error);
       return [];
@@ -146,8 +151,9 @@ export class InstalledGame {
 
   /** The relief that the game wrote for the template of an aircraft, if the user made it. */
   async relief(aircraft: string, name: string): Promise<File | null> {
+    await this.#looking;
     try {
-      const template = await this.#place?.skins?.folder(`template_${aircraft}`);
+      const template = await (await this.#place?.skins?.())?.folder(`template_${aircraft}`);
       return (await template?.file(name)) ?? null;
     } catch (error) {
       console.warn('No template.', error);

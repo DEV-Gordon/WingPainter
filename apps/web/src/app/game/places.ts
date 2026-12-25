@@ -80,8 +80,8 @@ export interface GamePlace {
   readonly resources: Place;
   /** Where the textures of the aircraft are at their full size, if it can be reached. */
   readonly textures: Place | null;
-  /** `UserSkins`, if it can be reached. */
-  readonly skins: Place | null;
+  /** Looks for `UserSkins`, which the game may make later. Null if it cannot be reached from the chosen folder. */
+  readonly skins: (() => Promise<Place | null>) | null;
 }
 
 export const MATERIALS = 'dynModelDesc.bin';
@@ -109,7 +109,7 @@ export const findGame = async (chosen: Place): Promise<GamePlace> => {
   for (const path of ABOVE) {
     const game = await walk(chosen, path);
     const resources = game && (await walk(game, ['content', 'base', 'res']));
-    if (resources && (await isResources(resources))) return { resources, textures: await walk(game, TEXTURES), skins: await game.folder('UserSkins') };
+    if (resources && (await isResources(resources))) return { resources, textures: await walk(game, TEXTURES), skins: () => game.folder('UserSkins') };
   }
   for (const path of WITHIN) {
     const resources = await walk(chosen, path);
