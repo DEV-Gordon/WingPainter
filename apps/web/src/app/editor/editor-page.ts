@@ -7,6 +7,8 @@ import { DownloadDialog } from '../download/download-dialog';
 import { SkinArt } from '../engine/art';
 import { SkinImages } from '../engine/skin-images';
 import { SkinPainter } from '../engine/skin-painter';
+import { fingers } from '../look/fingers';
+import { KeepFocus } from '../look/keep-focus';
 import { LookButton } from '../look/look-button';
 import { findLayer, editWeathering, randomSeed, setSeed } from '../projects/edits';
 import { ProjectFileError, UNREADABLE } from '../projects/project-file-error';
@@ -18,7 +20,7 @@ import { AddMenu } from './add-menu';
 import { BasePanel } from './base-panel';
 import { CamouflagePanel } from './camouflage-panel';
 import { FileMenu } from './file-menu';
-import { LayerList, titleOf } from './layer-list';
+import { LayerList, noteOf, titleOf } from './layer-list';
 import { Marks } from './marks';
 import { MarksPanel } from './marks-panel';
 import { NumbersPanel } from './numbers-panel';
@@ -52,6 +54,24 @@ const HINTS: Readonly<Record<ViewMode, readonly { readonly key: string; readonly
   ],
 };
 
+/** What a tablet says instead: it has no other button and no wheel. */
+const WITH_FINGERS: Readonly<Record<ViewMode, readonly { readonly key: string; readonly does: string }[]>> = {
+  '3D': [
+    { key: 'One finger', does: 'turns' },
+    { key: 'Two fingers', does: 'move and zoom' },
+    { key: 'Double tap', does: 'look at a point' },
+  ],
+  Views: [
+    { key: 'One finger', does: 'moves' },
+    { key: 'Two fingers', does: 'zoom' },
+  ],
+  Texture: [
+    { key: '2048 × 2048', does: 'the sheet the game loads' },
+    { key: 'One finger', does: 'moves' },
+    { key: 'Two fingers', does: 'zoom' },
+  ],
+};
+
 const PLACING = [
   { key: 'Click the aircraft', does: 'to place it there' },
   { key: 'Drag', does: 'turn or move the view' },
@@ -66,7 +86,7 @@ const MARKS = [
 
 @Component({
   selector: 'wp-editor-page',
-  imports: [RouterLink, LookButton, AddMenu, AircraftView, BasePanel, CamouflagePanel, DownloadDialog, FileMenu, LayerList, MarksPanel, NumbersPanel, PaintPanel, WeatheringPanel],
+  imports: [RouterLink, KeepFocus, LookButton, AddMenu, AircraftView, BasePanel, CamouflagePanel, DownloadDialog, FileMenu, LayerList, MarksPanel, NumbersPanel, PaintPanel, WeatheringPanel],
   providers: [OpenSkin, SkinImages, SkinArt, Marks, Painting, PanelFile],
   host: { '(document:keydown)': 'onKey($event)', '(document:dragover)': 'refuse($event)', '(document:drop)': 'refuse($event)' },
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -93,6 +113,11 @@ export class EditorPage {
   protected readonly shape = signal<ArrayBuffer | null>(null);
   protected readonly project = this.skin.project;
   protected readonly layer = computed(() => this.project()?.layers.find((l) => l.id === this.skin.selected()) ?? null);
+  /** What the skin looks like, for those who cannot see it. */
+  protected readonly about = computed(() => {
+    const shown = this.project()?.layers.filter((layer) => !layer.hidden) ?? [];
+    return shown.length ? `Painted, from top to bottom: ${shown.map((layer) => `${titleOf(layer)}, ${noteOf(layer, !!this.#panelFile.name())}`).join('; ')}.` : '';
+  });
   protected readonly base = computed(() => {
     const project = this.project();
     return project && findLayer(project, 'base');
@@ -113,11 +138,25 @@ export class EditorPage {
   protected readonly modes: readonly ViewMode[] = ['3D', 'Views', 'Texture'];
   protected readonly titleOf = titleOf;
   protected readonly hints = computed(() => {
+    if (fingers()) return this.#withFingers();
     if (!this.painting.layer()) return this.#hints();
     const tool = this.painting.tool();
     if (tool === 'Pick color') return [{ key: 'Click the aircraft', does: 'take that color' }, ...this.#moving()];
     if (tool === 'Fill') return [{ key: 'Click the aircraft', does: 'fill it' }, ...this.#moving()];
     return [{ key: 'Drag on the aircraft', does: tool === 'Eraser' ? 'erase' : 'paint' }, { key: '[ and ]', does: 'brush size' }, ...this.#moving()];
+  });
+  readonly #withFingers = computed(() => {
+    const two = { key: 'Two fingers', does: this.mode() === '3D' ? 'turn and zoom' : 'move and zoom' };
+    if (this.painting.layer()) {
+      const tool = this.painting.tool();
+      if (tool === 'Pick color') return [{ key: 'Tap the aircraft', does: 'take that color' }, two];
+      if (tool === 'Fill') return [{ key: 'Tap the aircraft', does: 'fill it' }, two];
+      return [{ key: 'One finger', does: tool === 'Eraser' ? 'erases' : 'paints' }, two];
+    }
+    const moves = WITH_FINGERS[this.mode()];
+    if (this.mode() === 'Texture' || !this.marks.owner()) return moves;
+    if (this.marks.placing()) return [{ key: 'Tap the aircraft', does: 'to place it there' }, ...moves.slice(0, 2)];
+    return this.marks.owner()?.places.length ? [{ key: 'Tap a mark', does: 'select it' }, { key: 'Drag', does: 'move it' }, moves[1]] : moves;
   });
   /** With a brush, the left button is not for the view. */
   readonly #moving = computed(() => [...(this.mode() === '3D' ? [{ key: 'Right drag', does: 'turn' }, { key: 'Shift and right drag', does: 'move' }] : [{ key: 'Right drag', does: 'move the view' }]), { key: 'Wheel', does: 'zoom' }]);

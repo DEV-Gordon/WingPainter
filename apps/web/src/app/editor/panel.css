@@ -19,5 +19,13 @@ h3 { font-size: 12px; }
 .row { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: 8px; }
 .row .field { height: 28px; padding: 0 4px; }
 .four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+/* Four names do not fit in the narrow column. */
+@media (min-width: 900px) and (max-width: 1180px) {
+  .four { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (pointer: coarse) {
+  .check { min-height: 36px; }
+  .check input { width: 20px; height: 20px; }
+}
 .quiet { color: var(--muted); }
 strong { font-weight: 700; }

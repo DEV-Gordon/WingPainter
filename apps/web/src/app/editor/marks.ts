@@ -170,15 +170,18 @@ export class Marks implements SkinTool {
     this.#drag = null;
   }
 
+  cancel(): void {
+    if (this.#drag?.moved) this.#skin.undo();
+    this.#drag = null;
+  }
+
   key({ key, shiftKey, ctrlKey, metaKey, altKey }: KeyboardEvent): boolean {
     const owner = this.owner();
     if (!owner || ctrlKey || metaKey || altKey) return false;
     const place = this.place();
     if (key === 'Escape') {
-      if (this.#drag) {
-        if (this.#drag.moved) this.#skin.undo();
-        this.#drag = null;
-      } else if (this.placing()) this.placing.set(false);
+      if (this.#drag) this.cancel();
+      else if (this.placing()) this.placing.set(false);
       else if (place) this.#choosePlace(owner.id, '');
       else return false;
       return true;

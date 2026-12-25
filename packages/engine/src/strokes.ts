@@ -8,7 +8,7 @@ import { TIPS } from './tips';
    and crosses from one part to the next. */
 
 /** A stroke without its path. */
-export type Brush = Omit<PathStroke, 'path'>;
+export type Brush = Omit<PathStroke, 'path' | 'pressure'>;
 
 /** Sides of the cells where points are looked for, in metres: small ones for thin brushes. */
 const FINE = 1 / 16;
@@ -62,27 +62,30 @@ const sprayGrain = makeNoise(mulberry(99));
 /** A brush does not reach through a thin wing: it skips skin that faces this far away from it. */
 const FACES_AWAY = -0.15;
 
-/** Numbers per segment: start, end, normal y, normal z. */
-const SEGMENT = 8;
+/** Numbers per segment: start, end, normal y, normal z, pressure at the start and at the end. */
+const SEGMENT = 10;
 
 /** The path of a stroke as segments. On both sides, each one has its twin across the aircraft. */
-const segmentsOf = ({ path: p, bothSides }: PathStroke): number[] => {
+const segmentsOf = ({ path: p, pressure = [], bothSides }: PathStroke): number[] => {
   const out: number[] = [];
   for (let i = 0; i < p.length; i += 6) {
     const starts = p[i + 5];
     const lone = starts && (i + 6 >= p.length || p[i + 11]);
     if (starts && !lone) continue;
     const j = starts || i === 0 ? i : i - 6;
-    out.push(p[j], p[j + 1], p[j + 2], p[i], p[i + 1], p[i + 2], p[i + 3], p[i + 4]);
-    if (bothSides) out.push(p[j], p[j + 1], -p[j + 2], p[i], p[i + 1], -p[i + 2], p[i + 3], -p[i + 4]);
+    const from = pressure[j / 6] ?? 1;
+    const to = pressure[i / 6] ?? 1;
+    out.push(p[j], p[j + 1], p[j + 2], p[i], p[i + 1], p[i + 2], p[i + 3], p[i + 4], from, to);
+    if (bothSides) out.push(p[j], p[j + 1], -p[j + 2], p[i], p[i + 1], -p[i + 2], p[i + 3], -p[i + 4], from, to);
   }
   return out;
 };
 
-/** How far to one side of the segment the last measured point lies. */
+/** How far to one side of the segment the last measured point lies, and the pressure next to it. */
 let across = 0;
+let pressed = 1;
 
-/** Distance from a point to segment `e`, or `reach` if it is farther. Leaves `across` ready. */
+/** Distance from a point to segment `e`, or `reach` if it is farther. Leaves `across` and `pressed` ready. */
 const distanceTo = (S: Float32Array, e: number, x: number, y: number, z: number, reach: number) => {
   const bx = S[e + 3] - S[e];
   const by = S[e + 4] - S[e + 1];
@@ -96,6 +99,7 @@ const distanceTo = (S: Float32Array, e: number, x: number, y: number, z: number,
   if (far >= reach * reach) return reach;
   const ny = S[e + 6];
   const nz = S[e + 7];
+  pressed = S[e + 8] + (S[e + 9] - S[e + 8]) * t;
   across = l > 1e-9 ? ((by * nz - bz * ny) * ex - bx * nz * ey + bx * ny * ez) / Math.sqrt(l) : Math.abs(ny) > Math.abs(nz) ? ez : ey;
   return Math.sqrt(far);
 };
@@ -207,7 +211,7 @@ class Coverage {
           const z = position[k * 3 + 2];
           const d = distanceTo(segments, e, x, y, z, r);
           if (d >= r) continue;
-          const v = coverAt(stroke, metresPerTexel, d, x, y, z, across, Math.abs(ny) > Math.abs(nz) ? z : y);
+          const v = coverAt(stroke, metresPerTexel, d, x, y, z, across, Math.abs(ny) > Math.abs(nz) ? z : y) * pressed;
           if (v <= was) continue;
           at[k] = v;
           if (this.#marked[k]) continue;
@@ -225,7 +229,7 @@ export const coverFromAbove = (stroke: PathStroke, step: number): ((x: number, z
     let most = 0;
     for (let e = 0; e < segments.length; e += SEGMENT) {
       const d = distanceTo(segments, e, x, 0, z, stroke.radius);
-      if (d < stroke.radius) most = Math.max(most, coverAt(stroke, step, d, x, 0, z, across, z));
+      if (d < stroke.radius) most = Math.max(most, coverAt(stroke, step, d, x, 0, z, across, z) * pressed);
     }
     return most;
   };
@@ -345,6 +349,7 @@ export class LiveStroke {
   readonly #ink: Rgb | null;
   readonly #coverage: Coverage;
   #path: readonly number[] = [];
+  #pressure: readonly number[] = [];
   /** Every point it covers. */
   #touched = new Set<number>();
   readonly #wet: Wet = [0, 0, 0, 0];
@@ -359,22 +364,33 @@ export class LiveStroke {
     this.#coverage = new Coverage(map);
   }
 
-  /** Takes the whole path so far, longer than before or another one. Gives the points that changed. */
-  follow(path: readonly number[]): Int32Array {
+  /** Takes the whole path so far, with its pressure, longer than before or another one. Gives the points that changed. */
+  follow(path: readonly number[], pressure: readonly number[] = []): Int32Array {
     const was = this.#path;
+    const felt = this.#pressure;
     this.#path = path;
-    const goesOn = path.length >= was.length && was.every((v, i) => v === path[i]);
+    this.#pressure = pressure;
+    /* The first point that is new, or where the pen presses harder than before. */
+    let from = 0;
+    while (from < was.length / 6 && (pressure[from] ?? 1) === (felt[from] ?? 1)) from++;
+    const lighter = felt.some((v, i) => (pressure[i] ?? 1) < v);
+    const goesOn = !lighter && path.length >= was.length && was.every((v, i) => v === path[i]);
     const added = path.slice(was.length);
     /* A line of one point is a dot. When it grows, the dot goes away. */
     const dotGrows = was.at(-1) === 1 && added[5] === 0;
     let erased: ReadonlySet<number> | null = null;
     if (goesOn && !dotGrows) {
-      if (added.length) this.#coverage.add({ ...this.brush, path: added[5] || !was.length ? added : [...was.slice(-6, -1), 1, ...added] });
+      if (from * 6 < path.length) {
+        if (from && !path[from * 6 + 5]) from--;
+        const piece = path.slice(from * 6);
+        piece[5] = 1;
+        this.#coverage.add({ ...this.brush, path: piece, pressure: pressure.slice(from) });
+      }
     } else {
       erased = this.#touched;
       for (const k of erased) this.#coverage.at[k] = 0;
       this.#touched = new Set();
-      this.#coverage.add({ ...this.brush, path });
+      this.#coverage.add({ ...this.brush, path, pressure });
     }
     const changed = this.#coverage.take();
     for (const k of changed) this.#touched.add(k);

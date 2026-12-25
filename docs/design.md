@@ -10,6 +10,7 @@ One accent. It marks two things only: the main action (Download, Start painting)
 | `--panel` | `#1f2427` | `#eceeed` | Panels and page |
 | `--btn` | `#2a3135` | `#fbfcfb` | Buttons and fields |
 | `--view` | `#5f686c` | `#c0c7c9` | Behind the aircraft |
+| `--viewink` | `#ffffff` | `#1d2326` | Text over that |
 | `--line` | `#363e42` | `#cdd3d3` | Separators |
 | `--line2` | `#566267` | `#96a2a6` | Control borders |
 | `--ink` | `#dde1e0` | `#1d2326` | Text |
@@ -30,7 +31,7 @@ The theme follows a `data-look` attribute on the root. Dark is the default even 
 B612, drawn for the screens of Airbus cockpits. Regular 400 and bold 700. Interface 12 px, dialog titles 17 px, aircraft name 26 px. Sentence case everywhere: no capitals for labels, no wide letter-spacing.
 
 ## Shape
-Corners of 2 px. Borders of 1 px. No shadows, no gradients. Icons are strokes of 1.5 px on a 20 px grid. Controls 28 to 32 px high with a mouse, at least 36 px with a finger.
+Corners of 2 px. Borders of 1 px. No shadows, no gradients. Icons are strokes of 1.5 px on a 20 px grid. Controls 28 to 32 px high with a mouse, at least 36 px with a finger. On `--rowsel`, text is always `--ink`: `--muted` does not stand out enough.
 
 ## Editor layout
 - **Header, 42 px:** WingPainter (goes home), File, undo, redo, skin name in the middle, theme, How to install, Download.

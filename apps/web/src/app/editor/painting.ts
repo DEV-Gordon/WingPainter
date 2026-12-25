@@ -3,7 +3,7 @@ import type { AreaName, Brush, FillStroke, PaintLayer, PathStroke, TipName } fro
 import type { SkinPainter } from '../engine/skin-painter';
 import { addPaint, addStroke, copyPaint, dropPaint, LONGEST_PATH, mergeDown, mergeTarget, MOST_PAINTS, MOST_STROKES, paintsOf } from '../projects/paint-edits';
 import { StrokePath } from '../projects/stroke-path';
-import type { Look, SkinBrush, Touch } from '../viewer/viewer';
+import type { Look, PenPoint, SkinBrush, Touch } from '../viewer/viewer';
 import { OpenSkin } from './open-skin';
 
 export type ToolName = 'Brush' | 'Airbrush' | 'Line' | 'Eraser' | 'Fill' | 'Pick color';
@@ -20,9 +20,11 @@ interface Stroke {
   readonly brush: Brush;
   readonly look: Look;
   /** Where a straight line begins. Null for the rest. */
-  readonly from: readonly [number, number] | null;
-  at: readonly [number, number];
+  readonly from: PenPoint | null;
+  at: PenPoint;
   path: StrokePath;
+  /** The hardest a pen pressed. */
+  most: number;
 }
 
 /** The tools of the paint layers, and what they do on the aircraft. */
@@ -80,6 +82,8 @@ export class Painting implements SkinBrush {
   });
 
   #stroke: Stroke | null = null;
+  /** What a click will do when it ends: a second finger may still turn it into a move of the view. */
+  #click: (() => void) | null = null;
 
   choose(tool: ToolName): void {
     this.cancel();
@@ -140,20 +144,20 @@ export class Painting implements SkinBrush {
 
   /* ---- On the aircraft ---- */
 
-  start(look: Look, x: number, y: number): boolean {
+  start(look: Look, point: PenPoint): boolean {
     const layer = this.layer();
     const project = this.#skin.project();
     if (!layer || !project) return false;
     const tool = this.tool();
     if (tool === 'Pick color') {
-      const touch = look(x, y);
-      if (touch) void this.#pick(touch);
-      return false;
+      const touch = look(point[0], point[1]);
+      this.#click = touch && (() => void this.#pick(touch));
+      return !!touch;
     }
     if (layer.hidden || this.tooMany()) return false;
     if (tool === 'Fill') {
-      if (look(x, y)) this.fill();
-      return false;
+      this.#click = look(point[0], point[1]) && (() => this.fill());
+      return !!this.#click;
     }
     const tip = this.hasTips() ? this.tip() : null;
     const brush: Brush = {
@@ -165,20 +169,23 @@ export class Painting implements SkinBrush {
       strength: (tool === 'Airbrush' ? this.spray() : this.strength()) / 100,
       bothSides: this.bothSides(),
     };
-    this.#stroke = { layer: layer.id, brush, look, from: tool === 'Line' ? [x, y] : null, at: [x, y], path: new StrokePath(brush.radius) };
+    this.#stroke = { layer: layer.id, brush, look, from: tool === 'Line' ? point : null, at: point, path: new StrokePath(brush.radius), most: point[2] };
     this.painter()?.startStroke(project, layer.id, brush);
-    this.#stroke.path.add(look(x, y), 0);
+    this.#stroke.path.add(look(point[0], point[1]), 0, point[2]);
     this.#show();
     return true;
   }
 
-  move(points: readonly (readonly [x: number, y: number])[]): void {
+  move(points: readonly PenPoint[]): void {
     const stroke = this.#stroke;
     if (!stroke) return;
     if (stroke.from) {
+      const [x, y] = points.at(-1)!;
+      /* One strength from end to end: the most it was pressed. */
+      const pressure = (stroke.most = Math.max(stroke.most, ...points.map((point) => point[2])));
       stroke.path = new StrokePath(stroke.brush.radius);
-      stroke.path.add(stroke.look(...stroke.from), 0);
-      this.#follow(stroke, stroke.from, points.at(-1)!);
+      stroke.path.add(stroke.look(stroke.from[0], stroke.from[1]), 0, pressure);
+      this.#follow(stroke, [stroke.from[0], stroke.from[1], pressure], [x, y, pressure]);
     } else
       for (const point of points) {
         this.#follow(stroke, stroke.at, point);
@@ -188,20 +195,24 @@ export class Painting implements SkinBrush {
     /* No stroke may be longer: another one goes on from here. */
     if (stroke.path.numbers.length < LONGEST_PATH - MOST_LOOKS * 6 * 2) return;
     this.end();
-    this.start(stroke.look, ...stroke.at);
+    this.start(stroke.look, stroke.at);
   }
 
   end(): void {
+    const click = this.#click;
+    this.#click = null;
+    click?.();
     const stroke = this.#stroke;
     this.#stroke = null;
     if (!stroke) return;
-    const path = stroke.path.numbers;
+    const { numbers: path, pressure } = stroke.path;
     if (!path.length) return this.painter()?.cancelStroke();
-    this.#skin.edit(addStroke(stroke.layer, { ...stroke.brush, path } satisfies PathStroke), true);
+    this.#skin.edit(addStroke(stroke.layer, { ...stroke.brush, path, ...(pressure && { pressure }) } satisfies PathStroke), true);
     this.painter()?.endStroke(this.#skin.project()!);
   }
 
   cancel(): void {
+    this.#click = null;
     if (!this.#stroke) return;
     this.#stroke = null;
     this.painter()?.cancelStroke();
@@ -209,13 +220,13 @@ export class Painting implements SkinBrush {
 
   /** True while the button is down: nothing else may change the skin. */
   get busy(): boolean {
-    return !!this.#stroke;
+    return !!(this.#stroke || this.#click);
   }
 
   key({ key, ctrlKey, metaKey, altKey }: KeyboardEvent): boolean {
     if (!this.layer() || ctrlKey || metaKey || altKey) return false;
-    if (key === 'Escape' && this.#stroke) this.cancel();
-    else if (this.#stroke) return false;
+    if (key === 'Escape' && this.busy) this.cancel();
+    else if (this.busy) return false;
     else if (key === '[' || key === ']') this.size.update((size) => Math.min(100, Math.max(0, size + (key === '[' ? -5 : 5))));
     else if (TOOL_KEYS[key.toLowerCase()]) this.choose(TOOL_KEYS[key.toLowerCase()]);
     else return false;
@@ -223,14 +234,15 @@ export class Painting implements SkinBrush {
   }
 
   /** Looks at the skin all along the way: far points joined by a straight line would go through it. */
-  #follow({ look, path }: Stroke, [x, y]: readonly [number, number], [toX, toY]: readonly [number, number]): void {
+  #follow({ look, path }: Stroke, [x, y, pressure]: PenPoint, [toX, toY, toPressure]: PenPoint): void {
     const far = Math.hypot(toX - x, toY - y);
     const looks = Math.min(MOST_LOOKS, Math.ceil(far / STEP));
-    for (let i = 1; i <= looks; i++) path.add(look(x + ((toX - x) * i) / looks, y + ((toY - y) * i) / looks), far / looks);
+    for (let i = 1; i <= looks; i++) path.add(look(x + ((toX - x) * i) / looks, y + ((toY - y) * i) / looks), far / looks, pressure + ((toPressure - pressure) * i) / looks);
   }
 
   #show(): void {
-    this.painter()?.moveStroke([...this.#stroke!.path.numbers]);
+    const { numbers, pressure } = this.#stroke!.path;
+    this.painter()?.moveStroke([...numbers], pressure);
   }
 
   async #pick(touch: Touch): Promise<void> {

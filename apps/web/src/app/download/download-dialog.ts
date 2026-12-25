@@ -37,6 +37,12 @@ export class DownloadDialog {
     if (!second) return `The game will list it as ${first}.`;
     return `The game will list them as ${first}${rest.length ? `, ${second} and ${rest.length} more` : ` and ${second}`}.`;
   });
+  /** Said aloud by screen readers. Every quarter is enough. */
+  protected readonly heard = computed(() => {
+    const done = Math.floor(this.progress() * 4) * 25;
+    if (this.step() === 'busy') return done < 100 ? `Painting, ${done}%` : 'Packing';
+    return this.step() === 'done' ? `Your skin is ready. ${this.folder()}.zip is with your downloads.` : '';
+  });
   protected readonly isToTest = isToTest;
 
   #stop = new AbortController();

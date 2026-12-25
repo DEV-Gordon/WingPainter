@@ -31,6 +31,12 @@ li p { overflow-wrap: anywhere; }
 .picture .fill { fill: var(--rowsel); }
 .picture .mark { stroke: var(--accent); stroke-width: 2.5; }
 
+@media (pointer: coarse) {
+  .variants { gap: 0 22px; }
+  .variants label { min-height: 36px; }
+  .variants input { width: 20px; height: 20px; }
+  fieldset > .button { top: -31px; }
+}
 @media (max-width: 559px) {
   ol { grid-template-columns: minmax(0, 1fr); }
   li + li { border-left: 0; border-top: 1px solid var(--line); }

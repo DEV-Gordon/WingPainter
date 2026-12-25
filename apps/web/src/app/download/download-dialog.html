@@ -6,6 +6,7 @@
     </button>
   </div>
 
+  <p class="heard" role="status">{{ heard() }}</p>
   @if (step() === 'ask') {
     <form (submit)="$event.preventDefault(); download()">
       <div class="ask">
@@ -78,7 +79,7 @@
       </li>
     </ol>
     <div class="bottom">
-      <span class="quiet" role="status">{{ step() === 'busy' ? 'You will find it with your downloads.' : step() === 'done' ? folder() + '.zip is with your downloads. Your project stays saved in this browser.' : '' }}</span>
+      <span class="quiet">{{ step() === 'busy' ? 'You will find it with your downloads.' : step() === 'done' ? folder() + '.zip is with your downloads. Your project stays saved in this browser.' : '' }}</span>
       @if (step() === 'busy') {
         <button type="button" class="button" (click)="close()">Cancel</button>
       } @else {

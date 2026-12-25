@@ -18,6 +18,7 @@ interface Live {
   begun: boolean;
   path: readonly number[];
   shown: readonly number[];
+  pressure: readonly number[] | undefined;
   /** The project with the stroke in its layer. */
   after: Project | null;
 }
@@ -103,15 +104,16 @@ export class SkinPainter {
     }
     this.#sharpening.abort();
     const path: readonly number[] = [];
-    this.#lives.push({ before: project, layer, brush, begun: false, path, shown: path, after: null });
+    this.#lives.push({ before: project, layer, brush, begun: false, path, shown: path, pressure: undefined, after: null });
     void this.#draw();
   }
 
-  /** The whole path so far. */
-  moveStroke(path: readonly number[]): void {
+  /** The whole path so far, and its pressure if it has one. */
+  moveStroke(path: readonly number[], pressure?: readonly number[]): void {
     const live = this.#lives.at(-1);
     if (!live || live.after) return;
     live.path = path;
+    live.pressure = pressure;
     void this.#draw();
   }
 
@@ -178,7 +180,8 @@ export class SkinPainter {
           await this.#engine.startStroke(live.before, live.layer, live.brush);
         } else if (live.path !== live.shown) {
           const path = (live.shown = live.path);
-          const patches = await Promise.all(this.#textures.map((_, n) => this.#engine.drawStroke(preview(n), path)));
+          const { pressure } = live;
+          const patches = await Promise.all(this.#textures.map((_, n) => this.#engine.drawStroke(preview(n), path, pressure)));
           if (this.#lives[0] !== live) continue;
           patches.forEach(({ texels, rgba }, n) => {
             const picture = this.#previews[n];

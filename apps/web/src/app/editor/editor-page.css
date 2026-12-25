@@ -4,6 +4,7 @@ header { flex: none; display: flex; align-items: center; gap: 12px; min-height: 
 .name { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--muted); }
 .name .field { width: 200px; height: 28px; color: var(--ink); font-weight: 700; }
 .name span { max-width: 340px; }
+.brand, .how { display: inline-flex; align-items: center; }
 .how { height: 30px; padding: 0 6px; border: 0; background: transparent; white-space: nowrap; }
 .bad { color: var(--bad); }
 .quiet { color: var(--muted); }
@@ -37,8 +38,14 @@ wp-aircraft-view { position: absolute; inset: 0; }
 }
 @media (max-width: 899px) {
   .work { grid-template: minmax(0, 54fr) minmax(0, 46fr) / minmax(190px, 2fr) minmax(0, 3fr); }
+  .name [role='status']:not(.bad) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   main { grid-area: 1 / 1 / 2 / 3; border-bottom: 1px solid var(--line); }
 }
 @media (max-width: 559px) {
   .name [role='status'], .how { display: none; }
+}
+@media (pointer: coarse) {
+  .brand, .how, .reset, .status label { min-height: 36px; }
+  .modes { height: 37px; }
+  .status .segments button { height: 36px; }
 }

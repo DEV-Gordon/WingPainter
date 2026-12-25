@@ -28,8 +28,8 @@ export interface EngineClient {
   paint(map: string, project: Project, signal?: Cancellation): Promise<Uint8ClampedArray<ArrayBuffer>>;
   /** Begins a stroke on a project that is already painted. The one before, if any, is forgotten. */
   startStroke(project: Project, layer: string, brush: Brush): Promise<void>;
-  /** What the stroke changes on a map, given its whole path so far. */
-  drawStroke(map: string, path: readonly number[]): Promise<Patch>;
+  /** What the stroke changes on a map, given its whole path so far, and its pressure if it has one. */
+  drawStroke(map: string, path: readonly number[], pressure?: readonly number[]): Promise<Patch>;
   /** The paint on a texel, without the shade of its place. Null where there is no skin. */
   colourAt(map: string, project: Project, column: number, row: number): Promise<string | null>;
   /** The `.tga`. */
@@ -104,7 +104,7 @@ export const connectEngine = (port: Port): EngineClient => {
     dropPanelLines: () => ask({ kind: 'drop panel lines' }),
     paint: (map, project, signal) => ask(() => ({ kind: 'paint', map, project: sender.pack(project) }), { signal }),
     startStroke: (project, layer, brush) => ask(() => ({ kind: 'start stroke', project: sender.pack(project), layer, brush })),
-    drawStroke: (map, path) => ask({ kind: 'draw stroke', map, path }),
+    drawStroke: (map, path, pressure) => ask({ kind: 'draw stroke', map, path, pressure }),
     colourAt: (map, project, column, row) => ask(() => ({ kind: 'colour at', map, project: sender.pack(project), column, row })),
     exportSheet: (map, project, onProgress, signal) => ask(() => ({ kind: 'export', map, project: sender.pack(project) }), { signal, onProgress }),
     dispose: () => {

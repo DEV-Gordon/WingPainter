@@ -2,6 +2,10 @@
 .zones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 .zones .button { justify-content: flex-start; padding: 0 6px; overflow: hidden; white-space: nowrap; }
 .zones svg { flex: none; }
+@media (min-width: 900px) and (max-width: 1180px) {
+  .zones .button { gap: 5px; padding: 0 3px; }
+  .zones .selected { padding: 0 2px; }
+}
 .zones rect { fill: var(--btn); }
 .zones .on { background: var(--rowsel); }
 .zones .on rect { fill: var(--sel); }

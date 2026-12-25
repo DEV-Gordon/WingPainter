@@ -227,7 +227,7 @@ test('the layers: notice, up to eight, name, copy, clear and delete', async ({ p
   await expect(row(page, 'Stripes')).toHaveAttribute('aria-pressed', 'true');
   for (let i = 0; i < 7; i++) await addLayer(page);
   await page.getByRole('button', { name: 'Add', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Paint layer', exact: true })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Paint layer 8 of 8' })).toBeDisabled();
 });
 
 test('the mouse and the keys: outside, right button, line, eraser, colour and Escape', async ({ page }) => {

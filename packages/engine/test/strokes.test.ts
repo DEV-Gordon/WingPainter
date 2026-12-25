@@ -39,6 +39,23 @@ describe('a stroke', () => {
     expect(points).toBeGreaterThan(50);
   });
 
+  it('of a pen is as strong as it was pressed', () => {
+    const red = (...pressure: number[]) => {
+      const out = picture(layer([{ ...brush, color: '#ffffff', softness: 0.01, path: [-1, 0.15, 2, 1, 0, 1, 1, 0.15, 2, 1, 0, 0], ...(pressure.length && { pressure }) }]));
+      let [k, near] = [0, Infinity];
+      for (let i = 0; i < map.count; i++) {
+        const far = Math.hypot(map.position[i * 3], map.position[i * 3 + 1] - 0.15, map.position[i * 3 + 2] - 2);
+        if (map.normalY[i] > 0 && far < near) [k, near] = [i, far];
+      }
+      return out[map.texel[k] * 4] / map.shade[k];
+    };
+    expect(red()).toBeCloseTo(255, -1);
+    expect(red(1, 1)).toBe(red());
+    expect(red(0.5, 0.5)).toBeCloseTo((255 + 0x80) / 2, -1);
+    expect(red(0, 1)).toBeCloseTo(red(0.5, 0.5), -1);
+    expect(red(0, 0)).toBeCloseTo(0x80, -1);
+  });
+
   it('AC-008-2 on the top of a wing does not stain the underside', () => {
     const tips: (TipName | undefined)[] = [undefined, 'Dry brush', 'Sponge', 'Splatter', 'Chips', 'Scratches', 'Streaks', 'Grime'];
     const path = [-1, 0.15, 2, 1, 0, 1, 1, 0.15, 3, 1, 0, 0];
@@ -73,6 +90,18 @@ describe('a stroke that is being drawn', () => {
     const stroke = new LiveStroke(map, 'p', live);
     for (let end = 6; end <= path.length; end += 6) paint(map, recipe, out, stroke.follow(path.slice(0, end)), stroke);
     expect(samePicture(out, picture(layer([...toyStrokes, { ...live, path }], { opacity: 80 })))).toBe(true);
+  });
+
+  it('a pen that presses more and less ends in the same picture, also when it presses harder in its place', () => {
+    const recipe = prepare(projectOf(layer(toyStrokes)), toyPlatform);
+    const pressure = path.filter((_, i) => i % 6 === 0).map((_, i) => 0.1 + ((i * 7) % 10) / 11);
+    for (const [name, live] of cases) {
+      const out = picture(layer(toyStrokes));
+      const stroke = new LiveStroke(map, 'p', live);
+      for (let n = 1; n <= pressure.length; n++)
+        for (const part of [0.3, 0.8, 1]) paint(map, recipe, out, stroke.follow(path.slice(0, n * 6), [...pressure.slice(0, n - 1), pressure[n - 1] * part]), stroke);
+      expect(samePicture(out, picture(layer([...toyStrokes, { ...live, path, pressure }]))), name).toBe(true);
+    }
   });
 
   it('a line that moves leaves nothing where it was', () => {

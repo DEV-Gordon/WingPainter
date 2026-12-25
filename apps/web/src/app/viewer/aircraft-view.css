@@ -11,5 +11,6 @@ canvas.grid { background-image: linear-gradient(var(--grid) 1px, transparent 1px
 .views:not(.alone) .cell:nth-child(odd) { border-right: 1px solid var(--line); }
 .views:not(.alone) .cell:nth-child(-n + 2) { border-bottom: 1px solid var(--line); }
 .cell .button { position: absolute; left: 8px; top: 8px; height: 26px; padding: 0 8px; }
-.message { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 24px; text-align: center; font-size: 14px; }
+
+.message { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 24px; text-align: center; font-size: 14px; color: var(--viewink); }
 .message strong { font-size: 17px; }

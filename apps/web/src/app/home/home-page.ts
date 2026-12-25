@@ -1,7 +1,8 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, type ElementRef, inject, signal, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { countriesOf, findModels, fits, NO_FILTERS, RANKS, roman, stateOf, summaryOf, type Category, type Filters, type Model, type Order } from '../catalogue/catalogue';
 import { PlatformCatalog } from '../catalogue/platform-catalog';
+import { KeepFocus } from '../look/keep-focus';
 import { LookButton } from '../look/look-button';
 import { UNREADABLE } from '../projects/project-file-error';
 import { ProjectFiles } from '../projects/project-files';
@@ -20,7 +21,8 @@ const CATEGORIES: readonly { readonly id: Category | ''; readonly name: string }
 
 @Component({
   selector: 'wp-home-page',
-  imports: [RouterLink, LookButton, AircraftView],
+  imports: [RouterLink, KeepFocus, LookButton, AircraftView],
+  host: { '(document:keydown.escape)': 'keepIt()' },
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './home-page.html',
   styleUrl: './home-page.css',
@@ -72,7 +74,12 @@ export class HomePage {
   protected readonly stateOf = stateOf;
   protected readonly fits = fits;
 
+  protected readonly eraser = viewChild<ElementRef<HTMLElement>>('eraser');
+  protected readonly keeper = viewChild<ElementRef<HTMLElement>>('keeper');
+
   constructor() {
+    /* The question takes the keyboard, on the answer that loses nothing. */
+    effect(() => this.keeper()?.nativeElement.focus());
     this.#catalog.models().then(
       (models) => this.models.set(models),
       () => this.problem.set('The list of aircraft could not be loaded. Check your connection and reload the page.'),
@@ -134,6 +141,12 @@ export class HomePage {
   protected ask(): void {
     this.asking.update((asking) => !asking);
     this.notDeleted.set(false);
+  }
+
+  protected keepIt(): void {
+    if (!this.asking()) return;
+    this.asking.set(false);
+    this.eraser()?.nativeElement.focus();
   }
 
   protected async erase(skin: SavedSkin): Promise<void> {

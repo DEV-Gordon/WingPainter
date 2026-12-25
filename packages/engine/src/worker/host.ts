@@ -132,7 +132,7 @@ export const serveEngine = (port: Port, pause: () => Promise<void>): void => {
         const { recipe, layer, brush, on } = drawing;
         let live = on.get(map);
         if (!live) on.set(map, (live = new LiveStroke(map, layer, brush)));
-        return paintSome(map, recipe, live.follow(job.path), live);
+        return paintSome(map, recipe, live.follow(job.path, job.pressure), live);
       }
       case 'colour at': {
         const recipe = recipeFor(project!);

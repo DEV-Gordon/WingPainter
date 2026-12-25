@@ -16,7 +16,7 @@ const HEIGHT = 64;
 export const titleOf = (layer: Layer): string =>
   layer.kind === 'paint' ? layer.name.trim() || 'Paint' : { base: 'Base', camouflage: 'Camouflage', numbers: 'Numbers', marks: 'Images, text', weathering: 'Weathering' }[layer.kind];
 
-const noteOf = (layer: Layer, hasLines: boolean): string => {
+export const noteOf = (layer: Layer, hasLines: boolean): string => {
   switch (layer.kind) {
     case 'base':
       return BASE_COLORS.find(({ hex }) => hex === layer.color)?.name ?? layer.color;

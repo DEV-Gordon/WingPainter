@@ -114,6 +114,8 @@ export interface PathStroke {
   readonly bothSides: boolean;
   /** Six numbers per point: x, y, z, normal y, normal z, and 1 if it starts a new line. */
   readonly path: readonly number[];
+  /** How hard the pen pressed at each point, from 0 to 1. It takes from the strength. Absent means 1 everywhere. */
+  readonly pressure?: readonly number[];
 }
 
 export interface FillStroke {

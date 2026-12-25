@@ -22,4 +22,5 @@
 
 @media (pointer: coarse) {
   .quick button { height: 36px; }
+  .acts .button { width: 40px; }
 }

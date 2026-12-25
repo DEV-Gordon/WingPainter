@@ -55,6 +55,7 @@ There is no server. Your images, your projects and the files of your game never 
 | Undo, saving and project files | Done |
 | Weathering | Done |
 | Free painting | Done, to be checked in the game |
+| Tablets, keyboard and screen readers | Done, to be tried on a real tablet |
 | Public site | Waits for permission to use the shapes of the aircraft |
 
 The order of work is in [`specs/000-roadmap.md`](specs/000-roadmap.md).

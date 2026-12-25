@@ -1,4 +1,5 @@
 <header>
+  <h1 class="heard">{{ platform() ? 'Paint the ' + platform()!.name : 'WingPainter' }}</h1>
   <a class="brand" routerLink="/">WingPainter</a>
   <wp-file-menu [disabled]="!project()" (started)="skin.startOver()" (opened)="openFile($event)" (saved)="saveProject()" />
   <button type="button" class="icon" aria-label="Undo" title="Undo (Ctrl+Z)" [disabled]="!skin.canUndo()" (click)="skin.undo()">
@@ -34,7 +35,7 @@
   }
 }
 <div class="work">
-  <section class="layers" aria-label="Layers">
+  <section class="layers" aria-label="Layers" wpKeepFocus>
     <div class="title">
       <h2>Layers</h2>
       <wp-add-menu />
@@ -57,13 +58,16 @@
     </div>
     <div class="stage">
       @if (platform(); as platform) {
-        <wp-aircraft-view [name]="platform.name" [shape]="shape()" [mode]="mode()" [sheet]="sheet()" [outlines]="outlines()" [tool]="marks.layer() ? marks : null" [brush]="painting.layer() ? painting : null" [ring]="painting.ring()" [placing]="marks.placing()" [frame]="marks.frame()" (picked)="marks.click($event)" (opened)="opened.set(true)" (unsupported)="unsupported.set(true)" (failed)="fail($event)" />
+        <wp-aircraft-view [name]="platform.name" [about]="about()" [shape]="shape()" [mode]="mode()" [sheet]="sheet()" [outlines]="outlines()" [tool]="marks.layer() ? marks : null" [brush]="painting.layer() ? painting : null" [ring]="painting.ring()" [placing]="marks.placing()" [frame]="marks.frame()" (picked)="marks.click($event)" (opened)="opened.set(true)" (unsupported)="unsupported.set(true)" (failed)="fail($event)" />
       }
       @if (problem()) {
         <p class="message" role="alert">{{ problem() }} <a routerLink="/">Choose an aircraft</a></p>
-      } @else if (!painted() && !unsupported()) {
-        <p class="message quiet" role="status">{{ opened() ? 'Painting' : 'Opening the aircraft' }}</p>
       }
+      <div role="status">
+        @if (!problem() && !painted() && !unsupported()) {
+          <p class="message quiet">{{ opened() ? 'Painting' : 'Opening the aircraft' }}</p>
+        }
+      </div>
     </div>
     <div class="status">
       @for (hint of hints(); track hint.key) {
@@ -83,7 +87,7 @@
     </div>
   </main>
 
-  <section class="settings" aria-label="Layer settings">
+  <section class="settings" aria-label="Layer settings" wpKeepFocus>
     @if (layer(); as layer) {
       <h2>{{ layer.kind === 'marks' ? 'Images and text' : titleOf(layer) }}</h2>
       @switch (layer.kind) {

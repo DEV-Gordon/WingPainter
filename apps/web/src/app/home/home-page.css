@@ -10,10 +10,10 @@ header { flex: none; display: flex; align-items: center; gap: 16px; min-height: 
 main { flex: 1; min-height: 0; display: flex; }
 .stage { position: relative; flex: 1; min-width: 0; background: var(--view); border-right: 1px solid var(--line); }
 wp-aircraft-view { position: absolute; inset: 0 0 72px; }
-.planned { position: absolute; inset: 0 0 72px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px; text-align: center; font-size: 15px; }
+.planned { position: absolute; inset: 0 0 72px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px; text-align: center; font-size: 15px; color: var(--viewink); }
 .planned p { max-width: 420px; }
 .planned img { max-width: 100%; height: auto; filter: var(--drawing); }
-.caption { position: absolute; left: 24px; right: 24px; bottom: 20px; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 40px; pointer-events: none; }
+.caption { position: absolute; left: 24px; right: 24px; bottom: 20px; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 40px; color: var(--viewink); pointer-events: none; }
 h2 { font-size: 26px; line-height: 1.2; }
 dl { display: flex; gap: 28px; margin: 0; }
 dd { margin: 0; font-weight: 700; }
@@ -32,7 +32,8 @@ ul { margin: 0; padding: 0; list-style: none; }
 .row strong { display: block; font-size: 14px; }
 .quiet { color: var(--muted); }
 .state { flex: none; color: var(--muted); }
-.state.ready { color: var(--accent); }
+.state.ready { color: var(--ink); font-weight: 700; }
+.open .quiet, .open .state { color: var(--ink); }
 .bad { color: var(--bad); }
 .details { padding: 0 16px 14px; }
 .actions { display: flex; gap: 8px; margin: 4px 0 12px; }
@@ -48,6 +49,11 @@ h3 { padding: 2px 0 6px; font-size: 12px; }
 .link { padding: 0; border: 0; background: transparent; color: var(--ink); font-weight: 700; text-decoration: underline; }
 footer { flex: none; padding: 10px 16px; border-top: 1px solid var(--line); color: var(--muted); }
 footer a { color: inherit; }
+@media (pointer: coarse) {
+  /* Taller than its line, without moving the text around it. */
+  footer a { padding-block: 11px; }
+  .link { min-height: 36px; }
+}
 
 @media (max-width: 899px) {
   main { flex-direction: column; }

@@ -3,12 +3,19 @@ import { defineConfig } from '@playwright/test';
 const PORT = 4300;
 const SITE = `http://localhost:${PORT}/wingpainter/`;
 
+const SPEED = /AC-003-6|AC-008-3/;
+
 export default defineConfig({
   testDir: 'apps/web/e2e',
   timeout: 90_000,
   expect: { timeout: 30_000 },
   workers: 2,
   reporter: [['list']],
+  /* What measures time goes last and alone: next to another test, it would measure that one too. */
+  projects: [
+    { name: 'flows', grepInvert: SPEED },
+    { name: 'speed', grep: SPEED, dependencies: ['flows'], workers: 1 },
+  ],
   use: {
     baseURL: SITE,
     viewport: { width: 1280, height: 800 },

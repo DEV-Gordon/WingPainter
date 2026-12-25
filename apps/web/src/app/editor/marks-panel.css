@@ -7,6 +7,7 @@ li.on { background: var(--rowsel); }
 .pick:focus-visible { outline-offset: -3px; }
 .picture { flex: none; width: 34px; height: 34px; border: 1px solid var(--line2); background: var(--well); }
 .off .picture { opacity: 0.35; }
+.on .words .quiet { color: var(--ink); }
 .words { min-width: 0; }
 .words > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sort { flex: none; display: flex; flex-direction: column; }
@@ -31,4 +32,7 @@ textarea.field { height: auto; min-height: 54px; padding: 6px 8px; font: inherit
 @media (pointer: coarse) {
   .sort { flex-direction: row; }
   .sort button { width: 36px; height: 36px; }
+  .samples { gap: 4px; }
+  .samples .button, .tools .button { width: 36px; height: 36px; }
+  .pick { min-height: 44px; }
 }

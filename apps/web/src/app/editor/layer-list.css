@@ -13,11 +13,22 @@ li.on { background: var(--rowsel); }
 .words { min-width: 0; }
 .words > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .note { color: var(--muted); }
+.on .note { color: var(--ink); }
 .sort { flex: none; display: flex; flex-direction: column; }
 .sort button { display: flex; align-items: center; justify-content: center; width: 22px; height: 16px; padding: 0; border: 0; background: transparent; }
 .sort svg { fill: none; stroke: currentColor; stroke-width: 2; }
 
+@media (max-width: 1180px) {
+  .pick { gap: 8px; padding-left: 8px; }
+  .picture { width: 38px; }
+  li { padding-right: 2px; }
+}
 @media (pointer: coarse) {
   .sort { flex-direction: row; }
   .sort button { width: 36px; height: 36px; }
+}
+/* In a narrow column, the buttons of the selected one go below its name. */
+@media (pointer: coarse) and (min-width: 900px) {
+  li.on { flex-wrap: wrap; justify-content: flex-end; padding-bottom: 4px; }
+  .on .pick { flex: 1 0 100%; }
 }

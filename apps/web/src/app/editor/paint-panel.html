@@ -90,6 +90,9 @@
       </button>
     </span>
   </div>
+  @if (apart()) {
+    <p class="quiet">Merging needs a visible paint layer right below.</p>
+  }
   <div class="name">
     <input #name type="text" class="field" aria-label="Layer name" maxlength="40" autocomplete="off" [value]="layer().name" (input)="skin.edit(renamePaint(layer().id, name.value))" />
     <button type="button" class="button" [disabled]="!layer().strokes.length" (click)="skin.edit(clearPaint(layer().id), true)">Clear</button>

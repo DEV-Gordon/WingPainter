@@ -64,6 +64,8 @@ export interface SkinTool {
   press(pick: Pick): boolean;
   move(pick: Pick): void;
   release(): void;
+  /** Put it back: the gesture was to move the view. */
+  cancel(): void;
   /** True if the key was for it. */
   key(event: KeyboardEvent): boolean;
 }
@@ -76,12 +78,15 @@ export interface Touch extends Pick {
 /** What is under a point of the page, in the view where the gesture began. */
 export type Look = (x: number, y: number) => Touch | null;
 
+/** A point of the page, and how hard the pen presses there, from 0 to 1. A mouse and a finger always give 1. */
+export type PenPoint = readonly [x: number, y: number, pressure: number];
+
 /** Has the left button for itself, also outside the aircraft. The right one moves the view. */
 export interface SkinBrush {
   /** False if there is nothing to do until the next press. */
-  start(look: Look, x: number, y: number): boolean;
+  start(look: Look, point: PenPoint): boolean;
   /** Every point the pointer went through since the last time. */
-  move(points: readonly (readonly [x: number, y: number])[]): void;
+  move(points: readonly PenPoint[]): void;
   end(): void;
   /** Forget it: the gesture was to move the view. */
   cancel(): void;
@@ -161,6 +166,8 @@ export class AircraftViewer {
   #brush: SkinBrush | null = null;
   /** Once a pen is used, fingers only move the view. */
   #pen = false;
+  /** Pens that do not measure it always say 0.5. */
+  #feels = false;
   readonly #resizes: ResizeObserver;
   readonly #panes = new Map<PaneId, Pane>();
   readonly #places = new Map<PaneId, Place>();
@@ -327,6 +334,7 @@ export class AircraftViewer {
     controls.addEventListener('change', () => this.requestFrame());
     this.#panes.set(id, pane);
     this.#setButtons(pane);
+    this.#sortPointers(pane, stop.signal);
     this.#listen(pane, stop.signal);
     this.#resizes.observe(element);
 
@@ -478,29 +486,80 @@ export class AircraftViewer {
     return new Vector2(((clientX - left) / width) * 2 - 1, 1 - ((clientY - top) / height) * 2);
   }
 
+  /**
+   * Decides who hears each pointer. While a pen or a mouse is down, fingers are not there: they are the palm of the hand
+   * that draws. The view would mix them up with it.
+   */
+  #sortPointers({ element, controls, id }: Pane, signal: AbortSignal): void {
+    const held = new Set<number>();
+    const fingers = new Set<number>();
+    const ignored = new Set<number>();
+    const listen = (type: 'pointerdown' | 'pointermove' | 'pointerup' | 'pointercancel', hear: (e: PointerEvent) => void) => element.addEventListener(type, hear, { signal, capture: true });
+    listen('pointerdown', (e) => {
+      if (e.pointerType === 'pen' && !this.#pen) {
+        this.#pen = true;
+        for (const pane of this.#panes.values()) this.#setButtons(pane);
+      }
+      if (e.pointerType === 'touch') {
+        if (held.size) {
+          ignored.add(e.pointerId);
+          return e.stopImmediatePropagation();
+        }
+        fingers.add(e.pointerId);
+      } else {
+        held.add(e.pointerId);
+        /* The palm was there first. The view listens for the end of its gestures on the whole page. */
+        for (const finger of fingers) {
+          ignored.add(finger);
+          element.ownerDocument.dispatchEvent(new PointerEvent('pointerup', { pointerId: finger, pointerType: 'touch' }));
+        }
+        fingers.clear();
+      }
+      /* With a brush, one finger does not move the aircraft, so two of them zoom towards where they are. */
+      if (id === '3d') controls.zoomToCursor = !!this.#brush && fingers.size > 0;
+    });
+    listen('pointermove', (e) => void (ignored.has(e.pointerId) && e.stopImmediatePropagation()));
+    for (const end of ['pointerup', 'pointercancel'] as const)
+      listen(end, (e) => {
+        held.delete(e.pointerId);
+        fingers.delete(e.pointerId);
+        if (ignored.delete(e.pointerId)) e.stopImmediatePropagation();
+      });
+  }
+
   #listen(pane: Pane, signal: AbortSignal): void {
     const { element, id } = pane;
     let down: { x: number; y: number } | null = null;
-    let working = false;
+    /** The pointer that the tool has. */
+    let working: number | null = null;
+    const palm = (e: PointerEvent) => this.#pen && e.pointerType === 'touch';
     const drawing = this.#listenBrush(pane, signal);
     /* The tool goes first: these run before those that move the view. */
     element.addEventListener(
       'pointerdown',
       (e) => {
-        if (working) return e.stopImmediatePropagation();
+        if (working !== null) {
+          /* A second finger, or a pen after the palm: the mark goes back to its place. */
+          working = null;
+          this.tool?.cancel();
+          this.#setButtons(pane);
+          if (e.pointerType === 'touch') return;
+        }
         if (this.#brush) return drawing.press(e);
-        const hit = id !== 'texture' && this.tool && e.isPrimary && e.button === 0 && this.pick(id, e.clientX, e.clientY);
+        const hit = id !== 'texture' && this.tool && e.isPrimary && e.button === 0 && !palm(e) && this.pick(id, e.clientX, e.clientY);
         if (!hit || !this.tool?.press(hit)) return;
-        working = true;
+        working = e.pointerId;
         element.setPointerCapture(e.pointerId);
-        e.stopImmediatePropagation();
+        /* The view must know of the first finger to understand the second one. */
+        if (e.pointerType === 'touch') pane.controls.touches.ONE = null;
+        else e.stopImmediatePropagation();
       },
       { signal, capture: true },
     );
     element.addEventListener(
       'pointermove',
       (e) => {
-        const hit = working && e.isPrimary && this.pick(id, e.clientX, e.clientY);
+        const hit = working === e.pointerId && this.pick(id, e.clientX, e.clientY);
         if (hit) this.tool?.move(hit);
       },
       { signal },
@@ -509,13 +568,14 @@ export class AircraftViewer {
       element.addEventListener(
         end,
         (e) => {
-          if (!working || !e.isPrimary) return;
-          working = false;
+          if (working !== e.pointerId) return;
+          working = null;
+          this.#setButtons(pane);
           this.tool?.release();
         },
         { signal },
       );
-    element.addEventListener('pointerdown', (e) => (down = e.isPrimary && e.button === 0 ? { x: e.clientX, y: e.clientY } : null), { signal });
+    element.addEventListener('pointerdown', (e) => (down = e.isPrimary && e.button === 0 && !palm(e) ? { x: e.clientX, y: e.clientY } : null), { signal });
     element.addEventListener(
       'pointerup',
       (e) => {
@@ -553,7 +613,7 @@ export class AircraftViewer {
   /** The view hears the same events: with a brush, its left button and its first finger do nothing. */
   #listenBrush({ element, id }: Pane, signal: AbortSignal): { press(e: PointerEvent): void } {
     /** The one that is drawing, and with which pointer. */
-    let at: { readonly brush: SkinBrush; readonly pointer: number } | null = null;
+    let at: { readonly brush: SkinBrush; readonly pointer: number; readonly point: (e: PointerEvent) => PenPoint } | null = null;
     const look: Look = (x, y) => this.pick(id, x, y);
     const finish = (how: 'end' | 'cancel') => {
       const { brush } = at!;
@@ -565,7 +625,7 @@ export class AircraftViewer {
       (e) => {
         if (at?.pointer === e.pointerId) {
           const all = e.getCoalescedEvents();
-          at.brush.move((all.length ? all : [e]).map((each) => [each.clientX, each.clientY] as const));
+          at.brush.move((all.length ? all : [e]).map(at.point));
         }
         if (this.#brush) this.#hover(at?.pointer === e.pointerId || (!e.buttons && e.pointerType !== 'touch') ? look(e.clientX, e.clientY) : null);
       },
@@ -578,18 +638,26 @@ export class AircraftViewer {
     return {
       press: (e) => {
         const touch = e.pointerType === 'touch';
-        if (e.pointerType === 'pen' && !this.#pen) {
-          this.#pen = true;
-          for (const pane of this.#panes.values()) this.#setButtons(pane);
+        if (at) {
+          finish('cancel');
+          /* A second finger: they wanted to move the view. A pen after a finger does draw. */
+          if (touch) return;
         }
-        /* A second finger: they wanted to move the view. */
-        if (at) return finish('cancel');
         if (!this.#brush || !e.isPrimary || e.button !== 0 || (touch && this.#pen)) return;
-        if (!this.#brush.start(look, e.clientX, e.clientY)) return;
-        at = { brush: this.#brush, pointer: e.pointerId };
+        const point = ({ clientX, clientY, pressure }: PointerEvent): PenPoint => [clientX, clientY, e.pointerType === 'pen' ? this.#pressed(pressure) : 1];
+        /* The view has to know of the first finger to understand the second one, but not of a pen or a mouse. */
+        if (!touch) e.stopImmediatePropagation();
+        if (!this.#brush.start(look, point(e))) return;
+        at = { brush: this.#brush, pointer: e.pointerId, point };
         element.setPointerCapture(e.pointerId);
       },
     };
+  }
+
+  /** A light hand already paints well: half the pressure is three quarters of the strength. */
+  #pressed(pressure: number): number {
+    if (pressure > 0 && pressure !== 0.5) this.#feels = true;
+    return this.#feels ? 1 - (1 - pressure) ** 2 : 1;
   }
 
   /** Arrows turn the aircraft, or move a flat view; plus and minus zoom. */

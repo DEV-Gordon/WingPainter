@@ -54,6 +54,10 @@ describe('paint layers', () => {
     const full = after(addPaint('a', ''), (p) => ({ ...p, layers: p.layers.map((l) => (l.id === 'a' && l.kind === 'paint' ? { ...l, strokes: Array(MOST_STROKES).fill(toyStrokes[0]) } : l)) }));
     expect(addStroke('a', toyStrokes[0])(full)).toBe(full);
   });
+  it('the pressure of a pen opens again', () => {
+    const pressed = after(addPaint('a', ''), addStroke('a', { ...toyStrokes[0], pressure: [0.25, 1] } as never));
+    expect(projectFrom(JSON.parse(JSON.stringify(pressed)), platform as never).layers).toEqual(pressed.layers);
+  });
   it('a stroke at the end of a long aircraft opens again', () => {
     const far = after(addPaint('a', ''), addStroke('a', { ...toyStrokes[0], path: [24, 1, 28, 1, 0, 1] } as never));
     expect(projectFrom(JSON.parse(JSON.stringify(far)), platform as never).layers).toEqual(far.layers);
@@ -70,6 +74,17 @@ describe('the path of a stroke', () => {
     expect(starts(path)[0]).toBe(1);
     expect(starts(path).slice(1).every((v) => v === 0)).toBe(true);
     expect(starts(path).length).toBeLessThan(15);
+  });
+  it('keeps how hard the pen pressed, also when it stays in its place', () => {
+    const path = new StrokePath(0.1);
+    path.add(touch(0), 0, 0.1);
+    path.add(touch(0.001), 1, 0.6);
+    path.add(touch(0.002), 1, 0.3);
+    path.add(touch(0.05), 5, 0.9);
+    expect(path.pressure).toEqual([0.6, 0.9]);
+    const mouse = new StrokePath(0.1);
+    mouse.add(touch(0), 0);
+    expect(mouse.pressure).toBeUndefined();
   });
   it('is cut where it jumps to a part behind, and where it leaves the aircraft', () => {
     const path = new StrokePath(0.05);

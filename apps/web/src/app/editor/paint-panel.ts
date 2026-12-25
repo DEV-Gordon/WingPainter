@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { TIPS, tipSwatch, type AreaName, type PaintLayer, type TipName } from '@wingpainter/engine';
 import { colorsOf, findLayer, flipHidden, setOpacity } from '../projects/edits';
-import { clearPaint, MOST_PAINTS, MOST_STROKES, renamePaint } from '../projects/paint-edits';
+import { clearPaint, MOST_PAINTS, MOST_STROKES, paintsOf, renamePaint } from '../projects/paint-edits';
+import { fingers } from '../look/fingers';
 import { ColorPicker, Slider, Swatch } from './controls';
 import { OpenSkin } from './open-skin';
 import { Painting, type ToolName } from './painting';
@@ -50,6 +51,9 @@ export class PaintPanel {
     return [...new Set([...mine, ...ALWAYS].map((color) => color.toLowerCase()))].slice(0, MOST_COLORS);
   });
   protected readonly sizeName = computed(() => inFeet(this.painting.radius() * 2));
+
+  /** Only a mouse can ask a button why it is off. */
+  protected readonly apart = computed(() => fingers() && !this.painting.target() && paintsOf(this.skin.project()!).length > 1);
 
   protected readonly tools = TOOLS;
   protected readonly tips = tips;

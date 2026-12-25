@@ -42,6 +42,8 @@ const VIEWS: readonly { readonly id: FlatView; readonly name: string }[] = [
 export class AircraftView {
   /** Name of the aircraft, for those who cannot see it. */
   readonly name = input.required<string>();
+  /** What it is painted with, for them too. */
+  readonly about = input('');
   readonly shape = input<ArrayBuffer | null>(null);
   readonly mode = input<ViewMode>('3D');
   readonly sheet = input(0);

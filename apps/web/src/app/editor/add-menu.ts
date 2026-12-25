@@ -12,7 +12,7 @@ import { Painting } from './painting';
       <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20"><path stroke-width="2" d="M10 3v14M3 10h14" /></svg>
     </button>
     <div #menu popover id="add-menu" role="group" aria-label="Add" (beforetoggle)="place(button)">
-      <button type="button" [disabled]="painting.full()" [title]="painting.full() ? 'Up to ' + most + ' paint layers' : ''" (click)="menu.hidePopover(); painting.addLayer()">Paint layer</button>
+      <button type="button" [disabled]="painting.full()" [title]="painting.full() ? 'Up to ' + most + ' paint layers' : ''" (click)="menu.hidePopover(); painting.addLayer()">Paint layer @if (painting.full()) { <kbd>{{ most }} of {{ most }}</kbd> }</button>
       <button type="button" (click)="menu.hidePopover(); addText()">Text</button>
       <label>
         Image

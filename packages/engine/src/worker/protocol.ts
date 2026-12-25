@@ -23,7 +23,7 @@ export type Job =
   | { readonly kind: 'export'; readonly map: string; readonly project: SentProject }
   /** `layer` is the one that the stroke will go to. */
   | { readonly kind: 'start stroke'; readonly project: SentProject; readonly layer: string; readonly brush: Brush }
-  | { readonly kind: 'draw stroke'; readonly map: string; readonly path: readonly number[] }
+  | { readonly kind: 'draw stroke'; readonly map: string; readonly path: readonly number[]; readonly pressure?: readonly number[] | undefined }
   | { readonly kind: 'colour at'; readonly map: string; readonly project: SentProject; readonly column: number; readonly row: number };
 
 /** The texels of a picture that changed, and their colours: RGBA, one after another. */

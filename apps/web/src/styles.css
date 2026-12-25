@@ -24,6 +24,7 @@
   --panel: #1f2427;
   --btn: #2a3135;
   --view: #5f686c;
+  --viewink: #ffffff;
   --line: #363e42;
   --line2: #566267;
   --ink: #dde1e0;
@@ -46,6 +47,7 @@
   --panel: #eceeed;
   --btn: #fbfcfb;
   --view: #c0c7c9;
+  --viewink: #1d2326;
   --line: #cdd3d3;
   --line2: #96a2a6;
   --ink: #1d2326;
@@ -72,6 +74,9 @@ button { cursor: pointer; }
 button:disabled { cursor: default; color: var(--off); }
 ::placeholder { color: var(--muted); opacity: 1; }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+[wpKeepFocus]:focus { outline: 0; }
+/* Only for screen readers. */
+.heard { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 30px; padding: 0 12px; border: 1px solid var(--line2); border-radius: 2px; background: var(--btn); color: var(--ink); text-decoration: none; }
 .button.main { border-color: var(--accent); background: var(--accent); color: var(--accink); font-weight: 700; }
