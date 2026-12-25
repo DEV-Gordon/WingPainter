@@ -20,6 +20,7 @@ Each spec ends in something Carlos can try. Do not start one before the one abov
 | 015 Pictures | A clean picture of the skin, to show it | | |
 | 016 Texture size | Each skin at the size its aircraft has in the game | Yes | |
 | 017 Start from a skin | Change a skin the user already has in `UserSkins` | Yes | |
+| 018 Free view | Turn and move the aircraft any way, also while painting. Proposed, not accepted yet | | |
 
 ## Out of the first release
 Mask tape, stamping images with the brush, turning the camouflage into paint, gloss and metal, tanks and ships, gallery, accounts, desktop app. Keep the door open; do not build them.
