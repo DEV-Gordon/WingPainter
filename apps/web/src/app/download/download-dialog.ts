@@ -1,9 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, type ElementRef, inject, input, signal, viewChild } from '@angular/core';
 import type { Platform, Variant } from '@wingpainter/engine';
+import { PlatformCatalog } from '../catalogue/platform-catalog';
 import { OpenSkin } from '../editor/open-skin';
 import type { SkinPainter } from '../engine/skin-painter';
 import { packSkin, saveFile } from './save';
-import { chosenOf, folderName, foldersOf, isToTest, sheetsOf, skinFiles } from './skin-files';
+import { atUsualSize, chosenOf, folderName, foldersOf, isToTest, LARGE, sheetsOf, sizeNote, skinFiles } from './skin-files';
+
+/** Of the time of a first download at the large size, what getting its map ready takes. */
+const READYING = 0.6;
 
 type Step = 'ask' | 'busy' | 'done' | 'help';
 
@@ -16,6 +20,7 @@ type Step = 'ask' | 'busy' | 'done' | 'help';
 })
 export class DownloadDialog {
   readonly #skin = inject(OpenSkin);
+  readonly #catalog = inject(PlatformCatalog);
   readonly platform = input.required<Platform>();
   readonly painter = input.required<SkinPainter>();
 
@@ -26,12 +31,21 @@ export class DownloadDialog {
   protected readonly step = signal<Step>('ask');
   protected readonly progress = signal(0);
   protected readonly notice = signal('');
+  /** While the large map of the aircraft is made. */
+  protected readonly readying = signal(false);
+  /** The large size could not be had, so the usual one was downloaded. */
+  protected readonly softer = signal(false);
 
   protected readonly chosen = computed(() => chosenOf(this.platform(), this.project().variants));
   protected readonly folder = computed(() => folderName(this.project().name));
   protected readonly folders = computed(() => (this.folder() ? foldersOf(this.project().name, this.chosen()) : []));
   protected readonly all = computed(() => this.chosen().length === this.platform().variants.length);
   protected readonly testing = computed(() => this.chosen().some(isToTest));
+  protected readonly size = computed(() => {
+    if (!this.softer()) return sizeNote(this.chosen());
+    return `2048 × 2048. The game has this aircraft at ${LARGE} × ${LARGE}: for that size, open your War Thunder in the list of aircraft and download again.`;
+  });
+  protected readonly doing = computed(() => (this.readying() ? 'Preparing the large size' : 'Painting'));
   protected readonly title = computed(() => ({ ask: 'Download your skin', busy: 'Painting your skin', done: 'Your skin is ready', help: 'How to install a skin' })[this.step()]);
   protected readonly listed = computed(() => {
     const [first, second, ...rest] = this.folders();
@@ -42,8 +56,8 @@ export class DownloadDialog {
   /** Said aloud by screen readers. Every quarter is enough. */
   protected readonly heard = computed(() => {
     const done = Math.floor(this.progress() * 4) * 25;
-    if (this.step() === 'busy') return done < 100 ? `Painting, ${done}%` : 'Packing';
-    return this.step() === 'done' ? `Your skin is ready. ${this.folder()}.zip is with your downloads.` : '';
+    if (this.step() === 'busy') return done < 100 ? `${this.doing()}, ${done}%` : 'Packing';
+    return this.step() === 'done' ? `Your skin is ready. ${this.folder()}.zip is with your downloads.${this.softer() ? ` ${this.size()}` : ''}` : '';
   });
   protected readonly isToTest = isToTest;
 
@@ -61,6 +75,7 @@ export class DownloadDialog {
   start(): void {
     if (this.isOpen) return;
     this.notice.set('');
+    this.softer.set(false);
     this.step.set('ask');
     this.dialog().nativeElement.showModal();
     if (this.folder() && this.platform().variants.length === 1) void this.download();
@@ -112,12 +127,20 @@ export class DownloadDialog {
     this.#stop.abort();
     const { signal } = (this.#stop = new AbortController());
     const project = this.project();
-    const variants = this.chosen();
+    let variants = this.chosen();
     this.notice.set('');
+    this.softer.set(false);
     this.progress.set(0);
     this.step.set('busy');
     try {
-      const sheets = await this.painter().exportSheets(project, sheetsOf(variants), (done) => this.progress.set(done), signal);
+      const strips = await this.#largeMaps(variants, signal);
+      if (!strips) {
+        variants = atUsualSize(variants);
+        this.softer.set(true);
+      }
+      const before = this.progress();
+      const wanted = sheetsOf(variants).map(({ name, map, side }) => ({ name, map, strips: side === LARGE ? strips?.get(map) : undefined }));
+      const sheets = await this.painter().exportSheets(project, wanted, (done) => this.progress.set(before + done * (1 - before)), signal);
       saveFile(await packSkin(skinFiles(project.name, variants), sheets, signal), `${this.folder()}.zip`);
       this.step.set('done');
     } catch (error) {
@@ -126,6 +149,23 @@ export class DownloadDialog {
       if (!signal.aborted) console.warn('Not downloaded.', error);
       this.notice.set(signal.aborted ? 'Stopped. Nothing was downloaded, and your skin is as you left it.' : 'The skin could not be painted. Your project is safe. Check your connection and try again.');
       this.step.set('ask');
+    }
+  }
+
+  /** The large maps that the variants need. Null if they cannot be had. */
+  async #largeMaps(variants: readonly Variant[], signal: AbortSignal): Promise<ReadonlyMap<string, readonly string[]> | null> {
+    const maps = sheetsOf(variants).filter(({ side }) => side === LARGE).map(({ map }) => map);
+    if (!maps.length) return new Map();
+    const progress = (done: number) => {
+      if (signal.aborted) return;
+      this.readying.set(true);
+      this.progress.set(done * READYING);
+    };
+    try {
+      await this.painter().makeRoom();
+      return await this.#catalog.large(this.platform().id, maps, LARGE, progress, signal);
+    } finally {
+      this.readying.set(false);
     }
   }
 

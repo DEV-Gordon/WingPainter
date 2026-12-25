@@ -63,7 +63,7 @@ Settled while building it:
 ## Acceptance
 - **AC-001-1** `patterns.json`, `geometry.json`, `brush-tips.json` and `map-decode.json` match exactly (six decimals where there are decimals).
 - **AC-001-2** Painting `su-25.project.json`, `fa-18a.project.json` and `f-84f.project.json` gives the sheets of the same name: 99.9 % of the texels within 2 levels per channel. These tests need `public/platforms/`; skip them with a clear message when it is missing.
-- **AC-001-3** The `.tga` has an 18-byte header, 2048 × 2048, 32 bits, uncompressed, rows from bottom to top, order B G R A, alpha 255. Size: exactly 16,777,234 bytes.
+- **AC-001-3** The `.tga` has an 18-byte header, 2048 × 2048, 32 bits, uncompressed, rows from bottom to top, order B G R A, alpha 255. Size: exactly 16,777,234 bytes. *Since spec 016, an aircraft that wears 4096 or more in the game gets 4096 × 4096.*
 - **AC-001-4** The same project gives the same bytes twice.
 - **AC-001-5** `paint` with `only` gives the same result as a full repaint.
 - **AC-001-6** Merging a paint layer into the one below changes no pixel by more than 1 level.

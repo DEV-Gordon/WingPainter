@@ -31,7 +31,7 @@ Lines end in CR LF. There is no `_n` file: the game then uses its own relief, gl
 ## Acceptance
 - **AC-004-1** The ZIP opens in Windows Explorer and 7-Zip, with only those files.
 - **AC-004-2** "Tiburón del Desierto #1" gives `Tiburon_del_Desierto_1`.
-- **AC-004-3** One variant in under 5 s, and the page keeps answering.
+- **AC-004-3** One variant in under 5 s, and the page keeps answering. *This is for a sheet of 2048. For one of 4096, see AC-016-6.*
 - **AC-004-4** Cancelling, or a failure, keeps the project and offers to try again.
 - **AC-004-6** The eight F-35A come out of one ZIP in under 12 s, painted once.
 - **AC-004-7** The `.blk` texts match the golden ones, also with two textures.

@@ -66,3 +66,16 @@ Two things follow. A whole map of 4096 does not fit in the memory budget (700 MB
 - **AC-016-8** Eight F-35A in one ZIP are painted once.
 - **AC-016-9** Without `content.hq`, and with aircraft kept from before, the download is 2048 and works.
 - **AC-016-10 (Carlos, in the game)** The same skin on the F-35A at 2048 and at 4096, seen up close: the second one is sharper and nothing is out of place.
+
+## Measured when it was done (2026-12-25)
+With the F-35A of an installed game, in Chromium:
+
+| | Time | Memory in use, at most |
+|---|---|---|
+| First download | 13.5 s | 673 MB |
+| The next ones | 5.5 s | 450 MB |
+| The eight F-35A at once | 10 s | 546 MB |
+
+- 400 of the 405 aircraft give a size. Without one: Mirage 2000D-RMV, J35J, J35XS, Su-15TM and Harrier FRS.1 (early), which are downloaded at 2048.
+- Halved, the sheet of 4096 with the skin that each aircraft opens with differs from the one of 2048 in 0.3 % to 1.8 % of the texels with skin (F-35A, F/A-18A, Su-27, B-52H). With small patches of strong colours it is up to 3.2 %: what differs are edges, and that design has many.
+- The large map is made in a worker of its own, which is closed when it ends. If the folder of the game is not open and the map was not made before, the download is 2048 and the dialog says how to get 4096.

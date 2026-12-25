@@ -21,7 +21,7 @@ An aircraft that was opened once opens again **without the folder**: its data st
 
 ## Reading an aircraft
 A new package, `packages/game-files`: pure TypeScript, no DOM, in a worker. Bytes in, geometry out.
-1. Finds the model in the `.grp` files. The catalogue says the name of the model of each aircraft.
+1. Finds the model in the `.grp` files. The catalogue says the name of the model of each aircraft. Since spec 016 it also reads the headers of `content.hq`, for the size of the textures.
 2. Decompresses it, and reads its parts, texture coordinates, materials and skeleton.
 3. Makes what `public/platforms/` holds today: position maps, areas, places for marks, nozzles, gun, wear and the mesh of the viewer. The format of the platform does not change, so neither do the engine, the editor and the projects.
 

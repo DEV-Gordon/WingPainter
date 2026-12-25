@@ -39,6 +39,8 @@ export interface EngineClient {
   outline(maps: readonly string[]): Promise<Outline | null>;
   /** The `.tga`. */
   exportSheet(map: string, project: Project, onProgress?: (done: number) => void, signal?: Cancellation): Promise<Uint8Array<ArrayBuffer>>;
+  /** Rows of a large `.tga`, for `placeRows`. `mapRow` is the row of the sheet where the strip of its map begins. */
+  exportStrip(strip: { readonly rgba: Uint8Array<ArrayBuffer> | Uint8ClampedArray<ArrayBuffer>; readonly width: number; readonly height: number; readonly mapRow: number; readonly options: MapOptions }, firstRow: number, rows: number, project: Project, onProgress?: (done: number) => void, signal?: Cancellation): Promise<Uint8Array<ArrayBuffer>>;
   /** Call it after stopping the worker: whatever was waiting fails as cancelled. */
   dispose(): void;
 }
@@ -114,6 +116,7 @@ export const connectEngine = (port: Port): EngineClient => {
     shapeAt: (map, project, layer, column, row) => ask(() => ({ kind: 'shape at', map, project: sender.pack(project), layer, column, row })),
     outline: (maps) => ask({ kind: 'outline', maps }),
     exportSheet: (map, project, onProgress, signal) => ask(() => ({ kind: 'export', map, project: sender.pack(project) }), { signal, onProgress }),
+    exportStrip: (strip, firstRow, rows, project, onProgress, signal) => ask(() => ({ kind: 'export strip', ...strip, firstRow, rows, project: sender.pack(project) }), { transfer: [strip.rgba.buffer], signal, onProgress }),
     dispose: () => {
       closed = true;
       for (const { reject } of waiting.values()) reject(new CancelledError());

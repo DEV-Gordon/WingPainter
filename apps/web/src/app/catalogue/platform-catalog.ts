@@ -1,6 +1,6 @@
 import { computed, inject, Injectable, signal, type Signal } from '@angular/core';
 import type { Platform } from '@wingpainter/engine';
-import { platformIdOf, platformOf } from '../game/game-platform';
+import { platformIdOf, platformOf, withSizes } from '../game/game-platform';
 import { GameStore, type KeptAircraft } from '../game/game-store';
 import { InstalledGame } from '../game/installed-game';
 import { buildModels, type CatalogueFile, type Model } from './catalogue';
@@ -24,6 +24,11 @@ export abstract class PlatformCatalog {
   abstract shape(id: string): Promise<ArrayBuffer>;
   /** Address of a map or a picture of a platform that is open. */
   abstract picture(id: string, name: string): string;
+  /**
+   * Addresses of the strips of the large maps of a platform that is open, from top to bottom, by the name of the map.
+   * The first time they are made from the game. Null if they cannot be made now.
+   */
+  abstract large(id: string, maps: readonly string[], side: number, onProgress: (done: number) => void, signal: AbortSignal): Promise<ReadonlyMap<string, readonly string[]> | null>;
   /** Holds everything the editor can ask of a platform, so that it needs no network. */
   abstract keep(platform: Platform): Promise<void>;
   /** What had to be assumed about a platform that is open. */
@@ -111,12 +116,12 @@ export class GamePlatformCatalog extends PlatformCatalog {
     if (!before) await this.#game.settled();
     const found = this.#find(id);
     const stamp = found && this.#game.models()?.get(found.model);
-    if (!found || !stamp || (before?.stamp === stamp && before.made === MADE)) return before;
+    if (!found || !stamp || (before?.stamp === stamp && before.made === MADE)) return before && stamp ? this.#measure(before) : before;
     const name = found.entry.aircraft.find(({ model }) => model === found.model)!.name;
     this.#reading.set({ name, done: 0 });
     try {
       const read = await this.#game.read(found.model, (done) => this.#reading.set({ name, done }));
-      const aircraft = { id, made: MADE, stamp, platform: platformOf(found.entry, found.model, read), doubts: read.measures.doubts, shape: read.shape, pictures: read.pictures };
+      const aircraft = { id, made: MADE, stamp, platform: withSizes(platformOf(found.entry, found.model, read), await this.#game.sizes()), doubts: read.measures.doubts, shape: read.shape, pictures: read.pictures };
       try {
         await this.#store.save(aircraft);
         this.#kept.update((ids) => new Set([...ids, id]));
@@ -141,6 +146,47 @@ export class GamePlatformCatalog extends PlatformCatalog {
       console.warn('The aircraft that was kept cannot be read.', error);
       return null;
     }
+  }
+
+  /** Puts the size of its textures on an aircraft that was kept before they were known. */
+  async #measure(held: Held): Promise<Held> {
+    const platform = withSizes(held.platform, await this.#game.sizes());
+    if (platform === held.platform) return held;
+    const sized = { ...held, platform };
+    this.#held.set(held.id, sized);
+    await this.#store.change(held.id, { platform }).catch((error: unknown) => console.warn('The sizes will be looked for again.', error));
+    return sized;
+  }
+
+  override async large(id: string, maps: readonly string[], side: number, onProgress: (done: number) => void, signal: AbortSignal): Promise<ReadonlyMap<string, readonly string[]> | null> {
+    const nameOf = (map: string, n: number) => `${map}-${side}-${n}`;
+    const missing = maps.filter((map) => !this.#held.get(id)?.addresses.has(nameOf(map, 0)));
+    if (missing.length) {
+      const model = this.#find(id)?.model;
+      const held = this.#held.get(id);
+      if (!held || !model || this.#game.models()?.get(model) !== held.stamp) return null;
+      let strips: readonly (readonly Blob[])[];
+      try {
+        const textures = missing.map((map) => Math.max(...held.platform.variants.map((variant) => variant.textures.findIndex((texture) => texture.map === map))));
+        strips = await this.#game.large(model, { textures, side }, onProgress, signal);
+      } catch (error) {
+        signal.throwIfAborted();
+        console.warn(`The large maps of ${model} were not made.`, error);
+        return null;
+      }
+      const pictures = missing.flatMap((map, i) => strips[i].map((file, n) => ({ name: nameOf(map, n), file })));
+      const now = this.#held.get(id) ?? held;
+      const all = [...now.pictures, ...pictures];
+      this.#held.set(id, { ...now, pictures: all, addresses: new Map([...now.addresses, ...pictures.map(({ name, file }) => [name, URL.createObjectURL(file)] as const)]) });
+      await this.#store.change(id, { pictures: all }).catch((error: unknown) => console.warn('The large maps are not kept: they will be made again.', error));
+    }
+    const addresses = this.#held.get(id)?.addresses;
+    const stripsOf = (map: string): string[] => {
+      const list: string[] = [];
+      for (let next = addresses?.get(nameOf(map, 0)); next; next = addresses?.get(nameOf(map, list.length))) list.push(next);
+      return list;
+    };
+    return new Map(maps.map((map) => [map, stripsOf(map)]));
   }
 
   #take(aircraft: KeptAircraft): Held {

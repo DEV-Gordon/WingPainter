@@ -11,14 +11,30 @@ export interface Canvas {
   readonly third: Float32Array;
 }
 
-export const canvasOf = (width: number, height: number): Canvas => ({
-  width,
-  height,
-  depth: new Float32Array(width * height).fill(-1e9),
-  triangle: new Int32Array(width * height).fill(-1),
-  second: new Float32Array(width * height),
-  third: new Float32Array(width * height),
-});
+/** Memory that is used again and again, for work that would otherwise leave hundreds of megabytes to collect. */
+export class Room {
+  readonly #kept = new Map<string, ArrayBuffer>();
+
+  /** The same memory for the same name, with whatever was left in it. */
+  bytes(name: string, size: number): ArrayBuffer {
+    let kept = this.#kept.get(name);
+    if (!kept || kept.byteLength < size) this.#kept.set(name, (kept = new ArrayBuffer(size)));
+    return kept;
+  }
+}
+
+export const canvasOf = (width: number, height: number, room = new Room()): Canvas => {
+  const count = width * height;
+  const floats = (name: string) => new Float32Array(room.bytes(name, count * 4), 0, count);
+  return {
+    width,
+    height,
+    depth: floats('depth').fill(-1e9),
+    triangle: new Int32Array(room.bytes('triangle', count * 4), 0, count).fill(-1),
+    second: floats('second'),
+    third: floats('third'),
+  };
+};
 
 /**
  * Draws triangles: nine numbers each, across and down in pixels, and the third one grows toward the eye. `only` says
@@ -98,10 +114,11 @@ export const drawBoth = (corners: Float32Array, side: number, near: Float32Array
 };
 
 /** For each pixel, the nearest one that is marked, as its index. A good approximation, in two passes. */
-export const nearestOf = (marked: ArrayLike<number | boolean>, width: number, height: number): Int32Array => {
-  const nearest = new Int32Array(width * height).fill(-1);
+export const nearestOf = (marked: ArrayLike<number | boolean>, width: number, height: number, room = new Room(), name = 'nearest'): Int32Array => {
+  const count = width * height;
+  const nearest = new Int32Array(room.bytes(name, count * 4), 0, count).fill(-1);
   for (let i = 0; i < nearest.length; i++) if (marked[i]) nearest[i] = i;
-  const distance = new Float32Array(width * height).fill(1e12);
+  const distance = new Float32Array(room.bytes('distance', count * 4), 0, count).fill(1e12);
   for (let i = 0; i < nearest.length; i++) if (marked[i]) distance[i] = 0;
   const look = (i: number, x: number, y: number, from: number) => {
     const n = nearest[from];

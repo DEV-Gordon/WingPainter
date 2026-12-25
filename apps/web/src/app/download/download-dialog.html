@@ -32,6 +32,7 @@
             <p role="status">To test: nobody has checked these in the game yet. Look at the skin there before you share it.</p>
           }
         }
+        <p class="quiet">{{ size() }}</p>
       </div>
       <div class="bottom">
         <button type="button" class="button" (click)="close()">Cancel</button>
@@ -41,9 +42,12 @@
   } @else {
     @if (step() === 'busy') {
       <div class="progress">
-        <progress max="1" [value]="progress()" aria-label="Painting"></progress>
-        <span>{{ progress() < 1 ? 'Painting, ' + (progress() * 100).toFixed(0) + '%' : 'Packing' }}</span>
+        <progress max="1" [value]="progress()" [attr.aria-label]="doing()"></progress>
+        <span>{{ progress() < 1 ? doing() + ', ' + (progress() * 100).toFixed(0) + '%' : 'Packing' }}</span>
       </div>
+    }
+    @if (step() !== 'help') {
+      <p class="size" [class.quiet]="!softer()">{{ size() }}</p>
     }
     <ol>
       <li>

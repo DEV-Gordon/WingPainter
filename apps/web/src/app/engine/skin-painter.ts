@@ -1,4 +1,4 @@
-import { connectEngine, type Brush, type EngineClient, type Outline, type Platform, type Project } from '@wingpainter/engine';
+import { connectEngine, emptySheet, placeRows, type Brush, type EngineClient, type Outline, type Platform, type Project } from '@wingpainter/engine';
 import { contentOf, drawnIn, type Drawn, type Drawable } from './art';
 import { PixelReader } from './pixels';
 
@@ -23,6 +23,15 @@ interface Live {
   after: Project | null;
 }
 
+/** A file to paint. `strips` are the addresses of its large map, from top to bottom; without them it is the usual one. */
+export interface WantedSheet {
+  readonly name: string;
+  readonly map: string;
+  readonly strips?: readonly string[] | undefined;
+}
+
+/** Side of the usual sheet, the one that `step.sheet` measures. */
+const SHEET = 2048;
 /** How long nothing must change before painting at full size. */
 const SETTLED = 500;
 
@@ -50,6 +59,8 @@ export class SkinPainter {
   /** The last panel lines given or taken away. It never fails. */
   #lines: Promise<unknown> = Promise.resolve();
   #sharpening = new AbortController();
+  /** The last project that was painted at full size on screen. */
+  #sharpened: Project | null = null;
   #next: Project | null = null;
   #busy = false;
   /** The last pictures at 1024, which strokes change as they grow. */
@@ -216,15 +227,30 @@ export class SkinPainter {
     }
   }
 
-  /** Paints the files of the game, one by one. `maps` are names of sheets of any variant. */
-  async exportSheets(project: Project, maps: readonly string[], onProgress: (done: number) => void, signal: AbortSignal): Promise<Map<string, Uint8Array<ArrayBuffer>>> {
+  /** Paints the files of the game, one by one. Their maps may be of any variant. */
+  async exportSheets(project: Project, wanted: readonly WantedSheet[], onProgress: (done: number) => void, signal: AbortSignal): Promise<Map<string, Uint8Array<ArrayBuffer>>> {
+    try {
+      return await this.#export(project, wanted, onProgress, signal);
+    } finally {
+      /* The screen was still waiting for its own when the large ones needed the memory. */
+      if (!this.#closed && this.#sharpening.signal.aborted && this.#last && this.#last !== this.#sharpened && !this.#busy && !this.#lives.length) void this.#sharpen(this.#last);
+    }
+  }
+
+  async #export(project: Project, wanted: readonly WantedSheet[], onProgress: (done: number) => void, signal: AbortSignal): Promise<Map<string, Uint8Array<ArrayBuffer>>> {
     const sheets = new Map<string, Uint8Array<ArrayBuffer>>();
     await this.#ready;
     await this.#lines;
     await this.#setArt(project);
-    for (const [n, map] of maps.entries()) {
+    for (const [n, { name, map, strips }] of wanted.entries()) {
+      const progress = (done: number) => onProgress((n + done) / wanted.length);
+      if (strips) {
+        await this.makeRoom();
+        sheets.set(name, await this.#exportLarge(project, map, strips, progress, signal));
+        continue;
+      }
       await unlessAborted(this.#openSheet(map), signal);
-      sheets.set(map, await this.#engine.exportSheet(map, project, (done) => onProgress((n + done) / maps.length), signal));
+      sheets.set(name, await this.#engine.exportSheet(map, project, progress, signal));
       /* Each one takes tens of megabytes. Only those on screen stay. */
       if (!this.#textures.some((t) => t.map === map)) {
         this.#sheets.delete(map);
@@ -232,6 +258,34 @@ export class SkinPainter {
       }
     }
     return sheets;
+  }
+
+  /** Strip by strip: the whole map does not fit in memory. */
+  async #exportLarge(project: Project, map: string, strips: readonly string[], onProgress: (done: number) => void, signal: AbortSignal): Promise<Uint8Array<ArrayBuffer>> {
+    const { range, step } = this.platform;
+    let sheet: Uint8Array<ArrayBuffer> | undefined;
+    for (const [n, address] of strips.entries()) {
+      const { rgba, width: side, height } = await unlessAborted(this.#pixels.read(address), signal);
+      const rows = side / strips.length;
+      const firstRow = n * rows;
+      const options = { metresPerTexel: (step.sheet * SHEET) / side, range, hasPanelLines: this.#textureOf(map) === 0 };
+      const strip = { rgba, width: side, height, mapRow: Math.max(0, firstRow - 1), options };
+      const painted = await this.#engine.exportStrip(strip, firstRow, rows, project, (done) => onProgress((n + done) / strips.length), signal);
+      placeRows((sheet ??= emptySheet(side)), side, firstRow, painted);
+    }
+    if (!sheet) throw new Error(`The large map ${map} is empty.`);
+    return sheet;
+  }
+
+  /** Closes the usual sheets: with a large one they would take too much memory. They open again when the user goes on. */
+  async makeRoom(): Promise<void> {
+    this.#sharpening.abort();
+    const open = [...this.#sheets];
+    this.#sheets.clear();
+    for (const [map, opening] of open) {
+      await opening.catch(() => {});
+      await this.#engine.dropMap(map);
+    }
   }
 
   dispose(): void {
@@ -266,17 +320,21 @@ export class SkinPainter {
     try {
       await Promise.all(this.#textures.map(({ map }) => this.#openSheet(map)));
       await this.#paintAll(project, (n) => this.#textures[n].map, () => {}, signal);
+      this.#sharpened = project;
     } catch (error) {
       if (this.#closed || isAbort(error)) return;
       console.warn('The full sheet could not be painted.', error);
     }
   }
 
+  #textureOf(map: string): number {
+    return Math.max(...this.platform.variants.map((v) => v.textures.findIndex((t) => t.map === map)));
+  }
+
   #openSheet(map: string): Promise<void> {
     let opening = this.#sheets.get(map);
     if (!opening) {
-      const texture = Math.max(...this.platform.variants.map((v) => v.textures.findIndex((t) => t.map === map)));
-      opening = this.#addMap(map, texture, this.platform.step.sheet);
+      opening = this.#addMap(map, this.#textureOf(map), this.platform.step.sheet);
       this.#sheets.set(map, opening);
       /* So that the next try downloads it again. */
       opening.catch(() => this.#sheets.delete(map));

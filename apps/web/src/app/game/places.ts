@@ -70,6 +70,8 @@ export const placeOfFiles = (list: Iterable<File>): Place => {
 export interface GamePlace {
   /** Where the shapes are. */
   readonly resources: Place;
+  /** Where the textures of the aircraft are at their full size, if it can be reached. */
+  readonly textures: Place | null;
   /** `UserSkins`, if it can be reached. */
   readonly skins: Place | null;
 }
@@ -80,6 +82,7 @@ const GAME = 'War Thunder';
 const ABOVE = [[], [GAME], ['WarThunder'], ['common', GAME], ['steamapps', 'common', GAME], ['Steam', 'steamapps', 'common', GAME], ['SteamLibrary', 'steamapps', 'common', GAME]];
 /** From a folder of the game down to the shapes. */
 const WITHIN = [['base', 'res'], ['res'], []];
+const TEXTURES = ['content.hq', 'hq_tex', 'res', 'hq_tex_aircrafts'];
 /** Folders of the game from which the rest cannot be reached. */
 const INSIDE = /^(UserSkins|UserMissions|template_.+|aircrafts|cache|compiledShaders|content\.hq|levels|locales|sound|ui|video|voice|win32|win64|Replays|Screenshots)$/i;
 
@@ -98,11 +101,11 @@ export const findGame = async (chosen: Place): Promise<GamePlace> => {
   for (const path of ABOVE) {
     const game = await walk(chosen, path);
     const resources = game && (await walk(game, ['content', 'base', 'res']));
-    if (resources && (await isResources(resources))) return { resources, skins: await game.folder('UserSkins') };
+    if (resources && (await isResources(resources))) return { resources, textures: await walk(game, TEXTURES), skins: await game.folder('UserSkins') };
   }
   for (const path of WITHIN) {
     const resources = await walk(chosen, path);
-    if (resources && (await isResources(resources))) return { resources, skins: null };
+    if (resources && (await isResources(resources))) return { resources, textures: null, skins: null };
   }
   if (INSIDE.test(chosen.name)) throw new FolderError(`${chosen.name} is a folder inside the game. Go up and choose the one called War Thunder.`);
   if (await walk(chosen, ['content', 'base'])) throw new FolderError(`The game in ${chosen.name} is not complete. Let Steam or its launcher check its files, then choose it again.`);

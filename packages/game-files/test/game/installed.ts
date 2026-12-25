@@ -34,7 +34,9 @@ export const openGame = () => {
   const measure = (model: string): Aircraft => measureAircraft(modelOf(model), materials.of(model) ?? []);
   /** The names of the parts that wear the skin. */
   const partsOf = (model: string) => sortParts(modelOf(model), materials.of(model) ?? []).skin.flat().map(({ name }) => name.toLowerCase());
-  return Object.assign(measure, { partsOf });
+  /** What its materials call its textures, the main one first. */
+  const texturesOf = (model: string) => sortParts(modelOf(model), materials.of(model) ?? []).textures;
+  return Object.assign(measure, { partsOf, texturesOf });
 };
 
 interface Catalogue {

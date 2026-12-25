@@ -9,6 +9,8 @@ export interface Texture {
   readonly map: string;
   /** What the game calls it, ending in `*`. */
   readonly from: string;
+  /** Its side in the game, in pixels, if it is known. */
+  readonly size?: number;
 }
 
 export interface Variant {

@@ -15,6 +15,7 @@ export interface KeptAircraft {
   /** What had to be assumed. */
   readonly doubts: readonly string[];
   readonly shape: Blob;
+  /** With the strips of the large maps, once a download has needed them. */
   readonly pictures: readonly PictureFile[];
 }
 
@@ -44,6 +45,7 @@ export class GameStore {
   clear = async (): Promise<void> => this.#aircraft.clear();
   load = async (id: string): Promise<KeptAircraft | null> => (await this.#aircraft.get(id)) ?? null;
   save = async (aircraft: KeptAircraft): Promise<void> => void (await this.#aircraft.put(aircraft));
+  change = async (id: string, changes: Partial<Pick<KeptAircraft, 'platform' | 'pictures'>>): Promise<void> => void (await this.#aircraft.update(id, changes));
   /** The user knows about them. */
   dropDoubts = async (id: string): Promise<void> => void (await this.#aircraft.update(id, { doubts: [] }));
 

@@ -1,6 +1,6 @@
 export { EDGES, type EdgeName } from './edge';
 export { hasLetter, textShape } from './glyphs';
-export { BODY, decodeMap, SURFACES, TAIL, WING, type AreaName, type MapOptions, type PositionMap, type SurfaceName } from './map';
+export { BODY, decodeMap, decodeStrip, SURFACES, TAIL, WING, type AreaName, type MapOptions, type PositionMap, type SurfaceName } from './map';
 export { markAt, reachOf, type ArtSize, type Artwork } from './marks';
 export { outlineOf, type Extent, type Outline } from './outline';
 export { paint } from './paint';
@@ -11,7 +11,7 @@ export type * from './platform';
 export type * from './project';
 export { prepare, type Assets, type Recipe } from './recipe';
 export { isSeated, shapeAt } from './shapes';
-export { CancelledError, exportSheet, type CancelSignal } from './sheet';
+export { CancelledError, emptySheet, exportSheet, placeRows, stripBands, type CancelSignal } from './sheet';
 export { LiveStroke, mergePaint, type Brush } from './strokes';
 export { edgeProfile, patternSwatch, schemeSwatch, tipSwatch, weatherSwatch, type SchemeColours } from './swatches';
 export { TIPS, type TipName } from './tips';

@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
-import { listPack, listSize, Materials, PACK_HEAD, readModel } from '../src/index';
-import { materialsFile, modelFile, packFile, skeletonFile } from './support/files';
+import { listPack, listSize, listTextures, Materials, nameAtFullSize, PACK_HEAD, readModel, TEXTURES_HEAD, texturesSize } from '../src/index';
+import { materialsFile, modelFile, packFile, skeletonFile, texturesFile } from './support/files';
 import { flash, jet, materialsOf } from './support/invented';
 
 const parts = [...jet(), flash('flare01', 5, 0.6, 0.2)];
@@ -54,5 +54,38 @@ test('AC-012-6 A damaged file is an error, never a page that hangs', () => {
       expect(error).toBeInstanceOf(Error);
     }
     expect(performance.now() - before).toBeLessThan(3000);
+  }
+});
+
+test('AC-016-1 A pack of textures says how large each one is, without its pictures', () => {
+  const file = texturesFile({ 'toy_c$hq*': [4096, 4096], 'Toy_Wing_c$hq*': [2048, 1024], 'toy_c$tq*': [64, 64] });
+  const head = file.subarray(0, TEXTURES_HEAD);
+  const size = texturesSize(head);
+  expect(TEXTURES_HEAD + size).toBeLessThan(file.length);
+  const sides = listTextures(head, file.slice(TEXTURES_HEAD, TEXTURES_HEAD + size));
+  expect([...sides]).toEqual([['toy_c$hq*', 4096], ['toy_wing_c$hq*', 2048], ['toy_c$tq*', 64]]);
+  expect([...sides.keys()].map(nameAtFullSize)).toEqual(['toy_c*', 'toy_wing_c*', null]);
+});
+
+test('AC-016-1 A damaged pack of textures is an error, never a page that hangs', () => {
+  const file = texturesFile({ 'toy_c$hq*': [4096, 4096], 'toy_n$hq*': [4096, 4096] });
+  const head = file.subarray(0, TEXTURES_HEAD);
+  const list = file.slice(TEXTURES_HEAD);
+  expect(() => texturesSize(new Uint8Array(16).fill(255))).toThrow();
+  expect(() => texturesSize(packFile([]).subarray(0, 16))).toThrow();
+  expect(() => listTextures(head, list.subarray(0, 90))).toThrow();
+  const many = head.slice();
+  many.fill(255, 8, 12);
+  expect(() => listTextures(many, list)).toThrow();
+  let seed = 7;
+  const random = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+  for (let i = 0; i < 500; i++) {
+    const broken = list.slice();
+    for (let k = 0; k < 4; k++) broken[Math.floor(random() * broken.length)] = Math.floor(random() * 256);
+    try {
+      listTextures(head, broken);
+    } catch (error) {
+      expect(error).toBeInstanceOf(Error);
+    }
   }
 });

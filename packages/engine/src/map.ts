@@ -105,6 +105,70 @@ export const decodeMap = (rgba: Uint8Array | Uint8ClampedArray, width: number, h
   return map;
 };
 
+/** Gives back the memory of a map that nobody will use again. A worker with nothing to do may take minutes to collect it. */
+export const releaseMap = (map: PositionMap): void => {
+  for (const list of Object.values(map) as unknown[]) {
+    /* Browsers from before 2024 do not have it, and collect it later. */
+    if (ArrayBuffer.isView(list) && list.byteLength) (list.buffer as { transfer?: (size: number) => unknown }).transfer?.(0);
+  }
+};
+
+/** Bytes that each point of a strip takes: seven numbers and five marks. */
+const EACH = 7 * 4 + 5;
+
+/**
+ * Reads some rows of a large map: three tiles too, with 16 bits for each number of a place. `height` is that of the whole picture.
+ * `spare` is the last one that was read, if nobody needs it any more: the new one takes its memory.
+ */
+export const decodeStrip = (rgba: Uint8Array | Uint8ClampedArray, width: number, height: number, firstRow: number, options: MapOptions, spare?: PositionMap): PositionMap => {
+  const rows = height / 3;
+  const count = width * rows;
+  if (!Number.isInteger(rows) || rgba.length !== width * height * 4) throw new RangeError(`A strip of a map is three tiles; this one is ${width} × ${height}.`);
+  const size = count * 4;
+  const { range } = options;
+  /* Largest numbers first, so that each list begins where it may. */
+  const room = spare && spare.position.buffer.byteLength >= count * EACH ? spare.position.buffer : new ArrayBuffer(count * EACH);
+  let at = 0;
+  const floats = (length: number) => new Float32Array(room, (at += length * 4) - length * 4, length);
+  const bytes = () => new Uint8Array(room, (at += count) - count, count);
+  const [position, normalY, normalZ, shade] = [floats(count * 3), floats(count), floats(count), floats(count)];
+  const every = new Int32Array(room, (at += count * 4) - count * 4, count);
+  for (let i = 0; i < count; i++) every[i] = i;
+  const map = {
+    width,
+    height: rows,
+    metresPerTexel: options.metresPerTexel,
+    hasPanelLines: options.hasPanelLines ?? true,
+    firstRow,
+    count,
+    texel: every,
+    pointAt: every,
+    position,
+    normalY,
+    normalZ,
+    shade,
+    coverage: bytes().fill(255),
+    fixed: bytes(),
+    below: bytes(),
+    part: bytes(),
+    surface: bytes(),
+  };
+  for (let k = 0, high = 0; k < count; k++, high += 4) {
+    const low = high + size;
+    const aux = low + size;
+    for (let c = 0; c < 3; c++) map.position[k * 3 + c] = ((rgba[high + c] * 256 + rgba[low + c]) / 65535) * 2 * range - range;
+    const what = rgba[aux + 2];
+    map.fixed[k] = what >> 7;
+    map.below[k] = what & 64 ? UNSURE : what & 32 ? SEEN_FROM_BELOW : NOT_BELOW;
+    map.surface[k] = (what >> 2) & 7;
+    map.part[k] = what & 3;
+    map.shade[k] = rgba[aux] / 200;
+    map.normalY[k] = (rgba[aux + 1] >> 4) / 7.5 - 1;
+    map.normalZ[k] = (rgba[aux + 1] & 15) / 7.5 - 1;
+  }
+  return map;
+};
+
 /** Rows `from` to `to` (not included) as a map of their own. It shares the data of the large one. */
 export const bandOf = (map: PositionMap, from: number, to: number): PositionMap => {
   const { width } = map;

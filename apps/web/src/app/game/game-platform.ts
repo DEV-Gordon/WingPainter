@@ -1,6 +1,6 @@
 import type { Platform, Side } from '@wingpainter/engine';
 import type { CatalogueAircraft, CatalogueEntry } from '../catalogue/catalogue';
-import type { ReadAircraft } from './game-reader';
+import type { ReadAircraft, Sizes } from './game-reader';
 
 /** Each model of the game is one platform. The ones of before had these names already, so their projects open the same. */
 export const platformIdOf = (model: string) => model.replaceAll('_', '-');
@@ -48,4 +48,19 @@ export const platformOf = (entry: CatalogueEntry, model: string, { measures, tex
       textures: texturesOf(aircraft, textures).map((from, n) => ({ map: n ? `sheet-${n + 1}` : 'sheet', from })),
     })),
   };
+};
+
+/** The same platform with the size of its textures. What is not in the list stays as it was. */
+export const withSizes = (platform: Platform, sizes: Sizes): Platform => {
+  let changed = false;
+  const variants = platform.variants.map((variant) => ({
+    ...variant,
+    textures: variant.textures.map((texture) => {
+      const size = sizes.get(texture.from.toLowerCase());
+      if (!size || size === texture.size) return texture;
+      changed = true;
+      return { ...texture, size };
+    }),
+  }));
+  return changed ? { ...platform, variants } : platform;
 };

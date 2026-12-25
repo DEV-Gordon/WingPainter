@@ -2,7 +2,7 @@ import type { Platform, Variant } from '@wingpainter/engine';
 import { unzipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
 import { toyPlatform } from '../../../packages/engine/test/support/toy';
-import { chosenOf, folderName, foldersOf, sheetsOf, skinFiles } from '../src/app/download/skin-files';
+import { atUsualSize, chosenOf, folderName, foldersOf, sheetsOf, sideOf, sizeNote, skinFiles } from '../src/app/download/skin-files';
 import { zipSkin } from '../src/app/download/zip';
 
 const variant = (id: string, name: string, file: string, ...textures: [map: string, from: string][]): Variant => ({
@@ -68,5 +68,39 @@ describe('AC-004-1 the ZIP', () => {
 
 it('AC-004-6 variants that share a sheet paint it once', () => {
   const sister = { ...late, id: 'sister', file: 'fa_18c_early' };
-  expect(sheetsOf([late, sister, two])).toEqual(['sheet-late', 'sheet-1', 'sheet-2']);
+  expect(sheetsOf([late, sister, two])).toEqual([late, two].flatMap((v) => v.textures.map(({ map }) => ({ name: map, map, side: 2048 }))));
+});
+
+describe('the size of each texture', () => {
+  const sized = (v: Variant, ...sizes: number[]): Variant => ({ ...v, textures: v.textures.map((texture, i) => ({ ...texture, size: sizes[i] })) });
+
+  it('AC-016-3 AC-016-9 is the one of the game from 4096 on, and 2048 if it is smaller, or not known', () => {
+    const at = (size: number) => sideOf({ map: 'sheet', from: 'a_c*', size });
+    expect([1024, 2048, 4096, 8192].map(at)).toEqual([2048, 2048, 4096, 4096]);
+    expect(sideOf({ map: 'sheet', from: 'a_c*' })).toBe(2048);
+  });
+
+  it('AC-016-8 eight variants with the same large sheet paint it once, and all of them get it', () => {
+    const eight = Array.from({ length: 8 }, (_, i) => sized({ ...late, id: `v${i}`, name: `F-35A ${i}` }, 4096));
+    const sheets = sheetsOf(eight);
+    expect(sheets).toEqual([{ name: 'sheet-late at 4096', map: 'sheet-late', side: 4096 }]);
+    expect(skinFiles('Red Devil', eight).flatMap((file) => ('sheet' in file ? [file.sheet] : []))).toEqual(Array(8).fill(sheets[0].name));
+  });
+
+  it('two variants with the same map and another size get a sheet each', () => {
+    expect(sheetsOf([sized(late, 4096), sized({ ...late, id: 'small' }, 2048)]).map(({ side }) => side)).toEqual([4096, 2048]);
+  });
+
+  it('AC-016-9 without the large map, everything goes at 2048', () => {
+    expect(sheetsOf(atUsualSize([sized(two, 4096, 2048)]))).toEqual(sheetsOf([two]));
+  });
+
+  it('is said, and only called the one of the game when it is', () => {
+    expect(sizeNote([sized(late, 4096)])).toBe('4096 × 4096, the size of this aircraft in the game.');
+    expect(sizeNote([sized(late, 2048)])).toBe('2048 × 2048, the size of this aircraft in the game.');
+    expect(sizeNote([sized(two, 4096, 2048)])).toBe('4096 × 4096 and 2048 × 2048, the sizes of this aircraft in the game.');
+    expect(sizeNote([sized(late, 8192)])).toBe('4096 × 4096. The game has this aircraft at 8192 × 8192, which is too large to paint in a browser.');
+    expect(sizeNote([late])).toBe('2048 × 2048.');
+    expect(sizeNote([sized(late, 1024)])).toBe('2048 × 2048.');
+  });
 });

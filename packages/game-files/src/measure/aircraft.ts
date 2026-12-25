@@ -8,7 +8,7 @@ import { indicesOf, Near } from './near';
 import { findOpenings, type Opening } from './openings';
 import { canvasOf, draw } from './raster';
 import { lookAround, samplesOf, skyOf } from './sky';
-import { drawSheet, halfOf, OUTLINES, outlinesOf } from './sheet';
+import { drawSheet, drawStrips, halfOf, OUTLINES, outlinesOf, type Strip } from './sheet';
 import { isGear, isLoad, sortParts } from './sort';
 import { areaOf, boxOf, crossOf, normalsOf, SHEET, soupOf } from './soup';
 
@@ -42,6 +42,8 @@ export interface Aircraft {
   readonly relief: string;
   /** For each texture: its map, the same at half its size, and the outlines of its pieces. */
   readonly maps: readonly { readonly sheet: Picture; readonly texture: Picture; readonly outlines: Picture }[];
+  /** The large map of a texture, in strips of so many rows. */
+  readonly large: (texture: number, side: number, rows: number) => Generator<Strip, void, void>;
   /** The mesh of the viewer, a `.glb`. */
   readonly shape: Uint8Array<ArrayBuffer>;
 }
@@ -56,8 +58,8 @@ const joinCorners = (parts: readonly Pick<Part, 'corners'>[]): Float32Array => {
   return all;
 };
 
-/** Measures an aircraft: which skin is painted, what each part is, and where marks and dirt go. `onProgress` gets a number from 0 to 1. */
-export const measureAircraft = (model: Model, materials: readonly Material[], onProgress: (done: number) => void = () => {}): Aircraft => {
+/** Measures an aircraft: which skin is painted, what each part is, and where marks and dirt go. `onProgress` gets a number from 0 to 1. Without `maps`, only the large ones can be asked for. */
+export const measureAircraft = (model: Model, materials: readonly Material[], onProgress: (done: number) => void = () => {}, { maps: wanted = true } = {}): Aircraft => {
   const sorted = sortParts(model, materials);
   const skinParts = sorted.skin.flat();
   const soup = soupOf(skinParts);
@@ -240,7 +242,7 @@ export const measureAircraft = (model: Model, materials: readonly Material[], on
   onProgress(0.7);
 
   const skin = { corners, normals, sheet: soup.sheet, texture, rank, seen, shadeAt, areaAt, surfaceOf: (t: number) => surfaces[part[t]], isBottom, looksDown: down };
-  const maps = sorted.textures.map((_, n) => {
+  const maps = (wanted ? sorted.textures : []).map((_, n) => {
     const map = drawSheet(skin, n, measures.range);
     onProgress(0.7 + (0.25 * (n + 1)) / sorted.textures.length);
     return {
@@ -273,7 +275,7 @@ export const measureAircraft = (model: Model, materials: readonly Material[], on
     const c = joinCorners(name === 'dark' ? [...parts, { corners: lens }] : parts);
     if (c.length) shape.push({ name, corners: c, normals: normalsOf(c), sheet: new Float32Array((c.length / 3) * 2) });
   }
-  const result = { measures, textures: sorted.textures, relief: sorted.relief, maps, shape: glbOf(shape) };
+  const result = { measures, textures: sorted.textures, relief: sorted.relief, maps, large: (n: number, side: number, rows: number) => drawStrips(skin, n, measures.range, side, rows), shape: glbOf(shape) };
   onProgress(1);
   return result;
 };

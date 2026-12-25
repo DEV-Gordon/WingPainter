@@ -1,4 +1,4 @@
-import { decodeMap, type PositionMap } from '../map';
+import { decodeMap, decodeStrip, releaseMap, type PositionMap } from '../map';
 import type { Artwork } from '../marks';
 import { outlineOf } from '../outline';
 import { paint } from '../paint';
@@ -6,7 +6,7 @@ import { findJoints, PanelLinesError, readPanelLines, type PanelLines } from '..
 import type { Platform } from '../platform';
 import type { Project } from '../project';
 import { prepare, type Recipe } from '../recipe';
-import { CancelledError, paintBands, sheetBands } from '../sheet';
+import { CancelledError, paintBands, sheetBands, stripBands } from '../sheet';
 import { LiveStroke, shapeOver, type Brush } from '../strokes';
 import type { Failure, Job, Patch, Port, Reply, Request, Result } from './protocol';
 import { strokeReceiver } from './strokes-by-id';
@@ -48,6 +48,8 @@ export const serveEngine = (port: Port, pause: () => Promise<void>): void => {
   let joints: Float32Array | null = null;
   const maps = new Map<string, PositionMap>();
   const art = new Map<string, Artwork>();
+  /** The last strip of a large map, for the memory of the next one. */
+  let strip: PositionMap | undefined;
   const cancelled = new Set<number>();
   const running = new Set<number>();
 
@@ -98,9 +100,12 @@ export const serveEngine = (port: Port, pause: () => Promise<void>): void => {
       case 'add map':
         maps.set(job.map, decodeMap(job.rgba, job.width, job.height, job.options));
         return null;
-      case 'drop map':
+      case 'drop map': {
+        const map = maps.get(job.map);
+        if (map) releaseMap(map);
         maps.delete(job.map);
         return null;
+      }
       case 'set art':
         if (job.art) art.set(job.id, job.art);
         else art.delete(job.id);
@@ -152,13 +157,27 @@ export const serveEngine = (port: Port, pause: () => Promise<void>): void => {
         const { rgba } = paintSome(map, recipe, Int32Array.of(k));
         return `#${[...rgba.subarray(0, 3)].map((v) => Math.min(255, Math.round(v / (map.shade[k] || 1))).toString(16).padStart(2, '0')).join('')}`;
       }
+      case 'export strip':
       case 'export': {
-        const bands = sheetBands(mapCalled(job.map), recipeFor(project!));
-        for (;;) {
-          await breathe(id);
-          const step = bands.next();
-          if (step.done) return step.value;
-          send({ id, progress: step.value });
+        /* One at a time: they share their memory. */
+        const recipe = recipeFor(project!);
+        const bands = job.kind === 'export' ? sheetBands(mapCalled(job.map), recipe) : stripBands((strip = decodeStrip(job.rgba, job.width, job.height, job.mapRow, job.options, strip)), recipe, job.firstRow, job.rows);
+        let goesOn = false;
+        try {
+          for (;;) {
+            await breathe(id);
+            const step = bands.next();
+            if (step.done) {
+              goesOn = job.kind === 'export strip' && job.firstRow + job.rows < job.width;
+              return step.value;
+            }
+            send({ id, progress: step.value });
+          }
+        } finally {
+          if (!goesOn) {
+            if (strip) releaseMap(strip);
+            strip = undefined;
+          }
         }
       }
     }

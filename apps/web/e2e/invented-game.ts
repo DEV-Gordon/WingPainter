@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import type { Page } from '@playwright/test';
-import { materialsFile, modelFile, packFile, skeletonFile, type InventedPart } from '../../../packages/game-files/test/support/files';
+import { materialsFile, modelFile, packFile, skeletonFile, texturesFile, type InventedPart } from '../../../packages/game-files/test/support/files';
 import { flash, jet, materialsOf } from '../../../packages/game-files/test/support/invented';
 
 /* A folder like that of the game, with invented aircraft that have the names of real ones. */
@@ -31,6 +31,13 @@ export const gameFiles = (): Files => {
     'win64/aces.exe': new Uint8Array(4),
   };
 };
+
+/** The same game with its large textures: the Su-25 wears 4096, and a pack is damaged. */
+export const withLargeTextures = (files: Files): Files => ({
+  ...files,
+  'content.hq/hq_tex/res/hq_tex_aircrafts/su_25.dxp.bin': texturesFile({ 'su_25_c$hq*': [4096, 4096], 'su_25_n$hq*': [4096, 4096], 'su_25_wing_c$hq*': [2048, 2048] }),
+  'content.hq/hq_tex/res/hq_tex_aircrafts/broken.dxp.bin': new Uint8Array(40).fill(255),
+});
 
 /** Writes the folder on the disk, and gives its path. */
 export const onDisk = (files: Files): string => {

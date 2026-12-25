@@ -108,6 +108,18 @@ export const packFile = (resources: readonly Packed[]): Uint8Array<ArrayBuffer> 
   return joined(nothing(8), u32(size - 4), u32(at - 16, namesAt + 12, resources.length), nothing(12), u32(resources.length), nothing(24), text, u32(...starts.map((s) => s + 0x40)), ...entries, ...resources.map(({ bytes }) => bytes));
 };
 
+/** A `.dxp.bin`: the names and sizes of some textures, and then their pictures, which nobody should read. */
+export const texturesFile = (sides: Readonly<Record<string, readonly [width: number, height: number]>>): Uint8Array<ArrayBuffer> => {
+  const names = Object.keys(sides).map((name) => `${name}?P1`);
+  const { bytes: text, starts } = listOf(names);
+  const count = names.length;
+  const namesAt = 48 + text.length;
+  const picturesAt = namesAt + count * 8;
+  const pictures = Object.values(sides).map(([width, height]) => joined(u32(0x78534444, 0, 0), u16(width, height), nothing(16)));
+  const list = joined(u32(namesAt, count, 0, 0, picturesAt, count), nothing(24), text, ...starts.map((start) => u32(48 + start, 0)), ...pictures);
+  return joined(u32(0x32507844, 2, count, list.length), list, new Uint8Array(500).fill(0xee));
+};
+
 interface Block {
   readonly name: string;
   readonly values: readonly (readonly [string, string | number])[];

@@ -1,4 +1,4 @@
-import type { Measures } from '@wingpainter/game-files';
+import type { Material, Measures } from '@wingpainter/game-files';
 
 export interface PictureFile {
   /** `sheet`, `texture` or `outlines`, and the number of the texture from the second one. */
@@ -15,10 +15,27 @@ export interface ReadAircraft {
   readonly pictures: readonly PictureFile[];
 }
 
-export type GameRequest = { readonly id: number } & ({ readonly packs: readonly File[]; readonly materials: File } | { readonly model: string });
+/** Which textures, by their number, and the side of the sheet. */
+export interface LargeMaps {
+  readonly textures: readonly number[];
+  readonly side: number;
+}
+export type LargeAnswer = { readonly done: number } | { readonly strips: readonly (readonly Blob[])[] } | { readonly failure: string };
+
+/** What the game has of an aircraft, not read yet. */
+export interface AircraftFiles {
+  readonly shape: Blob;
+  readonly skeleton: Blob;
+  readonly materials: readonly Material[];
+}
+
+type Asked = { readonly packs: readonly File[]; readonly materials: File } | { readonly texturePacks: readonly File[] } | { readonly model: string } | { readonly filesOf: string };
+export type GameRequest = { readonly id: number } & Asked;
 /** The models that are there, and a text for each that changes when the game changes it. */
 type Models = ReadonlyMap<string, string>;
-export type GameAnswer = { readonly id: number } & ({ readonly models: Models } | { readonly done: number } | { readonly aircraft: ReadAircraft } | { readonly failure: string });
+/** The side of each texture of the game, by the name that the materials give it. */
+export type Sizes = ReadonlyMap<string, number>;
+export type GameAnswer = { readonly id: number } & ({ readonly models: Models } | { readonly sizes: Sizes } | { readonly done: number } | { readonly files: AircraftFiles } | { readonly aircraft: ReadAircraft } | { readonly failure: string });
 
 interface Job {
   readonly end: (answer: GameAnswer) => void;
@@ -44,7 +61,31 @@ export class GameReader {
     return answer.aircraft;
   }
 
-  #ask(request: { readonly packs: readonly File[]; readonly materials: File } | { readonly model: string }, progress: (done: number) => void = () => {}): Promise<GameAnswer> {
+  async sizes(texturePacks: readonly File[]): Promise<Sizes> {
+    const answer = await this.#ask({ texturePacks });
+    if (!('sizes' in answer)) throw new Error('The textures were not read.');
+    return answer.sizes;
+  }
+
+  /** The large maps, in strips from top to bottom, for each texture. */
+  async large(model: string, maps: LargeMaps, progress: (done: number) => void, signal: AbortSignal): Promise<readonly (readonly Blob[])[]> {
+    const answer = await this.#ask({ filesOf: model });
+    if (!('files' in answer)) throw new Error('The aircraft was not found.');
+    signal.throwIfAborted();
+    const worker = new Worker(new URL('./large.worker', import.meta.url), { type: 'module' });
+    return new Promise<readonly (readonly Blob[])[]>((resolve, reject) => {
+      signal.addEventListener('abort', () => reject(signal.reason as Error), { once: true });
+      worker.addEventListener('message', ({ data }: MessageEvent<LargeAnswer>) => {
+        if ('done' in data) progress(data.done);
+        else if ('strips' in data) resolve(data.strips);
+        else reject(new Error(data.failure));
+      });
+      worker.addEventListener('error', (event) => reject(new Error(event.message || 'The large maps were not made.')));
+      worker.postMessage({ ...answer.files, ...maps } satisfies AircraftFiles & LargeMaps);
+    }).finally(() => worker.terminate());
+  }
+
+  #ask(request: Asked, progress: (done: number) => void = () => {}): Promise<GameAnswer> {
     return new Promise((end, fail) => {
       const id = ++this.#last;
       this.#jobs.set(id, { end, fail, progress });

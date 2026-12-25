@@ -1,5 +1,5 @@
 import { inject, Injectable, signal } from '@angular/core';
-import { GameReader, type ReadAircraft } from './game-reader';
+import { GameReader, type LargeMaps, type ReadAircraft, type Sizes } from './game-reader';
 import { GameStore } from './game-store';
 import { findGame, FolderError, MATERIALS, placeOfFiles, placeOfHandle, type GamePlace, type Place } from './places';
 
@@ -25,6 +25,7 @@ export class InstalledGame {
 
   #handle: FileSystemDirectoryHandle | null = null;
   #place: GamePlace | null = null;
+  #sizes: Promise<Sizes> = Promise.resolve(new Map());
   /** The last look at a folder. It never fails. */
   #looking: Promise<void>;
 
@@ -97,12 +98,31 @@ export class InstalledGame {
       if (!materials) throw new FolderError(UNREADABLE);
       this.#models.set(await this.#reader.list(packs, materials));
       this.#place = place;
+      this.#sizes = this.#readSizes(place);
       this.#state.set('ready');
     } catch (error) {
       console.warn('The game was not read.', error);
       this.#problem.set(error instanceof FolderError ? error.message : UNREADABLE);
       this.#state.set(before === 'reading' ? 'none' : before);
     }
+  }
+
+  /** Without the large textures, or if they cannot be read, every sheet is of the usual size. */
+  async #readSizes({ textures }: GamePlace): Promise<Sizes> {
+    try {
+      const packs = ((await textures?.files()) ?? []).filter(({ name }) => name.endsWith('.dxp.bin'));
+      return packs.length ? await this.#reader.sizes(packs) : new Map();
+    } catch (error) {
+      console.warn('The sizes of the textures are not known.', error);
+      return new Map();
+    }
+  }
+
+  /** The side of each texture in the game, by its name. Empty if it is not known. */
+  sizes = (): Promise<Sizes> => this.#sizes;
+
+  large(model: string, maps: LargeMaps, progress: (done: number) => void, signal: AbortSignal): Promise<readonly (readonly Blob[])[]> {
+    return this.#reader.large(model, maps, progress, signal);
   }
 
   read(model: string, progress: (done: number) => void): Promise<ReadAircraft> {

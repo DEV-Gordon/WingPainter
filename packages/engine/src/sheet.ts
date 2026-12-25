@@ -68,23 +68,49 @@ export function* paintBands(map: PositionMap, recipe: Recipe, picture: Uint8Clam
   }
 }
 
+/** A black `.tga` of the game, square. */
+export const emptySheet = (side: number): Uint8Array<ArrayBuffer> => {
+  const tga = new Uint8Array(HEADER + side * side * 4);
+  tgaHeader(tga, side);
+  return tga;
+};
+
+/** Rows of a picture as the file has them: from bottom to top, blue first, without alpha. */
+const fileRows = (rgba: Uint8ClampedArray, side: number): Uint8Array<ArrayBuffer> => {
+  const rows = new Uint8Array(rgba.length);
+  const height = rgba.length / 4 / side;
+  for (let y = 0; y < height; y++) {
+    let q = (height - 1 - y) * side * 4;
+    let e = y * side * 4;
+    for (let x = 0; x < side; x++, q += 4, e += 4) {
+      rows[q] = rgba[e + 2];
+      rows[q + 1] = rgba[e + 1];
+      rows[q + 2] = rgba[e];
+      rows[q + 3] = 255;
+    }
+  }
+  return rows;
+};
+
+/** Puts what `stripBands` gives in its place of a file. */
+export const placeRows = (tga: Uint8Array, side: number, firstRow: number, rows: Uint8Array): void => tga.set(rows, HEADER + side * 4 * (side - firstRow) - rows.length);
+
+/** Paints a strip of a large map: `rows` of the sheet, from `firstRow`. Its map may have more around. Yields how much is done and returns the rows of the file. */
+export function* stripBands(map: PositionMap, recipe: Recipe, firstRow: number, rows: number): Generator<number, Uint8Array<ArrayBuffer>, void> {
+  const { width: side, height } = map;
+  const rgba = new Uint8ClampedArray(side * height * 4);
+  yield* paintBands(map, recipe, rgba);
+  const from = (firstRow - map.firstRow) * side * 4;
+  return fileRows(rgba.subarray(from, from + rows * side * 4), side);
+}
+
 /** Paints the sheet band by band. Yields how much is done, from 0 to 1, and returns the `.tga`. */
 export function* sheetBands(map: PositionMap, recipe: Recipe): Generator<number, Uint8Array<ArrayBuffer>, void> {
   const { width: side, height } = map;
   const rgba = new Uint8ClampedArray(side * height * 4);
   yield* paintBands(map, recipe, rgba);
-  const tga = new Uint8Array(HEADER + rgba.length);
-  tgaHeader(tga, side);
-  for (let y = 0; y < height; y++) {
-    let q = HEADER + (height - 1 - y) * side * 4;
-    let e = y * side * 4;
-    for (let x = 0; x < side; x++, q += 4, e += 4) {
-      tga[q] = rgba[e + 2];
-      tga[q + 1] = rgba[e + 1];
-      tga[q + 2] = rgba[e];
-      tga[q + 3] = 255;
-    }
-  }
+  const tga = emptySheet(side);
+  tga.set(fileRows(rgba, side), HEADER);
   return tga;
 }
 

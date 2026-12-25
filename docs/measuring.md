@@ -106,6 +106,8 @@ Six places, as today: nose, intake, rear fuselage, tail, wing tops, under wings.
 ### 10. Maps and viewer
 - Which control surface each texel is, by the names of the parts, in the three lowest bits of the green channel of the low tile: 1 rudder, 2 elevators, 3 ailerons, 4 flaps, 0 none. A `flaperon` or an `elevon` is an aileron, a spoiler (`aileron_interceptor`) is nothing, and a `stab` is an elevator only when there is no part with that name.
 - The map of each texture at 2048, with what is visible drawn over what is hidden, and a margin of 4 texels. The 1024 one, which the editor paints live, is every second texel.
+- For a texture of 4096 or more in the game, a second map with the first download: the same drawing at 4096, in strips of 512 rows, each with one row more above and below. Its first two tiles hold the high and the low byte of each coordinate, 16 bits instead of 12. The third has shade, normals, and in one byte the area (2 bits), the control surface (3), seen from below, no skin near, and not painted. What is more than 64 rows away from any skin is black. `drawStrips` makes it and `decodeStrip` reads it.
+- How large a texture is comes from the start of the packs `content.hq/hq_tex/res/hq_tex_aircrafts/*.dxp.bin`: names and sizes. The pictures behind it are not read.
 - The mesh of the viewer: visible skin, glass and dark parts, with the same coordinates as the map.
 - The cover is a picture of that viewer. The four flat views of the prototype are not needed.
 

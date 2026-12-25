@@ -22,6 +22,8 @@ export type Job =
   | { readonly kind: 'drop panel lines' }
   | { readonly kind: 'paint'; readonly map: string; readonly project: SentProject }
   | { readonly kind: 'export'; readonly map: string; readonly project: SentProject }
+  /** Rows of a large sheet, with the strip of its map. Nothing of it is kept. */
+  | { readonly kind: 'export strip'; readonly rgba: Uint8Array | Uint8ClampedArray; readonly width: number; readonly height: number; readonly mapRow: number; readonly options: MapOptions; readonly firstRow: number; readonly rows: number; readonly project: SentProject }
   /** `layer` is the one that the stroke will go to. */
   | { readonly kind: 'start stroke'; readonly project: SentProject; readonly layer: string; readonly brush: Brush }
   | { readonly kind: 'draw stroke'; readonly map: string; readonly path: readonly number[]; readonly pressure?: readonly number[] | undefined }

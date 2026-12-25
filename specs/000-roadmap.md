@@ -18,7 +18,7 @@ Each spec ends in something Carlos can try. Do not start one before the one abov
 | 013 Shapes | Wing tips, bands, rudders, geometric shapes and signs, without a steady hand | Yes | 2026-12-25 |
 | 014 Another aircraft | Take a skin to another aircraft, already adapted | Yes | |
 | 015 Pictures | A clean picture of the skin, to show it | | |
-| 016 Texture size | Each skin at the size its aircraft has in the game | Yes | |
+| 016 Texture size | Each skin at the size its aircraft has in the game | Yes | 2026-12-25 |
 | 017 Start from a skin | Change a skin the user already has in `UserSkins` | Yes | |
 | 018 Free view | Turn and move the aircraft any way, also while painting | | 2026-12-25 |
 
