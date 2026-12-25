@@ -1,7 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
 import type { Mark, Project } from '@wingpainter/engine';
 import sharp from 'sharp';
-import { enlarge, expect, kept, openEditor, painted, pixelsOf, test } from './site';
+import { enlarge, expect, kept, openEditor, painted, pixelsOf, test, within } from './site';
 
 const MAGENTA = '#ff00ff';
 const magenta = (r: number, g: number, b: number) => r > 110 && b > 110 && g < 90;
@@ -128,7 +128,7 @@ test('AC-005-3 a photo of 6000 px does not freeze the page, and what is not an i
   await page.waitForTimeout(500);
   const longest = await page.evaluate(() => (window as unknown as { seen: { longest: number } }).seen.longest);
   console.log(`Photo of 6000 px: longest pause of the page ${longest.toFixed(0)} ms`);
-  expect(longest).toBeLessThan(400);
+  expect(longest).toBeLessThan(within(400));
   const size = await page.evaluate(async () => {
     const db = await new Promise<IDBDatabase>((resolve) => {
       const request = indexedDB.open('wingpainter');

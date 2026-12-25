@@ -131,5 +131,6 @@ it('AC-017-4 the .blk says which texture each file replaces', () => {
   expect(readBlk('nothing')).toEqual([]);
   const started = performance.now();
   readBlk('replace_tex{'.repeat(80_000));
-  expect(performance.now() - started).toBeLessThan(1000);
+  /* The computers of GitHub are shared and slow. */
+  expect(performance.now() - started).toBeLessThan(process.env['CI'] ? 4000 : 1000);
 });

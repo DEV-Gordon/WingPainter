@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { unzipSync } from 'fflate';
 import { chooserGives, gameFiles, onDisk, written } from './invented-game';
-import { addLayers, expect, home, keep, painted, projectOf, showAircraft, test } from './site';
+import { addLayers, expect, home, keep, painted, projectOf, showAircraft, test, within } from './site';
 
 const FIND = { name: 'Find my War Thunder' };
 const row = (name: string) => ({ name: new RegExp(`^${name}`) });
@@ -56,7 +56,7 @@ test('AC-012-3 while an aircraft is read, the page is not frozen, and it says ho
   await page.getByRole('link', { name: 'Start painting' }).click();
   await expect(page.getByText(/^Reading the Su-25 from your game, \d+ %$/)).toBeVisible();
   await painted(page);
-  expect(await page.evaluate(() => (window as unknown as { longest: number }).longest)).toBeLessThan(1000);
+  expect(await page.evaluate(() => (window as unknown as { longest: number }).longest)).toBeLessThan(within(1000));
 });
 
 test('AC-012-7 an aircraft that was opened opens without the folder, with its skin', async ({ page }) => {

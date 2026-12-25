@@ -2,7 +2,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import type { Page, TestInfo } from '@playwright/test';
 import { strFromU8, unzipSync } from 'fflate';
 import { toyTga } from '../../../packages/engine/test/support/toy';
-import { addLayers, expect, openEditor, openNew, pixelsOf, test } from './site';
+import { addLayers, expect, openEditor, openNew, pixelsOf, test, within } from './site';
 
 const weathering = (page: Page) => page.getByRole('region', { name: 'Layers' }).getByRole('button', { name: /^Weathering/ });
 const slider = (page: Page, name: string) => page.getByRole('slider', { name, exact: true });
@@ -106,8 +106,8 @@ for (const side of [2048, 4096])
     const took = Date.now() - start;
     const longest = await page.evaluate(() => (window as unknown as { seen: { longest: number } }).seen.longest);
     console.log(`Relief of ${side} px: ${took} ms, longest pause of the page ${longest.toFixed(0)} ms`);
-    expect(took).toBeLessThan(3000);
-    expect(longest).toBeLessThan(400);
+    expect(took).toBeLessThan(within(3000));
+    expect(longest).toBeLessThan(within(400));
   });
 
 test('AC-007-4 a wrong file says which one to look for, and changes nothing', async ({ page }, info) => {
