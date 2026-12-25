@@ -1,6 +1,8 @@
 import { connectEngine, emptySheet, placeRows, type Brush, type EngineClient, type Outline, type Platform, type Project, type Wish } from '@wingpainter/engine';
 import { contentOf, drawnIn, type Drawn, type Drawable } from './art';
 import { PixelReader } from './pixels';
+import { SheetReader } from './sheet-reader';
+import { wornIn } from '../projects/worn-edits';
 
 export interface Picture {
   /** Which texture of the aircraft it is, from 0. */
@@ -51,11 +53,16 @@ export class SkinPainter {
   readonly #worker = new Worker(new URL('./engine.worker', import.meta.url), { type: 'module' });
   readonly #engine: EngineClient;
   readonly #pixels = new PixelReader();
+  readonly #skins = new SheetReader();
   readonly #ready: Promise<unknown>;
   /** The large sheets in the engine, or on their way. */
   readonly #sheets = new Map<string, Promise<void>>();
   /** What each picture in the engine was drawn from, by the id of its mark. */
   readonly #art = new Map<string, string>();
+  /** The side of each map in the engine. */
+  readonly #sides = new Map<string, number>();
+  /** The skin that each map in the engine has below its paint, or is about to have. */
+  readonly #worn = new Map<string, { readonly picture: string; readonly done: Promise<void> }>();
   /** The last panel lines given or taken away. It never fails. */
   #lines: Promise<unknown> = Promise.resolve();
   #sharpening = new AbortController();
@@ -78,6 +85,8 @@ export class SkinPainter {
     private readonly platform: Platform,
     private readonly urlOf: (map: string) => string,
     private readonly artOf: (mark: Drawable) => Promise<Drawn | null>,
+    /** The files of a skin that a project starts from, one for each texture. Null if it is not here. */
+    private readonly wornOf: (picture: string) => Promise<readonly (Blob | null)[] | null>,
     /** With `changed`, only those texels are other than in the picture before. */
     private readonly show: (picture: Picture, changed?: Int32Array) => void,
     private readonly fail: (error: unknown) => void,
@@ -185,7 +194,7 @@ export class SkinPainter {
         const project = this.#next;
         this.#next = null;
         await this.#lines;
-        await this.#setArt(project);
+        await Promise.all([this.#setArt(project), this.#wear(project, this.#textures.map((_, n) => preview(n)))]);
         await this.#paintAll(project, preview, (picture) => (this.#previews[picture.texture] = picture));
         if (!this.#next && !this.#lives.length) void this.#sharpen(project);
       }
@@ -256,11 +265,12 @@ export class SkinPainter {
         continue;
       }
       await unlessAborted(this.#openSheet(map), signal);
+      await this.#wear(project, [map]);
       sheets.set(name, await this.#engine.exportSheet(map, project, progress, signal));
       /* Each one takes tens of megabytes. Only those on screen stay. */
       if (!this.#textures.some((t) => t.map === map)) {
         this.#sheets.delete(map);
-        await this.#engine.dropMap(map);
+        await this.#dropMap(map);
       }
     }
     return sheets;
@@ -269,13 +279,17 @@ export class SkinPainter {
   /** Strip by strip: the whole map does not fit in memory. */
   async #exportLarge(project: Project, map: string, strips: readonly string[], onProgress: (done: number) => void, signal: AbortSignal): Promise<Uint8Array<ArrayBuffer>> {
     const { range, step } = this.platform;
+    const worn = wornIn(project);
+    const skin = worn && !worn.hidden ? (await this.wornOf(worn.picture))?.[this.#textureOf(map)] : null;
     let sheet: Uint8Array<ArrayBuffer> | undefined;
     for (const [n, address] of strips.entries()) {
       const { rgba, width: side, height } = await unlessAborted(this.#pixels.read(address), signal);
       const rows = side / strips.length;
       const firstRow = n * rows;
       const options = { metresPerTexel: (step.sheet * SHEET) / side, range, hasPanelLines: this.#textureOf(map) === 0 };
-      const strip = { rgba, width: side, height, mapRow: Math.max(0, firstRow - 1), options };
+      const mapRow = Math.max(0, firstRow - 1);
+      const picture = skin ? await unlessAborted(this.#skins.rows(skin, side, mapRow, height / 3), signal) : undefined;
+      const strip = { rgba, width: side, height, mapRow, options, picture };
       const painted = await this.#engine.exportStrip(strip, firstRow, rows, project, (done) => onProgress((n + done) / strips.length), signal);
       placeRows((sheet ??= emptySheet(side)), side, firstRow, painted);
     }
@@ -290,7 +304,7 @@ export class SkinPainter {
     this.#sheets.clear();
     for (const [map, opening] of open) {
       await opening.catch(() => {});
-      await this.#engine.dropMap(map);
+      await this.#dropMap(map);
     }
   }
 
@@ -300,6 +314,7 @@ export class SkinPainter {
     this.#worker.terminate();
     this.#engine.dispose();
     this.#pixels.dispose();
+    this.#skins.dispose();
   }
 
   /** The screen shows the first variant: they all share the shape. */
@@ -325,6 +340,7 @@ export class SkinPainter {
     if (signal.aborted) return;
     try {
       await Promise.all(this.#textures.map(({ map }) => this.#openSheet(map)));
+      await this.#wear(project, this.#textures.map(({ map }) => map));
       await this.#paintAll(project, (n) => this.#textures[n].map, () => {}, signal);
       this.#sharpened = project;
     } catch (error) {
@@ -350,7 +366,44 @@ export class SkinPainter {
 
   async #addMap(name: string, texture: number, metresPerTexel: number): Promise<void> {
     const { rgba, width, height } = await this.#pixels.read(this.urlOf(name));
+    this.#sides.set(name, width);
     await this.#engine.addMap(name, rgba, width, height, { metresPerTexel, range: this.platform.range, hasPanelLines: texture === 0 });
+  }
+
+  async #dropMap(map: string): Promise<void> {
+    this.#worn.delete(map);
+    await this.#engine.dropMap(map);
+  }
+
+  /** Puts the skin that a project starts from on some maps, at their size. One that cannot be read is left out. */
+  async #wear(project: Project, maps: readonly string[]): Promise<void> {
+    const layer = wornIn(project);
+    if (!layer || layer.hidden) return;
+    const { picture } = layer;
+    await Promise.all(
+      maps.map((map) => {
+        const had = this.#worn.get(map);
+        if (had?.picture === picture) return had.done;
+        const texture = Math.max(0, this.#textures.findIndex((_, n) => preview(n) === map), this.#textureOf(map));
+        const give = async () => {
+          await had?.done;
+          let rgba = null;
+          try {
+            const file = (await this.wornOf(picture))?.[texture];
+            const side = this.#sides.get(map)!;
+            rgba = file ? await this.#skins.rows(file, side, 0, side) : null;
+          } catch (error) {
+            if (this.#closed) return;
+            console.warn('The skin below could not be read.', error);
+          }
+          /* The map may have gone meanwhile. */
+          if (this.#worn.get(map)?.done === done) await this.#engine.setPicture(map, rgba);
+        };
+        const done: Promise<void> = Promise.resolve().then(give);
+        this.#worn.set(map, { picture, done });
+        return done;
+      }),
+    );
   }
 
   /** Hands over the numbers, images and texts that changed. */

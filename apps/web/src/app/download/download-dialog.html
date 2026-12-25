@@ -7,6 +7,13 @@
   </div>
 
   <p class="heard" role="status">{{ heard() }}</p>
+  @if (step() !== 'help' && worn.layer(); as layer) {
+    @if (worn.missing()) {
+      <p class="size">The picture of {{ layer.name }} is not in this browser, so the download does not have it.</p>
+    } @else if (!layer.hidden) {
+      <p class="size">This skin starts from {{ layer.name }}, which has an author. Do not share or sell it unless its author lets you.</p>
+    }
+  }
   @if (step() === 'ask') {
     <form (submit)="$event.preventDefault(); download()">
       <div class="ask">

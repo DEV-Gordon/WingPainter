@@ -1,0 +1,46 @@
+@if (worn.missing()) {
+  <div class="part notice" role="status">
+    <span>The picture of <strong>{{ layer().name }}</strong> is not in this browser, so this layer is empty. A project file never holds it. Bring that skin from your game.</span>
+    <span class="answers"><button type="button" class="button yes" (click)="replaced.emit()">Choose the skin</button></span>
+  </div>
+} @else if (layer().hidden) {
+  <div class="part notice" role="status">
+    <span>This layer is hidden.</span>
+    <span class="answers"><button type="button" class="button yes" (click)="skin.edit(flipHidden(layer().id))">Show layer</button></span>
+  </div>
+} @else if (covered()) {
+  <div class="part notice" role="status">
+    <span>The camouflage covers this skin.</span>
+    <span class="answers">
+      <button type="button" class="button yes" (click)="skin.edit(flipHidden('camouflage'))">Hide camouflage</button>
+      <button type="button" class="button" (click)="worn.keepBoth()">Keep both</button>
+    </span>
+  </div>
+}
+@if (worn.problem()) {
+  <p class="part bad" role="alert">{{ worn.problem() }}</p>
+}
+<div class="part">
+  <p class="quiet">It is a flat picture: what is drawn on it can be covered, not moved, and its camouflage cannot be changed.</p>
+  <span class="answers">
+    <button type="button" class="button" (click)="replaced.emit()">Replace</button>
+    <button type="button" class="button" (click)="skin.edit(takeOffSkin, true)">Delete layer</button>
+  </span>
+  @if (!worn.missing() && worn.held()) {
+    <p class="quiet">It takes {{ size() }} in this browser, and goes away with your skin. Project files do not hold it.</p>
+  }
+</div>
+<div class="part">
+  <wp-slider label="Opacity" [value]="layer().opacity ?? 100" (changed)="skin.edit(setOpacity(layer().id, $event))" />
+  @for (each of settings(); track each.key) {
+    <wp-slider [label]="each.name" [min]="-100" [value]="each.value" [text]="'' + each.value" (changed)="set(each.key, $event)" />
+  }
+</div>
+<div class="part">
+  <h3>Tint</h3>
+  <wp-color label="Tint color" [color]="layer().tint.color" (changed)="tint({ color: $event, amount: layer().tint.amount || 50 })" />
+  <wp-slider label="Amount" [value]="layer().tint.amount" (changed)="tint({ amount: $event })" />
+</div>
+<div class="part">
+  <button type="button" class="button" (click)="reset()">Back to the original</button>
+</div>

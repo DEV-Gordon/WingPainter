@@ -5,6 +5,7 @@ import { linesFor } from './panel-lines';
 import type { Platform } from './platform';
 import type { CamouflageStep, MarksStep, PaintStep, Recipe, WeatherStep } from './recipe';
 import { LEVEL, PaintedStrokes, type LiveStroke, type StrokeBuffer } from './strokes';
+import { pictureReader } from './worn';
 import { weatherLayer, type WeatherLayer, type WeatherPlan } from './weather';
 
 /** What was worked out for a map, so that the next repaint only redoes what changed. Goes away with the map. */
@@ -212,19 +213,37 @@ export const paint = (map: PositionMap, recipe: Recipe, out: Uint8ClampedArray, 
   const { paint: painted } = keptOf(map.within?.map ?? map, recipe.platform);
   for (const id of painted.keys()) if (!used.has(id)) painted.delete(id);
 
-  const { base, undersideColor: under } = recipe;
+  const { base, undersideColor: under, skin } = recipe;
+  const picture = skin?.pictures.get(map.within?.map ?? map);
+  const worn = skin && picture ? pictureReader(map, picture, skin.adjust) : null;
+  const solid = skin?.opacity ?? 0;
+  const px = new Float64Array(3);
+  if (worn && !only)
+    /* Where no aircraft shows either: the sheet stays whole. */
+    for (let texel = 0; texel < map.width * map.height; texel++) {
+      if (map.pointAt[texel] >= 0 || !worn(texel, px)) continue;
+      for (let c = 0; c < 3; c++) out[texel * 4 + c] = px[c] * solid;
+      out[texel * 4 + 3] = 255;
+    }
   const bare = same(NOTHING);
   const ink: Ink = { r: 0, g: 0, b: 0 };
   for (let e = 0, end = only ? only.length : map.count; e < end; e++) {
     const k = only ? only[e] : e;
     const i = map.texel[k] * 4;
-    const shade = map.shade[k];
+    /* Not zero under a picture: what it brings is divided by it, and then multiplied. */
+    const shade = worn ? Math.max(0.005, map.shade[k]) : map.shade[k];
+    const covers = worn !== null && worn(map.texel[k], px);
     out[i + 3] = map.coverage[k];
     if (map.fixed[k]) {
       const v = shade * 255;
       out[i] = v * 0.94;
       out[i + 1] = v * 0.98;
       out[i + 2] = v;
+      if (covers) {
+        out[i] = v * 0.94 * (1 - solid) + px[0] * solid;
+        out[i + 1] = v * 0.98 * (1 - solid) + px[1] * solid;
+        out[i + 2] = v * (1 - solid) + px[2] * solid;
+      }
       continue;
     }
     ink.r = base[0];
@@ -237,6 +256,12 @@ export const paint = (map: PositionMap, recipe: Recipe, out: Uint8ClampedArray, 
       ink.r += (under[0] - ink.r) * below;
       ink.g += (under[1] - ink.g) * below;
       ink.b += (under[2] - ink.b) * below;
+    }
+    if (covers) {
+      /* The picture has its shadows already. */
+      ink.r += (px[0] / shade - ink.r) * solid;
+      ink.g += (px[1] / shade - ink.g) * solid;
+      ink.b += (px[2] / shade - ink.b) * solid;
     }
     const x = map.position[k * 3];
     const y = map.position[k * 3 + 1];

@@ -17,14 +17,16 @@ export type Job =
   | { readonly kind: 'open platform'; readonly platform: Platform }
   | { readonly kind: 'add map'; readonly map: string; readonly rgba: Uint8Array | Uint8ClampedArray; readonly width: number; readonly height: number; readonly options: MapOptions }
   | { readonly kind: 'drop map'; readonly map: string }
+  /** The skin of the project on a map, as large as it. */
+  | { readonly kind: 'set picture'; readonly map: string; readonly rgba: Uint8ClampedArray | null }
   | { readonly kind: 'set art'; readonly id: string; readonly art: Artwork | null }
   /** `joints` names the map where streaks look for joints. */
   | { readonly kind: 'read panel lines'; readonly tga: ArrayBuffer; readonly joints: string }
   | { readonly kind: 'drop panel lines' }
   | { readonly kind: 'paint'; readonly map: string; readonly project: SentProject }
   | { readonly kind: 'export'; readonly map: string; readonly project: SentProject }
-  /** Rows of a large sheet, with the strip of its map. Nothing of it is kept. */
-  | { readonly kind: 'export strip'; readonly rgba: Uint8Array | Uint8ClampedArray; readonly width: number; readonly height: number; readonly mapRow: number; readonly options: MapOptions; readonly firstRow: number; readonly rows: number; readonly project: SentProject }
+  /** Rows of a large sheet, with the strip of its map, and the same rows of the skin of the project. Nothing of it is kept. */
+  | { readonly kind: 'export strip'; readonly picture?: Uint8ClampedArray | undefined; readonly rgba: Uint8Array | Uint8ClampedArray; readonly width: number; readonly height: number; readonly mapRow: number; readonly options: MapOptions; readonly firstRow: number; readonly rows: number; readonly project: SentProject }
   /** `layer` is the one that the stroke will go to. */
   | { readonly kind: 'start stroke'; readonly project: SentProject; readonly layer: string; readonly brush: Brush }
   | { readonly kind: 'draw stroke'; readonly map: string; readonly path: readonly number[]; readonly pressure?: readonly number[] | undefined }

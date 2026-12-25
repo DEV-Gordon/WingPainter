@@ -15,13 +15,14 @@
     "variants": { "type": "array", "items": { "type": "string" }, "description": "Variants chosen the last time it was downloaded" },
     "layers": {
       "type": "array",
-      "description": "From top to bottom. The last one is always the base. At most one of each kind, except paint: up to 8.",
-      "items": { "oneOf": [{ "$ref": "#/$defs/base" }, { "$ref": "#/$defs/camouflage" }, { "$ref": "#/$defs/numbers" }, { "$ref": "#/$defs/marks" }, { "$ref": "#/$defs/weathering" }, { "$ref": "#/$defs/paint" }] }
+      "description": "From top to bottom. The last one is always the base. At most one of each kind, except paint: up to 8. A skin is always right above the base.",
+      "items": { "oneOf": [{ "$ref": "#/$defs/base" }, { "$ref": "#/$defs/camouflage" }, { "$ref": "#/$defs/numbers" }, { "$ref": "#/$defs/marks" }, { "$ref": "#/$defs/weathering" }, { "$ref": "#/$defs/paint" }, { "$ref": "#/$defs/skin" }] }
     }
   },
   "$defs": {
     "hex": { "type": "string", "pattern": "^#[0-9a-f]{6}$" },
     "percent": { "type": "number", "minimum": 0, "maximum": 100 },
+    "shift": { "type": "number", "minimum": -100, "maximum": 100 },
     "seed": { "type": "integer", "minimum": 0, "maximum": 99999 },
     "area": { "enum": ["Whole aircraft", "Wings", "Fuselage", "Tail"] },
     "font": { "enum": ["Condensed", "Slim", "Stencil", "Field", "Angular", "Cockpit", "Marker", "Script", "Highway", "Eastern", "Poster", "Slab"] },
@@ -59,6 +60,16 @@
         "seeds": { "type": "object", "additionalProperties": { "$ref": "#/$defs/seed" }, "description": "One per pattern, so going back to a pattern finds it as it was" },
         "colors": { "type": "object", "additionalProperties": { "type": "array", "items": { "$ref": "#/$defs/hex" }, "minItems": 1, "maxItems": 4 } },
         "size": { "type": "number", "minimum": 40, "maximum": 250 }, "area": { "$ref": "#/$defs/area" }, "coversUnderside": { "type": "boolean" }
+      }
+    },
+    "skin": {
+      "allOf": [{ "$ref": "#/$defs/common" }],
+      "type": "object", "required": ["kind", "name", "picture", "brightness", "contrast", "saturation", "tint"],
+      "description": "A skin that the user already had. The file only says which one: its picture stays in their browser.",
+      "properties": {
+        "kind": { "const": "skin" }, "name": { "type": "string", "maxLength": 80 }, "picture": { "type": "string", "pattern": "^[a-z0-9-]{1,64}$", "description": "Id of the picture in the browser that made the project" },
+        "brightness": { "$ref": "#/$defs/shift" }, "contrast": { "$ref": "#/$defs/shift" }, "saturation": { "$ref": "#/$defs/shift" },
+        "tint": { "type": "object", "required": ["color", "amount"], "properties": { "color": { "$ref": "#/$defs/hex" }, "amount": { "$ref": "#/$defs/percent" } } }
       }
     },
     "numbers": {

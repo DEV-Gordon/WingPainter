@@ -4,7 +4,7 @@ import type { Edit } from '../projects/edits';
 import { Gestures } from '../projects/gestures';
 import { History } from '../projects/history';
 import { newProject } from '../projects/new-project';
-import { imagesOf, ProjectStore } from '../projects/project-store';
+import { imagesOf, ProjectStore, wornBy } from '../projects/project-store';
 
 /** How long after the last change the skin is saved. */
 const SAVE_AFTER = 400;
@@ -35,6 +35,8 @@ export class OpenSkin {
   #since = 0;
   /** Every image this skin has had while open. */
   readonly #images = new Set<string>();
+  /** Every skin it has started from while open. */
+  readonly #worn = new Set<string>();
 
   constructor() {
     const stop = new AbortController();
@@ -119,13 +121,16 @@ export class OpenSkin {
 
   #note(project: Project): void {
     for (const image of imagesOf(project)) this.#images.add(image);
+    for (const worn of wornBy(project)) this.#worn.add(worn);
   }
 
   async close(): Promise<void> {
     await this.save();
     /* Nobody can come back to the images that were taken off. If the skin was not saved, the saved one may use them. */
-    if (!this.#unsaved) await this.#store.dropImages([...this.#images]).catch((error: unknown) => console.warn('Images not erased.', error));
+    if (!this.#unsaved)
+      await Promise.all([this.#store.dropImages([...this.#images]), this.#store.dropWorn([...this.#worn])]).catch((error: unknown) => console.warn('Images not erased.', error));
     this.#images.clear();
+    this.#worn.clear();
     this.#project.set(null);
     this.platform.set(null);
     this.note.set('');

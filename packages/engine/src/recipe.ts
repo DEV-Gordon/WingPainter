@@ -1,10 +1,12 @@
 import { rgb, type Rgb } from './maths';
 import { prepareArt, type Artwork, type PlacedMark } from './marks';
+import type { PositionMap } from './map';
 import type { PanelLines } from './panel-lines';
 import { defaultSeed, patternFn, PATTERNS, type PatternFn } from './patterns';
 import type { Platform } from './platform';
-import type { BaseLayer, CamouflageLayer, Layer, NumbersLayer, MarksLayer, PaintLayer, Place, Project, Stroke, Underside, WeatheringLayer } from './project';
+import type { BaseLayer, CamouflageLayer, Layer, NumbersLayer, MarksLayer, PaintLayer, Place, Project, SkinLayer, Stroke, Underside, WeatheringLayer } from './project';
 import { planWeather, type WeatherPlan } from './weather';
+import { adjustOf, type Adjust, type SheetPicture } from './worn';
 
 /** What a project needs besides its own data. */
 export interface Assets {
@@ -13,6 +15,8 @@ export interface Assets {
   readonly panelLines?: PanelLines | null;
   /** From `findJoints`, on the preview map. Use the same for every map, so that streaks match. */
   readonly joints?: Float32Array | null;
+  /** The skin of the project, by the map it goes on. A map without its picture shows the base. */
+  readonly pictures?: ReadonlyMap<PositionMap, SheetPicture>;
 }
 
 export interface CamouflageStep {
@@ -51,6 +55,13 @@ export interface WeatherStep {
 
 export type Step = CamouflageStep | PaintStep | MarksStep | WeatherStep;
 
+/** The skin that everything else is painted on. */
+export interface SkinStep {
+  readonly opacity: number;
+  readonly adjust: Adjust | null;
+  readonly pictures: ReadonlyMap<PositionMap, SheetPicture>;
+}
+
 /** A project ready to paint on any map of its platform. */
 export interface Recipe {
   readonly platform: Platform;
@@ -58,6 +69,7 @@ export interface Recipe {
   readonly underside: Underside;
   readonly undersideColor: Rgb;
   readonly undersideKey: string;
+  readonly skin: SkinStep | null;
   /** From bottom to top. */
   readonly steps: readonly Step[];
   readonly panelLines: PanelLines | null;
@@ -127,6 +139,7 @@ export const prepare = (project: Project, platform: Platform, assets: Assets = {
   const stepOf = (layer: Layer): Step | null => {
     switch (layer.kind) {
       case 'base':
+      case 'skin':
         return null;
       case 'camouflage':
         return camouflageStep(layer, undersideKey);
@@ -144,7 +157,9 @@ export const prepare = (project: Project, platform: Platform, assets: Assets = {
     .filter((layer) => !layer.hidden)
     .map(stepOf)
     .filter((step) => step !== null);
-  return { platform, base: rgb(base.color), underside, undersideColor: rgb(underside.color), undersideKey, steps, panelLines: assets.panelLines ?? null };
+  const worn = project.layers.find((layer): layer is SkinLayer => layer.kind === 'skin' && !layer.hidden);
+  const skin = worn && assets.pictures?.size ? { opacity: opacityOf(worn), adjust: adjustOf(worn), pictures: assets.pictures } : null;
+  return { platform, skin, base: rgb(base.color), underside, undersideColor: rgb(underside.color), undersideKey, steps, panelLines: assets.panelLines ?? null };
 };
 
 const paintStep = (layer: PaintLayer): PaintStep => ({ kind: 'paint', opacity: opacityOf(layer), id: layer.id, strokes: layer.strokes });

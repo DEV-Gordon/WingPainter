@@ -32,13 +32,14 @@
 @if (project(); as project) {
   @if (painter(); as painter) {
     <wp-download-dialog [platform]="platform()!" [painter]="painter" />
+    <wp-skin-picker [platform]="platform()!" />
   }
 }
 <div class="work">
   <section class="layers" aria-label="Layers" wpKeepFocus>
     <div class="title">
       <h2>Layers</h2>
-      <wp-add-menu />
+      <wp-add-menu (skinWanted)="picker()?.start()" />
     </div>
     <wp-layer-list />
     <div class="aircraft">
@@ -122,6 +123,9 @@
         }
         @case ('paint') {
           <wp-paint-panel [layer]="layer" />
+        }
+        @case ('skin') {
+          <wp-skin-panel [layer]="layer" (replaced)="picker()?.start()" />
         }
         @case ('weathering') {
           <wp-weathering-panel [layer]="layer" [platform]="platform()!" />

@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, DestroyRef, type ElementR
 import type { Platform, Variant } from '@wingpainter/engine';
 import { PlatformCatalog } from '../catalogue/platform-catalog';
 import { OpenSkin } from '../editor/open-skin';
+import { WornSkin } from '../editor/worn-skin';
 import type { SkinPainter } from '../engine/skin-painter';
 import { packSkin, saveFile } from './save';
 import { atUsualSize, chosenOf, folderName, foldersOf, isToTest, LARGE, sheetsOf, sizeNote, skinFiles } from './skin-files';
@@ -21,6 +22,7 @@ type Step = 'ask' | 'busy' | 'done' | 'help';
 export class DownloadDialog {
   readonly #skin = inject(OpenSkin);
   readonly #catalog = inject(PlatformCatalog);
+  protected readonly worn = inject(WornSkin);
   readonly platform = input.required<Platform>();
   readonly painter = input.required<SkinPainter>();
 

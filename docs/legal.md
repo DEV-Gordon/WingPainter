@@ -14,7 +14,7 @@
 | `public/platforms/`: position maps, covers, views, `platform.json` | Measured on the game's meshes | | No |
 | `reference/screens/`; in `tests/golden/`, the sheets, `map-decode.json` and `geometry.json` | Show or hold those measurements | | No |
 | The user's `_n.tga` | The game's | | Never. It stays in the user's browser |
-| Skins the user brings from their `UserSkins` (spec 017, not built yet) | The game's, or of whoever made them | | Never. They stay in the user's browser, and out of project files |
+| Skins the user brings from their `UserSkins` (spec 017) | The game's, or of whoever made them | | Never. They stay in the user's browser, and out of project files |
 
 ## Rules for the code
 - The site must not contain, download or send game archives. It may read the ones the user points to, in their browser, and never writes there (spec 012).

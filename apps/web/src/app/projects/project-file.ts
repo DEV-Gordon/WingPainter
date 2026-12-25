@@ -1,5 +1,6 @@
 import { PATTERN_NAMES, PATTERNS, type Layer, type Mark, type PatternName, type Place, type Platform, type Project } from '@wingpainter/engine';
 import schema from '../../../../../schemas/project.schema.json';
+import { isFixed } from './edits';
 import { newProject } from './new-project';
 import { MOST_PAINTS } from './paint-edits';
 import { DAMAGED, NEWER, NOT_ONE, ProjectFileError } from './project-file-error';
@@ -37,7 +38,7 @@ const complete = (project: Project, platform: Platform): Project => {
   const fresh = newProject(platform);
   const { layers } = project;
   const of = (kind: Layer['kind']) => layers.filter((l) => l.kind === kind).length;
-  if (layers.at(-1)?.kind !== 'base' || of('paint') > MOST_PAINTS || fresh.layers.some(({ kind }) => of(kind) > 1)) throw new Error('The layers are not those of a project.');
+  if (layers.at(-1)?.kind !== 'base' || of('paint') > MOST_PAINTS || of('skin') > 1 || fresh.layers.some(({ kind }) => of(kind) > 1)) throw new Error('The layers are not those of a project.');
 
   const tidy = (layer: Layer): Layer => {
     switch (layer.kind) {
@@ -61,7 +62,7 @@ const complete = (project: Project, platform: Platform): Project => {
         return { ...layer, id: layer.kind };
     }
   };
-  const singles = new Set<string>(fresh.layers.map((l) => l.kind));
+  const singles = new Set<string>(['skin', ...fresh.layers.map((l) => l.kind)]);
   const mine = withOwnIds(layers.map(tidy), new Set(), () => crypto.randomUUID()).map((layer) => (layer.kind === 'paint' && singles.has(layer.id) ? { ...layer, id: crypto.randomUUID() } : layer));
   /* A layer that is missing comes back without anything on the aircraft. */
   const missing = fresh.layers.filter(({ kind }) => !of(kind)).map((layer): Layer => (layer.kind === 'numbers' ? { ...layer, places: [] } : layer.kind === 'camouflage' ? { ...layer, hidden: true } : layer));
@@ -70,7 +71,7 @@ const complete = (project: Project, platform: Platform): Project => {
   return {
     ...project,
     ...(variants && { variants: variants.filter((id) => platform.variants.some((v) => v.id === id)) }),
-    layers: [...others, ...mine.slice(0, -1), ...camouflage, mine.at(-1)!],
+    layers: [...others, ...mine.filter((l) => !isFixed(l)), ...camouflage, ...mine.filter((l) => l.kind === 'skin'), mine.at(-1)!],
   };
 };
 

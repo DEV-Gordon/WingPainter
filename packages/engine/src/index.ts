@@ -16,6 +16,7 @@ export { CancelledError, emptySheet, exportSheet, placeRows, stripBands, type Ca
 export { LiveStroke, mergePaint, type Brush } from './strokes';
 export { edgeProfile, patternSwatch, schemeSwatch, tipSwatch, weatherSwatch, type SchemeColours } from './swatches';
 export { TIPS, type TipName } from './tips';
+export type { SheetPicture } from './worn';
 export { connectEngine, type Cancellation, type EngineClient } from './worker/client';
 export { serveEngine } from './worker/host';
 export type { Patch, Port } from './worker/protocol';

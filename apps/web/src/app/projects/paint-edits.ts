@@ -1,5 +1,5 @@
 import { mergePaint, type PaintLayer, type Project, type Stroke } from '@wingpainter/engine';
-import type { Edit } from './edits';
+import { isFixed, type Edit } from './edits';
 
 /* Changes to the paint layers. */
 
@@ -28,7 +28,7 @@ export const addPaint =
     const paints = paintsOf(project);
     if (paints.length >= MOST_PAINTS) return project;
     const number = 1 + Math.max(0, ...paints.map(({ name }) => Number(/^Paint (\d{1,6})$/.exec(name)?.[1] ?? 0)));
-    const below = findPaint(project, inUse) ?? paints[0] ?? project.layers.find((l) => l.kind === 'camouflage') ?? project.layers.at(-1)!;
+    const below = findPaint(project, inUse) ?? paints[0] ?? project.layers.find((l) => l.kind === 'camouflage') ?? project.layers.find(isFixed)!;
     return putAbove(project, { kind: 'paint', id, name: `Paint ${number}`, strokes: [] }, below.id);
   };
 

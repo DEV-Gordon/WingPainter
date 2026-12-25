@@ -35,6 +35,8 @@ export const paintWithPrototype = (platform: Platform, rgba: Uint8ClampedArray, 
   const ops = [...project.layers].reverse().flatMap((l): any[] => {
     const opacity = (l.opacity ?? 100) / 100;
     switch (l.kind) {
+      /* The prototype has no skins below. */
+      case 'skin':
       case 'base':
         return [];
       case 'weathering':

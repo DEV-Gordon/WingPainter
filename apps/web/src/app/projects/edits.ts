@@ -30,12 +30,16 @@ export const flipHidden =
   (id: string): Edit =>
   (project) => ({ ...project, layers: project.layers.map((l) => (l.id === id && l.kind !== 'base' ? { ...l, hidden: !l.hidden } : l)) });
 
-/** Puts a layer where another one is. The base never moves, and nothing goes below it. */
+/** They stay at the bottom: the base, and the skin that the project starts from. */
+export const isFixed = ({ kind }: Layer): boolean => kind === 'base' || kind === 'skin';
+export const fixedIn = ({ layers }: Project): number => layers.filter(isFixed).length;
+
+/** Puts a layer where another one is. Those at the bottom never move, and nothing goes below them. */
 export const moveLayer =
   (id: string, to: number): Edit =>
   (project) => {
     const layer = project.layers.find((l) => l.id === id);
-    if (!layer || layer.kind === 'base' || to < 0 || to >= project.layers.length - 1) return project;
+    if (!layer || isFixed(layer) || to < 0 || to >= project.layers.length - fixedIn(project)) return project;
     return { ...project, layers: project.layers.filter((l) => l !== layer).toSpliced(to, 0, layer) };
   };
 

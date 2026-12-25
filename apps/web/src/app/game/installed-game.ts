@@ -129,6 +129,16 @@ export class InstalledGame {
     return this.#reader.read(model, progress);
   }
 
+  /** The folders of `UserSkins`, as they are now. */
+  async skins(): Promise<readonly Place[]> {
+    try {
+      return (await this.#place?.skins?.folders()) ?? [];
+    } catch (error) {
+      console.warn('No skins.', error);
+      return [];
+    }
+  }
+
   /** The relief that the game wrote for the template of an aircraft, if the user made it. */
   async relief(aircraft: string, name: string): Promise<File | null> {
     try {

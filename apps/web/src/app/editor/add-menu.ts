@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, type ElementRef, inject, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, type ElementRef, inject, output, viewChild } from '@angular/core';
 import { MOST_PAINTS } from '../projects/paint-edits';
 import { Marks } from './marks';
 import { OpenSkin } from './open-skin';
@@ -18,6 +18,7 @@ import { Painting } from './painting';
         Image
         <input #file type="file" accept="image/*" multiple (change)="addImages(file)" />
       </label>
+      <button type="button" (click)="menu.hidePopover(); skinWanted.emit()">Skin from your game</button>
     </div>`,
   styleUrl: './menu.css',
 })
@@ -25,6 +26,7 @@ export class AddMenu {
   protected readonly skin = inject(OpenSkin);
   protected readonly painting = inject(Painting);
   readonly #marks = inject(Marks);
+  readonly skinWanted = output();
   protected readonly menu = viewChild.required<ElementRef<HTMLElement>>('menu');
   protected readonly most = MOST_PAINTS;
 

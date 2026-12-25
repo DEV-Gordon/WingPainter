@@ -1,0 +1,6 @@
+.notice { background: var(--tint); }
+.answers { display: flex; flex-wrap: wrap; gap: 8px; }
+.answers .button { height: 28px; }
+.answers .yes { background: var(--sel); color: var(--selink); }
+.bad { color: var(--bad); overflow-wrap: anywhere; }
+p { margin: 0; }

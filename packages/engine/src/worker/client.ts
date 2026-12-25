@@ -22,6 +22,8 @@ export interface EngineClient {
   openPlatform(platform: Platform): Promise<void>;
   addMap(name: string, rgba: Uint8Array<ArrayBuffer> | Uint8ClampedArray<ArrayBuffer>, width: number, height: number, options: MapOptions): Promise<void>;
   dropMap(name: string): Promise<void>;
+  /** The skin of the project on a map, RGBA of the size of the map, or null. */
+  setPicture(map: string, rgba: Uint8ClampedArray<ArrayBuffer> | null): Promise<void>;
   setArt(id: string, art: Artwork | null): Promise<void>;
   /** Fails with a `PanelLinesError`. `jointsFrom` is the preview map of the first texture. */
   readPanelLines(tga: ArrayBuffer, jointsFrom: string): Promise<void>;
@@ -43,7 +45,7 @@ export interface EngineClient {
   /** The `.tga`. */
   exportSheet(map: string, project: Project, onProgress?: (done: number) => void, signal?: Cancellation): Promise<Uint8Array<ArrayBuffer>>;
   /** Rows of a large `.tga`, for `placeRows`. `mapRow` is the row of the sheet where the strip of its map begins. */
-  exportStrip(strip: { readonly rgba: Uint8Array<ArrayBuffer> | Uint8ClampedArray<ArrayBuffer>; readonly width: number; readonly height: number; readonly mapRow: number; readonly options: MapOptions }, firstRow: number, rows: number, project: Project, onProgress?: (done: number) => void, signal?: Cancellation): Promise<Uint8Array<ArrayBuffer>>;
+  exportStrip(strip: { readonly rgba: Uint8Array<ArrayBuffer> | Uint8ClampedArray<ArrayBuffer>; readonly width: number; readonly height: number; readonly mapRow: number; readonly options: MapOptions; readonly picture?: Uint8ClampedArray<ArrayBuffer> | undefined }, firstRow: number, rows: number, project: Project, onProgress?: (done: number) => void, signal?: Cancellation): Promise<Uint8Array<ArrayBuffer>>;
   /** Call it after stopping the worker: whatever was waiting fails as cancelled. */
   dispose(): void;
 }
@@ -109,6 +111,7 @@ export const connectEngine = (port: Port): EngineClient => {
     },
     addMap: (map, rgba, width, height, options) => ask({ kind: 'add map', map, rgba, width, height, options }, { transfer: [rgba.buffer] }),
     dropMap: (map) => ask({ kind: 'drop map', map }),
+    setPicture: (map, rgba) => ask({ kind: 'set picture', map, rgba }, { transfer: rgba ? [rgba.buffer] : [] }),
     setArt: (id, art) => ask({ kind: 'set art', id, art }),
     readPanelLines: (tga, joints) => ask({ kind: 'read panel lines', tga, joints }, { transfer: [tga] }),
     dropPanelLines: () => ask({ kind: 'drop panel lines' }),
@@ -120,7 +123,7 @@ export const connectEngine = (port: Port): EngineClient => {
     outline: (maps) => ask({ kind: 'outline', maps }),
     land: async (maps, wishes) => (await ask<{ readonly landed: readonly (SkinPoint | null)[] }>({ kind: 'land', maps, wishes })).landed,
     exportSheet: (map, project, onProgress, signal) => ask(() => ({ kind: 'export', map, project: sender.pack(project) }), { signal, onProgress }),
-    exportStrip: (strip, firstRow, rows, project, onProgress, signal) => ask(() => ({ kind: 'export strip', ...strip, firstRow, rows, project: sender.pack(project) }), { transfer: [strip.rgba.buffer], signal, onProgress }),
+    exportStrip: (strip, firstRow, rows, project, onProgress, signal) => ask(() => ({ kind: 'export strip', ...strip, firstRow, rows, project: sender.pack(project) }), { transfer: [strip.rgba.buffer, ...(strip.picture ? [strip.picture.buffer] : [])], signal, onProgress }),
     dispose: () => {
       closed = true;
       for (const { reject } of waiting.values()) reject(new CancelledError());

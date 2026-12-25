@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { patternSwatch, weatherSwatch, type Layer } from '@wingpainter/engine';
-import { colorsOf, flipHidden, moveLayer, seedOf } from '../projects/edits';
+import { colorsOf, fixedIn, flipHidden, isFixed, moveLayer, seedOf } from '../projects/edits';
 import { BASE_COLORS } from './base-colors';
 import { fontOf } from '../engine/fonts';
 import { labelOf } from '../projects/mark-edits';
@@ -9,12 +9,17 @@ import { MarkPicture } from './mark-picture';
 import { OpenSkin } from './open-skin';
 import { PaintPicture } from './paint-picture';
 import { PanelFile } from './panel-file';
+import { SMALL } from '../engine/sheet-reader';
+import { WornSkin } from './worn-skin';
 
 const WIDTH = 88;
 const HEIGHT = 64;
 
-export const titleOf = (layer: Layer): string =>
-  layer.kind === 'paint' ? layer.name.trim() || 'Paint' : { base: 'Base', camouflage: 'Camouflage', numbers: 'Numbers', marks: 'Images, text', weathering: 'Weathering' }[layer.kind];
+export const titleOf = (layer: Layer): string => {
+  if (layer.kind === 'paint') return layer.name.trim() || 'Paint';
+  if (layer.kind === 'skin') return layer.name.trim() || 'Skin';
+  return { base: 'Base', camouflage: 'Camouflage', numbers: 'Numbers', marks: 'Images, text', weathering: 'Weathering' }[layer.kind];
+};
 
 export const noteOf = (layer: Layer, hasLines: boolean): string => {
   switch (layer.kind) {
@@ -34,6 +39,8 @@ export const noteOf = (layer: Layer, hasLines: boolean): string => {
       const names = (['lines', 'soot', 'fading', 'dirt'] as const).filter((name) => layer[name] && (name !== 'lines' || hasLines)).join(', ');
       return names ? names[0].toUpperCase() + names.slice(1) : 'Off';
     }
+    case 'skin':
+      return 'From your game';
     case 'paint':
       if (!layer.strokes.length) return 'Empty';
       if (layer.strokes.some(({ tool }) => tool !== 'shape')) return 'Free painting';
@@ -60,6 +67,14 @@ export class LayerList {
     return layer && patternSwatch(layer.pattern, seedOf(layer, layer.pattern), colorsOf(layer, layer.pattern), WIDTH, HEIGHT);
   });
 
+  protected readonly worn = inject(WornSkin);
+  protected readonly small = SMALL;
+  protected readonly isFixed = isFixed;
+  /** The lowest place that a layer can go to. */
+  protected readonly lowest = computed(() => {
+    const project = this.skin.project();
+    return project ? project.layers.length - fixedIn(project) - 1 : 0;
+  });
   protected readonly width = WIDTH;
   protected readonly titleOf = titleOf;
   protected readonly noteOf = noteOf;
@@ -75,7 +90,7 @@ export class LayerList {
   }
 
   protected over(event: DragEvent, layer: Layer): void {
-    if (this.#dragged && layer.kind !== 'base') event.preventDefault();
+    if (this.#dragged && !isFixed(layer)) event.preventDefault();
   }
 
   protected drop(event: DragEvent, at: number): void {

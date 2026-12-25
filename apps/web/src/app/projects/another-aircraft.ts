@@ -223,14 +223,18 @@ export const toAnother = (project: Project, trip: Trip, land: Land): Adapted => 
         return [{ ...layer, items: layer.items.map((item): Mark => ({ ...item, places: placesTo(trip, land, item.places, 'marks', labelOf(item), notes) })) }];
       case 'paint':
         return paintTo(layer);
+      case 'skin':
+        return [];
       default:
         return [layer];
     }
   });
   const { format, version, name } = project;
+  const worn = project.layers.find((layer) => layer.kind === 'skin');
   return {
     project: { format, version, id: newId(), platform: trip.to.id, name, layers },
     looks: [
+      ...(worn ? [`The skin “${worn.name}” stayed behind, because it is a flat picture made for the ${trip.from.name}.`] : []),
       ...(hidden ? ['Your freehand paint is hidden, because it was made for another shape.'] : []),
       ...(crowded.length ? [`The shapes of ${listed(crowded.map((name) => `“${name}”`))} are hidden with it: there was no room for one more layer.`] : []),
       ...new Set(notes.moved),

@@ -28,6 +28,20 @@ export interface BaseLayer extends Common {
   readonly underside: Underside;
 }
 
+/** A whole sheet that the user already had. The project only knows how to find it. */
+export interface SkinLayer extends Common {
+  readonly kind: 'skin';
+  /** Of the folder it comes from. */
+  readonly name: string;
+  /** Id of its picture in this browser. */
+  readonly picture: string;
+  /** From -100 to 100. */
+  readonly brightness: number;
+  readonly contrast: number;
+  readonly saturation: number;
+  readonly tint: { readonly color: string; readonly amount: number };
+}
+
 export interface CamouflageLayer extends Common {
   readonly kind: 'camouflage';
   readonly scheme?: string;
@@ -206,7 +220,7 @@ export interface PaintLayer extends Common {
   readonly strokes: readonly Stroke[];
 }
 
-export type Layer = BaseLayer | CamouflageLayer | NumbersLayer | MarksLayer | WeatheringLayer | PaintLayer;
+export type Layer = BaseLayer | SkinLayer | CamouflageLayer | NumbersLayer | MarksLayer | WeatheringLayer | PaintLayer;
 
 export interface Project {
   readonly format: 'wingpainter';
@@ -215,6 +229,6 @@ export interface Project {
   readonly platform: string;
   readonly name: string;
   readonly variants?: readonly string[];
-  /** From top to bottom. The last one is the base. */
+  /** From top to bottom. The last one is the base, and a skin is always right above it. */
   readonly layers: readonly Layer[];
 }

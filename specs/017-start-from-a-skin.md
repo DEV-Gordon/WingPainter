@@ -71,3 +71,16 @@ Reading skins from the packs of the game, a list of the skins of the game, movin
 - **AC-017-9** Moving a setting of the layer shows in under 100 ms in the preview.
 - **AC-017-10** Deleting the skin frees the room of its picture.
 - **AC-017-11 (Carlos, in the game)** With a skin that is not the first one, press the wand and see which one it writes. Then a template with a number and dirt added, seen in the game: only that has changed.
+
+## Decided when it was made (2026-12-25)
+- The list opens in a window of its own, from **+** and from **Replace** in the panel. Templates come first.
+- A skin that fits but cannot be used is in the list with the reason: its `.tga` is damaged, or is not in its folder.
+- The project format stays at version 3. An app from before this spec says that a file with this layer is damaged.
+- Another skin in its place keeps the settings of the layer.
+- An aircraft with two textures can wear a skin that changes only one. The other one shows the base.
+- By hand, the files can be chosen with their `.blk`, and then the aircraft is checked. A `.tga` alone goes by its name, if that says something. If not, the user knows, and the window says so.
+- The panel says what the picture takes in the browser. If there is no room to keep it, it works for that visit and says so.
+- What the skin has where no aircraft shows is copied as well, so that the sheet comes out whole.
+- A tint keeps how light each point is.
+- BC7 was compared with what a graphics driver draws, in every mode. BC1 and BC3 can differ by one level, which their format allows.
+- Four real templates came out of a sheet of 2048 as they went in, texel by texel. Three of them are of 4096 and were made smaller first. At 4096 it was tried with an invented one.

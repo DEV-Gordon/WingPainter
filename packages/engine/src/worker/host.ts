@@ -10,6 +10,7 @@ import { prepare, type Recipe } from '../recipe';
 import { CancelledError, paintBands, sheetBands, stripBands } from '../sheet';
 import { LiveStroke, shapeOver, type Brush } from '../strokes';
 import type { Failure, Job, Patch, Port, Reply, Request, Result } from './protocol';
+import type { SheetPicture } from '../worn';
 import { strokeReceiver } from './strokes-by-id';
 
 /** Maps up to this many rows are painted in one go. Larger ones stop between bands to read messages. */
@@ -49,6 +50,7 @@ export const serveEngine = (port: Port, pause: () => Promise<void>): void => {
   let joints: Float32Array | null = null;
   const maps = new Map<string, PositionMap>();
   const art = new Map<string, Artwork>();
+  const pictures = new Map<PositionMap, SheetPicture>();
   /** The last strip of a large map, for the memory of the next one. */
   let strip: PositionMap | undefined;
   const cancelled = new Set<number>();
@@ -65,9 +67,9 @@ export const serveEngine = (port: Port, pause: () => Promise<void>): void => {
     if (!map) throw new Error(`The map ${name} is not open.`);
     return map;
   };
-  const recipeFor = (project: Project) => {
+  const recipeFor = (project: Project, worn: ReadonlyMap<PositionMap, SheetPicture> = pictures) => {
     if (!platform) throw new Error('No platform is open.');
-    return prepare(project, platform, { art, panelLines, joints });
+    return prepare(project, platform, { art, panelLines, joints, pictures: worn });
   };
   const paintSome = (map: PositionMap, recipe: Recipe, points: Int32Array, live?: LiveStroke): Patch => {
     let scratch = scratches.get(map);
@@ -95,6 +97,7 @@ export const serveEngine = (port: Port, pause: () => Promise<void>): void => {
         platform = job.platform;
         maps.clear();
         art.clear();
+        pictures.clear();
         panelLines = joints = drawing = null;
         received.forget();
         return null;
@@ -103,8 +106,18 @@ export const serveEngine = (port: Port, pause: () => Promise<void>): void => {
         return null;
       case 'drop map': {
         const map = maps.get(job.map);
-        if (map) releaseMap(map);
+        if (map) {
+          pictures.delete(map);
+          releaseMap(map);
+        }
         maps.delete(job.map);
+        return null;
+      }
+      case 'set picture': {
+        const map = mapCalled(job.map);
+        if (!job.rgba) pictures.delete(map);
+        else if (job.rgba.length !== map.width * map.height * 4) throw new RangeError('The picture of the skin does not match its map.');
+        else pictures.set(map, { width: map.width, firstRow: 0, rgba: job.rgba });
         return null;
       }
       case 'set art':
@@ -163,8 +176,13 @@ export const serveEngine = (port: Port, pause: () => Promise<void>): void => {
       case 'export strip':
       case 'export': {
         /* One at a time: they share their memory. */
-        const recipe = recipeFor(project!);
-        const bands = job.kind === 'export' ? sheetBands(mapCalled(job.map), recipe) : stripBands((strip = decodeStrip(job.rgba, job.width, job.height, job.mapRow, job.options, strip)), recipe, job.firstRow, job.rows);
+        let bands;
+        if (job.kind === 'export') bands = sheetBands(mapCalled(job.map), recipeFor(project!));
+        else {
+          strip = decodeStrip(job.rgba, job.width, job.height, job.mapRow, job.options, strip);
+          const worn = job.picture ? new Map([[strip, { width: job.width, firstRow: job.mapRow, rgba: job.picture }]]) : new Map();
+          bands = stripBands(strip, recipeFor(project!, worn), job.firstRow, job.rows);
+        }
         let goesOn = false;
         try {
           for (;;) {

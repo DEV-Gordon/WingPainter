@@ -31,6 +31,7 @@ Paint aircraft skins for War Thunder in your browser, on the aircraft itself, an
 | **Weathering** | Soot, fading and dirt. Panel lines are optional and need a file that your own game writes |
 | **Paint** | Brush, airbrush, line, eraser and fill, with eight tips. Up to eight layers, and both sides at once if you like |
 | **Shapes** | Wing tips, bands, stripes, leading edges and whole rudders with one click. Rectangles, circles and polygons, and signs with your own text |
+| **Skin from your game** | A skin that is already in your `UserSkins`, below everything else. It is always right above the base |
 
 Every layer can be hidden, moved and edited at any time, and every change can be undone.
 
@@ -61,6 +62,7 @@ There is no server. Your images, your projects and the files of your game never 
 | Free painting | Done, to be checked in the game |
 | Shapes | Done, to be checked in the game |
 | Taking a skin to another aircraft | Done, to be checked in the game |
+| Starting from a skin that is already in `UserSkins` | Done, to be checked in the game |
 | Tablets, keyboard and screen readers | Done, to be tried on a real tablet |
 | Aircraft from the user's own game (`packages/game-files`) | Done, to be checked in the game |
 | Public site | Ready to build, with nothing of the game in it |

@@ -32,7 +32,10 @@ import { PaintPanel } from './paint-panel';
 import { Painting } from './painting';
 import { PanelFile } from './panel-file';
 import { Shapes } from './shapes';
+import { SkinPanel } from './skin-panel';
+import { SkinPicker } from './skin-picker';
 import { WeatheringPanel } from './weathering-panel';
+import { WornSkin } from './worn-skin';
 
 /** Where letters write instead of shuffling. */
 const WRITING = 'input:not([type=range], [type=checkbox], [type=color]), select, textarea';
@@ -91,8 +94,8 @@ const MARKS = [
 
 @Component({
   selector: 'wp-editor-page',
-  imports: [RouterLink, KeepFocus, LookButton, AddMenu, AircraftView, BasePanel, CamouflagePanel, DownloadDialog, FileMenu, LayerList, MarksPanel, NumbersPanel, PaintPanel, WeatheringPanel],
-  providers: [OpenSkin, SkinImages, SkinArt, Marks, Shapes, Painting, PanelFile],
+  imports: [RouterLink, KeepFocus, LookButton, AddMenu, AircraftView, BasePanel, CamouflagePanel, DownloadDialog, FileMenu, LayerList, MarksPanel, NumbersPanel, PaintPanel, SkinPanel, SkinPicker, WeatheringPanel],
+  providers: [OpenSkin, SkinImages, SkinArt, Marks, Shapes, Painting, PanelFile, WornSkin],
   host: { '(document:keydown)': 'onKey($event)', '(document:dragover)': 'refuse($event)', '(document:drop)': 'refuse($event)' },
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './editor-page.html',
@@ -106,6 +109,7 @@ export class EditorPage {
   readonly #taken = inject(TakenSkin);
   readonly #router = inject(Router);
   readonly #panelFile = inject(PanelFile);
+  readonly #worn = inject(WornSkin);
   protected readonly skin = inject(OpenSkin);
   protected readonly marks = inject(Marks);
   protected readonly painting = inject(Painting);
@@ -117,6 +121,7 @@ export class EditorPage {
 
   protected readonly view = viewChild(AircraftView);
   protected readonly download = viewChild(DownloadDialog);
+  protected readonly picker = viewChild(SkinPicker);
   protected readonly platform = this.skin.platform;
   protected readonly shape = signal<ArrayBuffer | null>(null);
   protected readonly project = this.skin.project;
@@ -250,13 +255,13 @@ export class EditorPage {
     }
     if ((event.ctrlKey || event.metaKey) && key === 'e') {
       event.preventDefault();
-      this.download()?.start();
+      if (!this.picker()?.isOpen) this.download()?.start();
     }
     if ((event.ctrlKey || event.metaKey) && key === 's') {
       event.preventDefault();
       if (!this.download()?.isOpen) void this.saveProject();
     }
-    if (event.defaultPrevented || this.download()?.isOpen || document.querySelector(':popover-open')) return;
+    if (event.defaultPrevented || this.download()?.isOpen || this.picker()?.isOpen || document.querySelector(':popover-open')) return;
     /* A field that is being written has a history of its own. */
     if ((event.ctrlKey || event.metaKey) && (key === 'z' || key === 'y') && !(event.target instanceof Element && event.target.matches(WRITING))) {
       event.preventDefault();
@@ -369,6 +374,7 @@ export class EditorPage {
         platform,
         (map) => this.#catalog.picture(id, map),
         this.#art.draw,
+        this.#worn.sheetsOf,
         (picture, changed) => {
           this.view()?.show(picture, changed);
           if (!this.painted()) {

@@ -5,6 +5,8 @@ export interface Place {
   file(name: string): Promise<File | null>;
   /** The files right inside. */
   files(): Promise<readonly File[]>;
+  /** The folders right inside. */
+  folders(): Promise<readonly Place[]>;
 }
 
 const isMissing = (error: unknown) => error instanceof DOMException && (error.name === 'NotFoundError' || error.name === 'TypeMismatchError');
@@ -33,6 +35,11 @@ export const placeOfHandle = (handle: FileSystemDirectoryHandle): Place => ({
     for await (const entry of handle.values()) if (entry.kind === 'file') list.push(entry.getFile());
     return Promise.all(list);
   },
+  folders: async () => {
+    const list: Place[] = [];
+    for await (const entry of handle.values()) if (entry.kind === 'directory') list.push(placeOfHandle(entry));
+    return list;
+  },
 });
 
 interface Branch {
@@ -48,6 +55,7 @@ const placeOfBranch = (name: string, { folders, files }: Branch): Place => ({
   },
   file: async (inside) => files.get(inside) ?? null,
   files: async () => [...files.values()],
+  folders: async () => [...folders].map(([inside, branch]) => placeOfBranch(inside, branch)),
 });
 
 /** From the plain file chooser, which gives every file with its path. */
