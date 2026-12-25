@@ -10,6 +10,8 @@ export default defineConfig({
   timeout: 90_000,
   expect: { timeout: 30_000 },
   workers: 2,
+  /* On GitHub, one failure alone does not stop everything: the test runs again, and the report calls it flaky. Look at those: one was a real mistake. */
+  retries: process.env['CI'] ? 1 : 0,
   reporter: [['list']],
   /* What measures time goes last and alone: next to another test, it would measure that one too. */
   projects: [

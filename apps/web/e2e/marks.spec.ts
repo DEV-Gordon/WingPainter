@@ -1,7 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
 import type { Mark, Project } from '@wingpainter/engine';
 import sharp from 'sharp';
-import { expect, kept, openEditor, painted, pixelsOf, test } from './site';
+import { enlarge, expect, kept, openEditor, painted, pixelsOf, test } from './site';
 
 const MAGENTA = '#ff00ff';
 const magenta = (r: number, g: number, b: number) => r > 110 && b > 110 && g < 90;
@@ -60,7 +60,7 @@ test('AC-005-1 a number reads correctly on both sides of the nose', async ({ pag
   await mode(page, 'Views');
   const readings: boolean[][] = [];
   for (const side of ['left', 'right']) {
-    await page.getByRole('button', { name: `Enlarge the ${side} view` }).click();
+    await enlarge(page, side);
     await expect.poll(async () => (await pixelsOf(view(page, side))).where(magenta).count).toBeGreaterThan(200);
     readings.push((await inkOf(view(page, side))).grid(12, 10));
     await page.getByRole('button', { name: 'Show the four views' }).click();
@@ -83,7 +83,7 @@ test('AC-005-6 a photo of 4 : 1 and a text of six lines keep their proportions',
   await page.getByLabel('Put it on both sides').waitFor({ state: 'detached' });
   await expect.poll(async () => (await pixelsOf(top)).where(magenta).count).toBeGreaterThan(200);
   /* Across the wing: long from top to bottom of the view. */
-  await page.getByRole('button', { name: 'Enlarge the top view' }).click();
+  await enlarge(page, 'top');
   await page.getByRole('button', { name: 'Wing tops', exact: true }).click();
   await page.getByLabel('Put it on both sides').uncheck();
   await page.waitForTimeout(700);
@@ -209,7 +209,7 @@ test('on the aircraft: click, drag, arrows, Delete and Esc', async ({ page }) =>
   await layer(page, /^Images/);
   await addFile(page, 'badge.png', await png(200, 200));
   await mode(page, 'Views');
-  await page.getByRole('button', { name: 'Enlarge the top view' }).click();
+  await enlarge(page, 'top');
   const top = view(page, 'top');
   await page.getByRole('slider', { name: 'Size' }).fill('1');
   await expect.poll(async () => (await pixelsOf(top)).where(magenta).count).toBeGreaterThan(200);

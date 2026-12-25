@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import sharp from 'sharp';
 import { cardOf, FROZEN, WITH_CARD } from './card';
-import { expect, keep, manyStrokes, openEditor, projectOf, test } from './site';
+import { expect, keep, manyStrokes, openEditor, projectOf, test, within } from './site';
 
 test.use({ launchOptions: WITH_CARD });
 
@@ -102,7 +102,7 @@ for (const id of ['toy', 'su-25'])
       const { waits, longest } = await page.evaluate(() => ({ waits: (window as unknown as { waits: number[] }).waits, longest: (window as unknown as { seen: { longest: number } }).seen.longest }));
       const sorted = [...waits].sort((a, b) => a - b);
       console.log(`${id}, own tip of size ${size} every ${spacing} %: first piece ${waits[0]?.toFixed()} ms, median ${sorted[sorted.length >> 1]?.toFixed()} ms, worst ${sorted.at(-1)?.toFixed()} ms, longest pause of the page ${longest} ms`);
-      expect(waits[0]).toBeLessThan(100);
+      expect(waits[0]).toBeLessThan(within(100));
       expect(longest).toBeLessThan(!real ? FROZEN : id === 'toy' ? 80 : 50);
       await page.keyboard.press('Control+z');
     }

@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import type { Layer } from '@wingpainter/engine';
-import { expect, keep, openEditor, painted, pixelsOf, projectOf, test } from './site';
+import { enlarge, expect, keep, openEditor, painted, pixelsOf, projectOf, test } from './site';
 
 const isRed = (r: number, g: number, b: number) => r > 120 && r > g * 2 && r > b * 2;
 const isBlue = (r: number, _: number, b: number) => b > 120 && b > r * 2;
@@ -138,7 +138,7 @@ test('one view can be enlarged, and the view is reset', async ({ page }) => {
   await openEditor(page);
   await page.getByRole('button', { name: 'Views' }).click();
   await expect(page.getByRole('application')).toHaveCount(4);
-  await page.getByRole('button', { name: 'Enlarge the top view' }).click();
+  await enlarge(page, 'top');
   await expect(page.getByRole('application')).toHaveCount(1);
   await page.getByRole('button', { name: 'Show the four views' }).click();
   await expect(page.getByRole('application')).toHaveCount(4);

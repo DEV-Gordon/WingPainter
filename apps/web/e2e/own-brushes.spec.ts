@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 import type { PaintLayer, PathStroke, Project } from '@wingpainter/engine';
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import sharp from 'sharp';
-import { expect, openEditor, painted, pixelsOf, test } from './site';
+import { enlarge, expect, openEditor, painted, pixelsOf, test } from './site';
 
 const settings = (page: Page) => page.getByRole('region', { name: 'Layer settings' });
 const tips = (page: Page) => settings(page).getByRole('group', { name: 'Brush tip' });
@@ -30,7 +30,7 @@ const addLayer = async (page: Page) => {
   await page.getByRole('button', { name: 'Hide camouflage', exact: true }).click();
   await settings(page).getByLabel('Color', { exact: true }).fill('#ff00ff');
   await page.getByRole('button', { name: 'Views', exact: true }).click();
-  await page.getByRole('button', { name: 'Enlarge the top view' }).click();
+  await enlarge(page, 'top');
   await page.waitForTimeout(300);
 };
 const drag = async (page: Page, y = 0.35) => {
@@ -120,7 +120,7 @@ test('AC-021-7 the tips are there another day and in another skin, and deleting 
   await painted(page);
   await page.getByRole('region', { name: 'Layers' }).getByRole('button', { name: /^Paint 1/ }).click();
   await page.getByRole('button', { name: 'Views', exact: true }).click();
-  await page.getByRole('button', { name: 'Enlarge the top view' }).click();
+  await enlarge(page, 'top');
   await expect.poll(async () => Math.abs((await ink(page)) - before)).toBeLessThan(before * 0.05);
   await expect(tips(page).getByRole('button', { name: 'bars' })).toBeVisible();
   await tips(page).getByRole('button', { name: 'bars' }).click();
@@ -146,7 +146,7 @@ test('AC-021-6 in a project file, they go to a browser without them', async ({ p
   await page.getByRole('region', { name: 'Layers' }).getByRole('button', { name: /^Paint 1/ }).click();
   await expect(tips(page).getByRole('button', { name: 'bars' })).toBeVisible();
   await page.getByRole('button', { name: 'Views', exact: true }).click();
-  await page.getByRole('button', { name: 'Enlarge the top view' }).click();
+  await enlarge(page, 'top');
   await expect.poll(async () => Math.abs((await ink(page)) - there)).toBeLessThan(there * 0.05);
 
   const damaged = { ...project, brushes: project.brushes!.map((brush) => ({ ...brush, cover: brush.cover.replace(/^.{8}/, 'AAAABBBB') })) };

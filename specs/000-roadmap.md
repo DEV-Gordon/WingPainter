@@ -25,6 +25,7 @@ Each spec ends in something Carlos can try. Do not start one before the one abov
 | 021 Own brushes | Paint with a tip made from the user's image | Yes | 2026-12-25 |
 | 015 Pictures | A clean picture of the skin, to show it | | 2026-12-25 |
 | 022 Spanish | The interface in English and in Spanish | | 2026-12-25 |
+| 023 Refine the interface | Start from the base, everything a layer can do on the layer, and a more sober look. **Before the first release** | | |
 
 ## Out of the first release
 Mask tape, images with their own colors along a stroke, turning the camouflage into paint, gloss and metal, tanks and ships, gallery, accounts, desktop app. Keep the door open; do not build them.

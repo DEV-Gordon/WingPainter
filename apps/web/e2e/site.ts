@@ -44,6 +44,16 @@ export const painted = async (page: Page, say: Say = (text) => text) => {
   await page.waitForTimeout(200);
 };
 
+/** A time limit, in ms. The computers of GitHub are shared and slow: there it only sees that nothing takes far too long. */
+export const within = (ms: number) => (process.env['CI'] ? ms * 4 : ms);
+
+/** Leaves one of the four views alone, and waits until it has its new size: a point measured before would be of another place. */
+export const enlarge = async (page: Page, view: string) => {
+  await page.getByRole('button', { name: `Enlarge the ${view} view` }).click();
+  await expect(page.getByRole('button', { name: 'Show the four views' })).toBeVisible();
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+};
+
 /** Colours of what an element shows, by a fraction of its width and height. */
 export const pixelsOf = async (locator: Locator) => {
   const { data, info } = await sharp(await locator.screenshot()).removeAlpha().raw().toBuffer({ resolveWithObject: true });

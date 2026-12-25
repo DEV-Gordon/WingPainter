@@ -3,7 +3,7 @@ import type { Locator, Page } from '@playwright/test';
 import type { PaintLayer, PathStroke, Project } from '@wingpainter/engine';
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import { SIDE, texelAt } from '../../../packages/engine/test/support/toy';
-import { expect, manyStrokes, openEditor, painted, pixelsOf, test } from './site';
+import { enlarge, expect, manyStrokes, openEditor, painted, pixelsOf, test } from './site';
 
 const MAGENTA = '#ff00ff';
 const magenta = (r: number, g: number, b: number) => r > 110 && b > 110 && g < 90;
@@ -26,7 +26,7 @@ const start = async (page: Page) => {
   await page.getByRole('button', { name: 'Hide camouflage', exact: true }).click();
   await color(page, MAGENTA);
   await mode(page, 'Views');
-  await page.getByRole('button', { name: 'Enlarge the top view' }).click();
+  await enlarge(page, 'top');
   await page.waitForTimeout(300);
 };
 /** Drags along points given by fractions of an element. */

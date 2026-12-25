@@ -4,7 +4,7 @@ import type { Locator, Page } from '@playwright/test';
 import type { PaintLayer, PathStroke, Project } from '@wingpainter/engine';
 import { strFromU8, unzipSync } from 'fflate';
 import { TABLETS, walk, wrongForFingers, wrongForMouse } from './walk';
-import { expect, openEditor, painted, pixelsOf, test } from './site';
+import { enlarge, expect, openEditor, painted, pixelsOf, test } from './site';
 
 const MAGENTA = '#ff00ff';
 const magenta = (r: number, g: number, b: number) => r > 110 && b > 110 && g < 90;
@@ -30,7 +30,7 @@ const startPainting = async (page: Page) => {
   await page.getByRole('button', { name: 'Hide camouflage', exact: true }).click();
   await settings(page).getByLabel('Color', { exact: true }).fill(MAGENTA);
   await page.getByRole('button', { name: 'Views', exact: true }).click();
-  await page.getByRole('button', { name: 'Enlarge the top view' }).click();
+  await enlarge(page, 'top');
   const top = page.getByRole('application', { name: /top view/ });
   return { top, at: await pointsOf(top) };
 };
@@ -206,7 +206,7 @@ test.describe('fingers and pens', () => {
     await openEditor(page);
     await row(page, 'Numbers').click();
     await page.getByRole('button', { name: 'Views', exact: true }).click();
-    await page.getByRole('button', { name: 'Enlarge the left view' }).click();
+    await enlarge(page, 'left');
     const left = page.getByRole('application', { name: /left view/ });
     await page.waitForTimeout(500);
     const placesOf = async () => (await saved(page)).layers.find((l) => l.kind === 'numbers')!.places;

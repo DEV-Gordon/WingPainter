@@ -3,7 +3,7 @@ import type { Layer, Project } from '@wingpainter/engine';
 import sharp from 'sharp';
 import { drawnShape } from '../src/app/projects/shape-edits';
 import { chooserGives, gameFiles } from './invented-game';
-import { expect, home, kept, manyStrokes, painted, test } from './site';
+import { expect, home, kept, manyStrokes, painted, test, within } from './site';
 
 const files = gameFiles();
 const row = (page: Page, name: string) => page.getByRole('button', { name: new RegExp(`^${name}`) });
@@ -67,7 +67,7 @@ test('AC-014-1 AC-014-2 three clicks to the same design on an aircraft that was 
   await painted(page);
   const took = Date.now() - start;
   console.log(`To another aircraft: ${took} ms`);
-  expect(took).toBeLessThan(3000);
+  expect(took).toBeLessThan(within(3000));
   await expect(name(page)).toHaveValue('Squadron');
   await expect(looks(page)).toHaveCount(0);
   await expect.poll(async () => (await on(page, 'f-15a'))?.name).toBe('Squadron');

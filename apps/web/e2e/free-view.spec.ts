@@ -3,7 +3,7 @@ import type { Locator, Page } from '@playwright/test';
 import type { PaintLayer, Project } from '@wingpainter/engine';
 import { strFromU8, unzipSync } from 'fflate';
 import sharp from 'sharp';
-import { expect, openEditor, pixelsOf, test } from './site';
+import { enlarge, expect, openEditor, pixelsOf, test } from './site';
 
 const MAGENTA = '#ff00ff';
 const magenta = (r: number, g: number, b: number) => r > 90 && b > 90 && g < 70;
@@ -105,7 +105,7 @@ test('the space bar moves the flat views too, and with the keyboard it presses b
   await openEditor(page);
   await paintLayer(page);
   await page.getByRole('button', { name: 'Views', exact: true }).click();
-  await page.getByRole('button', { name: 'Enlarge the top view' }).click();
+  await enlarge(page, 'top');
   const top = page.getByRole('application', { name: /top view/ });
   await settle(page);
   const before = await top.screenshot();

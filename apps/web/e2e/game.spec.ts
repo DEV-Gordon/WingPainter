@@ -108,6 +108,23 @@ test('AC-012-13 what was assumed is said in one line, once', async ({ page }) =>
   await expect(page.getByRole('note')).not.toContainText('Left and right');
   await page.getByRole('button', { name: 'Got it' }).click();
   await expect(page.getByRole('note')).toHaveCount(0);
+  /* It goes from the screen at once, and from what is kept a moment later. */
+  const kept = () =>
+    page.evaluate(async () => {
+      const db = await new Promise<IDBDatabase>((resolve, reject) => {
+        const request = indexedDB.open('wingpainter-game');
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      const all = await new Promise<{ doubts: string[] }[]>((resolve, reject) => {
+        const request = db.transaction('aircraft').objectStore('aircraft').getAll();
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      db.close();
+      return all.flatMap(({ doubts }) => doubts);
+    });
+  await expect.poll(kept).toEqual([]);
   await page.reload();
   await painted(page);
   await expect(page.getByRole('note')).toHaveCount(0);

@@ -1,6 +1,6 @@
 import type { DrawnShape } from '@wingpainter/engine';
 import { cardOf, FROZEN, WITH_CARD } from './card';
-import { expect, keep, manyStrokes, openEditor, projectOf, test } from './site';
+import { enlarge, expect, keep, manyStrokes, openEditor, projectOf, test } from './site';
 
 test.use({ launchOptions: WITH_CARD });
 
@@ -12,7 +12,7 @@ test('AC-013-7 dragging a shape stays under 33 ms with 200 shapes and 500 stroke
   await openEditor(page);
   await page.getByRole('region', { name: 'Layers' }).getByRole('button', { name: /^Paint 1/ }).click();
   await page.getByRole('button', { name: 'Views', exact: true }).click();
-  await page.getByRole('button', { name: 'Enlarge the top view' }).click();
+  await enlarge(page, 'top');
   await page.getByRole('group', { name: 'Tool' }).getByRole('button', { name: 'Shapes' }).click();
   await page.getByRole('listitem').getByRole('button', { name: 'Rectangle' }).first().click();
   await page.waitForTimeout(3000);

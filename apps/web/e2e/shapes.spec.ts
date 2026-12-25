@@ -3,7 +3,7 @@ import type { Locator, Page } from '@playwright/test';
 import type { DrawnShape, PaintLayer, PathStroke, Project, ShapeStroke, SignShape, Stroke } from '@wingpainter/engine';
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import { SIDE, texelAt } from '../../../packages/engine/test/support/toy';
-import { expect, openEditor, painted, pixelsOf, test } from './site';
+import { enlarge, expect, openEditor, painted, pixelsOf, test } from './site';
 
 const MAGENTA = '#ff00ff';
 const magenta = (r: number, g: number, b: number) => r > 110 && b > 110 && g < 90;
@@ -22,9 +22,9 @@ const start = async (page: Page) => {
   await button(page, 'Hide camouflage').click();
   await settings(page).getByLabel('Color', { exact: true }).fill(MAGENTA);
 };
-const enlarge = async (page: Page, name: string) => {
+const seeOnly = async (page: Page, name: string) => {
   await mode(page, 'Views');
-  await page.getByRole('button', { name: `Enlarge the ${name} view` }).click();
+  await enlarge(page, name);
   await page.waitForTimeout(300);
 };
 const pointsOf = async (on: Locator) => {
@@ -51,7 +51,7 @@ const strokesIn = async <T extends Stroke = DrawnShape>(page: Page) => {
 
 test('AC-013-1 from an empty layer, painted wing tips take two clicks', async ({ page }) => {
   await start(page);
-  await enlarge(page, 'top');
+  await seeOnly(page, 'top');
   await expect(async () => expect(await ink(view(page, /top view/))).toBe(0)).toPass();
   await button(page, 'Shapes').click();
   await button(page, 'Wing tips').click();
@@ -63,7 +63,7 @@ test('AC-013-1 from an empty layer, painted wing tips take two clicks', async ({
 
 test('AC-013-4 a shape changes after closing and opening, and what is above stays above', async ({ page }) => {
   await start(page);
-  await enlarge(page, 'top');
+  await seeOnly(page, 'top');
   const top = view(page, /top view/);
   await button(page, 'Shapes').click();
   await button(page, 'Draw').click();
@@ -87,7 +87,7 @@ test('AC-013-4 a shape changes after closing and opening, and what is above stay
   expect(shape).toMatchObject({ shape: 'Rectangle', color: MAGENTA });
   expect(shape.width).toBeCloseTo(30 * 0.0254);
   expect(line.tool).toBe('brush');
-  await enlarge(page, 'top');
+  await seeOnly(page, 'top');
   const at = async () => (await pixelsOf(top)).at(0.5, 0.75);
   await expect.poll(async () => { const [r, g] = await at(); return g > 110 && r < 90; }).toBe(true);
 
@@ -139,7 +139,7 @@ test('AC-013-6 the same in the three modes and in the download, also on the seco
 
 test('drawing: Shift makes a circle, Alt begins in the middle, a drag is one step, and Esc takes it back', async ({ page }) => {
   await start(page);
-  await enlarge(page, 'left');
+  await seeOnly(page, 'left');
   const left = view(page, /left view/);
   await button(page, 'Shapes').click();
   await button(page, 'Draw').click();
@@ -219,7 +219,7 @@ test('AC-013-10 everything with the keyboard only', async ({ page }) => {
 
 test('a click selects what goes with the aircraft too, and an empty place selects nothing', async ({ page }) => {
   await start(page);
-  await enlarge(page, 'top');
+  await seeOnly(page, 'top');
   await button(page, 'Shapes').click();
   await button(page, 'Wing tips').click();
   await inked(view(page, /top view/)).toBeGreaterThan(300);
@@ -233,7 +233,7 @@ test('a click selects what goes with the aircraft too, and an empty place select
 
 test('signs: a click places one, and its text can be changed', async ({ page }) => {
   await start(page);
-  await enlarge(page, 'right');
+  await seeOnly(page, 'right');
   await button(page, 'Shapes').click();
   await button(page, 'Signs').click();
   await button(page, 'Own text').click();
@@ -250,7 +250,7 @@ test('signs: a click places one, and its text can be changed', async ({ page }) 
 
 test('a line with Shift goes by 15°', async ({ page }) => {
   await start(page);
-  await enlarge(page, 'top');
+  await seeOnly(page, 'top');
   await button(page, 'Line').click();
   await page.keyboard.down('Shift');
   await drag(view(page, /top view/), [0.45, 0.75], [0.55, 0.76]);
@@ -264,7 +264,7 @@ test.describe('with a finger', () => {
   test.use({ hasTouch: true, viewport: { width: 1024, height: 768 } });
   test('AC-013-10 one finger draws and moves, and a second one takes it back', async ({ page }) => {
     await start(page);
-    await enlarge(page, 'top');
+    await seeOnly(page, 'top');
     await button(page, 'Shapes').tap();
     await button(page, 'Draw').tap();
     await button(page, 'Rectangle').tap();

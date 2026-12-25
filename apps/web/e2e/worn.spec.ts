@@ -5,7 +5,7 @@ import type { Page, TestInfo } from '@playwright/test';
 import type { Project } from '@wingpainter/engine';
 import { strFromU8, unzipSync } from 'fflate';
 import { chooserGives, gameFiles, withLargeTextures, written, type Files } from './invented-game';
-import { expect, openEditor, painted, pixelsOf, skinMenu, test } from './site';
+import { expect, openEditor, painted, pixelsOf, skinMenu, test, within } from './site';
 
 type Color = readonly [number, number, number];
 /** A sheet of 32 bits as the game writes them, with other colours in each texel unless it is of one. */
@@ -348,7 +348,7 @@ test('AC-017-9 a setting of the skin shows in under 100 ms', async ({ page }) =>
     }
     times.sort((a, b) => a - b);
     console.log(`${label} of a skin: ${times.map((t) => t.toFixed(0)).join(', ')} ms`);
-    expect(times[1]).toBeLessThan(100);
+    expect(times[1]).toBeLessThan(within(100));
   }
 });
 

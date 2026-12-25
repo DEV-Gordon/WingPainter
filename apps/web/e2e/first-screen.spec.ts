@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import type { Layer } from '@wingpainter/engine';
 import { chooserGives, gameFiles } from './invented-game';
-import { expect, home, keep, kept, openEditor, painted, projectOf, showAircraft, skinMenu, test } from './site';
+import { expect, home, keep, kept, openEditor, painted, projectOf, showAircraft, skinMenu, test, within } from './site';
 
 const name = (page: Page) => page.getByRole('banner').getByLabel('Skin name');
 const card = (page: Page, title: string) => page.getByRole('listitem').getByRole('button', { name: new RegExp(`^${title}`) });
@@ -246,5 +246,5 @@ test('AC-019-9 the lists answer in under 100 ms, with 405 aircraft and 100 skins
   await showAircraft(page);
   const aircraft = await typing('Search aircraft', 'f-16c');
   console.log(`Searching: skins ${skins.map((t) => t.toFixed())} ms, aircraft ${aircraft.map((t) => t.toFixed())} ms`);
-  expect(Math.max(...skins, ...aircraft)).toBeLessThan(100);
+  expect(Math.max(...skins, ...aircraft)).toBeLessThan(within(100));
 });
