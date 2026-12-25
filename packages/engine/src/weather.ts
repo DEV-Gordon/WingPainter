@@ -1,6 +1,6 @@
 import { along, smoothstep } from './maths';
 import type { PositionMap } from './map';
-import type { Platform } from './platform';
+import type { Gun, Platform } from './platform';
 import { makeNoise, mulberry, type Noise } from './random';
 
 /* Weathering. Every mark starts somewhere real (a hinge, a panel joint, the gun muzzle, a nozzle) and trails back with
@@ -131,6 +131,7 @@ const bell = (v: number) => Math.exp(-v * v);
 export const weatherLayer = (map: PositionMap, plan: WeatherPlan): WeatherLayer => {
   const { noise: n, streaks, drips, phase } = plan;
   const { jet: jets, gun, wear } = plan.platform;
+  const guns = gun ? [gun].flat() as Gun[] : [];
   const { mud, boots } = wear;
   const soot = new Uint8Array(map.count);
   const fading = new Uint8Array(map.count);
@@ -163,8 +164,8 @@ export const weatherLayer = (map: PositionMap, plan: WeatherPlan): WeatherLayer 
   };
 
   /** A dark core at the muzzle that breaks into streaks along the skin. */
-  const gunGas = (x: number, y: number, z: number, ny: number) => {
-    if (!gun || x >= gun.x + 0.1 || x <= gun.x - 2.8 || !(gun.up ? ny > 0.1 : y < -0.35 && z < 0.35)) return 0;
+  const gasOf = (gun: Gun, x: number, y: number, z: number, ny: number) => {
+    if (x >= gun.x + 0.1 || x <= gun.x - 2.8 || !(gun.up === undefined || (gun.up ? ny > 0.1 : y < -0.35 && z < 0.35))) return 0;
     const back = gun.x - x;
     const r = Math.hypot(y - gun.y, z - gun.z);
     const a = z < gun.z ? -r : r;
@@ -172,6 +173,12 @@ export const weatherLayer = (map: PositionMap, plan: WeatherPlan): WeatherLayer 
     const threads = 0.6 + 0.85 * n(x * 0.8, a * 24 + phase, 20) + 0.6 * n(x * 2, a * 58, 30 + phase);
     const trail = bell(r / w) * Math.exp(-back / 1.05) * Math.max(0, threads) * 2.1;
     return smoothstep(-0.06, 0.03, back) * Math.max(trail, 1.3 * bell(r / 0.1) * Math.exp(-Math.max(0, back) / 0.32));
+  };
+
+  const gunGas = (x: number, y: number, z: number, ny: number) => {
+    let most = 0;
+    for (const gun of guns) most = Math.max(most, gasOf(gun, x, y, z, ny));
+    return most;
   };
 
   /** Trails from hinges, joints and leaks. */

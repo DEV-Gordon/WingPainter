@@ -19,6 +19,7 @@ reference/screens/
 *.glb
 # Our own models, drawn from plans
 !own-models/*.glb
+!public/cover/su-25.glb
 own-models/LEEME.txt
 raster.so
 raster.dll

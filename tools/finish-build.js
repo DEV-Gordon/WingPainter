@@ -9,6 +9,8 @@ import { fileURLToPath } from 'node:url';
 /** What the build itself writes. Everything else has to be a file of `public/` that git does not ignore. */
 const WRITTEN = new Set(['.js', '.css', '.html']);
 const NOTICES = '3rdpartylicenses.txt';
+/** The only model on the site: ours, with nothing of the game. `own-models/source/cover.js` makes it. */
+const COVER = 'cover/su-25.glb';
 const FORBIDDEN = new Set(['.blk', '.dds', '.glb', '.grp', '.tga']);
 /** A picture or a model written inside the code, as text. */
 const HIDDEN = /data:(?:image|model|application)\/[\w.+-]+;base64,[\w+/=]{4000,}/;
@@ -32,7 +34,7 @@ export const problemsIn = (folder, allowed) => {
   const known = new Set(allowed.map(hashOf));
   return filesIn(folder).flatMap((file) => {
     if (file.split('/').includes('platforms')) return [`${file} is data of an aircraft.`];
-    if (FORBIDDEN.has(extname(file).toLowerCase())) return [`${file} is a file of the game, or a model.`];
+    if (FORBIDDEN.has(extname(file).toLowerCase()) && file !== COVER) return [`${file} is a file of the game, or a model.`];
     const bytes = readFileSync(join(folder, file));
     if (file === NOTICES) return [];
     if (WRITTEN.has(extname(file))) return HIDDEN.test(bytes.toString()) ? [`${file} has a picture or a model inside.`] : [];
@@ -59,6 +61,9 @@ export const withPolicy = (html) => {
   return html.replace(mark, `${mark}\n    <meta http-equiv="Content-Security-Policy" content="${policy}">\n    <meta name="referrer" content="no-referrer">`);
 };
 
+/** The site has no maps, so its page must not look for them. */
+export const withoutAircraft = (html) => html.replace(/ data-aircraft="[^"]*"/, '');
+
 /** The worker with the list of what it keeps. Its name changes when any of the files does. */
 export const keeperOf = (folder, template) => {
   const files = filesIn(folder).filter((file) => file !== 'sw.js' && extname(file) !== '.txt');
@@ -76,7 +81,7 @@ const finish = (root) => {
     return;
   }
   const page = join(folder, 'index.html');
-  writeFileSync(page, withPolicy(readFileSync(page, 'utf8')));
+  writeFileSync(page, withPolicy(withoutAircraft(readFileSync(page, 'utf8'))));
   writeFileSync(join(folder, 'sw.js'), keeperOf(folder, readFileSync(join(root, 'tools/sw.js'), 'utf8')));
   console.log('The build holds nothing of the game.');
 };

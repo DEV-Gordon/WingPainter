@@ -22,6 +22,7 @@ main { min-width: 0; display: flex; flex-direction: column; }
 .modes button { min-width: 84px; padding: 0 14px; border: 0; background: var(--btn); font-weight: 700; }
 .modes button[aria-pressed='true'] { background: var(--sel); color: var(--selink); }
 .modes button:focus-visible { outline-offset: -3px; }
+.doubts { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 12px; border-bottom: 1px solid var(--line); background: var(--tint); }
 .stage { position: relative; flex: 1; min-height: 0; background: var(--view); }
 wp-aircraft-view { position: absolute; inset: 0; }
 .message { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); max-width: 90%; padding: 8px 14px; border: 1px solid var(--line2); border-radius: 2px; background: var(--panel); }

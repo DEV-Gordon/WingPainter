@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import type { Project } from '@wingpainter/engine';
-import { PlatformCatalog } from '../catalogue/platform-catalog';
+import { AircraftError, PlatformCatalog } from '../catalogue/platform-catalog';
 import { MOST_BYTES, ProjectFileError, TOO_BIG, UNREADABLE } from './project-file-error';
 import type { Images } from './project-zip';
 
@@ -44,6 +44,7 @@ export class ProjectFiles {
       return { project: projectFrom(json, platform), images };
     } catch (error) {
       console.warn(`${file.name} was not opened.`, error);
+      if (error instanceof AircraftError) throw new ProjectFileError(error.message, { cause: error });
       throw error instanceof ProjectFileError ? error : new ProjectFileError(UNREADABLE, { cause: error });
     }
   }

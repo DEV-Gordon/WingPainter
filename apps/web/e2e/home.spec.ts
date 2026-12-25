@@ -31,10 +31,10 @@ test('AC-002-7 filters and search', async ({ page }) => {
   await expect(page.getByRole('status')).toHaveText('159 models, 405 aircraft');
 });
 
-test('a planned aircraft says so and cannot be painted', async ({ page }) => {
+test('an aircraft that is not there asks for the game, and cannot be painted', async ({ page }) => {
   await page.goto('');
   await page.getByRole('button', row('F-15A')).click();
-  await expect(page.getByText('This model is not ready yet, so it cannot be painted.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Find my War Thunder' })).toBeVisible();
   await expect(page.getByRole('link', { name: /Start painting|Continue/ })).toHaveCount(0);
 });
 

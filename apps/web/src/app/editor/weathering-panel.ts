@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
 import type { Platform, WeatheringLayer } from '@wingpainter/engine';
 import { chosenOf } from '../download/skin-files';
 import { editWeathering } from '../projects/edits';
@@ -32,6 +32,17 @@ export class WeatheringPanel {
     ];
   });
   protected readonly over = signal(false);
+  /** The file, when the user already made the template: there is nothing to look for. */
+  protected readonly inGame = signal<File | null>(null);
+
+  constructor() {
+    effect((onCleanup) => {
+      let current = true;
+      onCleanup(() => (current = false));
+      this.inGame.set(null);
+      void this.file.inGame(this.variant().file, this.wanted()).then((file) => current && this.inGame.set(file));
+    });
+  }
 
   protected edit(change: Partial<WeatheringLayer>): void {
     this.skin.edit(editWeathering(change));

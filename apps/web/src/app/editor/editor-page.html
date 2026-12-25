@@ -56,6 +56,12 @@
         <button type="button" [attr.aria-pressed]="mode() === name" (click)="mode.set(name)">{{ name }}</button>
       }
     </div>
+    @if (doubts().length) {
+      <div class="doubts" role="note">
+        <p>{{ doubts().join(' ') }}</p>
+        <button type="button" class="button" (click)="closeDoubts()">Got it</button>
+      </div>
+    }
     <div class="stage">
       @if (platform(); as platform) {
         <wp-aircraft-view [name]="platform.name" [about]="about()" [shape]="shape()" [mode]="mode()" [sheet]="sheet()" [outlines]="outlines()" [tool]="marks.layer() ? marks : null" [brush]="painting.layer() ? painting : null" [ring]="painting.ring()" [placing]="marks.placing()" [frame]="marks.frame()" (picked)="marks.click($event)" (opened)="opened.set(true)" (unsupported)="unsupported.set(true)" (failed)="fail($event)" />
@@ -65,7 +71,7 @@
       }
       <div role="status">
         @if (!problem() && !painted() && !unsupported()) {
-          <p class="message quiet">{{ opened() ? 'Painting' : 'Opening the aircraft' }}</p>
+          <p class="message quiet">{{ opening().text }}@if (opening().done) {<span aria-hidden="true">, {{ opening().done }}</span>}</p>
         }
       </div>
     </div>

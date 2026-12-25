@@ -1,4 +1,5 @@
 import type { Platform, Variant } from '@wingpainter/engine';
+import { platformIdOf } from '../game/game-platform';
 
 /** `data/catalog.json`: every aircraft in scope, grouped by shape. */
 export interface CatalogueFile {
@@ -17,14 +18,21 @@ export interface CatalogueAircraft {
   readonly operator: string | null;
   readonly rank: number;
   readonly file: string;
+  /** Its shape in the game. Several aircraft can have the same. */
+  readonly model: string;
+  /** What the game calls its textures, ending in `*`: the colour of the skin first. Empty if it is the one of the model. */
+  readonly textures: readonly string[];
 }
 
 export type Category = 'fighter' | 'attacker' | 'bomber';
-export type AircraftState = 'Ready' | 'To test' | 'Planned';
+/** Empty when it takes the user's game to paint it. */
+export type AircraftState = 'Ready' | 'To test' | '';
 export type Order = 'ready' | 'many' | 'name';
 
 export interface ModelAircraft extends CatalogueAircraft {
   readonly state: AircraftState;
+  /** Id of the platform to paint it on, or null if there is none yet. */
+  readonly paintedOn: string | null;
 }
 
 /** One shape of the catalogue, with what can be painted today. */
@@ -32,7 +40,7 @@ export interface Model {
   readonly name: string;
   readonly category: Category;
   readonly aircraft: readonly ModelAircraft[];
-  /** Null while it is only planned. */
+  /** A map of this copy of the app, made before it could read the game. The site has none. */
   readonly platform: Platform | null;
 }
 
@@ -52,18 +60,31 @@ export const roman = (rank: number) => ROMAN[rank];
 /** Nobody has looked at the others yet, so they never show as ready. */
 const isReady = (variant: Variant) => variant.status === 'checked' || variant.status === 'in game';
 
-export const buildModels = (file: CatalogueFile, platforms: readonly Platform[]): Model[] => {
+export interface Within {
+  /** Models of the installed game, or null if it is not known. */
+  readonly installed: { has(model: string): boolean } | null;
+  /** Platforms that were read once and are in this browser. */
+  readonly kept: ReadonlySet<string>;
+}
+
+/** The catalogue with what can be painted. When the game is known, only the aircraft it has. */
+export const buildModels = (file: CatalogueFile, platforms: readonly Platform[], { installed, kept }: Within = { installed: null, kept: new Set() }): Model[] => {
   const byEntry = new Map(platforms.map((p) => [p.entry, p]));
-  return file.platforms.map((entry) => {
+  const models = file.platforms.map((entry): Model => {
     const platform = byEntry.get(entry.platform) ?? null;
     const variants = new Map(platform?.variants.map((v) => [v.file, v]));
-    const stateOf = (file: string): AircraftState => {
-      const variant = variants.get(file);
-      return variant ? (isReady(variant) ? 'Ready' : 'To test') : 'Planned';
+    const paint = (aircraft: CatalogueAircraft): ModelAircraft => {
+      const own = platformIdOf(aircraft.model);
+      if (kept.has(own) || installed?.has(aircraft.model)) return { ...aircraft, state: 'Ready', paintedOn: own };
+      const variant = variants.get(aircraft.file);
+      return variant && platform ? { ...aircraft, state: isReady(variant) ? 'Ready' : 'To test', paintedOn: platform.id } : { ...aircraft, state: '', paintedOn: null };
     };
-    return { name: entry.platform, category: entry.category, platform, aircraft: entry.aircraft.map((a) => ({ ...a, state: stateOf(a.file) })) };
+    return { name: entry.platform, category: entry.category, platform, aircraft: entry.aircraft.filter(({ model }) => !installed || installed.has(model)).map(paint) };
   });
+  return models.filter(({ aircraft }) => aircraft.length);
 };
+
+export const canPaint = ({ aircraft }: Model) => aircraft.some(({ paintedOn }) => paintedOn);
 
 /** Small letters and digits only, Cyrillic too: "F/A-18C" and "fa18c" are the same. */
 const plain = (text: string) => text.toLowerCase().replace(/[^a-z0-9\u0400-\u04ff]/g, '');
@@ -90,7 +111,7 @@ export const findModels = (models: readonly Model[], filters: Filters): Found[] 
   const top = (f: Found) => Math.max(...f.matches.map((a) => a.rank));
   const byName = (a: Found, b: Found) => a.model.name.localeCompare(b.model.name);
   const orders: Record<Order, (a: Found, b: Found) => number> = {
-    ready: (a, b) => Number(!!b.model.platform) - Number(!!a.model.platform) || top(b) - top(a) || byName(a, b),
+    ready: (a, b) => Number(canPaint(b.model)) - Number(canPaint(a.model)) || top(b) - top(a) || byName(a, b),
     many: (a, b) => b.matches.length - a.matches.length || byName(a, b),
     name: byName,
   };
@@ -108,10 +129,9 @@ export const summaryOf = ({ aircraft }: Model) => {
   return `${aircraft.length} aircraft, ${low === high ? `rank ${roman(low)}` : `ranks ${roman(low)} to ${roman(high)}`}`;
 };
 
-export const stateOf = ({ aircraft, platform }: Model) => {
-  if (!platform) return 'Planned';
-  const ready = aircraft.filter((a) => a.state === 'Ready').length;
-  const planned = aircraft.filter((a) => a.state === 'Planned').length;
+export const stateOf = ({ aircraft }: Model) => {
+  const count = (state: AircraftState) => aircraft.filter((a) => a.state === state).length;
+  const ready = count('Ready');
   if (ready === aircraft.length) return 'Ready';
-  return [`${ready} ready`, `${aircraft.length - ready - planned} to test`, ...(planned ? [`${planned} planned`] : [])].join(', ');
+  return [...(ready ? [`${ready} ready`] : []), ...(count('To test') ? [`${count('To test')} to test`] : [])].join(', ');
 };

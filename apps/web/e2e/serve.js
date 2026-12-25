@@ -13,7 +13,9 @@ createServer(async (request, response) => {
   try {
     if (!path.startsWith(FOLDER)) throw new Error('Outside the folder.');
     const file = path === FOLDER ? 'index.html' : path.slice(FOLDER.length);
-    const body = await readFile(join(file.startsWith('platforms/') ? 'public' : ROOT, file));
+    let body = await readFile(join(file.startsWith('platforms/') ? 'public' : ROOT, file));
+    /* The tests paint an invented aircraft that is served like those of this copy. The published page has no such mark. */
+    if (file === 'index.html') body = body.toString().replace('<html ', '<html data-aircraft="platforms/" ');
     response.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' }).end(body);
   } catch {
     response.writeHead(404).end();

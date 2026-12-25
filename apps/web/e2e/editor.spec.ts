@@ -69,7 +69,10 @@ test('AC-002-4 leaving the editor frees the worker, the graphics and the memory'
     } as typeof get;
   });
   const devtools = await page.context().newCDPSession(page);
+  /* The one of the first screen. The others go a moment after the page has changed. */
+  const settled = () => expect.poll(() => page.evaluate(() => (window as unknown as { alive: () => number }).alive()), { timeout: 10_000 }).toBe(1);
   const memory = async () => {
+    await settled();
     await devtools.send('HeapProfiler.collectGarbage');
     const { usedSize, backingStorageSize } = (await devtools.send('Runtime.getHeapUsage')) as { usedSize: number; backingStorageSize: number };
     return usedSize + backingStorageSize;
@@ -92,8 +95,6 @@ test('AC-002-4 leaving the editor frees the worker, the graphics and the memory'
   console.log(`Memory: ${(before / 1e6).toFixed(1)} MB, after ten trips ${(after / 1e6).toFixed(1)} MB`);
   expect(after).toBeLessThan(before * 1.1);
   expect(page.workers()).toHaveLength(0);
-  /* The one of the first screen. */
-  expect(await page.evaluate(() => (window as unknown as { alive: () => number }).alive())).toBe(1);
 });
 
 test('AC-002-5 without WebGL 2, the page says so and names a browser', async ({ page, errors }) => {

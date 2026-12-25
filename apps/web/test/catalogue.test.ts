@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import catalog from '../../../data/catalog.json';
 import schemes from '../../../data/schemes.json';
 import { toyPlatform } from '../../../packages/engine/test/support/toy';
-import { buildModels, countriesOf, findModels, NO_FILTERS, stateOf, summaryOf, type CatalogueFile, type Filters } from '../src/app/catalogue/catalogue';
+import { buildModels, canPaint, countriesOf, findModels, NO_FILTERS, stateOf, summaryOf, type CatalogueFile, type Filters } from '../src/app/catalogue/catalogue';
 import { newProject } from '../src/app/projects/new-project';
 
 const file = catalog as CatalogueFile;
@@ -44,9 +44,9 @@ describe('AC-002-7 the list matches the catalogue', () => {
 
 describe('each row', () => {
   const row = models.find((m) => m.platform)!;
-  it('tells ready, to test and planned apart', () => {
-    expect(stateOf(row)).toBe('2 ready, 1 to test, 7 planned');
-    expect(stateOf(models.find((m) => !m.platform)!)).toBe('Planned');
+  it('tells ready and to test apart', () => {
+    expect(stateOf(row)).toBe('2 ready, 1 to test');
+    expect(stateOf(models.find((m) => !m.platform)!)).toBe('');
     expect(summaryOf(row)).toBe('10 aircraft, rank VIII');
     expect(countriesOf([row])).toContain('USA');
   });
@@ -55,6 +55,28 @@ describe('each row', () => {
     expect(names('ready')[0]).toBe(row);
     expect(names('many')[0].aircraft).toHaveLength(Math.max(...models.map((m) => m.aircraft.length)));
     expect(names('name').map((m) => m.name)).toEqual(models.map((m) => m.name).sort((a, b) => a.localeCompare(b)));
+  });
+});
+
+describe('AC-012-2 with the game, only what it has', () => {
+  const has = (...models: string[]) => ({ installed: new Set(models), kept: new Set<string>() });
+  it('only its aircraft of the catalogue, each on its own platform', () => {
+    const found = buildModels(file, [platform], has('fa_18a', 'fa_18c_late', 'spitfire_ix'));
+    expect(found).toHaveLength(1);
+    expect(found[0].aircraft.map(({ file, state, paintedOn }) => [file, state, paintedOn])).toEqual([
+      ['fa_18a', 'Ready', 'fa-18a'],
+      ['fa_18c_late', 'Ready', 'fa-18c-late'],
+    ]);
+    expect(stateOf(found[0])).toBe('Ready');
+  });
+  it('every rank of the catalogue is VI or more', () => {
+    expect(Math.min(...file.platforms.flatMap((p) => p.aircraft.map((a) => a.rank)))).toBe(6);
+  });
+  it('without the game, what was read before can be painted, and the rest is still listed', () => {
+    const all = buildModels(file, [], { installed: null, kept: new Set(['su-25']) });
+    expect(all).toHaveLength(159);
+    expect(all.flatMap((m) => m.aircraft.filter((a) => a.paintedOn).map((a) => a.file))).toContain('su_25');
+    expect(all.filter(canPaint)).toHaveLength(1);
   });
 });
 

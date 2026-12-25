@@ -30,16 +30,20 @@ Carlos talks in Spanish; answer him in Spanish. Everything in the repository is 
 - Angular 22, standalone components, signals, no SSR. TypeScript 6.0.x: Angular 22 does not accept TypeScript 7 yet.
 - Three.js with `three-mesh-bvh` for the viewer. WebGL 2.
 - `fflate` for ZIP, Dexie for IndexedDB, Vitest for units, Playwright for flows.
-- npm workspaces: `packages/engine` (pure TypeScript, no Angular, no DOM) and `apps/web`.
+- npm workspaces: `packages/engine` (pure TypeScript, no Angular, no DOM), `packages/game-files` (the same, GPL-3) and `apps/web`.
 - Check current versions before installing. If a peer dependency complains, fix the version; never use `--force`.
 
 ## Commands
-`npm run dev` (the app, at http://localhost:4200) · `npm run test` · `npm run lint` · `npm run typecheck` · `npm run build` (the public site, in `dist/web`, without aircraft; it fails if it holds anything of the game) · `npm run test:e2e` · `npm run ci` (all but `dev`)
+`npm run dev` (the app, at http://localhost:4200) · `npm run test` · `npm run lint` · `npm run typecheck` · `npm run build` (the public site, in `dist/web`, without aircraft; it fails if it holds anything of the game) · `npm run test:e2e` · `npm run ci` (all but `dev` and `test:game`)
+
+`WAR_THUNDER="…/War Thunder" npm run test:game` measures the 356 models of an installed game. It takes several minutes; run it after any change in `packages/game-files`.
 
 The browser tests need `npx playwright install chromium` once. They paint an invented aircraft, so they also run without `public/platforms/`.
 
 ## Aircraft
-They are data in `public/platforms/`: `index.json`, and for each platform a `platform.json` (see `schemas/platform.schema.json`) and a `maps/` folder. The app only reads them. Never edit them here.
+The app reads them from the user's game with `packages/game-files` (spec 012, `docs/measuring.md`) and keeps them in the browser. That package is GPL-3 and must not depend on Angular or the DOM.
+
+For development there are also four in `public/platforms/`: `index.json`, and for each platform a `platform.json` (see `schemas/platform.schema.json`) and a `maps/` folder. The app only reads them. Never edit them here.
 
 ## Never
 - Run `git commit` or `git push`.

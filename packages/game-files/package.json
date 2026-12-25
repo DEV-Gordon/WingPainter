@@ -1,0 +1,14 @@
+{
+  "name": "@wingpainter/game-files",
+  "version": "0.0.0",
+  "private": true,
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "sideEffects": false,
+  "exports": { ".": "./src/index.ts" },
+  "dependencies": {
+    "@wingpainter/engine": "*",
+    "fflate": "^0.8.4",
+    "fzstd": "^0.1.1"
+  }
+}

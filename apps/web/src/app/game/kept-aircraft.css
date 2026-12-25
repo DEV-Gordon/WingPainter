@@ -1,0 +1,10 @@
+:host { flex: none; }
+:host:has(p) { padding: 10px 16px; border-top: 1px solid var(--line); color: var(--muted); }
+.link { padding: 0; border: 0; background: transparent; color: var(--ink); font-weight: 700; text-decoration: underline; }
+[role='alertdialog'] { margin-top: 10px; color: var(--ink); }
+.actions { display: flex; gap: 8px; margin-top: 10px; }
+.actions .button { flex: 1; min-width: 0; }
+.bad { color: var(--bad); }
+@media (pointer: coarse) {
+  .link { min-height: 36px; }
+}

@@ -1,92 +1,194 @@
-import { Injectable } from '@angular/core';
+import { computed, inject, Injectable, signal, type Signal } from '@angular/core';
 import type { Platform } from '@wingpainter/engine';
+import { platformIdOf, platformOf } from '../game/game-platform';
+import { GameStore, type KeptAircraft } from '../game/game-store';
+import { InstalledGame } from '../game/installed-game';
 import { buildModels, type CatalogueFile, type Model } from './catalogue';
+import { StaticPlatforms } from './static-platforms';
 
-/** Where aircraft come from. Today, static files; it could be a server without touching the screens. */
+/** Why an aircraft cannot be opened, and what to do. */
+export class AircraftError extends Error {}
+
+/** Where aircraft come from. The screens do not know whether it is the game, this browser or a file of the site. */
 export abstract class PlatformCatalog {
-  abstract models(): Promise<readonly Model[]>;
-  /** Null if there is no such platform. */
+  /** The whole catalogue, or what the user's game has once it is known. Empty until it is loaded. */
+  abstract readonly models: Signal<readonly Model[]>;
+  /** Why there is no list, or empty. */
+  abstract readonly problem: Signal<string>;
+  /** The aircraft that is being read from the game, and how much of it, from 0 to 1. */
+  abstract readonly reading: Signal<{ readonly name: string; readonly done: number } | null>;
+  /** Null if there is no such platform. An `AircraftError` if there is and it cannot be opened. */
   abstract platform(id: string): Promise<Platform | null>;
+  /** Its mesh, if it can be had at once: nothing is read from the game for it. */
+  abstract preview(id: string): Promise<ArrayBuffer | null>;
   abstract shape(id: string): Promise<ArrayBuffer>;
-  /** Absolute address of a map or a picture of a platform. */
+  /** Address of a map or a picture of a platform that is open. */
   abstract picture(id: string, name: string): string;
-  /** Holds everything the editor can ask of a platform, so that it needs no network. Only the last one is held. */
+  /** Holds everything the editor can ask of a platform, so that it needs no network. */
   abstract keep(platform: Platform): Promise<void>;
+  /** What had to be assumed about a platform that is open. */
+  abstract doubts(id: string): readonly string[];
+  /** The user knows about them. */
+  abstract dropDoubts(id: string): void;
+  /** What the aircraft read from the game take in this browser. */
+  abstract keptSize(): Promise<{ readonly count: number; readonly bytes: number }>;
+  /** Forgets them. The skins stay. */
+  abstract dropKept(): Promise<void>;
 }
 
-const ROOT = 'platforms/';
+/** Grows when the measuring gives other results, so that what was kept is read again when the game is there. */
+const MADE = 2;
 
-const getFile = async (path: string, signal: AbortSignal | null = null): Promise<Response> => {
-  const response = await fetch(path, { signal });
-  /* A server that sends its first page instead of "not found" would pass as a good answer. */
-  if (!response.ok || response.headers.get('content-type')?.startsWith('text/html')) throw new Error(`${path} was not found.`);
-  return response;
-};
+interface Held extends KeptAircraft {
+  readonly addresses: ReadonlyMap<string, string>;
+}
 
+/** The aircraft of the user's game, and those that were read before. */
 @Injectable()
-export class StaticPlatformCatalog extends PlatformCatalog {
-  #platforms: Promise<readonly Platform[]> | undefined;
-  /** The last shape: the editor opens the one the first screen was showing. */
-  #shape: { readonly id: string; readonly file: Promise<ArrayBuffer>; readonly stop: AbortController } | undefined;
+export class GamePlatformCatalog extends PlatformCatalog {
+  readonly #game = inject(InstalledGame);
+  readonly #store = inject(GameStore);
+  readonly #static = inject(StaticPlatforms);
 
-  /** Addresses in memory of the pictures of the aircraft that is held. */
-  #kept: { readonly id: string; readonly pictures: ReadonlyMap<string, string> } | undefined;
-  /** The aircraft that was asked for last. */
-  #keeping = '';
+  readonly #file = signal<CatalogueFile | null>(null);
+  readonly #platforms = signal<readonly Platform[]>([]);
+  readonly #kept = signal<ReadonlySet<string>>(new Set());
+  readonly #problem = signal('');
+  readonly #reading = signal<{ readonly name: string; readonly done: number } | null>(null);
+  override readonly problem = this.#problem.asReadonly();
+  override readonly reading = this.#reading.asReadonly();
+  override readonly models = computed(() => {
+    const file = this.#file();
+    return file ? buildModels(file, this.#platforms(), { installed: this.#game.models(), kept: this.#kept() }) : [];
+  });
 
-  override async models(): Promise<readonly Model[]> {
-    const [file, platforms] = await Promise.all([import('../../../../../data/catalog.json'), this.#all()]);
-    return buildModels(file.default as CatalogueFile, platforms);
+  /** The aircraft opened since the page did. The addresses are of files on the disk of the browser, not in memory. */
+  readonly #held = new Map<string, Held>();
+  /** Those on their way. */
+  readonly #coming = new Map<string, Promise<Held | null>>();
+  readonly #ready: Promise<void>;
+
+  constructor() {
+    super();
+    this.#ready = this.#start();
+    this.#ready.catch((error: unknown) => {
+      console.warn('No catalogue.', error);
+      this.#problem.set('The list of aircraft could not be loaded. Check your connection and reload the page.');
+    });
+  }
+
+  async #start(): Promise<void> {
+    const kept = this.#store.ids().catch((error: unknown) => {
+      console.warn('The aircraft of before cannot be read.', error);
+      return [];
+    });
+    const [file, platforms, ids] = await Promise.all([import('../../../../../data/catalog.json'), this.#static.all(), kept]);
+    this.#platforms.set(platforms);
+    this.#kept.set(new Set(ids));
+    this.#file.set(file.default as CatalogueFile);
   }
 
   override async platform(id: string): Promise<Platform | null> {
-    return (await this.#all()).find((p) => p.id === id) ?? null;
+    await this.#ready;
+    const held = await this.#hold(id);
+    if (held) return held.platform;
+    const old = this.#platforms().find((platform) => platform.id === id);
+    if (old) return old;
+    const name = this.#find(id)?.entry.aircraft.find(({ model }) => platformIdOf(model) === id)?.name;
+    if (!name) return null;
+    throw new AircraftError(`The ${name} is read from your game. Go to the list of aircraft, find your War Thunder, and open it again.`);
   }
 
-  override shape(id: string): Promise<ArrayBuffer> {
-    if (this.#shape?.id === id) return this.#shape.file;
-    this.#shape?.stop.abort();
-    const stop = new AbortController();
-    const file = getFile(`${ROOT}${id}/maps/viewer.glb`, stop.signal).then((response) => response.arrayBuffer());
-    const shape = (this.#shape = { id, file, stop });
-    file.catch(() => {
-      /* So that the next try downloads it again. */
-      if (this.#shape === shape) this.#shape = undefined;
-    });
-    return file;
+  #hold(id: string): Promise<Held | null> {
+    let coming = this.#coming.get(id);
+    if (!coming) this.#coming.set(id, (coming = this.#bring(id).finally(() => this.#coming.delete(id))));
+    return coming;
+  }
+
+  /** What was kept, or what the game has if it is newer. Null if there is neither. */
+  async #bring(id: string): Promise<Held | null> {
+    const before = this.#held.get(id) ?? (await this.#load(id));
+    if (!before) await this.#game.settled();
+    const found = this.#find(id);
+    const stamp = found && this.#game.models()?.get(found.model);
+    if (!found || !stamp || (before?.stamp === stamp && before.made === MADE)) return before;
+    const name = found.entry.aircraft.find(({ model }) => model === found.model)!.name;
+    this.#reading.set({ name, done: 0 });
+    try {
+      const read = await this.#game.read(found.model, (done) => this.#reading.set({ name, done }));
+      const aircraft = { id, made: MADE, stamp, platform: platformOf(found.entry, found.model, read), doubts: read.measures.doubts, shape: read.shape, pictures: read.pictures };
+      try {
+        await this.#store.save(aircraft);
+        this.#kept.update((ids) => new Set([...ids, id]));
+      } catch (error) {
+        console.warn('The aircraft is not kept: it will be read again.', error);
+      }
+      return this.#take(aircraft);
+    } catch (error) {
+      console.warn(`${found.model} was not read.`, error);
+      if (before) return before;
+      throw new AircraftError(`The ${name} could not be read from your game. Let Steam or its launcher check the files of the game, then try again. The other aircraft still work.`, { cause: error });
+    } finally {
+      this.#reading.set(null);
+    }
+  }
+
+  async #load(id: string): Promise<Held | null> {
+    try {
+      const kept = await this.#store.load(id);
+      return kept && this.#take(kept);
+    } catch (error) {
+      console.warn('The aircraft that was kept cannot be read.', error);
+      return null;
+    }
+  }
+
+  #take(aircraft: KeptAircraft): Held {
+    const held = { ...aircraft, addresses: new Map(aircraft.pictures.map(({ name, file }) => [name, URL.createObjectURL(file)])) };
+    this.#held.set(aircraft.id, held);
+    return held;
+  }
+
+  /** The model of a platform, and its row in the catalogue. */
+  #find(id: string) {
+    for (const entry of this.#file()?.platforms ?? []) for (const { model } of entry.aircraft) if (platformIdOf(model) === id) return { entry, model };
+    return null;
+  }
+
+  override async preview(id: string): Promise<ArrayBuffer | null> {
+    if (this.#kept().has(id) || this.#held.has(id)) return (this.#held.get(id) ?? (await this.#load(id)))?.shape.arrayBuffer() ?? null;
+    return this.#platforms().some((platform) => platform.id === id) ? this.#static.shape(id) : null;
+  }
+
+  override async shape(id: string): Promise<ArrayBuffer> {
+    return this.#held.get(id)?.shape.arrayBuffer() ?? this.#static.shape(id);
   }
 
   override picture(id: string, name: string): string {
-    const kept = this.#kept?.id === id ? this.#kept.pictures.get(name) : undefined;
-    return kept ?? new URL(`${ROOT}${id}/maps/${name}.webp`, document.baseURI).href;
+    return this.#held.get(id)?.addresses.get(name) ?? this.#static.picture(id, name);
   }
 
-  override async keep({ id, variants }: Platform): Promise<void> {
-    this.#keeping = id;
-    if (this.#kept?.id === id) return;
-    const sheets = Math.max(...variants.map(({ textures }) => textures.length));
-    const outlines = Array.from({ length: sheets }, (_, i) => (i ? `outlines-${i + 1}` : 'outlines'));
-    const names = [...new Set(variants.flatMap(({ textures }) => textures.map(({ map }) => map))), ...outlines];
-    const files = await Promise.all(names.map(async (name) => [name, await (await getFile(this.picture(id, name))).blob()] as const));
-    if (this.#keeping !== id) return;
-    for (const address of this.#kept?.pictures.values() ?? []) URL.revokeObjectURL(address);
-    this.#kept = { id, pictures: new Map(files.map(([name, file]) => [name, URL.createObjectURL(file)])) };
+  override async keep(platform: Platform): Promise<void> {
+    if (!this.#held.has(platform.id)) await this.#static.keep(platform);
   }
 
-  #all(): Promise<readonly Platform[]> {
-    return (this.#platforms ??= this.#read());
+  override doubts(id: string): readonly string[] {
+    return this.#held.get(id)?.doubts ?? [];
   }
 
-  async #read(): Promise<readonly Platform[]> {
-    let ids: string[];
-    try {
-      ids = (await (await getFile(`${ROOT}index.json`)).json()) as string[];
-    } catch (error) {
-      /* A copy of the public repository has no aircraft: the catalogue still opens, with all of them planned. */
-      console.warn('No aircraft to paint.', error);
-      this.#platforms = undefined;
-      return [];
-    }
-    return Promise.all(ids.map(async (id) => (await getFile(`${ROOT}${id}/platform.json`)).json() as Promise<Platform>));
+  override keptSize = (): Promise<{ count: number; bytes: number }> => this.#store.size();
+
+  override async dropKept(): Promise<void> {
+    await this.#store.clear();
+    for (const { addresses } of this.#held.values()) for (const address of addresses.values()) URL.revokeObjectURL(address);
+    this.#held.clear();
+    this.#kept.set(new Set());
+  }
+
+  override dropDoubts(id: string): void {
+    const held = this.#held.get(id);
+    if (!held) return;
+    this.#held.set(id, { ...held, doubts: [] });
+    this.#store.dropDoubts(id).catch((error: unknown) => console.warn('The notice will come back.', error));
   }
 }

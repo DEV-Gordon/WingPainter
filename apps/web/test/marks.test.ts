@@ -5,7 +5,7 @@ import { finishEdge } from '../src/app/engine/image-art';
 import { findLayer, type Edit } from '../src/app/projects/edits';
 import { addCopy, addItems, addPlace, copyItem, dropItem, dropPlace, editImage, editPlace, editText, labelOf, moveItem, newItem, newText } from '../src/app/projects/mark-edits';
 import { newProject } from '../src/app/projects/new-project';
-import { caught, dragged, freeZone, inFeet, nudged, placeAt, placeIn } from '../src/app/projects/places';
+import { caught, dragged, firstZone, freeZone, inFeet, isShared, nudged, placeAt, placeIn } from '../src/app/projects/places';
 
 const platform: Platform = {
   ...toyPlatform,
@@ -110,5 +110,23 @@ describe('the edge of an image', () => {
     expect(alpha).toEqual([...alpha].sort((p, q) => p - q));
     expect(alpha[0]).toBeLessThan(5);
     expect(alpha[4]).toBeGreaterThan(250);
+  });
+});
+
+describe('AC-012-13 places where both sides wear the same paint', () => {
+  const same: Platform = { ...platform, shared: ['Nose', 'Wing tops'] };
+
+  it('a new number starts on a place that is not one of them', () => {
+    expect(firstZone(platform)).toBe('Nose');
+    expect(firstZone(same)).toBe('Tail');
+    expect(firstZone({ ...platform, shared: Object.keys(platform.zones) })).toBe('Nose');
+    expect(freeZone(same, [])).toBe('Tail');
+  });
+  it('a mark is on one until it is moved away', () => {
+    const place = placeIn(same, 'Nose', 'numbers');
+    expect(isShared(same, place)).toBe(true);
+    expect(isShared(platform, place)).toBe(false);
+    expect(isShared(same, { ...place, x: place.x - 2 })).toBe(false);
+    expect(isShared(same, placeIn(same, 'Tail', 'numbers'))).toBe(false);
   });
 });

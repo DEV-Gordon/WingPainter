@@ -20,9 +20,20 @@ export const placeIn = (platform: Platform, zone: string, kind: MarkKind): Place
 
 export const freeZone = (platform: Platform, places: readonly Place[]): string => {
   const used = new Set(places.map((place) => place.id));
-  const zones = FREE_FIRST.filter((zone) => zone in platform.zones);
+  const isBad = (zone: string) => Number(platform.shared?.includes(zone) ?? false);
+  const zones = FREE_FIRST.filter((zone) => zone in platform.zones).sort((a, b) => isBad(a) - isBad(b));
   return zones.find((zone) => !used.has(zone)) ?? zones[0];
 };
+
+/** Whether both sides wear the same paint where a mark is. A mark that was moved out of its zone is not judged. */
+export const isShared = ({ shared, zones }: Platform, { id, x, y, z }: Place): boolean => {
+  if (!shared?.includes(id)) return false;
+  const [, zx, zy, zz, size] = zones[id];
+  return Math.hypot(x - zx, y - zy, Math.abs(z) - Math.abs(zz)) < size;
+};
+
+/** Where the number of a new skin goes. */
+export const firstZone = ({ shared, zones }: Platform): string => ['Nose', 'Intake', 'Rear fuselage', 'Tail'].find((zone) => zone in zones && !shared?.includes(zone)) ?? 'Nose';
 
 export type Point = readonly [number, number, number];
 

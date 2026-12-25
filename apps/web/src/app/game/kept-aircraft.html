@@ -1,0 +1,20 @@
+@if (text()) {
+  <p>
+    {{ text() }}
+    @if (!asking()) {
+      <button #opener type="button" class="link" aria-label="Delete the aircraft kept in this browser" (click)="ask()">Delete</button>
+    }
+  </p>
+  @if (asking()) {
+    <div role="alertdialog" aria-label="Delete the aircraft kept in this browser">
+      <p><strong>Delete them?</strong> Your skins stay. To paint again, choose the folder of your game.</p>
+      @if (problem()) {
+        <p class="bad" role="alert">They could not be deleted. Reload the page and try again.</p>
+      }
+      <div class="actions">
+        <button type="button" class="button bad" (click)="drop()">Delete aircraft</button>
+        <button #keeper type="button" class="button" (click)="keepThem()">Keep them</button>
+      </div>
+    </div>
+  }
+}

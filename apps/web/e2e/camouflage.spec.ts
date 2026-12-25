@@ -155,7 +155,7 @@ test('dragging a slider keeps showing pictures', async ({ page }) => {
     }, 8);
     Object.assign(window, { stop: () => clearInterval(timer) });
   });
-  await page.waitForTimeout(800);
-  expect(Buffer.compare(before, await view.screenshot())).not.toBe(0);
+  /* The slider never rests meanwhile. A slow computer shows fewer pictures, but it shows them. */
+  await expect.poll(async () => Buffer.compare(before, await view.screenshot()), { timeout: 10_000 }).not.toBe(0);
   await page.evaluate(() => (window as unknown as { stop: () => void }).stop());
 });

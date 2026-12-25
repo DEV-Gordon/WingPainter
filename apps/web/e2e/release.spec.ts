@@ -32,7 +32,8 @@ const publish = async (aircraft: boolean) => {
     const invented = aircraft && file.startsWith('platforms/') ? toy.get(file.slice('platforms/'.length)) : undefined;
     try {
       if (!path.startsWith(FOLDER)) throw new Error('Outside the folder.');
-      const body = invented ? Buffer.from(invented.body) : await readFile(join('dist/web', file));
+      let body = invented ? Buffer.from(invented.body) : await readFile(join('dist/web', file));
+      if (aircraft && file === 'index.html') body = Buffer.from(body.toString().replace('<html ', '<html data-aircraft="platforms/" '));
       sent.push({ path: file, body });
       response.writeHead(200, { 'content-type': invented?.contentType ?? TYPES[extname(file)] ?? 'application/octet-stream', 'cache-control': 'no-store' }).end(body);
     } catch {
@@ -54,12 +55,13 @@ test.describe('the published site', () => {
   test.use({ serviceWorkers: 'allow' });
   test.beforeEach(({ context }) => context.unrouteAll());
 
-  test('AC-010-1 it holds no aircraft, and still opens with the whole catalogue', async ({ page, errors }) => {
-    const { site, stop } = await publish(false);
+  test('AC-010-1 AC-012-9 it holds no aircraft, and still opens with the whole catalogue', async ({ page, errors }) => {
+    const { site, sent, stop } = await publish(false);
     await page.goto(site);
     await expect(page.getByRole('status')).toHaveText('159 models, 405 aircraft');
-    /* The browser itself reports the missing list. */
-    expect(errors.splice(0).every((error) => error.includes('404'))).toBe(true);
+    await expect(page.getByRole('button', { name: 'Find my War Thunder' })).toBeVisible();
+    expect(sent.filter(({ path }) => path.includes('platforms'))).toEqual([]);
+    expect(errors).toEqual([]);
     await stop();
   });
 
@@ -154,16 +156,27 @@ test.describe('the published site', () => {
     await stop();
   });
 
-  test('the first screen takes less than 350 KB of code, and Three.js waits', async ({ page, errors }) => {
+  test('the first screen takes less than 350 KB of code, and the list does not wait for Three.js', async ({ page, errors }) => {
     const { site, sent, stop } = await publish(false);
+    let letItCome = () => {};
+    const held = new Promise<void>((resolve) => (letItCome = resolve));
+    await page.route('**/cover/su-25.glb', async (route) => {
+      await held;
+      await route.continue();
+    });
+    const three = () => sent.some(({ path, body }) => path.endsWith('.js') && body.includes('WebGLRenderer'));
     await page.goto(site);
     await expect(page.getByRole('status')).toContainText('models');
-    await page.waitForLoadState('networkidle');
+    await page.waitForTimeout(1000);
+    expect(three()).toBe(false);
+    letItCome();
+    await expect(page.getByRole('application', { name: /^Our own Su-25/ })).toBeVisible();
+    expect(three()).toBe(true);
+    /* With Three.js and all. */
     const code = sent.filter(({ path }) => path.endsWith('.js'));
     const weight = code.reduce((sum, { body }) => sum + gzipSync(body).length, 0) / 1024;
     console.log(`First screen: ${weight.toFixed(0)} KB of code, compressed`);
     expect(weight).toBeLessThan(350);
-    expect(code.some(({ body }) => body.includes('WebGLRenderer'))).toBe(false);
     errors.length = 0;
     await stop();
   });

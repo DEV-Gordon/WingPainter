@@ -309,6 +309,13 @@
         }
       }
     },
+    "shared": {
+      "type": "array",
+      "description": "Zones where left and right wear the same paint.",
+      "items": {
+        "type": "string"
+      }
+    },
     "shift": {
       "type": "object",
       "required": [
@@ -370,8 +377,7 @@
           "required": [
             "x",
             "y",
-            "z",
-            "up"
+            "z"
           ],
           "properties": {
             "x": {
@@ -385,6 +391,32 @@
             },
             "up": {
               "type": "boolean"
+            }
+          }
+        },
+        {
+          "type": "array",
+          "description": "The muzzles of an aircraft measured by the app",
+          "items": {
+            "type": "object",
+            "required": [
+              "x",
+              "y",
+              "z"
+            ],
+            "properties": {
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              },
+              "z": {
+                "type": "number"
+              },
+              "up": {
+                "type": "boolean"
+              }
             }
           }
         }

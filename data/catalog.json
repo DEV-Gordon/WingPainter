@@ -11,21 +11,36 @@
      "country": "USA",
      "operator": null,
      "rank": 7,
-     "file": "a_10a_late"
+     "file": "a_10a_late",
+     "model": "a_10a_late",
+     "textures": [
+      "a_10a_late_c*",
+      "a_10a_late_n*"
+     ]
     },
     {
      "name": "A-10C",
      "country": "USA",
      "operator": null,
      "rank": 7,
-     "file": "a_10c"
+     "file": "a_10c",
+     "model": "a_10c",
+     "textures": [
+      "a_10c_c*",
+      "a_10c_n*"
+     ]
     },
     {
      "name": "A-10A",
      "country": "USA",
      "operator": null,
      "rank": 6,
-     "file": "a_10a_early"
+     "file": "a_10a_early",
+     "model": "a_10a_early",
+     "textures": [
+      "a_10a_early_c*",
+      "a_10a_early_n*"
+     ]
     }
    ]
   },
@@ -38,21 +53,36 @@
      "country": "USA",
      "operator": null,
      "rank": 6,
-     "file": "a_4b"
+     "file": "a_4b",
+     "model": "a_4b",
+     "textures": [
+      "a_4b_c*",
+      "a_4b_n*"
+     ]
     },
     {
      "name": "A-4E Early",
      "country": "USA",
      "operator": null,
      "rank": 6,
-     "file": "a_4e_early"
+     "file": "a_4e_early",
+     "model": "a_4e_early",
+     "textures": [
+      "a_4e_early_c*",
+      "a_4e_early_n*"
+     ]
     },
     {
      "name": "A-4H",
      "country": "Israel",
      "operator": null,
      "rank": 6,
-     "file": "a_4h"
+     "file": "a_4h",
+     "model": "a_4h",
+     "textures": [
+      "a_4h_c*",
+      "a_4h_n*"
+     ]
     }
    ]
   },
@@ -65,21 +95,42 @@
      "country": "Israel",
      "operator": null,
      "rank": 6,
-     "file": "a_4e_late_iaf"
+     "file": "a_4e_late_iaf",
+     "model": "a_4e_late_iaf",
+     "textures": [
+      "a_4e_late_iaf_c*",
+      "a_4e_late_iaf_n*",
+      "a_4e_late_iaf_1_c*",
+      "a_4e_late_iaf_1_n*"
+     ]
     },
     {
      "name": "A-4E Early (M)",
      "country": "Israel",
      "operator": null,
      "rank": 6,
-     "file": "a_4e_early_iaf"
+     "file": "a_4e_early_iaf",
+     "model": "a_4e_early_iaf",
+     "textures": [
+      "a_4e_early_iaf_c*",
+      "a_4e_early_iaf_n*",
+      "a_4e_early_iaf_1_c*",
+      "a_4e_early_iaf_1_n*"
+     ]
     },
     {
      "name": "Ayit",
      "country": "Israel",
      "operator": null,
      "rank": 6,
-     "file": "a_4n"
+     "file": "a_4n",
+     "model": "a_4n",
+     "textures": [
+      "a_4n_c*",
+      "a_4n_n*",
+      "a_4n_1_c*",
+      "a_4n_1_n*"
+     ]
     }
    ]
   },
@@ -92,7 +143,12 @@
      "country": "Japan",
      "operator": "Malaysia",
      "rank": 6,
-     "file": "a_4ptm_malaysia"
+     "file": "a_4ptm_malaysia",
+     "model": "a_4ptm_malaysia",
+     "textures": [
+      "a_4ptm_malaysia_c*",
+      "a_4ptm_malaysia_n*"
+     ]
     }
    ]
   },
@@ -105,7 +161,12 @@
      "country": "USA",
      "operator": null,
      "rank": 7,
-     "file": "a_6e_tram"
+     "file": "a_6e_tram",
+     "model": "a_6e_tram",
+     "textures": [
+      "a_6e_tram_c*",
+      "a_6e_tram_n*"
+     ]
     }
    ]
   },
@@ -118,35 +179,60 @@
      "country": "USA",
      "operator": null,
      "rank": 7,
-     "file": "a_7d"
+     "file": "a_7d",
+     "model": "a_7d",
+     "textures": [
+      "a_7d_c*",
+      "a_7d_n*"
+     ]
     },
     {
      "name": "A-7E",
      "country": "USA",
      "operator": null,
      "rank": 7,
-     "file": "a_7e"
+     "file": "a_7e",
+     "model": "a_7e",
+     "textures": [
+      "a_7e_c*",
+      "a_7e_n*"
+     ]
     },
     {
      "name": "A-7E",
      "country": "Japan",
      "operator": "Thailand",
      "rank": 7,
-     "file": "a_7e_thailand"
+     "file": "a_7e_thailand",
+     "model": "a_7e",
+     "textures": [
+      "a_7e_c*",
+      "a_7e_n*"
+     ]
     },
     {
      "name": "A-7E",
      "country": "Israel",
      "operator": "Greece",
      "rank": 7,
-     "file": "a_7e_greece"
+     "file": "a_7e_greece",
+     "model": "a_7e_greece",
+     "textures": [
+      "a_7e_greece_c*",
+      "a_7e_greece_n*"
+     ]
     },
     {
      "name": "A-7H",
      "country": "Israel",
      "operator": "Greece",
      "rank": 7,
-     "file": "a_7h_greece"
+     "file": "a_7h_greece",
+     "model": "a_7h_greece",
+     "textures": [
+      "a_7h_greece_c*",
+      "a_7h_greece_n*"
+     ]
     }
    ]
   },
@@ -159,7 +245,12 @@
      "country": "USA",
      "operator": null,
      "rank": 7,
-     "file": "a_7k"
+     "file": "a_7k",
+     "model": "a_7k",
+     "textures": [
+      "a_7k_c*",
+      "a_7k_n*"
+     ]
     }
    ]
   },
@@ -172,35 +263,60 @@
      "country": "Germany",
      "operator": null,
      "rank": 6,
-     "file": "alpha_jet_a"
+     "file": "alpha_jet_a",
+     "model": "alpha_jet_a",
+     "textures": [
+      "alpha_jet_a_c*",
+      "alpha_jet_a_n*"
+     ]
     },
     {
      "name": "Alpha Jet A (JaboG 41)",
      "country": "Germany",
      "operator": null,
      "rank": 6,
-     "file": "alpha_jet_a_jabog41"
+     "file": "alpha_jet_a_jabog41",
+     "model": "alpha_jet_a_jabog41",
+     "textures": [
+      "alpha_jet_a_jabog41_c*",
+      "alpha_jet_a_jabog41_n*"
+     ]
     },
     {
      "name": "Alpha Jet A",
      "country": "Japan",
      "operator": "Thailand",
      "rank": 6,
-     "file": "alpha_jet_a_thailand"
+     "file": "alpha_jet_a_thailand",
+     "model": "alpha_jet_a_thailand",
+     "textures": [
+      "alpha_jet_a_thailand_c*",
+      "alpha_jet_a_thailand_n*"
+     ]
     },
     {
      "name": "Alpha Jet TH",
      "country": "Japan",
      "operator": "Thailand",
      "rank": 6,
-     "file": "alpha_jet_th_phase_1"
+     "file": "alpha_jet_th_phase_1",
+     "model": "alpha_jet_th_phase_1",
+     "textures": [
+      "alpha_jet_th_phase_1_c*",
+      "alpha_jet_th_phase_1_n*"
+     ]
     },
     {
      "name": "Alpha Jet E",
      "country": "France",
      "operator": null,
      "rank": 6,
-     "file": "alpha_jet_e"
+     "file": "alpha_jet_e",
+     "model": "alpha_jet_e",
+     "textures": [
+      "alpha_jet_e_c*",
+      "alpha_jet_e_n*"
+     ]
     }
    ]
   },
@@ -213,14 +329,24 @@
      "country": "Italy",
      "operator": null,
      "rank": 7,
-     "file": "amx"
+     "file": "amx",
+     "model": "amx",
+     "textures": [
+      "amx_c*",
+      "amx_n*"
+     ]
     },
     {
      "name": "AMX A-1A",
      "country": "Italy",
      "operator": "Brazil",
      "rank": 7,
-     "file": "amx_a_1a_brazil"
+     "file": "amx_a_1a_brazil",
+     "model": "amx_a_1a_brazil",
+     "textures": [
+      "amx_a_1a_brazil_c*",
+      "amx_a_1a_brazil_n*"
+     ]
     }
    ]
   },
@@ -233,14 +359,24 @@
      "country": "Italy",
      "operator": null,
      "rank": 6,
-     "file": "ariete"
+     "file": "ariete",
+     "model": "ariete",
+     "textures": [
+      "sagittario_2_c*",
+      "sagittario_2_n*"
+     ]
     },
     {
      "name": "Sagittario 2",
      "country": "Italy",
      "operator": null,
      "rank": 6,
-     "file": "sagittario_2"
+     "file": "sagittario_2",
+     "model": "sagittario_2",
+     "textures": [
+      "sagittario_2_c*",
+      "sagittario_2_n*"
+     ]
     }
    ]
   },
@@ -253,35 +389,60 @@
      "country": "Japan",
      "operator": "Thailand",
      "rank": 7,
-     "file": "av_8s_late_thailand"
+     "file": "av_8s_late_thailand",
+     "model": "av_8s",
+     "textures": [
+      "av_8s_c*",
+      "av_8s_n*"
+     ]
     },
     {
      "name": "AV-8A",
      "country": "USA",
      "operator": null,
      "rank": 6,
-     "file": "av_8a"
+     "file": "av_8a",
+     "model": "av_8a",
+     "textures": [
+      "av_8a_c*",
+      "av_8a_n*"
+     ]
     },
     {
      "name": "AV-8C",
      "country": "USA",
      "operator": null,
      "rank": 6,
-     "file": "av_8c"
+     "file": "av_8c",
+     "model": "av_8c",
+     "textures": [
+      "av_8c_c*",
+      "av_8c_n*"
+     ]
     },
     {
      "name": "Harrier GR.1",
      "country": "Great Britain",
      "operator": null,
      "rank": 6,
-     "file": "harrier_gr1"
+     "file": "harrier_gr1",
+     "model": "harrier_gr1",
+     "textures": [
+      "harrier_gr1_c*",
+      "harrier_gr1_n*"
+     ]
     },
     {
      "name": "AV-8S",
      "country": "Japan",
      "operator": "Thailand",
      "rank": 6,
-     "file": "av_8s_thailand"
+     "file": "av_8s_thailand",
+     "model": "av_8s",
+     "textures": [
+      "av_8s_c*",
+      "av_8s_n*"
+     ]
     }
    ]
   },
@@ -294,14 +455,24 @@
      "country": "Great Britain",
      "operator": null,
      "rank": 8,
-     "file": "harrier_gr7"
+     "file": "harrier_gr7",
+     "model": "harrier_gr7",
+     "textures": [
+      "harrier_gr7_c*",
+      "harrier_gr7_n*"
+     ]
     },
     {
      "name": "AV-8B (NA)",
      "country": "USA",
      "operator": null,
      "rank": 7,
-     "file": "av_8b_na"
+     "file": "av_8b_na",
+     "model": "av_8b_na",
+     "textures": [
+      "av_8b_na_c*",
+      "av_8b_na_n*"
+     ]
     }
    ]
   },
@@ -314,14 +485,24 @@
      "country": "USA",
      "operator": null,
      "rank": 8,
-     "file": "av_8b_plus"
+     "file": "av_8b_plus",
+     "model": "av_8b_plus",
+     "textures": [
+      "av_8b_plus_c*",
+      "av_8b_plus_n*"
+     ]
     },
     {
      "name": "AV-8B Plus",
      "country": "Italy",
      "operator": null,
      "rank": 8,
-     "file": "av_8b_plus_italy"
+     "file": "av_8b_plus_italy",
+     "model": "av_8b_plus",
+     "textures": [
+      "av_8b_plus_c*",
+      "av_8b_plus_n*"
+     ]
     }
    ]
   },
@@ -334,7 +515,12 @@
      "country": "USA",
      "operator": null,
      "rank": 6,
-     "file": "b_52h"
+     "file": "b_52h",
+     "model": "b_52h",
+     "textures": [
+      "b_52h_c*",
+      "b_52h_n*"
+     ]
     }
    ]
   },
@@ -347,7 +533,12 @@
      "country": "USA",
      "operator": null,
      "rank": 6,
-     "file": "b_66b"
+     "file": "b_66b",
+     "model": "b_66b",
+     "textures": [
+      "b_66b_c*",
+      "b_66b_n*"
+     ]
     }
    ]
   },
@@ -360,7 +551,12 @@
      "country": "Great Britain",
      "operator": null,
      "rank": 6,
-     "file": "buccaneer_s1"
+     "file": "buccaneer_s1",
+     "model": "buccaneer_s1",
+     "textures": [
+      "buccaneer_s1_a*",
+      "buccaneer_s1_n*"
+     ]
     }
    ]
   },
@@ -373,14 +569,24 @@
      "country": "Great Britain",
      "operator": null,
      "rank": 7,
-     "file": "buccaneer_s2b"
+     "file": "buccaneer_s2b",
+     "model": "buccaneer_s2b",
+     "textures": [
+      "buccaneer_s2b_c*",
+      "buccaneer_s2b_n*"
+     ]
     },
     {
      "name": "Buccaneer S.2",
      "country": "Great Britain",
      "operator": null,
      "rank": 6,
-     "file": "buccaneer_s2"
+     "file": "buccaneer_s2",
+     "model": "buccaneer_s2",
+     "textures": [
+      "buccaneer_s2_a*",
+      "buccaneer_s2_n*"
+     ]
     }
    ]
   },
@@ -393,14 +599,24 @@
      "country": "Great Britain",
      "operator": "Australia",
      "rank": 6,
-     "file": "ca_27_mk32_raaf"
+     "file": "ca_27_mk32_raaf",
+     "model": "ca_27_mk32_raaf",
+     "textures": [
+      "ca_27_mk32_raaf_c*",
+      "ca_27_mk32_raaf_n*"
+     ]
     },
     {
      "name": "CA-27 Mk.32",
      "country": "Japan",
      "operator": "Malaysia",
      "rank": 6,
-     "file": "ca_27_mk32_malaysia"
+     "file": "ca_27_mk32_malaysia",
+     "model": "ca_27_mk32_malaysia",
+     "textures": [
+      "ca_27_mk32_malaysia_c*",
+      "ca_27_mk32_malaysia_n*"
+     ]
     }
    ]
   },
@@ -413,7 +629,12 @@
      "country": "Germany",
      "operator": null,
      "rank": 6,
-     "file": "f-86_cl_13b_mk6"
+     "file": "f-86_cl_13b_mk6",
+     "model": "f_86_cl_13b_mk6",
+     "textures": [
+      "f_86_cl_13b_mk6_c*",
+      "f_86_cl_13b_mk6_n*"
+     ]
     }
    ]
   },
@@ -426,42 +647,72 @@
      "country": "Germany",
      "operator": null,
      "rank": 9,
-     "file": "ef_2000_block_10"
+     "file": "ef_2000_block_10",
+     "model": "ef_2000_block_10",
+     "textures": [
+      "ef_2000_block_10_c*",
+      "ef_2000_block_10_n*"
+     ]
     },
     {
      "name": "EF-2000 (AESA)",
      "country": "Germany",
      "operator": null,
      "rank": 9,
-     "file": "ef_2000_aesa"
+     "file": "ef_2000_aesa",
+     "model": "ef_2000_aesa",
+     "textures": [
+      "ef_2000_aesa_c*",
+      "ef_2000_aesa_n*"
+     ]
     },
     {
      "name": "Typhoon FGR.4",
      "country": "Great Britain",
      "operator": null,
      "rank": 9,
-     "file": "ef_2000_fgr4"
+     "file": "ef_2000_fgr4",
+     "model": "typhoon_fgr4",
+     "textures": [
+      "typhoon_fgr4_c*",
+      "typhoon_fgr4_n*"
+     ]
     },
     {
      "name": "Typhoon (AESA)",
      "country": "Great Britain",
      "operator": null,
      "rank": 9,
-     "file": "ef_2000_typhoon_aesa"
+     "file": "ef_2000_typhoon_aesa",
+     "model": "typhoon_aesa",
+     "textures": [
+      "typhoon_aesa_c*",
+      "typhoon_aesa_n*"
+     ]
     },
     {
      "name": "F-2000A",
      "country": "Italy",
      "operator": null,
      "rank": 9,
-     "file": "ef_2000a"
+     "file": "ef_2000a",
+     "model": "f_2000a",
+     "textures": [
+      "f_2000a_c*",
+      "f_2000a_n*"
+     ]
     },
     {
      "name": "F-2000A (AESA)",
      "country": "Italy",
      "operator": null,
      "rank": 9,
-     "file": "ef_2000a_aesa"
+     "file": "ef_2000a_aesa",
+     "model": "f_2000a_aesa",
+     "textures": [
+      "f_2000a_aesa_c*",
+      "f_2000a_aesa_n*"
+     ]
     }
    ]
   },
@@ -474,21 +725,36 @@
      "country": "USA",
      "operator": null,
      "rank": 6,
-     "file": "f-100d"
+     "file": "f-100d",
+     "model": "f_100d",
+     "textures": [
+      "f_100d_aluminium_a*",
+      "f_100d_aluminium_n*"
+     ]
     },
     {
      "name": "F-100A",
      "country": "China",
      "operator": "Taiwan",
      "rank": 6,
-     "file": "f-100a_china"
+     "file": "f-100a_china",
+     "model": "f_100a",
+     "textures": [
+      "f_100a_alum_rocaf_a*",
+      "f_100a_alum_rocaf_n*"
+     ]
     },
     {
      "name": "F-100D",
      "country": "France",
      "operator": null,
      "rank": 6,
-     "file": "f-100d_france"
+     "file": "f-100d_france",
+     "model": "f_100d",
+     "textures": [
+      "f_100d_aluminium_a*",
+      "f_100d_aluminium_n*"
+     ]
     }
    ]
   },
@@ -501,7 +767,12 @@
      "country": "China",
      "operator": "Taiwan",
      "rank": 6,
-     "file": "f_100f_china"
+     "file": "f_100f_china",
+     "model": "f_100f",
+     "textures": [
+      "f_100f_rocaf_c*",
+      "f_100f_rocaf_n*"
+     ]
     }
    ]
   },
@@ -514,7 +785,12 @@
      "country": "USA",
      "operator": null,
      "rank": 6,
-     "file": "f_101c"
+     "file": "f_101c",
+     "model": "f_101c",
+     "textures": [
+      "f_101c_c*",
+      "f_101c_n*"
+     ]
     }
    ]
   },
@@ -527,14 +803,24 @@
      "country": "USA",
      "operator": null,
      "rank": 6,
-     "file": "f_102a_late"
+     "file": "f_102a_late",
+     "model": "f_102a_late",
+     "textures": [
+      "f_102a_late_c*",
+      "f_102a_late_n*"
+     ]
     },
     {
      "name": "F-102A",
      "country": "Israel",
      "operator": "Greece",
      "rank": 6,
-     "file": "f_102a_greece"
+     "file": "f_102a_greece",
+     "model": "f_102a_greece",
+     "textures": [
+      "f_102a_greece_c*",
+      "f_102a_greece_n*"
+     ]
     }
    ]
   },
@@ -547,21 +833,36 @@
      "country": "USA",
      "operator": null,
      "rank": 6,
-     "file": "f-104a"
+     "file": "f-104a",
+     "model": "f_104a",
+     "textures": [
+      "f_104a_c*",
+      "f_104a_n*"
+     ]
     },
     {
      "name": "F-104C",
      "country": "USA",
      "operator": null,
      "rank": 6,
-     "file": "f-104c"
+     "file": "f-104c",
+     "model": "f_104c",
+     "textures": [
+      "f_104c_c*",
+      "f_104c_n*"
+     ]
     },
     {
      "name": "F-104A",
      "country": "China",
      "operator": "Taiwan",
      "rank": 6,
-     "file": "f-104a_china"
+     "file": "f-104a_china",
+     "model": "f_104a",
+     "textures": [
+      "f_104a_c*",
+      "f_104a_n*"
+     ]
     }
    ]
   },
@@ -574,56 +875,96 @@
      "country": "Germany",
      "operator": null,
      "rank": 7,
-     "file": "f-104g"
+     "file": "f-104g",
+     "model": "f_104g",
+     "textures": [
+      "f_104g_c*",
+      "f_104g_n*"
+     ]
     },
     {
      "name": "F-104G",
      "country": "China",
      "operator": "Taiwan",
      "rank": 7,
-     "file": "f-104g_china"
+     "file": "f-104g_china",
+     "model": "f_104g",
+     "textures": [
+      "f_104g_c*",
+      "f_104g_n*"
+     ]
     },
     {
      "name": "F-104S",
      "country": "Italy",
      "operator": null,
      "rank": 7,
-     "file": "f-104s"
+     "file": "f-104s",
+     "model": "f_104s",
+     "textures": [
+      "f_104s_c*",
+      "f_104s_n*"
+     ]
     },
     {
      "name": "F-104S TAF",
      "country": "Italy",
      "operator": "Turkey",
      "rank": 7,
-     "file": "f-104s_cb"
+     "file": "f-104s_cb",
+     "model": "f_104s_cb",
+     "textures": [
+      "f_104s_cb_c*",
+      "f_104s_cb_n*"
+     ]
     },
     {
      "name": "F-104S.ASA",
      "country": "Italy",
      "operator": null,
      "rank": 7,
-     "file": "f-104s_asa"
+     "file": "f-104s_asa",
+     "model": "f_104s_asa",
+     "textures": [
+      "f_104s_asa_c*",
+      "f_104s_asa_n*"
+     ]
     },
     {
      "name": "F-104G",
      "country": "France",
      "operator": "Belgium",
      "rank": 7,
-     "file": "f-104g_belgium"
+     "file": "f-104g_belgium",
+     "model": "f_104g_belgium",
+     "textures": [
+      "f_104g_belgium_c*",
+      "f_104g_belgium_n*"
+     ]
     },
     {
      "name": "F-104J",
      "country": "Japan",
      "operator": null,
      "rank": 6,
-     "file": "f-104j"
+     "file": "f-104j",
+     "model": "f_104j",
+     "textures": [
+      "f_104j_c*",
+      "f_104j_n*"
+     ]
     },
     {
      "name": "F-104G",
      "country": "Italy",
      "operator": null,
      "rank": 6,
-     "file": "f-104g_italy"
+     "file": "f-104g_italy",
+     "model": "f_104g_italy",
+     "textures": [
+      "f_104g_italy_c*",
+      "f_104g_italy_n*"
+     ]
     }
    ]
   },
@@ -636,7 +977,12 @@
      "country": "USA",
      "operator": null,
      "rank": 7,
-     "file": "f-105d"
+     "file": "f-105d",
+     "model": "f_105d",
+     "textures": [
+      "f_105d_c*",
+      "f_105d_n*"
+     ]
     }
    ]
   },
@@ -649,7 +995,12 @@
      "country": "USA",
      "operator": null,
      "rank": 6,
-     "file": "f_106a_1972"
+     "file": "f_106a_1972",
+     "model": "f_106a_1972",
+     "textures": [
+      "f_106a_1972_c*",
+      "f_106a_1972_n*"
+     ]
     }
    ]
   },
@@ -662,14 +1013,24 @@
      "country": "USA",
      "operator": null,
      "rank": 7,
-     "file": "f_111a"
+     "file": "f_111a",
+     "model": "f_111a",
+     "textures": [
+      "f_111a_c*",
+      "f_111a_n*"
+     ]
     },
     {
      "name": "F-111F",
      "country": "USA",
      "operator": null,
      "rank": 7,
-     "file": "f_111f"
+     "file": "f_111f",
+     "model": "f_111f",
+     "textures": [
+      "f_111f_c*",
+      "f_111f_n*"
+     ]
     }
    ]
   },
@@ -682,7 +1043,12 @@
      "country": "Great Britain",
      "operator": "Australia",
      "rank": 7,
-     "file": "f_111c_raaf"
+     "file": "f_111c_raaf",
+     "model": "f_111c_raaf",
+     "textures": [
+      "f_111c_raaf_c*",
+      "f_111c_raaf_n*"
+     ]
     }
    ]
   },
@@ -695,7 +1061,12 @@
      "country": "USA",
      "operator": null,
      "rank": 6,
-     "file": "f_117"
+     "file": "f_117",
+     "model": "f_117",
+     "textures": [
+      "f_117_c*",
+      "f_117_n*"
+     ]
     }
    ]
   },
@@ -708,35 +1079,60 @@
      "country": "USA",
      "operator": null,
      "rank": 8,
-     "file": "f_14a_early"
+     "file": "f_14a_early",
+     "model": "f_14a_early",
+     "textures": [
+      "f_14a_early_c*",
+      "f_14a_early_n*"
+     ]
     },
     {
      "name": "F-14B",
      "country": "USA",
      "operator": null,
      "rank": 8,
-     "file": "f_14b"
+     "file": "f_14b",
+     "model": "f_14b",
+     "textures": [
+      "f_14b_c*",
+      "f_14b_n*"
+     ]
     },
     {
      "name": "F-14D",
      "country": "USA",
      "operator": null,
      "rank": 8,
-     "file": "f_14d"
+     "file": "f_14d",
+     "model": "f_14d",
+     "textures": [
+      "f_14d_c*",
+      "f_14d_n*"
+     ]
     },
     {
      "name": "F-14D (VF-11)",
      "country": "USA",
      "operator": null,
      "rank": 8,
-     "file": "f_14d_vf_11"
+     "file": "f_14d_vf_11",
+     "model": "f_14d",
+     "textures": [
+      "f_14d_vf_11_c*",
+      "f_14d_vf_11_n*"
+     ]
     },
     {
      "name": "F-14A IRIAF",
      "country": "USA",
      "operator": "Iran",
      "rank": 8,
-     "file": "f_14a_iriaf"
+     "file": "f_14a_iriaf",
+     "model": "f_14a_iriaf",
+     "textures": [
+      "f_14a_iriaf_c*",
+      "f_14a_iriaf_n*"
+     ]
     }
    ]
   },
@@ -749,49 +1145,84 @@
      "country": "USA",
      "operator": null,
      "rank": 9,
-     "file": "f_15c_golden_eagle"
+     "file": "f_15c_golden_eagle",
+     "model": "f_15c_golden_eagle",
+     "textures": [
+      "f_15c_golden_eagle_c*",
+      "f_15c_golden_eagle_n*"
+     ]
     },
     {
      "name": "F-15A",
      "country": "USA",
      "operator": null,
      "rank": 8,
-     "file": "f_15a"
+     "file": "f_15a",
+     "model": "f_15a",
+     "textures": [
+      "f_15a_c*",
+      "f_15a_n*"
+     ]
     },
     {
      "name": "F-15C MSIP II",
      "country": "USA",
      "operator": null,
      "rank": 8,
-     "file": "f_15c_msip2"
+     "file": "f_15c_msip2",
+     "model": "f_15c_msip2",
+     "textures": [
+      "f_15c_msip2_c*",
+      "f_15c_msip2_n*"
+     ]
     },
     {
      "name": "F-15J",
      "country": "Japan",
      "operator": null,
      "rank": 8,
-     "file": "f_15j"
+     "file": "f_15j",
+     "model": "f_15j",
+     "textures": [
+      "f_15j_c*",
+      "f_15j_n*"
+     ]
     },
     {
      "name": "F-15J(M)",
      "country": "Japan",
      "operator": null,
      "rank": 8,
-     "file": "f_15j_kai"
+     "file": "f_15j_kai",
+     "model": "f_15j_kai",
+     "textures": [
+      "f_15j_kai_c*",
+      "f_15j_kai_n*"
+     ]
     },
     {
      "name": "Baz",
      "country": "Israel",
      "operator": null,
      "rank": 8,
-     "file": "f_15a_iaf"
+     "file": "f_15a_iaf",
+     "model": "f_15a_baz",
+     "textures": [
+      "f_15a_baz_c*",
+      "f_15a_baz_n*"
+     ]
     },
     {
      "name": "Baz Meshupar",
      "country": "Israel",
      "operator": null,
      "rank": 8,
-     "file": "f_15c_baz_msip"
+     "file": "f_15c_baz_msip",
+     "model": "f_15c_baz_msip",
+     "textures": [
+      "f_15c_baz_msip_c*",
+      "f_15c_baz_msip_n*"
+     ]
     }
    ]
   },
@@ -804,28 +1235,48 @@
      "country": "USA",
      "operator": null,
      "rank": 9,
-     "file": "f_15ex"
+     "file": "f_15ex",
+     "model": "f_15ex",
+     "textures": [
+      "f_15ex_c*",
+      "f_15ex_n*"
+     ]
     },
     {
      "name": "F-15IA Raam II",
      "country": "Israel",
      "operator": null,
      "rank": 9,
-     "file": "f_15ia"
+     "file": "f_15ia",
+     "model": "f_15ia",
+     "textures": [
+      "f_15ia_c*",
+      "f_15ia_n*"
+     ]
     },
     {
      "name": "F-15E",
      "country": "USA",
      "operator": null,
      "rank": 8,
-     "file": "f_15e"
+     "file": "f_15e",
+     "model": "f_15e",
+     "textures": [
+      "f_15e_c*",
+      "f_15e_n*"
+     ]
     },
     {
      "name": "F-15I Raam",
      "country": "Israel",
      "operator": null,
      "rank": 8,
-     "file": "f_15i_raam"
+     "file": "f_15i_raam",
+     "model": "f_15i_raam",
+     "textures": [
+      "f_15i_raam_c*",
+      "f_15i_raam_n*"
+     ]
     }
    ]
   },
@@ -838,70 +1289,120 @@
      "country": "China",
      "operator": "Taiwan",
      "rank": 9,
-     "file": "f_16a_block_72v_china"
+     "file": "f_16a_block_72v_china",
+     "model": "f_16a_block_72v_china",
+     "textures": [
+      "f_16a_block_72v_china_c*",
+      "f_16a_block_72v_china_n*"
+     ]
     },
     {
      "name": "F-16A ADF",
      "country": "USA",
      "operator": null,
      "rank": 8,
-     "file": "f_16a_block_15_adf"
+     "file": "f_16a_block_15_adf",
+     "model": "f_16a_block_15_adf",
+     "textures": [
+      "f_16a_block_15_adf_c*",
+      "f_16a_block_15_adf_n*"
+     ]
     },
     {
      "name": "F-16A OCU",
      "country": "Japan",
      "operator": "Thailand",
      "rank": 8,
-     "file": "f_16a_block_15_ocu_thailand"
+     "file": "f_16a_block_15_ocu_thailand",
+     "model": "f_16a_block_15_ocu_thailand",
+     "textures": [
+      "f_16a_block_15_ocu_thailand_c*",
+      "f_16a_block_15_ocu_thailand_n*"
+     ]
     },
     {
      "name": "F-16A MLU",
      "country": "China",
      "operator": "Taiwan",
      "rank": 8,
-     "file": "f_16a_block_20_mlu"
+     "file": "f_16a_block_20_mlu",
+     "model": "f_16a_block_20_mlu",
+     "textures": [
+      "f_16a_block_20_mlu_c*",
+      "f_16a_block_20_mlu_n*"
+     ]
     },
     {
      "name": "F-16A ADF",
      "country": "Italy",
      "operator": null,
      "rank": 8,
-     "file": "f_16a_block_15_adf_italy"
+     "file": "f_16a_block_15_adf_italy",
+     "model": "f_16a_block_15_adf_italy",
+     "textures": [
+      "f_16a_block_15_adf_italy_c*",
+      "f_16a_block_15_adf_italy_n*"
+     ]
     },
     {
      "name": "F-16A",
      "country": "France",
      "operator": "Belgium",
      "rank": 8,
-     "file": "f_16a_block_15_belgium"
+     "file": "f_16a_block_15_belgium",
+     "model": "f_16a_block_15_belgium",
+     "textures": [
+      "f_16a_block_15_belgium_c*",
+      "f_16a_block_15_belgium_n*"
+     ]
     },
     {
      "name": "F-16A OCU",
      "country": "France",
      "operator": "Belgium",
      "rank": 8,
-     "file": "f_16a_block_15_ocu_belgium"
+     "file": "f_16a_block_15_ocu_belgium",
+     "model": "f_16a_block_15_ocu_belgium",
+     "textures": [
+      "f_16a_block_15_ocu_belguim_c*",
+      "f_16a_block_15_ocu_belguim_n*"
+     ]
     },
     {
      "name": "F-16AM",
      "country": "France",
      "operator": "Belgium",
      "rank": 8,
-     "file": "f_16am_block_15_mlu_belgium"
+     "file": "f_16am_block_15_mlu_belgium",
+     "model": "f_16am_block_15_mlu_belgium",
+     "textures": [
+      "f_16am_block_15_mlu_belgium_c*",
+      "f_16am_block_15_mlu_belgium_n*"
+     ]
     },
     {
      "name": "F-16AM",
      "country": "France",
      "operator": "Netherlands",
      "rank": 8,
-     "file": "f_16am_block_20_mlu_netherlands"
+     "file": "f_16am_block_20_mlu_netherlands",
+     "model": "f_16am_block_20_mlu_netherlands",
+     "textures": [
+      "f_16am_block_20_mlu_netherlands_c*",
+      "f_16am_block_20_mlu_netherlands_n*"
+     ]
     },
     {
      "name": "F-16AM",
      "country": "Sweden",
      "operator": "Norway",
      "rank": 8,
-     "file": "f_16am_block_20_mlu_norway"
+     "file": "f_16am_block_20_mlu_norway",
+     "model": "f_16am_block_20_mlu_norway",
+     "textures": [
+      "f_16am_block_20_mlu_norway_c*",
+      "f_16am_block_20_mlu_norway_n*"
+     ]
     }
    ]
   },
@@ -914,42 +1415,72 @@
      "country": "USA",
      "operator": null,
      "rank": 8,
-     "file": "f_16a_block_10"
+     "file": "f_16a_block_10",
+     "model": "f_16a_block_10",
+     "textures": [
+      "f_16a_block_10_c*",
+      "f_16a_block_10_n*"
+     ]
     },
     {
      "name": "F-16AJ",
      "country": "Japan",
      "operator": null,
      "rank": 8,
-     "file": "f_16aj"
+     "file": "f_16aj",
+     "model": "f_16aj",
+     "textures": [
+      "f_16aj_c*",
+      "f_16aj_n*"
+     ]
     },
     {
      "name": "F-16A",
      "country": "France",
      "operator": "Netherlands",
      "rank": 8,
-     "file": "f_16a_block_5_netherlands"
+     "file": "f_16a_block_5_netherlands",
+     "model": "f_16a_block_5_netherlands",
+     "textures": [
+      "f_16a_block_5_netherlands_c*",
+      "f_16a_block_5_netherlands_n*"
+     ]
     },
     {
      "name": "F-16A",
      "country": "Sweden",
      "operator": "Norway",
      "rank": 8,
-     "file": "f_16a_block_10_norway"
+     "file": "f_16a_block_10_norway",
+     "model": "f_16a_block_10_norway",
+     "textures": [
+      "f_16a_block_10_norway_c*",
+      "f_16a_block_10_norway_n*"
+     ]
     },
     {
      "name": "Netz",
      "country": "Israel",
      "operator": null,
      "rank": 8,
-     "file": "f_16a_block_10_iaf"
+     "file": "f_16a_block_10_iaf",
+     "model": "f_16a_block_10_iaf",
+     "textures": [
+      "f_16a_block_10_iaf_c*",
+      "f_16a_block_10_n*"
+     ]
     },
     {
      "name": "Netz (Mod)",
      "country": "Israel",
      "operator": null,
      "rank": 8,
-     "file": "f_16a_block_10_netz_mod"
+     "file": "f_16a_block_10_netz_mod",
+     "model": "f_16a_block_10_netz_mod",
+     "textures": [
+      "f_16a_block_10_netz_mod_c*",
+      "f_16a_block_10_netz_mod_n*"
+     ]
     }
    ]
   },
@@ -962,7 +1493,12 @@
      "country": "Japan",
      "operator": "Indonesia",
      "rank": 8,
-     "file": "f_16bm_indonesia"
+     "file": "f_16bm_indonesia",
+     "model": "f_16bm_indonesia",
+     "textures": [
+      "f_16bm_indonesia_c*",
+      "f_16bm_indonesia_n*"
+     ]
     }
    ]
   },
@@ -975,21 +1511,36 @@
      "country": "USA",
      "operator": null,
      "rank": 9,
-     "file": "f_16c_block_52_aesa"
+     "file": "f_16c_block_52_aesa",
+     "model": "f_16c_block_52_aesa",
+     "textures": [
+      "f_16c_block_52_aesa_c*",
+      "f_16c_block_52_aesa_n*"
+     ]
     },
     {
      "name": "F-16CM",
      "country": "USA",
      "operator": null,
      "rank": 8,
-     "file": "f_16c_block_50"
+     "file": "f_16c_block_50",
+     "model": "f_16c_block_50",
+     "textures": [
+      "f_16c_block_50_c*",
+      "f_16c_block_50_n*"
+     ]
     },
     {
      "name": "F-16C Barak II",
      "country": "Israel",
      "operator": null,
      "rank": 8,
-     "file": "f_16c_block_40_barak_2"
+     "file": "f_16c_block_40_barak_2",
+     "model": "f_16c_block_40_barak_2",
+     "textures": [
+      "f_16c_block_40_barak_2_c*",
+      "f_16c_block_40_barak_2_n*"
+     ]
     }
    ]
   },
@@ -1002,14 +1553,24 @@
      "country": "Israel",
      "operator": null,
      "rank": 8,
-     "file": "f_16d_block_40_barak_2"
+     "file": "f_16d_block_40_barak_2",
+     "model": "f_16d_block_40_barak_2",
+     "textures": [
+      "f_16d_block_40_barak_2_c*",
+      "f_16d_block_40_barak_2_n*"
+     ]
     },
     {
      "name": "F-16I Sufa",
      "country": "Israel",
      "operator": null,
      "rank": 8,
-     "file": "f_16i_sufa"
+     "file": "f_16i_sufa",
+     "model": "f_16i_sufa",
+     "textures": [
+      "f_16i_sufa_1_c*",
+      "f_16i_sufa_1_n*"
+     ]
     }
    ]
   },
@@ -1022,7 +1583,12 @@
      "country": "USA",
      "operator": null,
      "rank": 8,
-     "file": "f_16xl"
+     "file": "f_16xl",
+     "model": "f_16xl",
+     "textures": [
+      "f_16xl_c*",
+      "f_16xl_n*"
+     ]
     }
    ]
   },
@@ -1035,14 +1601,24 @@
      "country": "Japan",
      "operator": null,
      "rank": 8,
-     "file": "f_2a_adtw"
+     "file": "f_2a_adtw",
+     "model": "f2a_adtw",
+     "textures": [
+      "f2a_adtw_c*",
+      "f2a_adtw_n*"
+     ]
     },
     {
      "name": "F-2A",
      "country": "Japan",
      "operator": null,
      "rank": 8,
-     "file": "f_2a"
+     "file": "f_2a",
+     "model": "f2a",
+     "textures": [
+      "f2a_c*",
+      "f2a_n*"
+     ]
     }
    ]
   },
@@ -1055,7 +1631,12 @@
      "country": "USA",
      "operator": null,
      "rank": 8,
-     "file": "f_20a"
+     "file": "f_20a",
+     "model": "f_20a",
+     "textures": [
+      "f_20a_c*",
+      "f_20a_n*"
+     ]
     }
    ]
   },
@@ -1068,56 +1649,96 @@
      "country": "USA",
      "operator": null,
      "rank": 9,
-     "file": "f_35a"
+     "file": "f_35a",
+     "model": "f_35a",
+     "textures": [
+      "f_35a_c*",
+      "f_35a_n*"
+     ]
     },
     {
      "name": "F-35A",
      "country": "Germany",
      "operator": null,
      "rank": 9,
-     "file": "f_35a_germany"
+     "file": "f_35a_germany",
+     "model": "f_35a",
+     "textures": [
+      "f_35a_germany_c*",
+      "f_35a_germany_n*"
+     ]
     },
     {
      "name": "F-35A",
      "country": "Great Britain",
      "operator": "Australia",
      "rank": 9,
-     "file": "f_35a_raaf"
+     "file": "f_35a_raaf",
+     "model": "f_35a",
+     "textures": [
+      "f_35a_raaf_c*",
+      "f_35a_raaf_n*"
+     ]
     },
     {
      "name": "F-35A",
      "country": "Japan",
      "operator": null,
      "rank": 9,
-     "file": "f_35a_japan"
+     "file": "f_35a_japan",
+     "model": "f_35a",
+     "textures": [
+      "f_35a_japan_c*",
+      "f_35a_japan_n*"
+     ]
     },
     {
      "name": "F-35A",
      "country": "Italy",
      "operator": null,
      "rank": 9,
-     "file": "f_35a_italy"
+     "file": "f_35a_italy",
+     "model": "f_35a",
+     "textures": [
+      "f_35a_italy_c*",
+      "f_35a_italy_n*"
+     ]
     },
     {
      "name": "F-35A",
      "country": "France",
      "operator": "Netherlands",
      "rank": 9,
-     "file": "f_35a_netherlands"
+     "file": "f_35a_netherlands",
+     "model": "f_35a",
+     "textures": [
+      "f_35a_netherlands_c*",
+      "f_35a_netherlands_n*"
+     ]
     },
     {
      "name": "F-35A",
      "country": "Sweden",
      "operator": "Finland",
      "rank": 9,
-     "file": "f_35a_finland"
+     "file": "f_35a_finland",
+     "model": "f_35a",
+     "textures": [
+      "f_35a_finland_c*",
+      "f_35a_finland_n*"
+     ]
     },
     {
      "name": "F-35I",
      "country": "Israel",
      "operator": null,
      "rank": 9,
-     "file": "f_35i_adir"
+     "file": "f_35i_adir",
+     "model": "f_35a",
+     "textures": [
+      "f_35i_adir_c*",
+      "f_35i_adir_n*"
+     ]
     }
    ]
   },
@@ -1130,28 +1751,48 @@
      "country": "USA",
      "operator": null,
      "rank": 7,
-     "file": "f-4c"
+     "file": "f-4c",
+     "model": "f_4c",
+     "textures": [
+      "f_4c_c*",
+      "f_4c_n*"
+     ]
     },
     {
      "name": "F-4J Phantom II",
      "country": "USA",
      "operator": null,
      "rank": 7,
-     "file": "f-4j"
+     "file": "f-4j",
+     "model": "f_4j",
+     "textures": [
+      "f_4j_c*",
+      "f_4j_n*"
+     ]
     },
     {
      "name": "F-4S Phantom II",
      "country": "USA",
      "operator": null,
      "rank": 7,
-     "file": "f-4s"
+     "file": "f-4s",
+     "model": "f_4s",
+     "textures": [
+      "f_4s_c*",
+      "f_4s_n*"
+     ]
     },
     {
      "name": "F-4J(UK) Phantom II",
      "country": "Great Britain",
      "operator": null,
      "rank": 7,
-     "file": "f-4jk"
+     "file": "f-4jk",
+     "model": "f_4jk",
+     "textures": [
+      "f_4jk_c*",
+      "f_4jk_n*"
+     ]
     }
    ]
   },
@@ -1164,84 +1805,141 @@
      "country": "Germany",
      "operator": null,
      "rank": 8,
-     "file": "f-4f_kws_lv"
+     "file": "f-4f_kws_lv",
+     "model": "f_4f_kws_lv",
+     "textures": [
+      "f_4f_kws_lv_c*",
+      "f_4f_kws_lv_n*"
+     ]
     },
     {
      "name": "F-4F KWS LV WTD61",
      "country": "Germany",
      "operator": null,
      "rank": 8,
-     "file": "f_4f_kws_lv_wtd61"
+     "file": "f_4f_kws_lv_wtd61",
+     "model": "f_4f_kws_lv_wtd61",
+     "textures": [
+      "f_4f_kws_lv_wtd61_c*",
+      "f_4f_kws_lv_wtd61_n*"
+     ]
     },
     {
      "name": "F-4EJ Kai Phantom II",
      "country": "Japan",
      "operator": null,
      "rank": 8,
-     "file": "f-4ej_kai"
+     "file": "f-4ej_kai",
+     "model": "f_4ej_kai",
+     "textures": [
+      "f_4ej_kai_c*",
+      "f_4ej_kai_n*"
+     ]
     },
     {
      "name": "Kurnass 2000",
      "country": "Israel",
      "operator": null,
      "rank": 8,
-     "file": "f-4e_kurnass_2000"
+     "file": "f-4e_kurnass_2000",
+     "model": "kurnass_2000",
+     "textures": []
     },
     {
      "name": "F-4E AUP Phantom II",
      "country": "Israel",
      "operator": "Greece",
      "rank": 8,
-     "file": "f_4e_aup_greece"
+     "file": "f_4e_aup_greece",
+     "model": "f_4e_aup_greece",
+     "textures": [
+      "f_4e_aup_greece_c*",
+      "f_4e_aup_greece_n*"
+     ]
     },
     {
      "name": "F-4E Phantom II",
      "country": "USA",
      "operator": null,
      "rank": 7,
-     "file": "f-4e"
+     "file": "f-4e",
+     "model": "f_4e",
+     "textures": [
+      "f_4e_c*",
+      "f_4e_n*"
+     ]
     },
     {
      "name": "F-4E Phantom II",
      "country": "USA",
      "operator": null,
      "rank": 7,
-     "file": "f_4e_event"
+     "file": "f_4e_event",
+     "model": "f_4e",
+     "textures": [
+      "f_4e_c*",
+      "f_4e_n*"
+     ]
     },
     {
      "name": "F-4F Early",
      "country": "Germany",
      "operator": null,
      "rank": 7,
-     "file": "f-4f"
+     "file": "f-4f",
+     "model": "f_4f",
+     "textures": [
+      "f_4f_c*",
+      "f_4f_n*"
+     ]
     },
     {
      "name": "F-4F",
      "country": "Germany",
      "operator": null,
      "rank": 7,
-     "file": "f-4f_late"
+     "file": "f-4f_late",
+     "model": "f_4f",
+     "textures": [
+      "f_4f_late_norm81b_c*",
+      "f_4f_late_n*"
+     ]
     },
     {
      "name": "F-4EJ ADTW",
      "country": "Japan",
      "operator": null,
      "rank": 7,
-     "file": "f-4ej_adtw"
+     "file": "f-4ej_adtw",
+     "model": "f_4ej",
+     "textures": [
+      "f_4ej_c*",
+      "f_4ej_n*"
+     ]
     },
     {
      "name": "F-4EJ Phantom II",
      "country": "Japan",
      "operator": null,
      "rank": 7,
-     "file": "f-4ej"
+     "file": "f-4ej",
+     "model": "f_4ej",
+     "textures": [
+      "f_4ej_c*",
+      "f_4ej_n*"
+     ]
     },
     {
      "name": "Kurnass",
      "country": "Israel",
      "operator": null,
      "rank": 7,
-     "file": "f-4e_iaf"
+     "file": "f-4e_iaf",
+     "model": "f_4e_iaf",
+     "textures": [
+      "f_4e_iaf_c*",
+      "f_4e_iaf_n*"
+     ]
     }
    ]
   },
@@ -1254,14 +1952,24 @@
      "country": "Great Britain",
      "operator": null,
      "rank": 7,
-     "file": "f-4k"
+     "file": "f-4k",
+     "model": "f_4k",
+     "textures": [
+      "f_4k_c*",
+      "f_4k_n*"
+     ]
     },
     {
      "name": "Phantom FGR.2",
      "country": "Great Britain",
      "operator": null,
      "rank": 7,
-     "file": "f-4m_fgr2"
+     "file": "f-4m_fgr2",
+     "model": "f_4m_fgr2",
+     "textures": [
+      "f_4m_fgr2_c*",
+      "f_4m_fgr2_n*"
+     ]
     }
    ]
   },
@@ -1274,42 +1982,72 @@
      "country": "USA",
      "operator": null,
      "rank": 7,
-     "file": "f-5a"
+     "file": "f-5a",
+     "model": "f_5a",
+     "textures": [
+      "f_5a_c*",
+      "f_5a_n*"
+     ]
     },
     {
      "name": "F-5C",
      "country": "USA",
      "operator": null,
      "rank": 7,
-     "file": "f-5c"
+     "file": "f-5c",
+     "model": "f_5a",
+     "textures": [
+      "f_5c_c*",
+      "f_5c_n*"
+     ]
     },
     {
      "name": "F-5A",
      "country": "Japan",
      "operator": "Thailand",
      "rank": 7,
-     "file": "f-5a_thailand"
+     "file": "f-5a_thailand",
+     "model": "f_5a",
+     "textures": [
+      "f_5a_thailand_c*",
+      "f_5a_thailand_n*"
+     ]
     },
     {
      "name": "F-5A",
      "country": "China",
      "operator": "Taiwan",
      "rank": 7,
-     "file": "f-5a_china"
+     "file": "f-5a_china",
+     "model": "f_5a",
+     "textures": [
+      "f_5a_rocaf_c*",
+      "f_5a_rocaf_n*"
+     ]
     },
     {
      "name": "NF-5A",
      "country": "France",
      "operator": "Netherlands",
      "rank": 7,
-     "file": "nf_5a_netherlands"
+     "file": "nf_5a_netherlands",
+     "model": "nf_5a_netherlands",
+     "textures": [
+      "nf_5a_netherlands_c*",
+      "nf_5a_netherlands_n*"
+     ]
     },
     {
      "name": "F-5A(G)",
      "country": "Sweden",
      "operator": "Norway",
      "rank": 7,
-     "file": "f-5ag_norway"
+     "file": "f-5ag_norway",
+     "model": "f_5ag_norway",
+     "textures": [
+      "f_5ag_norway_c*",
+      "f_5ag_norway_n*"
+     ]
     }
    ]
   },
@@ -1322,42 +2060,72 @@
      "country": "Japan",
      "operator": "Thailand",
      "rank": 8,
-     "file": "f-5th_thailand"
+     "file": "f-5th_thailand",
+     "model": "f_5th_thailand",
+     "textures": [
+      "f_5t_thailand_c*",
+      "f_5t_thailand_n*"
+     ]
     },
     {
      "name": "F-5E",
      "country": "USA",
      "operator": null,
      "rank": 7,
-     "file": "f-5e"
+     "file": "f-5e",
+     "model": "f_5e",
+     "textures": [
+      "f_5e_c*",
+      "f_5e_n*"
+     ]
     },
     {
      "name": "F-5E",
      "country": "Germany",
      "operator": "Switzerland",
      "rank": 7,
-     "file": "f-5e_switzerland"
+     "file": "f-5e_switzerland",
+     "model": "f_5e_switzerland",
+     "textures": [
+      "f_5e_switzerland_c*",
+      "f_5e_switzerland_n*"
+     ]
     },
     {
      "name": "F-5E FCU",
      "country": "Japan",
      "operator": "Thailand",
      "rank": 7,
-     "file": "f-5e_fcu_thailand"
+     "file": "f-5e_fcu_thailand",
+     "model": "f_5e_fcu_thailand",
+     "textures": [
+      "f_5e_fcu_thailand_c*",
+      "f_5e_aidc_n*"
+     ]
     },
     {
      "name": "F-5T SCU",
      "country": "Japan",
      "operator": "Thailand",
      "rank": 7,
-     "file": "f-5t_thailand"
+     "file": "f-5t_thailand",
+     "model": "f_5t_thailand",
+     "textures": [
+      "f_5t_thailand_c*",
+      "f_5t_thailand_n*"
+     ]
     },
     {
      "name": "F-5E",
      "country": "China",
      "operator": "Taiwan",
      "rank": 7,
-     "file": "f-5e_aidc"
+     "file": "f-5e_aidc",
+     "model": "f_5e_aidc",
+     "textures": [
+      "f_5e_aidc_c*",
+      "f_5e_aidc_n*"
+     ]
     }
    ]
   },
@@ -1370,21 +2138,36 @@
      "country": "USA",
      "operator": null,
      "rank": 7,
-     "file": "f-8e"
+     "file": "f-8e",
+     "model": "f_8e",
+     "textures": [
+      "f_8e_c*",
+      "f_8e_n*"
+     ]
     },
     {
      "name": "F-8E(FN)",
      "country": "France",
      "operator": null,
      "rank": 7,
-     "file": "f-8e_fn"
+     "file": "f-8e_fn",
+     "model": "f_8e_fn",
+     "textures": [
+      "f_8e_fn_c*",
+      "f_8e_fn_n*"
+     ]
     },
     {
      "name": "F8U-2",
      "country": "USA",
      "operator": null,
      "rank": 6,
-     "file": "f8u-2"
+     "file": "f8u-2",
+     "model": "f8u_2",
+     "textures": [
+      "f8u_2_c*",
+      "f8u_2_n*"
+     ]
     }
    ]
   },
@@ -1397,35 +2180,60 @@
      "country": "Germany",
      "operator": null,
      "rank": 6,
-     "file": "f-84f_germany"
+     "file": "f-84f_germany",
+     "model": "f_84f",
+     "textures": [
+      "f_84f_germany_c*",
+      "f_84f_germany_n*"
+     ]
     },
     {
      "name": "F-84F",
      "country": "Italy",
      "operator": null,
      "rank": 6,
-     "file": "f-84f_italy"
+     "file": "f-84f_italy",
+     "model": "f_84f",
+     "textures": [
+      "f_84f_italy_c*",
+      "f_84f_italy_n*"
+     ]
     },
     {
      "name": "F-84F",
      "country": "France",
      "operator": null,
      "rank": 6,
-     "file": "f-84f_france"
+     "file": "f-84f_france",
+     "model": "f_84f",
+     "textures": [
+      "f_84f_france_c*",
+      "f_84f_france_n*"
+     ]
     },
     {
      "name": "F-84F IAF",
      "country": "France",
      "operator": "Israel",
      "rank": 6,
-     "file": "f-84f_iaf"
+     "file": "f-84f_iaf",
+     "model": "f_84f",
+     "textures": [
+      "f_84f_israel_c*",
+      "f_84f_israel_n*"
+     ]
     },
     {
      "name": "F-84F",
      "country": "Israel",
      "operator": null,
      "rank": 6,
-     "file": "f-84f_israel_iaf"
+     "file": "f-84f_israel_iaf",
+     "model": "f_84f",
+     "textures": [
+      "f_84f_israel_c*",
+      "f_84f_israel_n*"
+     ]
     }
    ]
   },
@@ -1438,21 +2246,36 @@
      "country": "USA",
      "operator": null,
      "rank": 6,
-     "file": "f-86f-2"
+     "file": "f-86f-2",
+     "model": "f_86f2",
+     "textures": [
+      "f_86f2_c*",
+      "f_86f2_n*"
+     ]
     },
     {
      "name": "CL-13A Mk 5",
      "country": "Germany",
      "operator": null,
      "rank": 6,
-     "file": "f-86_canadair_german"
+     "file": "f-86_canadair_german",
+     "model": "f_86_canadair_ger",
+     "textures": [
+      "f_86_canadair_ger_c*",
+      "f_86_canadair_ger_n*"
+     ]
     },
     {
      "name": "F-86E(M)",
      "country": "Israel",
      "operator": "Greece",
      "rank": 6,
-     "file": "f_86em_greece"
+     "file": "f_86em_greece",
+     "model": "f_86em_greece",
+     "textures": [
+      "f_86em_greece_c*",
+      "f_86em_greece_n*"
+     ]
     }
    ]
   },
@@ -1465,21 +2288,36 @@
      "country": "Germany",
      "operator": null,
      "rank": 6,
-     "file": "f-86k_late_german"
+     "file": "f-86k_late_german",
+     "model": "f_86k",
+     "textures": [
+      "f_86k_late_germany_c*",
+      "f_86k_late_germany_n*"
+     ]
     },
     {
      "name": "F-86K",
      "country": "Italy",
      "operator": null,
      "rank": 6,
-     "file": "f-86k_late_italy"
+     "file": "f-86k_late_italy",
+     "model": "f_86k",
+     "textures": [
+      "f_86k_late_italy_c*",
+      "f_86k_late_italy_n*"
+     ]
     },
     {
      "name": "F-86K",
      "country": "France",
      "operator": null,
      "rank": 6,
-     "file": "f-86k_late"
+     "file": "f-86k_late",
+     "model": "f_86k",
+     "textures": [
+      "f_86k_late_france_c*",
+      "f_86k_late_france_n*"
+     ]
     }
    ]
   },
@@ -1492,70 +2330,120 @@
      "country": "USA",
      "operator": null,
      "rank": 8,
-     "file": "fa_18a"
+     "file": "fa_18a",
+     "model": "fa_18a",
+     "textures": [
+      "fa_18a_c*",
+      "fa_18a_n*"
+     ]
     },
     {
      "name": "F/A-18C Early",
      "country": "USA",
      "operator": null,
      "rank": 8,
-     "file": "fa_18c_early"
+     "file": "fa_18c_early",
+     "model": "fa_18c_early",
+     "textures": [
+      "fa_18c_early_c*",
+      "fa_18c_early_n*"
+     ]
     },
     {
      "name": "F/A-18C Late",
      "country": "USA",
      "operator": null,
      "rank": 8,
-     "file": "fa_18c_late"
+     "file": "fa_18c_late",
+     "model": "fa_18c_late",
+     "textures": [
+      "fa_18c_late_c*",
+      "fa_18c_late_n*"
+     ]
     },
     {
      "name": "F/A-18C",
      "country": "Germany",
      "operator": "Switzerland",
      "rank": 8,
-     "file": "fa_18c_switzerland"
+     "file": "fa_18c_switzerland",
+     "model": "fa_18c_switzerland",
+     "textures": [
+      "fa_18c_switzerland_c*",
+      "fa_18c_switzerland_n*"
+     ]
     },
     {
      "name": "F/A-18C Late",
      "country": "Germany",
      "operator": "Switzerland",
      "rank": 8,
-     "file": "fa_18c_late_switzerland"
+     "file": "fa_18c_late_switzerland",
+     "model": "fa_18c_late_switzerland",
+     "textures": [
+      "fa_18c_late_switzerland_c*",
+      "fa_18c_late_switzerland_n*"
+     ]
     },
     {
      "name": "F/A-18A",
      "country": "Great Britain",
      "operator": "Australia",
      "rank": 8,
-     "file": "fa_18a_raaf"
+     "file": "fa_18a_raaf",
+     "model": "fa_18a_raaf",
+     "textures": [
+      "fa_18a_raaf_c*",
+      "fa_18a_raaf_n*"
+     ]
     },
     {
      "name": "CF-188A",
      "country": "Great Britain",
      "operator": "Canada",
      "rank": 8,
-     "file": "cf_188a_canada"
+     "file": "cf_188a_canada",
+     "model": "cf_188a_canada",
+     "textures": [
+      "cf_188a_canada_c*",
+      "cf_188a_canada_n*"
+     ]
     },
     {
      "name": "AF/A-18A Late",
      "country": "Great Britain",
      "operator": "Australia",
      "rank": 8,
-     "file": "fa_18a_hug_2_raaf"
+     "file": "fa_18a_hug_2_raaf",
+     "model": "fa_18a_hug_2_raaf",
+     "textures": [
+      "fa_18a_hug_2_raaf_c*",
+      "fa_18a_hug_2_raaf_n*"
+     ]
     },
     {
      "name": "F-18C",
      "country": "Sweden",
      "operator": "Finland",
      "rank": 8,
-     "file": "fa_18c_finland"
+     "file": "fa_18c_finland",
+     "model": "fa_18c_finland",
+     "textures": [
+      "fa_18c_finland_c*",
+      "fa_18c_finland_n*"
+     ]
     },
     {
      "name": "F/A-18C MLU 2",
      "country": "Sweden",
      "operator": "Finland",
      "rank": 8,
-     "file": "fa_18c_mlu_2_finland"
+     "file": "fa_18c_mlu_2_finland",
+     "model": "fa_18c_mlu_2_finland",
+     "textures": [
+      "fa_18c_mlu_2_finland_c*",
+      "fa_18c_mlu_2_finland_n*"
+     ]
     }
    ]
   },
@@ -1568,14 +2456,24 @@
      "country": "USA",
      "operator": null,
      "rank": 8,
-     "file": "fa_18d_late"
+     "file": "fa_18d_late",
+     "model": "fa_18d_late",
+     "textures": [
+      "fa_18d_late_c*",
+      "fa_18d_late_n*"
+     ]
     },
     {
      "name": "F/A-18D Late",
      "country": "Japan",
      "operator": "Malaysia",
      "rank": 8,
-     "file": "fa_18d_late_malaysia"
+     "file": "fa_18d_late_malaysia",
+     "model": "fa_18d_late_malaysia",
+     "textures": [
+      "fa_18d_late_malaysia_c*",
+      "fa_18d_late_malaysia_n*"
+     ]
     }
    ]
   },
@@ -1588,7 +2486,12 @@
      "country": "USA",
      "operator": null,
      "rank": 9,
-     "file": "fa_18e_block_2"
+     "file": "fa_18e_block_2",
+     "model": "fa_18e_block_2",
+     "textures": [
+      "fa_18e_block_2_c*",
+      "fa_18e_block_2_n*"
+     ]
     }
    ]
   },
@@ -1601,7 +2504,12 @@
      "country": "Great Britain",
      "operator": "Australia",
      "rank": 9,
-     "file": "fa_18f_block_2_raaf"
+     "file": "fa_18f_block_2_raaf",
+     "model": "fa_18f_block_2_raaf",
+     "textures": [
+      "fa_18f_block_2_raaf_c*",
+      "fa_18f_block_2_raaf_n*"
+     ]
     }
    ]
   },
@@ -1614,7 +2522,12 @@
      "country": "USA",
      "operator": null,
      "rank": 6,
-     "file": "f11f_1_late"
+     "file": "f11f_1_late",
+     "model": "f11f_1_late",
+     "textures": [
+      "f11f_1_late_c*",
+      "f11f_1_late_n*"
+     ]
     }
    ]
   },
@@ -1627,7 +2540,12 @@
      "country": "USA",
      "operator": null,
      "rank": 6,
-     "file": "f3h-2"
+     "file": "f3h-2",
+     "model": "f3h_2",
+     "textures": [
+      "f3h_2_a*",
+      "f3h_2_n*"
+     ]
     }
    ]
   },
@@ -1640,7 +2558,12 @@
      "country": "USA",
      "operator": null,
      "rank": 6,
-     "file": "f4d_1"
+     "file": "f4d_1",
+     "model": "f4d_1",
+     "textures": [
+      "f4d_1_c*",
+      "f4d_1_n*"
+     ]
     }
    ]
   },
@@ -1653,14 +2576,23 @@
      "country": "USA",
      "operator": null,
      "rank": 6,
-     "file": "fj_4b"
+     "file": "fj_4b",
+     "model": "fj_4b",
+     "textures": [
+      "fj_4b_c*",
+      "fj_4b_n*"
+     ]
     },
     {
      "name": "FJ-4B VMF-232",
      "country": "USA",
      "operator": null,
      "rank": 6,
-     "file": "fj_4b_agm_12b"
+     "file": "fj_4b_agm_12b",
+     "model": "fj_4b",
+     "textures": [
+      "fj_4b_vmf_232_c*"
+     ]
     }
    ]
   },
@@ -1673,7 +2605,13 @@
      "country": "Germany",
      "operator": null,
      "rank": 6,
-     "file": "fiat_g91_r3"
+     "file": "fiat_g91_r3",
+     "model": "fiat_g91_r3",
+     "textures": [
+      "fiat_g91r3_lwearly_c*",
+      "fiat_g91r3_lwearly_n*",
+      "fiat_g91_r3_add_c*"
+     ]
     }
    ]
   },
@@ -1686,14 +2624,28 @@
      "country": "Italy",
      "operator": null,
      "rank": 6,
-     "file": "fiat_g91_y"
+     "file": "fiat_g91_y",
+     "model": "fiat_g91_y",
+     "textures": [
+      "fiat_g91_y_c*",
+      "fiat_g91_y_n*",
+      "fiat_g91_ys_pylon_c*",
+      "fiat_g91_ys_pylon_n*"
+     ]
     },
     {
      "name": "G.91 YS",
      "country": "Italy",
      "operator": null,
      "rank": 6,
-     "file": "fiat_g91_ys"
+     "file": "fiat_g91_ys",
+     "model": "fiat_g91_ys",
+     "textures": [
+      "fiat_g91_ys_prototype_c*",
+      "fiat_g91_ys_prototype_n*",
+      "fiat_g91_ys_pylon_c*",
+      "fiat_g91_ys_pylon_n*"
+     ]
     }
    ]
   },
@@ -1706,42 +2658,70 @@
      "country": "Great Britain",
      "operator": "South Africa",
      "rank": 8,
-     "file": "saab_jas39c_south_africa"
+     "file": "saab_jas39c_south_africa",
+     "model": "saab_jas39c",
+     "textures": [
+      "saab_jas39c_c*",
+      "saab_jas39c_n*"
+     ]
     },
     {
      "name": "JAS39C",
      "country": "Japan",
      "operator": "Thailand",
      "rank": 8,
-     "file": "saab_jas39c_thailand"
+     "file": "saab_jas39c_thailand",
+     "model": "saab_jas39c_hungary",
+     "textures": [
+      "saab_jas39c_hungary_c*"
+     ]
     },
     {
      "name": "JAS39EBS HU C",
      "country": "Italy",
      "operator": "Hungary",
      "rank": 8,
-     "file": "saab_jas39c_hungary"
+     "file": "saab_jas39c_hungary",
+     "model": "saab_jas39c_hungary",
+     "textures": [
+      "saab_jas39c_hungary_c*"
+     ]
     },
     {
      "name": "JAS39-5",
      "country": "Sweden",
      "operator": null,
      "rank": 8,
-     "file": "saab_jas39_pre_serie"
+     "file": "saab_jas39_pre_serie",
+     "model": "saab_jas39_pre_serie",
+     "textures": [
+      "saab_jas39_pre_serie_c*",
+      "saab_jas39_pre_serie_n*"
+     ]
     },
     {
      "name": "JAS39A",
      "country": "Sweden",
      "operator": null,
      "rank": 8,
-     "file": "saab_jas39a"
+     "file": "saab_jas39a",
+     "model": "saab_jas39a",
+     "textures": [
+      "saab_jas39a_c*",
+      "saab_jas39a_n*"
+     ]
     },
     {
      "name": "JAS39C",
      "country": "Sweden",
      "operator": null,
      "rank": 8,
-     "file": "saab_jas39c"
+     "file": "saab_jas39c",
+     "model": "saab_jas39c",
+     "textures": [
+      "saab_jas39c_c*",
+      "saab_jas39c_n*"
+     ]
     }
    ]
   },
@@ -1754,7 +2734,12 @@
      "country": "Sweden",
      "operator": null,
      "rank": 8,
-     "file": "saab_jas39d"
+     "file": "saab_jas39d",
+     "model": "saab_jas39d",
+     "textures": [
+      "saab_jas39d_c*",
+      "saab_jas39d_n*"
+     ]
     }
    ]
   },
@@ -1767,7 +2752,12 @@
      "country": "Sweden",
      "operator": null,
      "rank": 9,
-     "file": "saab_jas39e"
+     "file": "saab_jas39e",
+     "model": "saab_jas39e",
+     "textures": [
+      "saab_jas39e_c*",
+      "saab_jas39e_n*"
+     ]
     }
    ]
   },
@@ -1780,7 +2770,12 @@
      "country": "Great Britain",
      "operator": null,
      "rank": 6,
-     "file": "harrier_gr3"
+     "file": "harrier_gr3",
+     "model": "harrier_gr3",
+     "textures": [
+      "harrier_gr3_c*",
+      "harrier_gr3_n*"
+     ]
     }
    ]
   },
@@ -1793,7 +2788,12 @@
      "country": "Great Britain",
      "operator": null,
      "rank": 7,
-     "file": "harrier_t10"
+     "file": "harrier_t10",
+     "model": "harrier_t_10",
+     "textures": [
+      "harrier_t_10_c*",
+      "harrier_t_10_n*"
+     ]
     }
    ]
   },
@@ -1806,21 +2806,36 @@
      "country": "Great Britain",
      "operator": null,
      "rank": 7,
-     "file": "hawk_200"
+     "file": "hawk_200",
+     "model": "hawk_200",
+     "textures": [
+      "hawk_200_c*",
+      "hawk_200_n*"
+     ]
     },
     {
      "name": "Hawk 200 RDA",
      "country": "Great Britain",
      "operator": null,
      "rank": 7,
-     "file": "hawk_200_rda"
+     "file": "hawk_200_rda",
+     "model": "hawk_200_rda",
+     "textures": [
+      "hawk_200_rda_c*",
+      "hawk_200_rda_n*"
+     ]
     },
     {
      "name": "Hawk 209",
      "country": "Japan",
      "operator": "Indonesia",
      "rank": 7,
-     "file": "hawk_209_indonesia"
+     "file": "hawk_209_indonesia",
+     "model": "hawk_209_indonesia",
+     "textures": [
+      "hawk_209_indonesia_c*",
+      "hawk_209_indonesia_n*"
+     ]
     }
    ]
   },
@@ -1833,49 +2848,94 @@
      "country": "Germany",
      "operator": "Switzerland",
      "rank": 6,
-     "file": "hunter_f58a_1971_switzerland"
+     "file": "hunter_f58a_1971_switzerland",
+     "model": "hunter_f58_1971",
+     "textures": [
+      "hunter_f58_1971_winter_a*",
+      "hunter_f58_1971_winter_n*",
+      "hunter_f58_1971_winter_add1_c*",
+      "hunter_f58_1971_winter_add1_n*"
+     ]
     },
     {
      "name": "Hunter F.58",
      "country": "Germany",
      "operator": "Switzerland",
      "rank": 6,
-     "file": "hunter_f58_switzerland"
+     "file": "hunter_f58_switzerland",
+     "model": "hunter_f58_1982",
+     "textures": [
+      "hunter_f58_1982_a*",
+      "hunter_f58_1982_add_c*",
+      "hunter_f58_1982_add1_c*",
+      "hunter_f58_1982_add1_copy_c*",
+      "hunter_pylon_red_copy_c*",
+      "hunter_pylon_red_c*",
+      "hunter_f58_1982_n*",
+      "hunter_f58_1982_add_n*",
+      "hunter_f58_1982_add1_n*",
+      "hunter_pylon_red_n*"
+     ]
     },
     {
      "name": "Hunter F.1",
      "country": "Great Britain",
      "operator": null,
      "rank": 6,
-     "file": "hunter_f1"
+     "file": "hunter_f1",
+     "model": "hunter_f1",
+     "textures": [
+      "hunter_f1_a*",
+      "hunter_f1_n*"
+     ]
     },
     {
      "name": "Hunter FGA.9",
      "country": "Great Britain",
      "operator": null,
      "rank": 6,
-     "file": "hunter_f9_rhodesia"
+     "file": "hunter_f9_rhodesia",
+     "model": "hunter_f9",
+     "textures": [
+      "hunter_f9_rhodesia_a*",
+      "hunter_f9_rhodesia_n*"
+     ]
     },
     {
      "name": "Hunter F.6",
      "country": "Great Britain",
      "operator": null,
      "rank": 6,
-     "file": "hunter_f6"
+     "file": "hunter_f6",
+     "model": "hunter_f6",
+     "textures": [
+      "hunter_f6_a*",
+      "hunter_f6_n*"
+     ]
     },
     {
      "name": "Hunter F.6",
      "country": "France",
      "operator": "Netherlands",
      "rank": 6,
-     "file": "hunter_f6_holland"
+     "file": "hunter_f6_holland",
+     "model": "hunter_f6_netherlands",
+     "textures": [
+      "hunter_f6_netherlands_a*",
+      "hunter_f6_netherlands_n*"
+     ]
     },
     {
      "name": "J34",
      "country": "Sweden",
      "operator": null,
      "rank": 6,
-     "file": "hunter_f50_sweden"
+     "file": "hunter_f50_sweden",
+     "model": "hunter_f50",
+     "textures": [
+      "hunter_f6_a*",
+      "hunter_f6_n*"
+     ]
     }
    ]
   },
@@ -1888,7 +2948,12 @@
      "country": "China",
      "operator": null,
      "rank": 8,
-     "file": "j_10a"
+     "file": "j_10a",
+     "model": "j_10a",
+     "textures": [
+      "j_10a_c*",
+      "j_10a_n*"
+     ]
     }
    ]
   },
@@ -1901,7 +2966,12 @@
      "country": "China",
      "operator": null,
      "rank": 9,
-     "file": "j_10c"
+     "file": "j_10c",
+     "model": "j_10c",
+     "textures": [
+      "j_10c_c*",
+      "j_10c_n*"
+     ]
     }
    ]
   },
@@ -1914,7 +2984,12 @@
      "country": "China",
      "operator": null,
      "rank": 9,
-     "file": "j_16"
+     "file": "j_16",
+     "model": "j_16",
+     "textures": [
+      "j_16_c*",
+      "j_16_n*"
+     ]
     }
    ]
   },
@@ -1927,14 +3002,24 @@
      "country": "USSR",
      "operator": "Serbia",
      "rank": 6,
-     "file": "j_22m1a"
+     "file": "j_22m1a",
+     "model": "j_22m1a",
+     "textures": [
+      "j_22m1a_c*",
+      "j_22m1a_n*"
+     ]
     },
     {
      "name": "IAR-93B",
      "country": "Italy",
      "operator": "Romania",
      "rank": 6,
-     "file": "iar_93b"
+     "file": "iar_93b",
+     "model": "iar_93b",
+     "textures": [
+      "iar_93b_c*",
+      "iar_93b_n*"
+     ]
     }
    ]
   },
@@ -1947,7 +3032,12 @@
      "country": "China",
      "operator": null,
      "rank": 9,
-     "file": "j_35"
+     "file": "j_35",
+     "model": "j_35",
+     "textures": [
+      "j_35_c*",
+      "j_35_n*"
+     ]
     }
    ]
   },
@@ -1960,7 +3050,12 @@
      "country": "China",
      "operator": null,
      "rank": 7,
-     "file": "j_7d"
+     "file": "j_7d",
+     "model": "j_7d",
+     "textures": [
+      "j_7d_c*",
+      "j_7d_n*"
+     ]
     }
    ]
   },
@@ -1973,7 +3068,12 @@
      "country": "China",
      "operator": null,
      "rank": 7,
-     "file": "j_7e"
+     "file": "j_7e",
+     "model": "j_7e",
+     "textures": [
+      "j_7e_c*",
+      "j_7e_n*"
+     ]
     }
    ]
   },
@@ -1986,7 +3086,12 @@
      "country": "China",
      "operator": null,
      "rank": 7,
-     "file": "j_8b"
+     "file": "j_8b",
+     "model": "j_8b",
+     "textures": [
+      "j_8b_c*",
+      "j_8b_n*"
+     ]
     }
    ]
   },
@@ -1999,7 +3104,12 @@
      "country": "China",
      "operator": null,
      "rank": 8,
-     "file": "j_8f"
+     "file": "j_8f",
+     "model": "j_8f",
+     "textures": [
+      "j_8f_c*",
+      "j_8f_n*"
+     ]
     }
    ]
   },
@@ -2012,7 +3122,12 @@
      "country": "France",
      "operator": null,
      "rank": 7,
-     "file": "jaguar_e"
+     "file": "jaguar_e",
+     "model": "jaguar_e",
+     "textures": [
+      "jaguar_e_c*",
+      "jaguar_e_n*"
+     ]
     }
    ]
   },
@@ -2025,28 +3140,48 @@
      "country": "Great Britain",
      "operator": null,
      "rank": 7,
-     "file": "jaguar_gr1a"
+     "file": "jaguar_gr1a",
+     "model": "jaguar_gr1a",
+     "textures": [
+      "jaguar_gr1a_c*",
+      "jaguar_gr1a_n*"
+     ]
     },
     {
      "name": "Jaguar IS",
      "country": "Great Britain",
      "operator": "India",
      "rank": 7,
-     "file": "jaguar_is"
+     "file": "jaguar_is",
+     "model": "jaguar_is_litening",
+     "textures": [
+      "jaguar_is_litening_c*",
+      "jaguar_is_litening_n*"
+     ]
     },
     {
      "name": "Jaguar A",
      "country": "France",
      "operator": null,
      "rank": 7,
-     "file": "jaguar_a"
+     "file": "jaguar_a",
+     "model": "jaguar_a",
+     "textures": [
+      "jaguar_a_c*",
+      "jaguar_a_n*"
+     ]
     },
     {
      "name": "Jaguar GR.1",
      "country": "Great Britain",
      "operator": null,
      "rank": 6,
-     "file": "jaguar_gr1"
+     "file": "jaguar_gr1",
+     "model": "jaguar_gr1",
+     "textures": [
+      "jaguar_gr1_c*",
+      "jaguar_gr1_n*"
+     ]
     }
    ]
   },
@@ -2059,7 +3194,12 @@
      "country": "Great Britain",
      "operator": null,
      "rank": 6,
-     "file": "javelin_fmk9"
+     "file": "javelin_fmk9",
+     "model": "javelin_fmk9",
+     "textures": [
+      "javelin_fmk9_c*",
+      "javelin_fmk9_n*"
+     ]
     }
    ]
   },
@@ -2072,7 +3212,12 @@
      "country": "China",
      "operator": "Pakistan",
      "rank": 8,
-     "file": "jf_17"
+     "file": "jf_17",
+     "model": "jf_17",
+     "textures": [
+      "jf_17_c*",
+      "jf_17_n*"
+     ]
     }
    ]
   },
@@ -2085,28 +3230,48 @@
      "country": "China",
      "operator": null,
      "rank": 8,
-     "file": "jh_7a"
+     "file": "jh_7a",
+     "model": "jh_7a",
+     "textures": [
+      "jh_7a_c*",
+      "jh_7a_n*"
+     ]
     },
     {
      "name": "JH-7A Prototype",
      "country": "China",
      "operator": null,
      "rank": 8,
-     "file": "jh_7a_prototype"
+     "file": "jh_7a_prototype",
+     "model": "jh_7a",
+     "textures": [
+      "jh_7a_prototype_c*",
+      "jh_7a_n*"
+     ]
     },
     {
      "name": "JH-7A2",
      "country": "China",
      "operator": null,
      "rank": 8,
-     "file": "jh_7a2"
+     "file": "jh_7a2",
+     "model": "jh_7a2",
+     "textures": [
+      "jh_7a2_c*",
+      "jh_7a2_n*"
+     ]
     },
     {
      "name": "JH-7",
      "country": "China",
      "operator": null,
      "rank": 7,
-     "file": "jh_7"
+     "file": "jh_7",
+     "model": "jh_7",
+     "textures": [
+      "jh_7_c*",
+      "jh_7_n*"
+     ]
     }
    ]
   },
@@ -2119,7 +3284,12 @@
      "country": "Israel",
      "operator": "Colombia",
      "rank": 8,
-     "file": "kfir_c10_colombia"
+     "file": "kfir_c10_colombia",
+     "model": "kfir_c10_colombia",
+     "textures": [
+      "kfir_c10_colombia_c*",
+      "kfir_c10_colombia_n*"
+     ]
     }
    ]
   },
@@ -2132,21 +3302,38 @@
      "country": "Israel",
      "operator": null,
      "rank": 7,
-     "file": "kfir_canard"
+     "file": "kfir_canard",
+     "model": "kfir_canard",
+     "textures": [
+      "kfir_canard_c*",
+      "kfir_canard_n*"
+     ]
     },
     {
      "name": "Kfir C.2",
      "country": "Israel",
      "operator": null,
      "rank": 7,
-     "file": "kfir_c2"
+     "file": "kfir_c2",
+     "model": "kfir_c2",
+     "textures": [
+      "kfir_c2_c*",
+      "kfir_c2_n*",
+      "il_pylon_c2_ghost_n*",
+      "il_pylon_c2_ghost_c*"
+     ]
     },
     {
      "name": "Kfir C.7",
      "country": "Israel",
      "operator": null,
      "rank": 7,
-     "file": "kfir_c7"
+     "file": "kfir_c7",
+     "model": "kfir_c7",
+     "textures": [
+      "kfir_c7_c*",
+      "kfir_c7_n*"
+     ]
     }
    ]
   },
@@ -2159,14 +3346,24 @@
      "country": "Great Britain",
      "operator": "Saudi Arabia",
      "rank": 6,
-     "file": "lightning_f53"
+     "file": "lightning_f53",
+     "model": "lightning_f53",
+     "textures": [
+      "lightning_f53_c*",
+      "lightning_f53_n*"
+     ]
     },
     {
      "name": "Lightning F.6",
      "country": "Great Britain",
      "operator": null,
      "rank": 6,
-     "file": "lightning_f6"
+     "file": "lightning_f6",
+     "model": "lightning_f6",
+     "textures": [
+      "lightning_f6_c*",
+      "lightning_f6_n*"
+     ]
     }
    ]
   },
@@ -2179,7 +3376,12 @@
      "country": "Italy",
      "operator": null,
      "rank": 8,
-     "file": "m_346fa"
+     "file": "m_346fa",
+     "model": "m_346fa",
+     "textures": [
+      "m_346fa_c*",
+      "m_346fa_n*"
+     ]
     }
    ]
   },
@@ -2192,21 +3394,36 @@
      "country": "USSR",
      "operator": null,
      "rank": 6,
-     "file": "mig-17"
+     "file": "mig-17",
+     "model": "mig_17",
+     "textures": [
+      "mig_17_late_ussr_c*",
+      "mig_17_late_ussr_n*"
+     ]
     },
     {
      "name": "MiG-17AS",
      "country": "USSR",
      "operator": "Cuba",
      "rank": 6,
-     "file": "mig-17_cuba"
+     "file": "mig-17_cuba",
+     "model": "mig_17",
+     "textures": [
+      "mig_17_cuba_c*",
+      "mig_17_cuba_n*"
+     ]
     },
     {
      "name": "Shenyang F-5",
      "country": "China",
      "operator": "North Korea",
      "rank": 6,
-     "file": "mig-17_f5"
+     "file": "mig-17_f5",
+     "model": "f5_shenyang",
+     "textures": [
+      "f5_shenyang_c*",
+      "f5_shenyang_n*"
+     ]
     }
    ]
   },
@@ -2219,14 +3436,24 @@
      "country": "Germany",
      "operator": "East Germany",
      "rank": 6,
-     "file": "mig-17p_lim_5p"
+     "file": "mig-17p_lim_5p",
+     "model": "mig_17p_lim_5p",
+     "textures": [
+      "mig_17p_lim_5p_c*",
+      "mig_17p_lim_5p_n*"
+     ]
     },
     {
      "name": "MiG-17PF",
      "country": "Italy",
      "operator": "Hungary",
      "rank": 6,
-     "file": "mig-17pf_hungary"
+     "file": "mig-17pf_hungary",
+     "model": "mig_17p_lim_5p",
+     "textures": [
+      "mig_17p_lim_5p_c*",
+      "mig_17p_lim_5p_n*"
+     ]
     }
    ]
   },
@@ -2239,14 +3466,24 @@
      "country": "USSR",
      "operator": null,
      "rank": 6,
-     "file": "mig-19pt"
+     "file": "mig-19pt",
+     "model": "mig_19pt",
+     "textures": [
+      "mig_19pt_c*",
+      "mig_19pt_n*"
+     ]
     },
     {
      "name": "J-6A",
      "country": "China",
      "operator": null,
      "rank": 6,
-     "file": "mig-19j_6a"
+     "file": "mig-19j_6a",
+     "model": "mig_19j_6a",
+     "textures": [
+      "mig_19j_6a_c*",
+      "mig_19j_6a_n*"
+     ]
     }
    ]
   },
@@ -2259,14 +3496,24 @@
      "country": "Germany",
      "operator": "East Germany",
      "rank": 6,
-     "file": "mig-19s"
+     "file": "mig-19s",
+     "model": "mig_19s",
+     "textures": [
+      "mig_19s_germany_c*",
+      "mig_19s_germany_n*"
+     ]
     },
     {
      "name": "F-6C",
      "country": "China",
      "operator": "Pakistan",
      "rank": 6,
-     "file": "f_6c_pakistan"
+     "file": "f_6c_pakistan",
+     "model": "f_6c_pakistan",
+     "textures": [
+      "f_6c_pakistan_c*",
+      "f_6c_pakistan_n*"
+     ]
     }
    ]
   },
@@ -2279,56 +3526,96 @@
      "country": "Great Britain",
      "operator": "India",
      "rank": 8,
-     "file": "mig-21_bison"
+     "file": "mig-21_bison",
+     "model": "mig_21_bison",
+     "textures": [
+      "mig_21_bison_c*",
+      "mig_21_bison_n*"
+     ]
     },
     {
      "name": "MiG-21 \"Lazur-M\"",
      "country": "Germany",
      "operator": "East Germany",
      "rank": 7,
-     "file": "mig-21_bis_lazur"
+     "file": "mig-21_bis_lazur",
+     "model": "mig_21_bis_lazur",
+     "textures": [
+      "mig_21_bis_lazur_c*",
+      "mig_21_bis_lazur_n*"
+     ]
     },
     {
      "name": "MiG-21bis-SAU",
      "country": "Germany",
      "operator": "East Germany",
      "rank": 7,
-     "file": "mig-21_bis_sau"
+     "file": "mig-21_bis_sau",
+     "model": "mig_21_bis_sau",
+     "textures": [
+      "mig_21_bis_sau_c*",
+      "mig_21_bis_sau_n*"
+     ]
     },
     {
      "name": "MiG-21bis",
      "country": "USSR",
      "operator": null,
      "rank": 7,
-     "file": "mig-21_bis"
+     "file": "mig-21_bis",
+     "model": "mig_21_bis",
+     "textures": [
+      "mig_21_bis_silver_c*",
+      "mig_21_bis_silver_n*"
+     ]
     },
     {
      "name": "MiG-21bis",
      "country": "USSR",
      "operator": null,
      "rank": 7,
-     "file": "mig-21_bis_event"
+     "file": "mig-21_bis_event",
+     "model": "mig_21_bis",
+     "textures": [
+      "mig_21_bis_silver_c*",
+      "mig_21_bis_silver_n*"
+     ]
     },
     {
      "name": "MiG-21bis-SAU",
      "country": "Italy",
      "operator": "Hungary",
      "rank": 7,
-     "file": "mig-21_bis_sau_hungary"
+     "file": "mig-21_bis_sau_hungary",
+     "model": "mig_21_bis_sau",
+     "textures": [
+      "mig_21_bis_sau_hungary_c*",
+      "mig_21_bis_sau_hungary_n*"
+     ]
     },
     {
      "name": "MiG-21bis",
      "country": "Sweden",
      "operator": "Finland",
      "rank": 7,
-     "file": "mig_21_bis_finland"
+     "file": "mig_21_bis_finland",
+     "model": "mig_21_bis_finland",
+     "textures": [
+      "mig_21_bis_finland_c*",
+      "mig_21_bis_finland_n*"
+     ]
     },
     {
      "name": "MiG-21 2000",
      "country": "Israel",
      "operator": null,
      "rank": 7,
-     "file": "mig_21_2000_iaf"
+     "file": "mig_21_2000_iaf",
+     "model": "mig_21_2000_iaf",
+     "textures": [
+      "mig_21_2000_iaf_c*",
+      "mig_21_2000_iaf_n*"
+     ]
     }
    ]
   },
@@ -2341,14 +3628,24 @@
      "country": "USSR",
      "operator": null,
      "rank": 6,
-     "file": "mig-21_f13"
+     "file": "mig-21_f13",
+     "model": "mig_21_f13",
+     "textures": [
+      "mig_21_f13_c*",
+      "mig_21_f13_n*"
+     ]
     },
     {
      "name": "J-7II",
      "country": "China",
      "operator": null,
      "rank": 6,
-     "file": "j_7_mk2"
+     "file": "j_7_mk2",
+     "model": "j_7_mk2",
+     "textures": [
+      "j_7_mk2_c*",
+      "j_7_mk2_n*"
+     ]
     }
    ]
   },
@@ -2361,14 +3658,26 @@
      "country": "Germany",
      "operator": null,
      "rank": 6,
-     "file": "mig-21_sps_k"
+     "file": "mig-21_sps_k",
+     "model": "mig_21_sps",
+     "textures": [
+      "mig_21_sps_c*",
+      "mig_21_sps_n*",
+      "mig_21_sps_autocannon_c*",
+      "mig_21_sps_autocannon_n*"
+     ]
     },
     {
      "name": "MiG-21PFM",
      "country": "USSR",
      "operator": null,
      "rank": 6,
-     "file": "mig-21_pfm"
+     "file": "mig-21_pfm",
+     "model": "mig_21_pfm",
+     "textures": [
+      "mig_21_pfm_c*",
+      "mig_21_pfm_n*"
+     ]
     }
    ]
   },
@@ -2381,21 +3690,36 @@
      "country": "Germany",
      "operator": "East Germany",
      "rank": 7,
-     "file": "mig-21_mf"
+     "file": "mig-21_mf",
+     "model": "mig_21_mf",
+     "textures": [
+      "mig_21_mf_c*",
+      "mig_21_mf_n*"
+     ]
     },
     {
      "name": "MiG-21MF",
      "country": "Italy",
      "operator": "Hungary",
      "rank": 7,
-     "file": "mig-21_mf_hungary"
+     "file": "mig-21_mf_hungary",
+     "model": "mig_21_mf",
+     "textures": [
+      "mig_21_mf_hungary_c*",
+      "mig_21_mf_hungary_n*"
+     ]
     },
     {
      "name": "MiG-21S (R-13-300)",
      "country": "USSR",
      "operator": null,
      "rank": 6,
-     "file": "mig-21_s"
+     "file": "mig-21_s",
+     "model": "mig_21_s",
+     "textures": [
+      "mig_21_s_c*",
+      "mig_21_s_n*"
+     ]
     }
    ]
   },
@@ -2408,7 +3732,12 @@
      "country": "USSR",
      "operator": null,
      "rank": 7,
-     "file": "mig-21_smt"
+     "file": "mig-21_smt",
+     "model": "mig_21_smt",
+     "textures": [
+      "mig_21_smt_c*",
+      "mig_21_smt_n*"
+     ]
     }
    ]
   },
@@ -2421,7 +3750,12 @@
      "country": "Germany",
      "operator": "East Germany",
      "rank": 6,
-     "file": "mig_23bn"
+     "file": "mig_23bn",
+     "model": "mig_23bn",
+     "textures": [
+      "mig_23bn_c*",
+      "mig_23bn_n*"
+     ]
     }
    ]
   },
@@ -2434,21 +3768,36 @@
      "country": "Germany",
      "operator": "East Germany",
      "rank": 7,
-     "file": "mig_23mf_germany"
+     "file": "mig_23mf_germany",
+     "model": "mig_23mf",
+     "textures": [
+      "mig_23mf_c*",
+      "mig_23mf_n*"
+     ]
     },
     {
      "name": "MiG-23M",
      "country": "USSR",
      "operator": null,
      "rank": 7,
-     "file": "mig_23m"
+     "file": "mig_23m",
+     "model": "mig_23m",
+     "textures": [
+      "mig_23m_c*",
+      "mig_23m_n*"
+     ]
     },
     {
      "name": "MiG-23MF",
      "country": "Italy",
      "operator": "Hungary",
      "rank": 7,
-     "file": "mig_23mf_hungary"
+     "file": "mig_23mf_hungary",
+     "model": "mig_23mf",
+     "textures": [
+      "mig_23mf_hungary_c*",
+      "mig_23mf_hungary_n*"
+     ]
     }
    ]
   },
@@ -2461,21 +3810,36 @@
      "country": "Germany",
      "operator": "East Germany",
      "rank": 7,
-     "file": "mig_23mla"
+     "file": "mig_23mla",
+     "model": "mig_23mla",
+     "textures": [
+      "mig_23mla_c*",
+      "mig_23mla_n*"
+     ]
     },
     {
      "name": "MiG-23ML",
      "country": "USSR",
      "operator": null,
      "rank": 7,
-     "file": "mig_23ml"
+     "file": "mig_23ml",
+     "model": "mig_23ml",
+     "textures": [
+      "mig_23ml_c*",
+      "mig_23ml_n*"
+     ]
     },
     {
      "name": "MiG-23MLD",
      "country": "USSR",
      "operator": null,
      "rank": 7,
-     "file": "mig_23mld"
+     "file": "mig_23mld",
+     "model": "mig_23mld",
+     "textures": [
+      "mig_23mld_c*",
+      "mig_23mld_n*"
+     ]
     }
    ]
   },
@@ -2488,7 +3852,12 @@
      "country": "USSR",
      "operator": null,
      "rank": 7,
-     "file": "mig_25pd"
+     "file": "mig_25pd",
+     "model": "mig_25pd",
+     "textures": [
+      "mig_25pd_c*",
+      "mig_25pd_n*"
+     ]
     }
    ]
   },
@@ -2501,14 +3870,24 @@
      "country": "USSR",
      "operator": null,
      "rank": 7,
-     "file": "mig_27k"
+     "file": "mig_27k",
+     "model": "mig_27k",
+     "textures": [
+      "mig_27k_c*",
+      "mig_27k_n*"
+     ]
     },
     {
      "name": "MiG-27M",
      "country": "USSR",
      "operator": null,
      "rank": 7,
-     "file": "mig_27m"
+     "file": "mig_27m",
+     "model": "mig_27m",
+     "textures": [
+      "mig_27m_c*",
+      "mig_27m_n*"
+     ]
     }
    ]
   },
@@ -2521,42 +3900,72 @@
      "country": "Germany",
      "operator": "East Germany",
      "rank": 8,
-     "file": "mig_29_9_12_germany"
+     "file": "mig_29_9_12_germany",
+     "model": "mig_29_9_12a",
+     "textures": [
+      "mig_29_9_12a_c*",
+      "mig_29_9_12a_n*"
+     ]
     },
     {
      "name": "MiG-29G",
      "country": "Germany",
      "operator": null,
      "rank": 8,
-     "file": "mig_29_9_12g"
+     "file": "mig_29_9_12g",
+     "model": "mig_29_9_12g",
+     "textures": [
+      "mig_29_9_12g_c*",
+      "mig_29_9_12g_n*"
+     ]
     },
     {
      "name": "MiG-29 (9-12)",
      "country": "USSR",
      "operator": null,
      "rank": 8,
-     "file": "mig_29_9_12"
+     "file": "mig_29_9_12",
+     "model": "mig_29_9_12",
+     "textures": [
+      "mig_29_9_12_c*",
+      "mig_29_9_12_n*"
+     ]
     },
     {
      "name": "MiG-29N",
      "country": "Japan",
      "operator": "Malaysia",
      "rank": 8,
-     "file": "mig_29n"
+     "file": "mig_29n",
+     "model": "mig_29n",
+     "textures": [
+      "mig_29n_c*",
+      "mig_29n_n*"
+     ]
     },
     {
      "name": "MiG-29 (9-12B)",
      "country": "Italy",
      "operator": "Hungary",
      "rank": 8,
-     "file": "mig_29_9_12b_hungary"
+     "file": "mig_29_9_12b_hungary",
+     "model": "mig_29_9_12b_hungary",
+     "textures": [
+      "mig_29_9_12b_hungary_c*",
+      "mig_29_9_12b_hungary_n*"
+     ]
     },
     {
      "name": "MiG-29 Sniper",
      "country": "Italy",
      "operator": "Romania",
      "rank": 8,
-     "file": "mig_29_9_12_sniper"
+     "file": "mig_29_9_12_sniper",
+     "model": "mig_29_sniper",
+     "textures": [
+      "mig_29_sniper_c*",
+      "mig_29_sniper_n*"
+     ]
     }
    ]
   },
@@ -2569,14 +3978,24 @@
      "country": "USSR",
      "operator": null,
      "rank": 8,
-     "file": "mig_29_9_13"
+     "file": "mig_29_9_13",
+     "model": "mig_29_9_13",
+     "textures": [
+      "mig_29_9_13_c*",
+      "mig_29_9_13_n*"
+     ]
     },
     {
      "name": "MiG-29SMT (9-19)",
      "country": "USSR",
      "operator": null,
      "rank": 8,
-     "file": "mig_29smt_9_19"
+     "file": "mig_29smt_9_19",
+     "model": "mig_29smt_9_19",
+     "textures": [
+      "mig_29smt_9_19_c*",
+      "mig_29smt_9_19_n*"
+     ]
     }
    ]
   },
@@ -2589,21 +4008,36 @@
      "country": "USSR",
      "operator": null,
      "rank": 9,
-     "file": "mig_35"
+     "file": "mig_35",
+     "model": "mig_35",
+     "textures": [
+      "mig_35_c*",
+      "mig_35_n*"
+     ]
     },
     {
      "name": "MiG-29KR (9-41R)",
      "country": "USSR",
      "operator": null,
      "rank": 8,
-     "file": "mig_29kr_9_41r"
+     "file": "mig_29kr_9_41r",
+     "model": "mig_29kr_9_41r",
+     "textures": [
+      "mig_29kr_9_41r_c*",
+      "mig_29kr_9_41r_n*"
+     ]
     },
     {
      "name": "MiG-29K",
      "country": "Great Britain",
      "operator": "India",
      "rank": 8,
-     "file": "mig_29k_india"
+     "file": "mig_29k_india",
+     "model": "mig_29k_india",
+     "textures": [
+      "mig_29k_india_c*",
+      "mig_29k_india_n*"
+     ]
     }
    ]
   },
@@ -2616,7 +4050,12 @@
      "country": "USSR",
      "operator": null,
      "rank": 8,
-     "file": "mig_29m_9_15"
+     "file": "mig_29m_9_15",
+     "model": "mig_29m_9_15",
+     "textures": [
+      "mig_29m_9_15_c*",
+      "mig_29m_9_15_n*"
+     ]
     }
    ]
   },
@@ -2629,7 +4068,12 @@
      "country": "USSR",
      "operator": "Egypt",
      "rank": 8,
-     "file": "mig_29m2_egypt"
+     "file": "mig_29m2_egypt",
+     "model": "mig_29m2_egypt",
+     "textures": [
+      "mig_29m2_egypt_c*",
+      "mig_29m2_egypt_n*"
+     ]
     }
    ]
   },
@@ -2642,42 +4086,72 @@
      "country": "China",
      "operator": "Taiwan",
      "rank": 8,
-     "file": "mirage_2000_5ei"
+     "file": "mirage_2000_5ei",
+     "model": "mirage_2000_5ei",
+     "textures": [
+      "mirage_2000_5ei_c*",
+      "mirage_2000_5ei_n*"
+     ]
     },
     {
      "name": "Mirage 2000C-S4",
      "country": "France",
      "operator": null,
      "rank": 8,
-     "file": "mirage_2000c_s4"
+     "file": "mirage_2000c_s4",
+     "model": "mirage_2000c_s4",
+     "textures": [
+      "mirage_2000c_s4_c*",
+      "mirage_2000c_s4_n*"
+     ]
     },
     {
      "name": "Mirage 2000C-S5",
      "country": "France",
      "operator": null,
      "rank": 8,
-     "file": "mirage_2000c_s5"
+     "file": "mirage_2000c_s5",
+     "model": "mirage_2000c_s5",
+     "textures": [
+      "mirage_2000_c5_c*",
+      "mirage_2000_c5_n*"
+     ]
     },
     {
      "name": "Mirage 2000-5F",
      "country": "France",
      "operator": null,
      "rank": 8,
-     "file": "mirage_2000_5f"
+     "file": "mirage_2000_5f",
+     "model": "mirage_2000_5f",
+     "textures": [
+      "mirage_2000_5f_c*",
+      "mirage_2000_5f_n*"
+     ]
     },
     {
      "name": "Mirage 2000-9EAD",
      "country": "France",
      "operator": "UAE",
      "rank": 8,
-     "file": "mirage_2000_9ead_uae"
+     "file": "mirage_2000_9ead_uae",
+     "model": "mirage_2000_9ead_uae",
+     "textures": [
+      "mirage_2000_9ead_uae_c*",
+      "mirage_2000_9ead_uae_n*"
+     ]
     },
     {
      "name": "Mirage 2000-5EG",
      "country": "Israel",
      "operator": "Greece",
      "rank": 8,
-     "file": "mirage_2000_5eg_mk2_greece"
+     "file": "mirage_2000_5eg_mk2_greece",
+     "model": "mirage_2000_5eg_mk2_greece",
+     "textures": [
+      "mirage_2000_5eg_mk2_greece_c*",
+      "mirage_2000_5eg_mk2_greece_n*"
+     ]
     }
    ]
   },
@@ -2690,14 +4164,24 @@
      "country": "France",
      "operator": null,
      "rank": 8,
-     "file": "mirage_2000d_r1"
+     "file": "mirage_2000d_r1",
+     "model": "mirage_2000d_r1",
+     "textures": [
+      "mirage_2000d_r1_a*",
+      "mirage_2000d_r1_n*"
+     ]
     },
     {
      "name": "Mirage 2000D-RMV",
      "country": "France",
      "operator": null,
      "rank": 8,
-     "file": "mirage_2000d_rmv"
+     "file": "mirage_2000d_rmv",
+     "model": "mirage_2000d_rmv",
+     "textures": [
+      "mirage_2000d_rmv_a*",
+      "mirage_2000d_rmv_n*"
+     ]
     }
    ]
   },
@@ -2710,7 +4194,12 @@
      "country": "France",
      "operator": null,
      "rank": 8,
-     "file": "mirage_4000"
+     "file": "mirage_4000",
+     "model": "mirage_4000",
+     "textures": [
+      "mirage_4000_c*",
+      "mirage_4000_n*"
+     ]
     }
    ]
   },
@@ -2723,21 +4212,36 @@
      "country": "France",
      "operator": null,
      "rank": 7,
-     "file": "mirage_5f"
+     "file": "mirage_5f",
+     "model": "mirage_5f",
+     "textures": [
+      "mirage_5f_c*",
+      "mirage_5f_n*"
+     ]
     },
     {
      "name": "Mirage 5BA",
      "country": "France",
      "operator": "Belgium",
      "rank": 7,
-     "file": "mirage_5ba"
+     "file": "mirage_5ba",
+     "model": "mirage_5ba",
+     "textures": [
+      "mirage_5ba_c*",
+      "mirage_5ba_n*"
+     ]
     },
     {
      "name": "Nesher",
      "country": "Israel",
      "operator": null,
      "rank": 7,
-     "file": "nesher"
+     "file": "nesher",
+     "model": "nesher",
+     "textures": [
+      "nesher_c*",
+      "nesher_n*"
+     ]
     }
    ]
   },
@@ -2750,28 +4254,48 @@
      "country": "France",
      "operator": null,
      "rank": 7,
-     "file": "mirage_f1c"
+     "file": "mirage_f1c",
+     "model": "mirage_f1c",
+     "textures": [
+      "mirage_f1c_c*",
+      "mirage_f1c_n*"
+     ]
     },
     {
      "name": "Mirage F1C-200",
      "country": "France",
      "operator": null,
      "rank": 7,
-     "file": "mirage_f1c_200"
+     "file": "mirage_f1c_200",
+     "model": "mirage_f1c_200",
+     "textures": [
+      "mirage_f1c_200_c*",
+      "mirage_f1c_200_n*"
+     ]
     },
     {
      "name": "Mirage F1CT",
      "country": "France",
      "operator": null,
      "rank": 7,
-     "file": "mirage_f1ct"
+     "file": "mirage_f1ct",
+     "model": "mirage_f1ct",
+     "textures": [
+      "mirage_f1ct_c*",
+      "mirage_f1ct_n*"
+     ]
     },
     {
      "name": "Mirage F1CG",
      "country": "Israel",
      "operator": "Greece",
      "rank": 7,
-     "file": "mirage_f1cg_greece"
+     "file": "mirage_f1cg_greece",
+     "model": "mirage_f1cg_greece",
+     "textures": [
+      "mirage_f1cg_greece_c*",
+      "mirage_f1cg_greece_n*"
+     ]
     }
    ]
   },
@@ -2784,14 +4308,24 @@
      "country": "France",
      "operator": null,
      "rank": 7,
-     "file": "mirage_3c"
+     "file": "mirage_3c",
+     "model": "mirage_3c",
+     "textures": [
+      "mirage_3c_c*",
+      "mirage_3c_n*"
+     ]
     },
     {
      "name": "Shahak",
      "country": "Israel",
      "operator": null,
      "rank": 7,
-     "file": "mirage_3cj"
+     "file": "mirage_3cj",
+     "model": "mirage_3cj",
+     "textures": [
+      "mirage_3cj_c*",
+      "mirage_3cj_n*"
+     ]
     }
    ]
   },
@@ -2804,14 +4338,24 @@
      "country": "Germany",
      "operator": "Switzerland",
      "rank": 7,
-     "file": "mirage_3s_c70_switzerland"
+     "file": "mirage_3s_c70_switzerland",
+     "model": "mirage_3s_c70_switzerland",
+     "textures": [
+      "mirage_3s_c70_switzerland_c*",
+      "mirage_3s_c70_switzerland_n*"
+     ]
     },
     {
      "name": "Mirage IIIE",
      "country": "France",
      "operator": null,
      "rank": 7,
-     "file": "mirage_3e"
+     "file": "mirage_3e",
+     "model": "mirage_3e",
+     "textures": [
+      "mirage_3e_c*",
+      "mirage_3e_n*"
+     ]
     }
    ]
   },
@@ -2824,7 +4368,12 @@
      "country": "France",
      "operator": null,
      "rank": 6,
-     "file": "mirage_milan"
+     "file": "mirage_milan",
+     "model": "mirage_milan",
+     "textures": [
+      "mirage_milan_c*",
+      "mirage_milan_n*"
+     ]
     }
    ]
   },
@@ -2837,7 +4386,12 @@
      "country": "Japan",
      "operator": null,
      "rank": 6,
-     "file": "f1"
+     "file": "f1",
+     "model": "f1",
+     "textures": [
+      "f1_c*",
+      "f1_n*"
+     ]
     }
    ]
   },
@@ -2850,14 +4404,24 @@
      "country": "Japan",
      "operator": null,
      "rank": 6,
-     "file": "t2"
+     "file": "t2",
+     "model": "t2",
+     "textures": [
+      "t2_grey_c*",
+      "t2_grey_n*"
+     ]
     },
     {
      "name": "T-2 Early",
      "country": "Japan",
      "operator": null,
      "rank": 6,
-     "file": "t2_early"
+     "file": "t2_early",
+     "model": "t2_early",
+     "textures": [
+      "t2_early_c*",
+      "t2_early_n*"
+     ]
     }
    ]
   },
@@ -2870,14 +4434,24 @@
      "country": "France",
      "operator": null,
      "rank": 6,
-     "file": "md_454_mystere_4a"
+     "file": "md_454_mystere_4a",
+     "model": "md_454_mystere_4a",
+     "textures": [
+      "md_454_mystere_4a_c*",
+      "md_454_mystere_4a_n*"
+     ]
     },
     {
      "name": "Mystere IVA",
      "country": "Israel",
      "operator": null,
      "rank": 6,
-     "file": "md_454_mystere_4a_iaf"
+     "file": "md_454_mystere_4a_iaf",
+     "model": "md_454_mystere_4a_iaf",
+     "textures": [
+      "md_454_israel_camo_c*",
+      "md_454_israel_camo_n*"
+     ]
     }
    ]
   },
@@ -2890,7 +4464,12 @@
      "country": "Germany",
      "operator": "Switzerland",
      "rank": 6,
-     "file": "ffa_p16"
+     "file": "ffa_p16",
+     "model": "ffa_p16",
+     "textures": [
+      "ffa_p16_c*",
+      "ffa_p16_n*"
+     ]
     }
    ]
   },
@@ -2903,35 +4482,60 @@
      "country": "China",
      "operator": null,
      "rank": 7,
-     "file": "q_5l"
+     "file": "q_5l",
+     "model": "q_5l",
+     "textures": [
+      "q_5l_c*",
+      "q_5l_n*"
+     ]
     },
     {
      "name": "A-5C",
      "country": "China",
      "operator": "Pakistan",
      "rank": 7,
-     "file": "a_5c"
+     "file": "a_5c",
+     "model": "a_5c",
+     "textures": [
+      "a_5c_c*",
+      "a_5c_n*"
+     ]
     },
     {
      "name": "Q-5 early",
      "country": "China",
      "operator": null,
      "rank": 6,
-     "file": "q_5_early"
+     "file": "q_5_early",
+     "model": "q_5_early",
+     "textures": [
+      "q_5_early_c*",
+      "q_5_early_n*"
+     ]
     },
     {
      "name": "Q-5A",
      "country": "China",
      "operator": null,
      "rank": 6,
-     "file": "q_5a"
+     "file": "q_5a",
+     "model": "q_5a",
+     "textures": [
+      "q_5_early_c*",
+      "q_5_early_n*"
+     ]
     },
     {
      "name": "Q-5D",
      "country": "China",
      "operator": null,
      "rank": 6,
-     "file": "q_5d"
+     "file": "q_5d",
+     "model": "q_5d",
+     "textures": [
+      "q_5d_c*",
+      "q_5d_n*"
+     ]
     }
    ]
   },
@@ -2944,21 +4548,36 @@
      "country": "France",
      "operator": null,
      "rank": 9,
-     "file": "rafale_c_f3"
+     "file": "rafale_c_f3",
+     "model": "rafale_c_f3",
+     "textures": [
+      "rafale_c_f3_c*",
+      "rafale_c_f3_n*"
+     ]
     },
     {
      "name": "Rafale M F3-R",
      "country": "France",
      "operator": null,
      "rank": 9,
-     "file": "rafale_m_f3r"
+     "file": "rafale_m_f3r",
+     "model": "rafale_m_f3_r",
+     "textures": [
+      "rafale_m_f3_r_c*",
+      "rafale_m_f3_r_n*"
+     ]
     },
     {
      "name": "Rafale EG",
      "country": "Israel",
      "operator": "Greece",
      "rank": 9,
-     "file": "rafale_eg_greece"
+     "file": "rafale_eg_greece",
+     "model": "rafale_c_f3",
+     "textures": [
+      "rafale_c_f3_c*",
+      "rafale_c_f3_n*"
+     ]
     }
    ]
   },
@@ -2971,7 +4590,12 @@
      "country": "Israel",
      "operator": null,
      "rank": 6,
-     "file": "md_460_saar"
+     "file": "md_460_saar",
+     "model": "md_460_super_mystere_b2_saar",
+     "textures": [
+      "md_460_super_mystere_b2_saar_c*",
+      "md_460_super_mystere_b2_saar_n*"
+     ]
     }
    ]
   },
@@ -2984,14 +4608,24 @@
      "country": "Sweden",
      "operator": null,
      "rank": 6,
-     "file": "saab_a32a"
+     "file": "saab_a32a",
+     "model": "saab_a32a",
+     "textures": [
+      "saab_a32a_green_c*",
+      "saab_a32a_green_n*"
+     ]
     },
     {
      "name": "A32A Röd Adam",
      "country": "Sweden",
      "operator": null,
      "rank": 6,
-     "file": "saab_a32a_red_adam"
+     "file": "saab_a32a_red_adam",
+     "model": "saab_a32a",
+     "textures": [
+      "saab_a32a_metal_c*",
+      "saab_a32a_metal_n*"
+     ]
     }
    ]
   },
@@ -3004,21 +4638,36 @@
      "country": "Sweden",
      "operator": null,
      "rank": 7,
-     "file": "saab_aj37"
+     "file": "saab_aj37",
+     "model": "saab_aj37",
+     "textures": [
+      "saab_aj37_c*",
+      "saab_aj37_n*"
+     ]
     },
     {
      "name": "AJS37",
      "country": "Sweden",
      "operator": null,
      "rank": 7,
-     "file": "saab_ajs37"
+     "file": "saab_ajs37",
+     "model": "saab_ajs37",
+     "textures": [
+      "saab_ajs37_c*",
+      "saab_ajs37_n*"
+     ]
     },
     {
      "name": "AJS37 (Early)",
      "country": "Sweden",
      "operator": null,
      "rank": 7,
-     "file": "saab_ajs37_early"
+     "file": "saab_ajs37_early",
+     "model": "saab_ajs37",
+     "textures": [
+      "saab_ajs37_early_f7_52_silver_c*",
+      "saab_ajs37_early_f7_52_silver_n*"
+     ]
     }
    ]
   },
@@ -3031,7 +4680,12 @@
      "country": "Sweden",
      "operator": null,
      "rank": 6,
-     "file": "saab_j29f"
+     "file": "saab_j29f",
+     "model": "saab_j29f",
+     "textures": [
+      "saab_j29f_c*",
+      "saab_j29f_n*"
+     ]
     }
    ]
   },
@@ -3044,7 +4698,12 @@
      "country": "Sweden",
      "operator": null,
      "rank": 6,
-     "file": "saab_j32b"
+     "file": "saab_j32b",
+     "model": "saab_j32b",
+     "textures": [
+      "saab_j32b_c*",
+      "saab_j32b_n*"
+     ]
     }
    ]
   },
@@ -3057,7 +4716,12 @@
      "country": "Sweden",
      "operator": null,
      "rank": 6,
-     "file": "saab_j35a"
+     "file": "saab_j35a",
+     "model": "saab_j35a",
+     "textures": [
+      "saab_j35a_silver_a*",
+      "saab_j35a_silver_n*"
+     ]
     }
    ]
   },
@@ -3070,28 +4734,48 @@
      "country": "Sweden",
      "operator": "Denmark",
      "rank": 7,
-     "file": "saab_f35_wdns"
+     "file": "saab_f35_wdns",
+     "model": "saab_f35_wdns",
+     "textures": [
+      "saab_f35_wdns_c*",
+      "saab_f35_wdns_n*"
+     ]
     },
     {
      "name": "J35D",
      "country": "Sweden",
      "operator": null,
      "rank": 7,
-     "file": "saab_j35d"
+     "file": "saab_j35d",
+     "model": "saab_j35d",
+     "textures": [
+      "saab_j35d_a*",
+      "saab_j35d_n*"
+     ]
     },
     {
      "name": "J35J",
      "country": "Sweden",
      "operator": null,
      "rank": 7,
-     "file": "saab_j35j"
+     "file": "saab_j35j",
+     "model": "saab_j35j",
+     "textures": [
+      "saab_j35j_a*",
+      "saab_j35j_n*"
+     ]
     },
     {
      "name": "Saab J35XS",
      "country": "Sweden",
      "operator": "Finland",
      "rank": 7,
-     "file": "saab_j35xs"
+     "file": "saab_j35xs",
+     "model": "saab_j35j",
+     "textures": [
+      "saab_j35j_a*",
+      "saab_j35j_n*"
+     ]
     }
    ]
   },
@@ -3104,28 +4788,48 @@
      "country": "Sweden",
      "operator": null,
      "rank": 8,
-     "file": "saab_ja37d"
+     "file": "saab_ja37d",
+     "model": "saab_ja37d",
+     "textures": [
+      "saab_ja37d_c*",
+      "saab_ja37d_n*"
+     ]
     },
     {
      "name": "JA37DI",
      "country": "Sweden",
      "operator": null,
      "rank": 8,
-     "file": "saab_ja37di"
+     "file": "saab_ja37di",
+     "model": "saab_ja37di",
+     "textures": [
+      "saab_ja37di_c*",
+      "saab_ja37di_n*"
+     ]
     },
     {
      "name": "JA37DI F21",
      "country": "Sweden",
      "operator": null,
      "rank": 8,
-     "file": "saab_ja37di_f21"
+     "file": "saab_ja37di_f21",
+     "model": "saab_ja37di",
+     "textures": [
+      "saab_ja37di_c*",
+      "saab_ja37di_n*"
+     ]
     },
     {
      "name": "JA37C",
      "country": "Sweden",
      "operator": null,
      "rank": 7,
-     "file": "saab_ja37"
+     "file": "saab_ja37",
+     "model": "saab_ja37",
+     "textures": [
+      "saab_ja37_camo_c*",
+      "saab_ja37_n*"
+     ]
     }
    ]
   },
@@ -3138,7 +4842,12 @@
      "country": "Great Britain",
      "operator": null,
      "rank": 6,
-     "file": "scimitar_f1"
+     "file": "scimitar_f1",
+     "model": "scimitar_f1",
+     "textures": [
+      "scimitar_f1_c*",
+      "scimitar_f1_n*"
+     ]
     }
    ]
   },
@@ -3151,7 +4860,12 @@
      "country": "Great Britain",
      "operator": null,
      "rank": 8,
-     "file": "sea_harrier_fa2"
+     "file": "sea_harrier_fa2",
+     "model": "sea_harrier_fa2",
+     "textures": [
+      "sea_harrier_fa2_c*",
+      "sea_harrier_fa2_n*"
+     ]
     }
    ]
   },
@@ -3164,14 +4878,24 @@
      "country": "Great Britain",
      "operator": null,
      "rank": 7,
-     "file": "harrier_frs1_early"
+     "file": "harrier_frs1_early",
+     "model": "harrier_frs1",
+     "textures": [
+      "harrier_frs1_early_c",
+      "harrier_frs1_n*"
+     ]
     },
     {
      "name": "Sea Harrier FRS.1",
      "country": "Great Britain",
      "operator": null,
      "rank": 7,
-     "file": "harrier_frs1"
+     "file": "harrier_frs1",
+     "model": "harrier_frs1",
+     "textures": [
+      "harrier_frs1_c*",
+      "harrier_frs1_n*"
+     ]
     }
    ]
   },
@@ -3184,7 +4908,12 @@
      "country": "USSR",
      "operator": null,
      "rank": 6,
-     "file": "su_15tm"
+     "file": "su_15tm",
+     "model": "su_15tm",
+     "textures": [
+      "su_15tm_silver_c*",
+      "su_15tm_silver_n*"
+     ]
     }
    ]
   },
@@ -3197,7 +4926,12 @@
      "country": "USSR",
      "operator": null,
      "rank": 7,
-     "file": "su_17m2"
+     "file": "su_17m2",
+     "model": "su_17m2",
+     "textures": [
+      "su_17m2_c*",
+      "su_17m2_n*"
+     ]
     }
    ]
   },
@@ -3210,42 +4944,72 @@
      "country": "Germany",
      "operator": "East Germany",
      "rank": 7,
-     "file": "su_22m4"
+     "file": "su_22m4",
+     "model": "su_22m4",
+     "textures": [
+      "su_22m4_c*",
+      "su_22m4_n*"
+     ]
     },
     {
      "name": "Su-22M4 WTD61",
      "country": "Germany",
      "operator": null,
      "rank": 7,
-     "file": "su_22m4_de_wtd61"
+     "file": "su_22m4_de_wtd61",
+     "model": "su_22m4",
+     "textures": [
+      "su_22m4_c*",
+      "su_22m4_n*"
+     ]
     },
     {
      "name": "Su-17M4",
      "country": "USSR",
      "operator": null,
      "rank": 7,
-     "file": "su_17m4"
+     "file": "su_17m4",
+     "model": "su_17m4",
+     "textures": [
+      "su_17m4_c*",
+      "su_17m4_n*"
+     ]
     },
     {
      "name": "Su-22M3",
      "country": "USSR",
      "operator": "Syria",
      "rank": 7,
-     "file": "su_22m3"
+     "file": "su_22m3",
+     "model": "su_22m3",
+     "textures": [
+      "su_22m3_c*",
+      "su_22m3_n*"
+     ]
     },
     {
      "name": "Su-22M4",
      "country": "USSR",
      "operator": "Iran",
      "rank": 7,
-     "file": "su_22m4_iriaf"
+     "file": "su_22m4_iriaf",
+     "model": "su_22m4_iriaf",
+     "textures": [
+      "su_22m4_iriaf_c*",
+      "su_22m4_iriaf_n*"
+     ]
     },
     {
      "name": "Su-22M3",
      "country": "Italy",
      "operator": "Hungary",
      "rank": 7,
-     "file": "su_22m3_hungary"
+     "file": "su_22m3_hungary",
+     "model": "su_22m3",
+     "textures": [
+      "su_22m3_hungary_c*",
+      "su_22m3_hungary_n*"
+     ]
     }
    ]
   },
@@ -3258,7 +5022,12 @@
      "country": "Germany",
      "operator": "East Germany",
      "rank": 7,
-     "file": "su_22um3k"
+     "file": "su_22um3k",
+     "model": "su_22um3k",
+     "textures": [
+      "su_22um3k_c*",
+      "su_22um3k_n*"
+     ]
     }
    ]
   },
@@ -3271,7 +5040,12 @@
      "country": "USSR",
      "operator": null,
      "rank": 7,
-     "file": "su_24m"
+     "file": "su_24m",
+     "model": "su_24m",
+     "textures": [
+      "su_24m_c*",
+      "su_24m_n*"
+     ]
     }
    ]
   },
@@ -3284,28 +5058,48 @@
      "country": "USSR",
      "operator": null,
      "rank": 8,
-     "file": "su_25sm3"
+     "file": "su_25sm3",
+     "model": "su_25sm3",
+     "textures": [
+      "su_25sm3_c*",
+      "su_25sm3_n*"
+     ]
     },
     {
      "name": "Su-25BM",
      "country": "USSR",
      "operator": "Kazakhstan",
      "rank": 7,
-     "file": "su_25_558arz"
+     "file": "su_25_558arz",
+     "model": "su_25_558arz",
+     "textures": [
+      "su_25_558arz_c*",
+      "su_25_558arz_n*"
+     ]
     },
     {
      "name": "Su-25",
      "country": "USSR",
      "operator": null,
      "rank": 6,
-     "file": "su_25"
+     "file": "su_25",
+     "model": "su_25",
+     "textures": [
+      "su_25_c*",
+      "su_25_n*"
+     ]
     },
     {
      "name": "Su-25K",
      "country": "USSR",
      "operator": "Czech Republic",
      "rank": 6,
-     "file": "su_25k"
+     "file": "su_25k",
+     "model": "su_25k",
+     "textures": [
+      "su_25k_c*",
+      "su_25k_n*"
+     ]
     }
    ]
   },
@@ -3318,14 +5112,21 @@
      "country": "USSR",
      "operator": null,
      "rank": 7,
-     "file": "su_25t"
+     "file": "su_25t",
+     "model": "su_25t",
+     "textures": [
+      "su_25t_c*",
+      "su_25t_n*"
+     ]
     },
     {
      "name": "Su-39",
      "country": "USSR",
      "operator": null,
      "rank": 7,
-     "file": "su_25tm"
+     "file": "su_25tm",
+     "model": "su_25tm",
+     "textures": []
     }
    ]
   },
@@ -3338,35 +5139,60 @@
      "country": "USSR",
      "operator": null,
      "rank": 8,
-     "file": "su_27"
+     "file": "su_27",
+     "model": "su_27",
+     "textures": [
+      "su_27_c*",
+      "su_27_n*"
+     ]
     },
     {
      "name": "Su-27SM",
      "country": "USSR",
      "operator": null,
      "rank": 8,
-     "file": "su_27sm"
+     "file": "su_27sm",
+     "model": "su_27sm",
+     "textures": [
+      "su_27sm_c*",
+      "su_27sm_n*"
+     ]
     },
     {
      "name": "J-11",
      "country": "China",
      "operator": null,
      "rank": 8,
-     "file": "j_11"
+     "file": "j_11",
+     "model": "j_11",
+     "textures": [
+      "j_11_c*",
+      "j_11_n*"
+     ]
     },
     {
      "name": "J-11A",
      "country": "China",
      "operator": null,
      "rank": 8,
-     "file": "j_11a"
+     "file": "j_11a",
+     "model": "j_11a",
+     "textures": [
+      "j_11a_c*",
+      "j_11a_n*"
+     ]
     },
     {
      "name": "J-11B",
      "country": "China",
      "operator": null,
      "rank": 8,
-     "file": "j_11b"
+     "file": "j_11b",
+     "model": "j_11b",
+     "textures": [
+      "j_11b_c*",
+      "j_11b_n*"
+     ]
     }
    ]
   },
@@ -3379,14 +5205,24 @@
      "country": "USSR",
      "operator": "Venezuela",
      "rank": 8,
-     "file": "su_30mk2v_venezuela"
+     "file": "su_30mk2v_venezuela",
+     "model": "su_30mk2v_venezuela",
+     "textures": [
+      "su_30mk2v_venezuela_c*",
+      "su_30mk2v_venezuela_n*"
+     ]
     },
     {
      "name": "Su-30MKK",
      "country": "China",
      "operator": null,
      "rank": 8,
-     "file": "su_30mkk"
+     "file": "su_30mkk",
+     "model": "su_30mkk",
+     "textures": [
+      "su_30mkk_c*",
+      "su_30mkk_n*"
+     ]
     }
    ]
   },
@@ -3399,21 +5235,36 @@
      "country": "USSR",
      "operator": null,
      "rank": 9,
-     "file": "su_30sm"
+     "file": "su_30sm",
+     "model": "su_30sm",
+     "textures": [
+      "su_30sm_c*",
+      "su_30sm_n*"
+     ]
     },
     {
      "name": "Su-30SM2",
      "country": "USSR",
      "operator": null,
      "rank": 9,
-     "file": "su_30sm2"
+     "file": "su_30sm2",
+     "model": "su_30sm2",
+     "textures": [
+      "su_30sm2_c*",
+      "su_30sm2_n*"
+     ]
     },
     {
      "name": "Su-30MKM",
      "country": "Japan",
      "operator": "Malaysia",
      "rank": 9,
-     "file": "su_30mkm"
+     "file": "su_30mkm",
+     "model": "su_30mkm",
+     "textures": [
+      "su_30mkm_c*",
+      "su_30mkm_n*"
+     ]
     }
    ]
   },
@@ -3426,21 +5277,36 @@
      "country": "China",
      "operator": null,
      "rank": 9,
-     "file": "j_15t"
+     "file": "j_15t",
+     "model": "j_15t",
+     "textures": [
+      "j_15t_c*",
+      "j_15t_n*"
+     ]
     },
     {
      "name": "Su-33",
      "country": "USSR",
      "operator": null,
      "rank": 8,
-     "file": "su_33"
+     "file": "su_33",
+     "model": "su_33",
+     "textures": [
+      "su_33_c*",
+      "su_33_n*"
+     ]
     },
     {
      "name": "J-15",
      "country": "China",
      "operator": null,
      "rank": 8,
-     "file": "j_15"
+     "file": "j_15",
+     "model": "j_15",
+     "textures": [
+      "j_15_c*",
+      "j_15_n*"
+     ]
     }
    ]
   },
@@ -3453,7 +5319,12 @@
      "country": "USSR",
      "operator": null,
      "rank": 8,
-     "file": "su_34"
+     "file": "su_34",
+     "model": "su_34",
+     "textures": [
+      "su_34_c*",
+      "su_34_n*"
+     ]
     }
    ]
   },
@@ -3466,7 +5337,12 @@
      "country": "USSR",
      "operator": null,
      "rank": 9,
-     "file": "su_35s"
+     "file": "su_35s",
+     "model": "su_35s",
+     "textures": [
+      "su_35s_c*",
+      "su_35s_n*"
+     ]
     }
    ]
   },
@@ -3479,21 +5355,36 @@
      "country": "USSR",
      "operator": null,
      "rank": 6,
-     "file": "su-7b"
+     "file": "su-7b",
+     "model": "su_7b",
+     "textures": [
+      "su_7b_c*",
+      "su_7b_n*"
+     ]
     },
     {
      "name": "Su-7BKL",
      "country": "USSR",
      "operator": null,
      "rank": 6,
-     "file": "su-7bkl"
+     "file": "su-7bkl",
+     "model": "su_7bkl",
+     "textures": [
+      "su_7bkl_c*",
+      "su_7bkl_n*"
+     ]
     },
     {
      "name": "Su-7BMK",
      "country": "USSR",
      "operator": "Egypt",
      "rank": 6,
-     "file": "su-7bmk"
+     "file": "su-7bmk",
+     "model": "su_7bmk",
+     "textures": [
+      "su_7bmk_c*",
+      "su_7bmk_n*"
+     ]
     }
    ]
   },
@@ -3506,21 +5397,36 @@
      "country": "France",
      "operator": null,
      "rank": 6,
-     "file": "md_460"
+     "file": "md_460",
+     "model": "md_460_super_mystere_b2",
+     "textures": [
+      "md_460_super_mystere_b2_c*",
+      "md_460_super_mystere_b2_n*"
+     ]
     },
     {
      "name": "Super Mystere B2",
      "country": "France",
      "operator": null,
      "rank": 6,
-     "file": "md_460_yt_cup_2019"
+     "file": "md_460_yt_cup_2019",
+     "model": "md_460_super_mystere_b2",
+     "textures": [
+      "md_460_super_mystere_b2_c*",
+      "md_460_super_mystere_b2_n*"
+     ]
     },
     {
      "name": "Sambad",
      "country": "Israel",
      "operator": null,
      "rank": 6,
-     "file": "md_460_sambad"
+     "file": "md_460_sambad",
+     "model": "md_460_super_mystere_b2_sambad",
+     "textures": [
+      "md_460_super_mystere_b2_sambad_camo_c*",
+      "md_460_super_mystere_b2_sambad_camo_n*"
+     ]
     }
    ]
   },
@@ -3533,7 +5439,12 @@
      "country": "France",
      "operator": null,
      "rank": 7,
-     "file": "super_etendard_97"
+     "file": "super_etendard_97",
+     "model": "super_etendard_97",
+     "textures": [
+      "super_etendard_97_c*",
+      "super_etendard_97_n*"
+     ]
     }
    ]
   },
@@ -3546,21 +5457,38 @@
      "country": "Great Britain",
      "operator": null,
      "rank": 8,
-     "file": "tornado_f3_late"
+     "file": "tornado_f3_late",
+     "model": "tornado_f3_late",
+     "textures": [
+      "tornado_f3_late_c*",
+      "tornado_f3_late_n*",
+      "tornado_f3_late_adapter_lau_c*",
+      "tornado_f3_late_pylon_wing_2_c*"
+     ]
     },
     {
      "name": "Tornado F.3",
      "country": "Great Britain",
      "operator": null,
      "rank": 7,
-     "file": "tornado_f3"
+     "file": "tornado_f3",
+     "model": "tornado_f3",
+     "textures": [
+      "tornado_f3_c*",
+      "tornado_f3_n*"
+     ]
     },
     {
      "name": "Tornado ADV",
      "country": "Italy",
      "operator": null,
      "rank": 7,
-     "file": "tornado_adv"
+     "file": "tornado_adv",
+     "model": "tornado_f3",
+     "textures": [
+      "tornado_f3_italy_c*",
+      "tornado_f3_italy_n*"
+     ]
     }
    ]
   },
@@ -3573,63 +5501,108 @@
      "country": "Germany",
      "operator": null,
      "rank": 8,
-     "file": "tornado_ids_de_mfg"
+     "file": "tornado_ids_de_mfg",
+     "model": "tornado_ids_de_mfg",
+     "textures": [
+      "tornado_ids_de_mfg_c*",
+      "tornado_ids_de_mfg_n*"
+     ]
     },
     {
      "name": "Tornado IDS SLE",
      "country": "Germany",
      "operator": null,
      "rank": 8,
-     "file": "tornado_ids_de_assta3_sle"
+     "file": "tornado_ids_de_assta3_sle",
+     "model": "tornado_ids_de_assta3_sle",
+     "textures": [
+      "tornado_ids_de_assta3_sle_c*",
+      "tornado_ids_de_assta3_sle_n*"
+     ]
     },
     {
      "name": "Tornado GR.4",
      "country": "Great Britain",
      "operator": null,
      "rank": 8,
-     "file": "tornado_gr4"
+     "file": "tornado_gr4",
+     "model": "tornado_gr4",
+     "textures": [
+      "tornado_gr4_c*",
+      "tornado_gr4_n*"
+     ]
     },
     {
      "name": "Tornado IDS ASSTA1",
      "country": "Germany",
      "operator": null,
      "rank": 7,
-     "file": "tornado_ids_de_assta1"
+     "file": "tornado_ids_de_assta1",
+     "model": "tornado_ids_de_assta1",
+     "textures": [
+      "tornado_ids_de_assta1_c*",
+      "tornado_ids_de_assta1_n*"
+     ]
     },
     {
      "name": "Tornado IDS WTD61",
      "country": "Germany",
      "operator": null,
      "rank": 7,
-     "file": "tornado_ids_de_wtd61"
+     "file": "tornado_ids_de_wtd61",
+     "model": "tornado_ids_de_wtd61",
+     "textures": [
+      "tornado_ids_de_wtd61_c*",
+      "tornado_ids_de_wtd61_n*"
+     ]
     },
     {
      "name": "Tornado GR.1",
      "country": "Great Britain",
      "operator": null,
      "rank": 7,
-     "file": "tornado_gr1"
+     "file": "tornado_gr1",
+     "model": "tornado_gr1",
+     "textures": [
+      "tornado_gr1_c*",
+      "tornado_gr1_n*"
+     ]
     },
     {
      "name": "Tornado IDS",
      "country": "Italy",
      "operator": null,
      "rank": 7,
-     "file": "tornado_ids_it"
+     "file": "tornado_ids_it",
+     "model": "tornado_ids_it",
+     "textures": [
+      "tornado_ids_it_mod95_c*",
+      "tornado_ids_it_mod95_n*"
+     ]
     },
     {
      "name": "Tornado IDS (1995)",
      "country": "Italy",
      "operator": null,
      "rank": 7,
-     "file": "tornado_ids_it_mod95"
+     "file": "tornado_ids_it_mod95",
+     "model": "tornado_ids_it_mod95",
+     "textures": [
+      "tornado_ids_it_mod95_c*",
+      "tornado_ids_it_mod95_n*"
+     ]
     },
     {
      "name": "Tornado IDS MLU (RET.8)",
      "country": "Italy",
      "operator": null,
      "rank": 7,
-     "file": "tornado_ids_it_ret8"
+     "file": "tornado_ids_it_ret8",
+     "model": "tornado_ids_it_ret8",
+     "textures": [
+      "tornado_ids_it_ret8_c*",
+      "tornado_ids_it_ret8_n*"
+     ]
     }
    ]
   },
@@ -3642,7 +5615,12 @@
      "country": "USSR",
      "operator": null,
      "rank": 6,
-     "file": "tu_95m"
+     "file": "tu_95m",
+     "model": "tu_95m",
+     "textures": [
+      "tu_95m_c*",
+      "tu_95m_n*"
+     ]
     }
    ]
   },
@@ -3655,21 +5633,36 @@
      "country": "France",
      "operator": null,
      "rank": 6,
-     "file": "so_4050_vautour_2a"
+     "file": "so_4050_vautour_2a",
+     "model": "so_4050_vautour_2a",
+     "textures": [
+      "so_4050_vautour_2a_c*",
+      "so_4050_vautour_2a_n*"
+     ]
     },
     {
      "name": "Vautour IIA IDF/AF",
      "country": "France",
      "operator": "Israel",
      "rank": 6,
-     "file": "so_4050_vautour_2a_iaf"
+     "file": "so_4050_vautour_2a_iaf",
+     "model": "so_4050_vautour_2a",
+     "textures": [
+      "so_4050_vautour_2a_c*",
+      "so_4050_vautour_2a_n*"
+     ]
     },
     {
      "name": "Vautour IIA",
      "country": "Israel",
      "operator": null,
      "rank": 6,
-     "file": "so_4050_vautour_2a_israel_iaf"
+     "file": "so_4050_vautour_2a_israel_iaf",
+     "model": "so_4050_vautour_2a",
+     "textures": [
+      "so_4050_vautour_2a_c*",
+      "so_4050_vautour_2a_n*"
+     ]
     }
    ]
   },
@@ -3682,7 +5675,12 @@
      "country": "France",
      "operator": null,
      "rank": 6,
-     "file": "so_4050_vautour_2b"
+     "file": "so_4050_vautour_2b",
+     "model": "so_4050_vautour_2b",
+     "textures": [
+      "so_4050_vautour_2b_c*",
+      "so_4050_vautour_2b_n*"
+     ]
     }
    ]
   },
@@ -3695,14 +5693,24 @@
      "country": "France",
      "operator": null,
      "rank": 6,
-     "file": "so_4050_vautour_2n"
+     "file": "so_4050_vautour_2n",
+     "model": "so_4050_vautour_2n",
+     "textures": [
+      "so_4050_vautour_2n_c*",
+      "so_4050_vautour_2n_n*"
+     ]
     },
     {
      "name": "Vautour IIN(C)",
      "country": "Israel",
      "operator": null,
      "rank": 6,
-     "file": "so_4050_vautour_2n_iaf"
+     "file": "so_4050_vautour_2n_iaf",
+     "model": "so_4050_vautour_2n",
+     "textures": [
+      "so_4050_vautour_2n_iaf_c*",
+      "so_4050_vautour_2n_iaf_n*"
+     ]
     }
    ]
   },
@@ -3715,7 +5723,12 @@
      "country": "USSR",
      "operator": null,
      "rank": 6,
-     "file": "yak_130_early"
+     "file": "yak_130_early",
+     "model": "yak_130_early",
+     "textures": [
+      "yak_130_early_c*",
+      "yak_130_early_n*"
+     ]
     }
    ]
   },
@@ -3728,7 +5741,12 @@
      "country": "USSR",
      "operator": null,
      "rank": 8,
-     "file": "yak_141"
+     "file": "yak_141",
+     "model": "yak_141",
+     "textures": [
+      "yak_141_c*",
+      "yak_141_n*"
+     ]
     }
    ]
   },
@@ -3741,7 +5759,12 @@
      "country": "USSR",
      "operator": null,
      "rank": 6,
-     "file": "yak-28b"
+     "file": "yak-28b",
+     "model": "yak_28b",
+     "textures": [
+      "yak_28b_c*",
+      "yak_28b_n*"
+     ]
     }
    ]
   },
@@ -3754,7 +5777,11 @@
      "country": "USSR",
      "operator": null,
      "rank": 6,
-     "file": "yak-30d"
+     "file": "yak-30d",
+     "model": "yak_30d",
+     "textures": [
+      "yak_30_d_a*"
+     ]
     }
    ]
   },
@@ -3767,14 +5794,22 @@
      "country": "USSR",
      "operator": null,
      "rank": 6,
-     "file": "yak-38"
+     "file": "yak-38",
+     "model": "yak_38",
+     "textures": [
+      "yak_38_c*"
+     ]
     },
     {
      "name": "Yak-38M",
      "country": "USSR",
      "operator": null,
      "rank": 6,
-     "file": "yak-38m"
+     "file": "yak-38m",
+     "model": "yak_38m",
+     "textures": [
+      "yak_38m_c*"
+     ]
     }
    ]
   },
@@ -3787,7 +5822,12 @@
      "country": "France",
      "operator": null,
      "rank": 6,
-     "file": "etndard_4m"
+     "file": "etndard_4m",
+     "model": "etendard_4m",
+     "textures": [
+      "etendard_4m_c*",
+      "etendard_4m_n*"
+     ]
     }
    ]
   }

@@ -23,6 +23,11 @@ export default tseslint.config(
     },
   },
   { files: ['apps/web/src/**/*.html'], extends: [...angular.configs.templateRecommended, ...angular.configs.templateAccessibility] },
+  { files: ['packages/game-files/src/read/wtlz.js'], linterOptions: { reportUnusedDisableDirectives: 'off' }, rules: { 'no-var': 'off', 'prefer-const': 'off', 'no-unused-vars': 'off', '@typescript-eslint/no-unused-vars': 'off' } },
+  {
+    files: ['packages/game-files/src/**/*.ts'],
+    rules: { 'no-restricted-globals': ['error', ...webOnly.filter((name) => !['TextDecoder', 'TextEncoder'].includes(name)).map((name) => ({ name, message: 'This package takes bytes and returns bytes. It knows nothing about the web.' }))] },
+  },
   {
     /* AC-001-8: the engine takes arrays and returns arrays. It knows nothing about the web. */
     files: ['packages/engine/src/**/*.ts'],

@@ -35,7 +35,8 @@ export interface Gun {
   readonly x: number;
   readonly y: number;
   readonly z: number;
-  readonly up: boolean;
+  /** On top of the nose or below it, which keeps its gas on that side. Without it, the gas goes all around the muzzle. */
+  readonly up?: boolean;
 }
 
 /** Edge of the underside colour: height = low + span × percentage. `half` is how wide the body is. */
@@ -87,9 +88,12 @@ export interface Platform {
   readonly step: { readonly texture: number; readonly sheet: number; readonly hero: number; readonly view: number };
   readonly edge: EdgeShape;
   readonly zones: Readonly<Record<string, Zone>>;
+  /** Zones where left and right wear the same paint, so a number reads backwards on one side. */
+  readonly shared?: readonly string[];
   readonly shift: { readonly Nose: Range; readonly tailNumber: number; readonly tailImage: number };
   readonly jet: readonly Jet[];
-  readonly gun: Gun | null;
+  /** Its muzzles. A platform measured by hand has at most one. */
+  readonly gun: Gun | readonly Gun[] | null;
   readonly wear: Wear;
   readonly start: {
     readonly scheme: string;

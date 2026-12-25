@@ -1,0 +1,17 @@
+:host { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+:host.main { flex-direction: column; flex-wrap: nowrap; gap: 10px; text-align: center; }
+p { max-width: 420px; }
+:host:not(.main) p { flex: 1 1 200px; }
+:host.main .button { height: 38px; padding: 0 22px; font-size: 14px; }
+.quiet { color: var(--muted); }
+:host.main .quiet { color: inherit; }
+.folder { font-weight: 700; }
+.bad { padding: 6px 10px; border-radius: 2px; background: var(--panel); color: var(--bad); }
+label { position: relative; cursor: pointer; }
+label input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+label input::file-selector-button { cursor: pointer; }
+label:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 1px; }
+.other { font-weight: 700; text-decoration: underline; }
+@media (pointer: coarse) {
+  .other { display: inline-block; padding-block: 10px; }
+}

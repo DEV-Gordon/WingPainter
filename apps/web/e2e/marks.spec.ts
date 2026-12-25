@@ -149,8 +149,10 @@ test('AC-005-3 a photo of 6000 px does not freeze the page, and what is not an i
 });
 
 test('AC-005-4 Cyrillic is drawn in its font the first time', async ({ page }) => {
+  let letItCome = () => {};
+  const held = new Promise<void>((resolve) => (letItCome = resolve));
   await page.route('**/russo-cy*', async (route) => {
-    await new Promise((resolve) => setTimeout(resolve, 1500));
+    await held;
     await route.continue();
   });
   await openEditor(page);
@@ -165,6 +167,7 @@ test('AC-005-4 Cyrillic is drawn in its font the first time', async ({ page }) =
   await wait();
   /* Still waiting for the font: nothing is drawn with another one. */
   expect(await picture()).toBe(fallback);
+  letItCome();
   await expect.poll(picture).not.toBe(fallback);
   const first = await picture();
   await page.getByRole('slider', { name: 'Outline' }).fill('30');

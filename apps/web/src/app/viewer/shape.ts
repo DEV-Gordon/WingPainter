@@ -33,7 +33,6 @@ export const readShape = async (glb: ArrayBuffer): Promise<Shape> => {
       geometry.dispose();
       return;
     }
-    geometry.boundsTree = new MeshBVH(geometry);
     node.raycast = acceleratedRaycast;
     if (kind === 'paint') shape.paint[number ? Number(number) - 1 : 0] = node;
     else shape[kind as 'glass' | 'dark'].push(node);
@@ -42,10 +41,16 @@ export const readShape = async (glb: ArrayBuffer): Promise<Shape> => {
   return shape;
 };
 
+/** Makes the shape quick to pick. It takes a moment, so whoever only looks at the aircraft does not wait for it. */
+export const preparePicks = (shape: Shape): void => {
+  for (const { geometry } of meshesOf(shape)) geometry.boundsTree ??= new MeshBVH(geometry);
+};
+
 export const meshesOf = (shape: Shape): readonly Mesh[] => [...shape.paint, ...shape.glass, ...shape.dark];
 
 /** The skin under a ray. Null when it misses, or when glass or metal is in front. */
 export const pickSkin = (shape: Shape, ray: Raycaster): Pick | null => {
+  preparePicks(shape);
   ray.firstHitOnly = true;
   const hit: Intersection | undefined = ray.intersectObjects([...meshesOf(shape)], false)[0];
   const texture = hit ? shape.paint.indexOf(hit.object as Mesh) : -1;

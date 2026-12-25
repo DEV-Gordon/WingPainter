@@ -9,9 +9,19 @@ header { flex: none; display: flex; align-items: center; gap: 16px; min-height: 
 .tagline { flex: 1; color: var(--muted); }
 main { flex: 1; min-height: 0; display: flex; }
 .stage { position: relative; flex: 1; min-width: 0; background: var(--view); border-right: 1px solid var(--line); }
-wp-aircraft-view { position: absolute; inset: 0 0 72px; }
-.planned { position: absolute; inset: 0 0 72px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px; text-align: center; font-size: 15px; color: var(--viewink); }
+.stage > wp-aircraft-view { position: absolute; inset: 0 0 72px; }
+.cover { position: relative; align-self: stretch; flex: 1 1 0; min-height: 0; }
+.cover wp-aircraft-view { position: absolute; inset: 0; }
+.planned { position: absolute; inset: 0 0 72px; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 18px; padding: 24px; overflow-y: auto; text-align: center; font-size: 15px; color: var(--viewink); }
+.planned.first { bottom: 0; container-type: size; }
 .planned p { max-width: 420px; }
+/* Without room for both, the words and the button. */
+@container (max-height: 470px) {
+  .cover { display: none; }
+}
+.caption[hidden] { display: none; }
+.pitch { font-size: 17px; }
+.game { flex: none; padding: 10px 16px; border-bottom: 1px solid var(--line); }
 .planned img { max-width: 100%; height: auto; filter: var(--drawing); }
 .caption { position: absolute; left: 24px; right: 24px; bottom: 20px; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 40px; color: var(--viewink); pointer-events: none; }
 h2 { font-size: 26px; line-height: 1.2; }
@@ -44,7 +54,10 @@ ul { margin: 0; padding: 0; list-style: none; }
 .question p { margin-bottom: 10px; }
 h3 { padding: 2px 0 6px; font-size: 12px; }
 .covers li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) 30px 50px; gap: 8px; padding: 4px 0; border-top: 1px solid var(--line); }
-.covers span:nth-child(n + 3) { text-align: right; }
+.covers li > :nth-child(n + 3) { text-align: right; }
+.covers button { position: relative; padding: 0; border: 0; background: transparent; font-weight: 700; text-align: left; text-decoration: underline; }
+.covers .picked { box-shadow: inset 3px 0 var(--accent); padding-left: 9px; }
+.covers .picked button { text-decoration: none; }
 .none { padding: 14px 16px; color: var(--muted); }
 .link { padding: 0; border: 0; background: transparent; color: var(--ink); font-weight: 700; text-decoration: underline; }
 footer { flex: none; padding: 10px 16px; border-top: 1px solid var(--line); color: var(--muted); }
@@ -52,12 +65,13 @@ footer a { color: inherit; }
 @media (pointer: coarse) {
   /* Taller than its line, without moving the text around it. */
   footer a { padding-block: 11px; }
-  .link { min-height: 36px; }
+  .link, .covers button { min-height: 36px; }
 }
 
 @media (max-width: 899px) {
   main { flex-direction: column; }
   .stage { flex: 0 0 42%; border-right: 0; border-bottom: 1px solid var(--line); }
+  .stage:has(.first) { flex-basis: 54%; }
   section { flex: 1; min-height: 0; }
 }
 @media (max-width: 559px) {

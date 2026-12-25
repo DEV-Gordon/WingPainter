@@ -8,9 +8,10 @@ The site stops needing maps of its own. The user points to the folder of their g
 1. The page opens as today: what the app does, and the whole catalogue to look through. Nothing is asked before the user wants to paint.
 2. One main button: **Find my War Thunder**. It says that the folder is only read, and that nothing leaves the computer. It shows the usual path: `Steam / steamapps / common / War Thunder`.
 3. The list then shows the aircraft that are in that installation. **Only rank VI and up** (D02).
+   On a phone or a tablet, where the game cannot be, the screen says to open the page on the computer where it is.
 4. Choosing one reads it, with its progress, and opens the editor. From there everything is as it is now: layers, projects, download.
 
-An aircraft that was opened once opens again **without the folder**: its data stays in the browser. When the game updates, choosing the folder again renews it.
+An aircraft that was opened once opens again **without the folder**: its data stays in the browser. The first screen says how much room they take, and deletes them if asked: the skins stay. When the game updates, choosing the folder again renews it.
 
 ## Choosing the folder
 - With `showDirectoryPicker` where it exists. The folder is remembered, and the next visit only asks for permission again.
@@ -41,7 +42,16 @@ A game file is not trusted: sizes are limited, and what cannot be read gives a m
 | Finding nozzles, intakes and guns too | 3.4 s in all, 8.3 s at most (B-52H), in Node |
 | Su-25, F/A-18A, F-35A and F-84F against the maps of today | Same place on the sheet: middle difference of 6 to 8 mm, about the rounding of the map. Parts that hide each other were not told apart yet |
 
-Not measured yet: making the maps, and the time inside a browser.
+## Measured once built (2026-12-24, same installation)
+| What | Result |
+|---|---|
+| Models measured, with their maps | 356 of 356, without an error. Only the Tu-95M has no nozzle, as it should |
+| Visible skin within 2 cm of the maps of before | Su-25 99.8 %, F/A-18A 99.5 %, F-35A 99.5 %, F-84F 99.8 %. Same area in 99.9 % or more |
+| Listing the aircraft, in the browser | 0.2 s, from a local copy with only the files of aircraft |
+| First reading, in the browser | Su-25 5 s, F-15E 5.4 s, B-52H 6.5 s, F-111F 6.9 s |
+| Opening it again, from the list to the painted aircraft | F-15E 1.2 s, B-52H 1.3 s, with the 3D drawn by the processor instead of a graphics card |
+
+Not measured: folders on a slow disk, and Firefox and Safari.
 
 ## Settled
 - **The decompressor** is the one of WT Skin Studio, in plain JavaScript and GPL-3. It goes in `packages/game-files`, with its notice and its licence. The published app is GPL-3 as a whole; our other source files stay MIT.
@@ -61,9 +71,9 @@ Not measured yet: making the maps, and the time inside a browser.
 
 ## Order of work
 1. Decisions and documents of the table above. **Done.**
-2. `packages/game-files`: archive, decompressor, model. Tests with invented files; the real ones only where the game is installed.
-3. The measures of `docs/measuring.md` and the maps, compared with the four of today.
-4. The folder, the list and what is kept in the browser.
+2. `packages/game-files`: archive, decompressor, model. Tests with invented files; the real ones only where the game is installed. **Done.**
+3. The measures of `docs/measuring.md` and the maps, compared with the four of today. **Done.**
+4. The folder, the list and what is kept in the browser. **Done.**
 5. Publishing.
 
 ## Acceptance

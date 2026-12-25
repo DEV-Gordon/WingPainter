@@ -57,6 +57,8 @@ export class AircraftView {
   readonly ring = input(0);
   /** A click will place something. */
   readonly placing = input(false);
+  /** Turns by itself until it is touched. */
+  readonly turning = input(false);
   /** The mark that is selected. */
   readonly frame = input<Frame | null>(null);
 
@@ -101,6 +103,7 @@ export class AircraftView {
     effect(() => this.viewer()?.setFrame(this.frame()));
     effect(() => this.viewer()?.setBrush(this.brush()));
     effect(() => this.viewer()?.setRing(this.ring()));
+    effect(() => this.viewer()?.setTurning(this.turning()));
     effect(() => {
       const viewer = this.viewer();
       if (viewer) viewer.tool = this.tool();

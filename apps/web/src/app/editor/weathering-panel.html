@@ -9,6 +9,9 @@
       <span class="quiet file">{{ file.name() }}</span>
       <button type="button" class="button" aria-label="Remove the panel lines file" (click)="file.remove()">Remove</button>
     </div>
+  } @else if (inGame(); as found) {
+    <p>Mark the real joints of the aircraft with the file that your game made for its template, <strong>{{ found.name }}</strong>.</p>
+    <button type="button" class="button" [disabled]="!!file.reading()" (click)="file.bring(found, wanted())">{{ file.reading() ? 'Reading ' + file.reading() : 'Use that file' }}</button>
   } @else {
     <p>Mark the real joints of the aircraft with a file that your own game creates:</p>
     <ol>

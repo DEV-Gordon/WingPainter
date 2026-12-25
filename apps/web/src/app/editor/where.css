@@ -14,3 +14,4 @@
 .free { width: 100%; font-weight: 700; }
 .free svg { stroke-width: 2; }
 .free.armed { background: var(--sel); color: var(--selink); }
+.shared { padding: 6px 8px; border-left: 3px solid var(--line2); background: var(--tint); }

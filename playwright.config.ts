@@ -20,6 +20,8 @@ export default defineConfig({
     baseURL: SITE,
     /* It would answer before the invented aircraft can. `release.spec.ts` tries it. */
     serviceWorkers: 'block',
+    /* The aircraft of the first screen stays still. */
+    contextOptions: { reducedMotion: 'reduce' },
     viewport: { width: 1280, height: 800 },
     /* WebGL without a graphics card, the same everywhere. */
     launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--js-flags=--expose-gc'] },

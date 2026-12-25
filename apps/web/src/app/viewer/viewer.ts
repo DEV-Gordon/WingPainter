@@ -34,7 +34,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { flatten, pickFlat } from './flat-skin';
 import { MarkFrame, type Frame } from './frame';
 import { BrushRing } from './ring';
-import { meshesOf, pickSkin, readShape, type Pick, type Shape } from './shape';
+import { meshesOf, pickSkin, preparePicks, readShape, type Pick, type Shape } from './shape';
 
 export type FlatView = 'left' | 'right' | 'top' | 'bottom';
 export type PaneId = '3d' | FlatView | 'texture';
@@ -57,6 +57,12 @@ const BARE = '#a4adb1';
 /** Room left around the aircraft. */
 const MARGIN = 1.08;
 const CLICK = 4;
+/** How long after its first paint the aircraft gets ready to be clicked, unless it is clicked before. */
+const UNHURRIED = 400;
+/** Letting go of the graphics card can stop the page for a moment: it waits until the next screen is there. */
+const GONE = 3000;
+/** Seconds of a whole turn of the aircraft on the first screen. */
+const TURN = 48;
 
 /** What the mouse does on the skin, when it is not moving the view. */
 export interface SkinTool {
@@ -178,6 +184,9 @@ export class AircraftViewer {
   #shown = 0;
   #frameAsked = 0;
   #closed = false;
+  #preparing = 0;
+  #turning = false;
+  #lastTurn = 0;
 
   /** Called with the skin that was clicked, or null outside it. */
   onPick: (pick: Pick | null) => void = () => {};
@@ -224,7 +233,11 @@ export class AircraftViewer {
     }
     this.#clearShape();
     this.#shape = shape;
-    for (const mesh of shape.paint) mesh.material = this.#ring.on(this.#selection.on(new MeshLambertMaterial({ color: BARE })));
+    for (const mesh of shape.paint) {
+      /* The aircraft of the first screen comes with its paint. */
+      const map = mesh.material instanceof MeshStandardMaterial ? mesh.material.map : null;
+      mesh.material = this.#ring.on(this.#selection.on(new MeshLambertMaterial(map ? { map } : { color: BARE })));
+    }
     for (const mesh of shape.glass) mesh.material = this.#glass;
     for (const mesh of shape.dark) mesh.material = this.#metal;
     this.#box.makeEmpty();
@@ -257,6 +270,7 @@ export class AircraftViewer {
       picture.image.data = rgba;
       picture.needsUpdate = true;
     } else {
+      if (!picture) this.#prepareSoon();
       picture?.dispose();
       picture = this.#textures[texture] = paintTexture(rgba, size, Math.min(8, this.#renderer.capabilities.getMaxAnisotropy()));
       const material = mesh.material as MeshLambertMaterial;
@@ -362,6 +376,12 @@ export class AircraftViewer {
     this.requestFrame();
   }
 
+  /** Turns the aircraft slowly, until someone moves it. */
+  setTurning(turning: boolean): void {
+    this.#turning = turning;
+    this.requestFrame();
+  }
+
   /** Puts every view back where it started. */
   resetView(): void {
     this.#places.clear();
@@ -393,6 +413,7 @@ export class AircraftViewer {
     if (this.#closed || this.#frameAsked) return;
     this.#frameAsked = requestAnimationFrame(() => {
       this.#frameAsked = 0;
+      this.#turn();
       this.#draw();
     });
   }
@@ -400,6 +421,7 @@ export class AircraftViewer {
   dispose(): void {
     this.#closed = true;
     cancelAnimationFrame(this.#frameAsked);
+    clearTimeout(this.#preparing);
     for (const id of [...this.#panes.keys()]) this.detach(id);
     this.#resizes.disconnect();
     this.#clearShape();
@@ -415,7 +437,12 @@ export class AircraftViewer {
     this.#sun.dispose();
     this.#renderer.dispose();
     /* Browsers allow few of these at a time, and are slow to let go of them. */
-    this.#renderer.forceContextLoss();
+    setTimeout(() => this.#renderer.forceContextLoss(), GONE);
+  }
+
+  #prepareSoon(): void {
+    clearTimeout(this.#preparing);
+    this.#preparing = window.setTimeout(() => this.#shape && preparePicks(this.#shape), UNHURRIED);
   }
 
   /** The sheet on screen, as a skin that can be picked. */
@@ -460,7 +487,11 @@ export class AircraftViewer {
       mesh.geometry.boundsTree = undefined!;
       mesh.geometry.dispose();
     }
-    for (const mesh of this.#shape?.paint ?? []) (mesh.material as MeshLambertMaterial).dispose();
+    for (const mesh of this.#shape?.paint ?? []) {
+      const material = mesh.material as MeshLambertMaterial;
+      material.map?.dispose();
+      material.dispose();
+    }
     for (const texture of this.#textures) texture?.dispose();
     this.#textures = [];
     this.#shape = null;
@@ -691,8 +722,10 @@ export class AircraftViewer {
   #fit(pane: Pane): void {
     const { camera, controls, id, element } = pane;
     pane.moved = false;
-    pane.width = element.clientWidth || 1;
-    pane.height = element.clientHeight || 1;
+    /* With its fractions, as when it is drawn: otherwise it would seem to change size every time. */
+    const { width, height } = element.getBoundingClientRect();
+    pane.width = width || 1;
+    pane.height = height || 1;
     const aspect = pane.width / pane.height;
     const center = this.#box.getCenter(new Vector3());
     if (camera instanceof PerspectiveCamera) {
@@ -761,6 +794,20 @@ export class AircraftViewer {
     camera.left = -camera.right;
     camera.top = (perPixel * height) / 2;
     camera.bottom = -camera.top;
+  }
+
+  #turn(): void {
+    const pane = this.#panes.get('3d');
+    if (!this.#turning || !this.#shape || !pane || pane.moved) return;
+    const now = performance.now();
+    /* After a pause, it goes on from where it was. */
+    const seconds = Math.min(0.1, (now - this.#lastTurn) / 1000);
+    this.#lastTurn = now;
+    const { position } = pane.camera;
+    const { target } = pane.controls;
+    position.sub(target).applyAxisAngle(pane.camera.up, (seconds * 2 * Math.PI) / TURN).add(target);
+    pane.controls.update();
+    this.requestFrame();
   }
 
   #draw(): void {

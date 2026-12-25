@@ -16,13 +16,13 @@ const file = async (info: TestInfo, name: string, tga: ArrayBuffer) => {
   await writeFile(path, new Uint8Array(tga));
   return path;
 };
-/** Mean light of the aircraft from above, with a base of one colour. */
+/** Mean light of the aircraft from above, with a base of one colour. Every pixel counts: a joint can be one pixel wide. */
 const light = async (page: Page) => {
   const { at } = await pixelsOf(top(page));
   let sum = 0;
   let count = 0;
-  for (let x = 0.02; x < 1; x += 0.01)
-    for (let y = 0.02; y < 1; y += 0.02) {
+  for (let x = 0.02; x < 1; x += 0.002)
+    for (let y = 0.02; y < 1; y += 0.002) {
       const [r, g, b] = at(x, y);
       sum += r + g + b;
       count++;

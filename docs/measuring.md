@@ -24,19 +24,21 @@ Tried on 2026-12-24 with the 356 models that the 405 aircraft of the catalogue s
 | Skin | Its texture is one of the aircraft's body | Everything |
 | Glass, cockpit, other solid | The rest of the materials that are not effects | Hide what is behind. Drawn dark |
 | Effects | Fire, null, propeller discs | Only their position. Never drawn, never hide anything |
-| Loads | Pylons, pods, tanks, launchers, bombs, seats, parachutes | Left out |
+| Loads | Pylons, pods, tanks, launchers, bombs, seats, parachutes. Also what wears another texture and is not a part any aircraft has, and the glass of a sight whose housing does not wear the skin | Left out |
 
 **The body's textures.** The one of the catalogue is not always the one the model carries: 15 models wear another aircraft's, which the game swaps. So:
 1. The map comes from the texture with the largest area.
 2. Any other texture with over 15 % of that area is one more sheet, unless its name says inside, interior, cockpit, bay, pylon, pod, nozzle or a load. About 18 models have one, such as the F-111, the B-66 and the Javelin, and the catalogue does not list most of them.
 3. The name written in the `.blk` is the catalogue's when it has one. Otherwise, the model's.
 
+**Shared places.** Two faces can use the same place of the sheet. What can be seen wins over what is hidden, the skin over wheels and loads, and what gets painted over what is dark: the inside of an F-15's intake shares its sheet with the outside. A small lens or badge that wears a big piece of the sheet is left out of the map.
+
 The model has no normals that can be used, so they are computed: smooth, with a crease at 45°. Which way is out is decided by the test of step 2: outside sees more sky.
 
 ### 2. How much sky each point sees
 Everything about openings depends on this. It is the slow part, so it does not run on every texel:
-- Points on the skin, one every 6 cm: 50,000 to 80,000.
-- 128 directions. For each one, the aircraft is drawn as a depth image of 900 × 900, with the **second level of detail** of the model, which has about half the triangles.
+- Points on the skin, about one every 6 cm: 160,000 at most.
+- 64 directions. For each one, the aircraft is drawn as a depth image of 900 × 900, with the **second level of detail** of the model, which has about half the triangles.
 - Each point gets: how much sky it sees, and how much of that is ahead, behind, above and below.
 - Each texel then takes the values of the nearest point that faces the same way.
 
@@ -52,6 +54,8 @@ When there is no ring:
 - If another engine has one, this flame is a rocket for take-off (A-4, Mirage III). It is dropped.
 - If none has one, the outlet is not round or is on the side (F-117, Harrier). The start of the flame is the nozzle, and its half-width is the radius.
 - Many flames in rows (B-66) are rockets: only those within 30 cm of the axis of a tail pipe count. If none does, the pipe itself is the nozzle.
+
+Parts called `nozzle…` are metal only within 2.5 m of an engine's outlet: the F-15 calls the ramps of its intakes that.
 
 The inside of the pipe is never painted: skin that sees almost no sky, or only sky behind, connected to the lip.
 
@@ -72,7 +76,7 @@ Seven models gave no intake: the five Saab 37, the Javelin and the F-16I. The la
 3. Without a flash, the front of a part called `gun…`, such as on the F-15E.
 4. Without either, there is no gun and no soot. It is right for a Phantom of the Navy or a MiG-25. **It is not a warning.**
 
-`gun` holds one muzzle today. It becomes a list, because an F-84F has six. The old form is still read.
+`gun` is a list, because an F-84F has six. The old form, with one muzzle, is still read.
 
 ### 6. Parts that are not painted
 Sensors (`optic…`), the parts of a gun, wheels, the inside of wells, and small parts that are mostly hidden when stowed. A part that is only partly hidden keeps its paint.
@@ -87,7 +91,7 @@ Six places, as today: nose, intake, rear fuselage, tail, wing tops, under wings.
 - **On the sides**: the centre of the largest clear circle of flat skin, seen from the side, between two stations. The stations come from the canopy, the lip of the intake and the length.
 - **Tail**: 55 % of the height of the fin, at the middle of its width.
 - **Wings**: 52 % of the span, at the middle of the chord.
-- **Mirror check**: if left and right share the sheet there, a number would read backwards on one side. The place moves to the nearest one that is not shared. If there is none, the editor says so when a number is put there.
+- **Mirror check**: if left and right share the sheet there, a number would read backwards on one side. The place is not moved: the platform keeps the list in `shared`, a new number starts on a place that is not in it, and the editor says so when a mark is put on one that is.
 
 ### 9. Edge of the underside and wear
 | Data | From |

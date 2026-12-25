@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { keeperOf, problemsIn, publicFiles, withPolicy } from '../../../tools/finish-build.js';
+import { keeperOf, problemsIn, publicFiles, withoutAircraft, withPolicy } from '../../../tools/finish-build.js';
 
 let folder = '';
 const put = (file: string, content: string) => {
@@ -28,6 +28,7 @@ describe('AC-010-1 a build with something of the game cannot be published', () =
     ['a map', 'platforms/su-25/maps/sheet.webp', 'map'],
     ['a map under another name', 'media/sheet-ABC.webp', 'map'],
     ['a model', 'media/viewer.glb', 'glTF'],
+    ['another model in the place of the cover', 'cover/su-25.glb', 'glTF'],
     ['a texture', 'su25_c.TGA', 'tga'],
     ['an archive', 'aircraft.grp', 'grp'],
     ['a loose file of data', 'platform.json', '{}'],
@@ -59,4 +60,8 @@ it('the list of the worker changes with the files', () => {
   expect(before).toContain('["img/a10.webp", "index.html", "main.js"]');
   put('main.js', 'other()');
   expect(keeperOf(folder, template)).not.toBe(before);
+});
+
+it('AC-012-9 the published page does not look for maps on the site', () => {
+  expect(withoutAircraft('<html lang="en" data-look="dark" data-aircraft="platforms/">')).toBe('<html lang="en" data-look="dark">');
 });

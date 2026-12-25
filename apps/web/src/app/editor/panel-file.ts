@@ -2,6 +2,7 @@ import { inject, Injectable, signal } from '@angular/core';
 import { PanelLinesError, type Platform } from '@wingpainter/engine';
 import type { SkinPainter } from '../engine/skin-painter';
 import { ProjectStore } from '../projects/project-store';
+import { InstalledGame } from '../game/installed-game';
 import { nameProblem } from './relief-names';
 
 /** Four bytes for each pixel of 8192 × 8192, and some more. The game writes nothing larger. */
@@ -11,6 +12,7 @@ const MOST_BYTES = 280_000_000;
 @Injectable()
 export class PanelFile {
   readonly #store = inject(ProjectStore);
+  readonly #game = inject(InstalledGame);
   #open: { readonly platform: Platform; readonly painter: SkinPainter } | null = null;
 
   readonly #name = signal('');
@@ -77,6 +79,11 @@ export class PanelFile {
       console.warn('The panel lines were not kept.', error);
       if (this.#open === mine) this.#problem.set('This browser could not keep the file. It works now, but you will have to bring it again next time.');
     }
+  }
+
+  /** The file that the game wrote for the template of an aircraft, if it is there. */
+  inGame(aircraft: string, wanted: string): Promise<File | null> {
+    return this.#game.relief(aircraft, wanted);
   }
 
   async remove(): Promise<void> {

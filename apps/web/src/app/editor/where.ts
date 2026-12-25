@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { caught, inFeet, largest, SMALLEST, zonesOf } from '../projects/places';
+import { caught, inFeet, isShared, largest, SMALLEST, zonesOf } from '../projects/places';
 import { Slider } from './controls';
 import { Marks } from './marks';
 import { OpenSkin } from './open-skin';
@@ -21,6 +21,10 @@ export class Where {
     const places = this.marks.owner()?.places ?? [];
     const zones = platform ? zonesOf(platform) : [];
     return [...zones, ...places.map((place) => place.id).filter((id) => !zones.includes(id))].map((name) => ({ name, on: places.some((place) => place.id === name) }));
+  });
+  protected readonly shared = computed(() => {
+    const [platform, place] = [this.#skin.platform(), this.marks.place()];
+    return !!platform && !!place && isShared(platform, place);
   });
   protected readonly smallest = SMALLEST;
   protected readonly largest = computed(() => largest(this.marks.kind()));

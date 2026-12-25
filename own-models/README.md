@@ -17,6 +17,9 @@ The shapes do not. The texture coordinates do: they were fitted to the layout of
 ## Known gaps
 No pylons, antennas, landing gear or pilot. On the F/A-18A the paint is shifted in a patch near each wing tip, at the aileron.
 
+## On the site
+`public/cover/su-25.glb` is the aircraft that turns on the first screen. `node own-models/source/cover.js`, from the root, makes it out of `su-25.glb`: lighter, painted by the engine, and with a sheet of its own that has nothing of the game. It has the licence of the Su-25.
+
 ## Source
 `source/` holds one script for each shape, with the measurements read on the plan, and `wrap.py`, which lays the texture coordinates:
 ```

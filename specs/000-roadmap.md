@@ -12,7 +12,7 @@ Each spec ends in something Carlos can try. Do not start one before the one abov
 | 006 Projects | Saved by itself, undo, project files | | 2026-12-24 |
 | 007 Weathering | Soot, dirt, fading, panel lines | Yes | 2026-12-24 |
 | 008 Free painting | Paint layers and brushes | Yes | 2026-12-24 |
-| 012 Aircraft from the user's game | Choose the folder of the game and paint any aircraft of rank VI and up | Yes | |
+| 012 Aircraft from the user's game | Choose the folder of the game and paint any aircraft of rank VI and up | Yes | 2026-12-24 |
 | 009 Tablets and access | Fingers, pen, keyboard, screen reader | | 2026-12-24 |
 | 010 Release | Public site, with nothing of the game in it | | 2026-12-24 |
 

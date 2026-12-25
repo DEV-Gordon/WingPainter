@@ -1,5 +1,5 @@
 export { EDGES, type EdgeName } from './edge';
-export { decodeMap, type AreaName, type MapOptions, type PositionMap } from './map';
+export { BODY, decodeMap, TAIL, WING, type AreaName, type MapOptions, type PositionMap } from './map';
 export { markAt, reachOf, type ArtSize, type Artwork } from './marks';
 export { paint } from './paint';
 export { findJoints, PanelLinesError, readPanelLines, type PanelLines, type PanelLinesProblem } from './panel-lines';

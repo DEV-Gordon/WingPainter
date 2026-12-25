@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, input, linkedSignal, signal, untracked, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { PlatformCatalog } from '../catalogue/platform-catalog';
+import { AircraftError, PlatformCatalog } from '../catalogue/platform-catalog';
 import { saveFile } from '../download/save';
 import { folderName } from '../download/skin-files';
 import { DownloadDialog } from '../download/download-dialog';
@@ -132,6 +132,14 @@ export class EditorPage {
   protected readonly fileProblem = linkedSignal({ source: this.project, computation: () => '' });
   protected readonly saving = computed(() => (this.skin.note() && this.#images.lost() ? 'not saved' : this.skin.note()));
 
+  /** What had to be assumed about the aircraft, until the user has read it. */
+  protected readonly doubts = signal<readonly string[]>([]);
+  protected readonly opening = computed(() => {
+    const reading = this.#catalog.reading();
+    if (reading) return { text: `Reading the ${reading.name} from your game`, done: `${Math.round(reading.done * 100)} %` };
+    return { text: this.opened() ? 'Painting' : 'Opening the aircraft', done: '' };
+  });
+
   protected readonly mode = signal<ViewMode>('3D');
   protected readonly sheet = signal(0);
   protected readonly showOutlines = signal(true);
@@ -205,7 +213,13 @@ export class EditorPage {
     this.skin.edit((project) => ({ ...project, name }));
   }
 
+  protected closeDoubts(): void {
+    this.doubts.set([]);
+    this.#catalog.dropDoubts(this.id());
+  }
+
   protected fail(error: unknown): void {
+    if (error instanceof AircraftError) return this.problem.set(error.message);
     console.error(error);
     this.problem.set('The aircraft could not be opened. Check your connection and reload the page.');
   }
@@ -294,6 +308,7 @@ export class EditorPage {
     this.opened.set(false);
     this.painted.set(false);
     this.problem.set('');
+    this.doubts.set([]);
     this.sheet.set(0);
     this.shape.set(null);
     try {
@@ -327,6 +342,7 @@ export class EditorPage {
       if (file) await this.#start(file).catch((error: unknown) => this.#sayWhy(error));
       if (this.id() !== id || this.#left) return;
       this.shape.set(shape);
+      this.doubts.set(this.#catalog.doubts(id));
     } catch (error) {
       if (this.id() === id && !this.#left) this.fail(error);
     }

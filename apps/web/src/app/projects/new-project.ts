@@ -1,5 +1,5 @@
 import type { Platform, Project } from '@wingpainter/engine';
-import { placeIn } from './places';
+import { firstZone, placeIn } from './places';
 import { SCHEMES } from './schemes';
 
 const SEED = 1482;
@@ -19,7 +19,7 @@ export const newProject = (platform: Platform): Project => {
     layers: [
       { kind: 'weathering', id: 'weathering', lines: 70, soot: 0, fading: 0, dirt: 0, seed: 310 },
       { kind: 'marks', id: 'marks', items: [] },
-      { kind: 'numbers', id: 'numbers', text: start.text, font: start.face, ink: start.ink, edge: start.edge, outline: start.outline, places: [placeIn(platform, 'Nose', 'numbers')] },
+      { kind: 'numbers', id: 'numbers', text: start.text, font: start.face, ink: start.ink, edge: start.edge, outline: start.outline, places: [placeIn(platform, firstZone(platform), 'numbers')] },
       {
         kind: 'camouflage',
         id: 'camouflage',

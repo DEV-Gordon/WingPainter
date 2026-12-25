@@ -24,6 +24,9 @@
       <h3>{{ place.name }}</h3>
       <button type="button" class="button" (click)="marks.removePlace()">Remove</button>
     </div>
+    @if (shared()) {
+      <p class="shared" role="note">Left and right wear the same paint here, so {{ marks.kind() === 'numbers' ? 'the number reads' : 'this looks' }} backwards on one side.</p>
+    }
     <wp-slider label="Size" [min]="smallest" [max]="largest()" [step]="0.05" [value]="place.size" [text]="inFeet(place.size)" (changed)="marks.change({ size: $event })" />
     <wp-slider label="Rotation" [min]="-180" [max]="180" [value]="place.rotation" [text]="place.rotation + '°'" (changed)="marks.change({ rotation: caught($event) })" />
     <label class="check"><input #both type="checkbox" [checked]="place.bothSides" (change)="marks.change({ bothSides: both.checked })" /> Put it on both sides</label>

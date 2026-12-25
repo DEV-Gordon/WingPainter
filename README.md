@@ -2,21 +2,24 @@
 
 Paint aircraft skins for War Thunder in your browser, on the aircraft itself, and download a folder ready for `UserSkins`. Free, no account, no Photoshop.
 
-> **In development.** There is a working prototype in plain JavaScript. The real app, in Angular, is being built from the specs in this repository. There is no public site yet.
+> **In development.** The app works, and is built from the specs in this repository. There is no public site yet.
 
-![Choosing an aircraft: a search box, filters by class, country and rank, and a drawing of the F-15](docs/images/choose-aircraft.png)
+![The first screen: our own Su-25 in camouflage, the button that finds the game, and the list of aircraft](docs/images/choose-aircraft.png)
 
 ![Our models of the Su-25, F/A-18A, F-35A and F-84F, wearing test camouflage](docs/images/own-models.png)
 
 *Our own models, drawn from published plans, with test camouflage.*
 
 ## How it works
-1. **Choose an aircraft.** The catalogue lists 405 aircraft of rank VI and up, grouped into 159 models. Aircraft with the same shape share one design.
-2. **Choose a scheme**, or make your own.
-3. **Name it and download.** You get a ZIP with one folder per variant.
-4. **Unzip it** into `War Thunder/UserSkins`, refresh the list in Customization and pick your skin.
+1. **Find your War Thunder.** Choose the folder of your game. It is only read, and nothing leaves your computer.
+2. **Choose an aircraft.** The catalogue has 405 aircraft of rank VI and up, grouped into 159 models. Its shape is read from your game in a few seconds, and kept in your browser for the next time.
+3. **Choose a scheme**, or make your own.
+4. **Name it and download.** You get a ZIP with one folder per variant.
+5. **Unzip it** into `War Thunder/UserSkins`, refresh the list in Customization and pick your skin.
 
 ## What you can do
+![The editor: layers on the left, the aircraft in the middle, the settings of the camouflage on the right](docs/images/editor.png)
+
 ![The five panels of the editor: camouflage, base, numbers, weathering and free painting](docs/images/panels.png)
 
 | Layer | What it does |
@@ -32,7 +35,7 @@ Every layer can be hidden, moved and edited at any time, and every change can be
 
 ![The download window: the name of the skin and the variants to include](docs/images/download.png)
 
-The pictures are from the prototype.
+The aircraft in the pictures is our own model. In the app you see the one of your game.
 
 ## Why the paint has no cuts
 The game's texture is a sheet with the parts of the aircraft scattered over it. Paint on that sheet and a stripe breaks at every joint.
@@ -56,7 +59,8 @@ There is no server. Your images, your projects and the files of your game never 
 | Weathering | Done |
 | Free painting | Done, to be checked in the game |
 | Tablets, keyboard and screen readers | Done, to be tried on a real tablet |
-| Public site | Ready to build, with nothing of the game in it. It opens once the app reads the aircraft from the user's own game |
+| Aircraft from the user's own game (`packages/game-files`) | Done, to be checked in the game |
+| Public site | Ready to build, with nothing of the game in it |
 
 The order of work is in [`specs/000-roadmap.md`](specs/000-roadmap.md).
 
@@ -71,7 +75,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:4200. A copy of this repository has the whole catalogue, with every aircraft as Planned: the maps are not published, so there is nothing to paint.
+Open http://localhost:4200. It has the whole catalogue. To paint, press **Find my War Thunder** and choose the folder of your game, usually `Steam/steamapps/common/War Thunder`.
 
 `npm run build` leaves the site in `dist/web`, for any static host. It fails if it holds anything of the game.
 
@@ -84,6 +88,7 @@ Angular 22 and TypeScript, Three.js for the viewer, and a painting engine with n
 | `docs/` | [Rules](docs/constitution.md), [decisions](docs/decisions.md), [design](docs/design.md) and [legal notes](docs/legal.md) |
 | `apps/web/` | The site: catalogue, viewer and editor |
 | `packages/engine/` | The painter, in TypeScript: position map in, coloured sheet out |
+| `packages/game-files/` | Reads an aircraft from the files of the game and measures it. GPL-3 |
 | `specs/` | What to build, in order |
 | `own-models/` | Our own aircraft models, drawn from plans |
 | `reference/` | The code of the prototype |
@@ -94,8 +99,8 @@ Angular 22 and TypeScript, Three.js for the viewer, and a painting engine with n
 | `tools/` | What runs after a build: the check of its contents, the content policy and the worker for no network |
 
 ## Credits and licences
-- **Code:** MIT, see [`LICENSE`](LICENSE). The app as it is published is GPL-3, see [`public/licences/gpl-3.0.txt`](public/licences/gpl-3.0.txt).
-- **Drawings** in `public/img/` and `reference/prototype/img/`, not covered by MIT: the A-10 and F-15 are by Kaboldy, and the Su-25 is based on a drawing by Kaboldy, all CC BY-SA. The F/A-18 is by NASA. The F-15 also appears in the first picture on this page.
+- **Code:** MIT, see [`LICENSE`](LICENSE), except `packages/game-files`, which is GPL-3: its decompressor and readers come from [WT Skin Studio](https://github.com/Leo-romeo/WTSkinStudio), which ported the readers from Dagor Asset Explorer. The app as it is published is GPL-3, see [`public/licences/gpl-3.0.txt`](public/licences/gpl-3.0.txt).
+- **Drawings** in `public/img/` and `reference/prototype/img/`, not covered by MIT: the A-10 and F-15 are by Kaboldy, and the Su-25 is based on a drawing by Kaboldy, all CC BY-SA. The F/A-18 is by NASA. The Su-25 in the pictures of this page is our own model.
 - **Models** in `own-models/`: the Su-25 is drawn from the plan by Kaboldy, CC BY-SA 3.0. The F/A-18A, F-35A and F-84F are drawn from public domain plans. Sources in [`own-models/README.md`](own-models/README.md).
 - **Fonts:** SIL Open Font License or Apache 2.0, see `public/fonts/licenses/`.
 - **React**, in the prototype: MIT, by Facebook, Inc. and its affiliates.

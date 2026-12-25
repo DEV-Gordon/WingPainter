@@ -10,19 +10,30 @@
 <main>
   <div class="stage">
     @if (now(); as model) {
-      @if (model.platform) {
+      @if (shape()) {
         @defer (on immediate) {
           <wp-aircraft-view [name]="model.name" [shape]="shape()" />
         }
       } @else {
-        <div class="planned">
+        <div class="planned" [class.first]="!target() && !drawings[model.name]">
           @if (drawings[model.name]; as drawing) {
             <img [src]="drawing" alt="" width="380" />
+          } @else if (!target() && cover()) {
+            <div class="cover">
+              @defer (on immediate) {
+                <wp-aircraft-view name="Our own Su-25" [shape]="cover()" [turning]="turning" />
+              }
+            </div>
           }
-          <p>This model is not ready yet, so it cannot be painted. {{ model.aircraft.length === 1 ? 'It will cover one aircraft.' : 'One model will cover ' + model.aircraft.length + ' aircraft.' }}</p>
+          @if (target()) {
+            <p>Its shape is read from your game when you start painting. It takes a few seconds, only the first time.</p>
+          } @else {
+            <p class="pitch">Paint any aircraft of rank VI and up, on the shape that is in your own game.</p>
+            <wp-find-game [main]="true" />
+          }
         </div>
       }
-      <div class="caption">
+      <div class="caption" [hidden]="!target() && !drawings[model.name]">
         <div>
           <h2>{{ model.name }}</h2>
           <p>{{ about() }}</p>
@@ -40,6 +51,9 @@
   </div>
 
   <section aria-label="Choose an aircraft" wpKeepFocus>
+    @if (target()) {
+      <wp-find-game class="game" />
+    }
     @if (fileProblem()) {
       <p class="notice bad" role="alert">{{ fileProblem() }}</p>
     }
@@ -78,21 +92,21 @@
     <ul class="list">
       @for (item of found(); track item.model.name) {
         @let model = item.model;
-        @let open = model.name === chosen();
+        @let open = model === now();
         <li [class.open]="open">
           <button type="button" class="row" [attr.aria-expanded]="open" (click)="choose(model)">
             <span>
               <strong>{{ model.name }}</strong>
               <span class="quiet">{{ summaryOf(model) }}</span>
             </span>
-            <span class="state" [class.ready]="model.platform">{{ stateOf(model) }}</span>
+            <span class="state" [class.ready]="canPaint(model)">{{ stateOf(model) }}</span>
           </button>
           @if (open) {
             <div class="details">
-              @if (model.platform; as platform) {
+              @if (target(); as platform) {
                 @let mine = skin();
                 <div class="actions">
-                  <a class="button main" [routerLink]="['/editor', platform.id]"><span>{{ mine ? 'Continue ' + nameOf(mine) : 'Start painting' }}</span></a>
+                  <a class="button main" [routerLink]="['/editor', platform]"><span>{{ mine ? 'Continue ' + nameOf(mine) : 'Start painting' }}</span></a>
                   @if (mine) {
                     <button #eraser type="button" class="button" [attr.aria-label]="'Delete ' + nameOf(mine)" [attr.aria-expanded]="asking()" (click)="ask()">Delete</button>
                   }
@@ -110,13 +124,17 @@
                   </div>
                 }
               } @else {
-                <p class="quiet">The model is not ready, so it cannot be painted yet.</p>
+                <p class="quiet">Find your War Thunder to paint it.</p>
               }
-              <h3>{{ model.aircraft.length === 1 ? 'Covers one aircraft' : 'Covers ' + model.aircraft.length + ' aircraft' }}</h3>
+              <h3>{{ isChoice() && target() ? 'Choose which one to paint' : model.aircraft.length === 1 ? 'One aircraft' : model.aircraft.length + ' aircraft' }}</h3>
               <ul class="covers">
                 @for (aircraft of model.aircraft; track aircraft.file) {
-                  <li [class.quiet]="!fits(aircraft, filters())">
-                    <span>{{ aircraft.name }}</span>
+                  <li [class.quiet]="!fits(aircraft, filters())" [class.picked]="isChoice() && aircraft.paintedOn && aircraft.paintedOn === target()">
+                    @if (isChoice() && aircraft.paintedOn) {
+                      <button type="button" [attr.aria-pressed]="aircraft.paintedOn === target()" (click)="pick(aircraft)">{{ aircraft.name }}</button>
+                    } @else {
+                      <span>{{ aircraft.name }}</span>
+                    }
                     <span>{{ aircraft.country }}{{ aircraft.operator ? ' (' + aircraft.operator + ')' : '' }}</span>
                     <span>{{ roman(aircraft.rank) }}</span>
                     <span>{{ aircraft.state }}</span>
@@ -136,6 +154,7 @@
         </li>
       }
     </ul>
+    <wp-kept-aircraft />
     <footer>
       Not affiliated with Gaijin Entertainment. Model of the Su-25 and drawings of the A-10 and F-15 based on Kaboldy, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>. F/A-18 from a drawing by NASA. <a routerLink="/credits">Credits and licences</a>
     </footer>
