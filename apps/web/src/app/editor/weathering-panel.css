@@ -11,7 +11,6 @@ summary { padding: 4px 0; font-weight: 700; cursor: pointer; }
 .file { min-width: 0; overflow-wrap: anywhere; }
 .bad { color: var(--bad); overflow-wrap: anywhere; }
 .wear { gap: 2px; }
-.wear wp-slider { font-weight: 700; }
 @media (pointer: coarse) {
   summary { min-height: 36px; padding: 10px 0; }
 }

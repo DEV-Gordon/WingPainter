@@ -36,44 +36,38 @@
   }
   @if (!shape()) {
     <wp-color [label]="'Color' | t" [color]="painting.color()" (changed)="pick($event)" />
-    <div class="quick" role="group" [attr.aria-label]="'Quick colors' | t">
-      @for (color of quick(); track color) {
-        <button type="button" [style.background]="color" [attr.aria-label]="'Use {}' | t: color" [title]="color" [attr.aria-pressed]="painting.color() === color" (click)="pick(color)"></button>
-      }
-    </div>
+    <wp-quick-colors [colors]="quick()" [chosen]="painting.color()" (picked)="pick($event)" />
     <label class="check"><input #next type="checkbox" [checked]="painting.bothSides()" (change)="painting.bothSides.set(next.checked)" /> {{ 'Paint both sides at once' | t }}</label>
   }
 </div>
 @if (shape(); as shape) {
-  <div class="part" role="group" [attr.aria-label]="'Selected shape' | t">
-    <div class="head">
-      <h3>{{ sayIfKnown(nameOfShape(shape)) }}</h3>
+  <wp-fold class="part" part="shape" role="group" [attr.aria-label]="'Selected shape' | t" [name]="sayIfKnown(nameOfShape(shape))">
+    <span class="aside acts">
+      <button type="button" class="button" [disabled]="painting.tooMany()" [attr.aria-label]="'Duplicate' | t" [title]="'Duplicate (Ctrl+D)' | t" (click)="shapes.duplicate()">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20"><path d="M7 7h10v10H7zM4 13H3V3h10v1" /></svg>
+      </button>
       <button type="button" class="button" (click)="shapes.remove()">{{ 'Delete' | t }}</button>
-    </div>
+    </span>
     @if (shapes.backwards()) {
       <p class="shared" role="note">{{ 'Left and right wear the same paint here, so this looks backwards on one side.' | t }}</p>
     }
     @for (each of colors(); track each.label) {
-      <wp-color [label]="each.label | t" [color]="each.color" (changed)="shapes.change(each.change($event))" />
+      <wp-color [label]="each.label | t" [color]="each.color" (changed)="shapes.change(each.change($event))" (chosen)="recent.use($event)" />
     }
-    <div class="quick" role="group" [attr.aria-label]="'Quick colors' | t">
-      @for (color of quick(); track color) {
-        <button type="button" [style.background]="color" [attr.aria-label]="'Use {}' | t: color" [title]="color" [attr.aria-pressed]="colors()[0]?.color === color" (click)="pick(color)"></button>
-      }
-    </div>
+    <wp-quick-colors [colors]="quick()" [chosen]="colors()[0]?.color ?? ''" (picked)="pick($event)" />
     @if (fitted(); as shape) {
       @switch (shape.shape) {
         @case ('Wing tips') {
-          <wp-slider [label]="'Width' | t" [min]="1" [max]="inches(most().tips)" [value]="inches(shape.width)" [text]="inInches(shape.width)" (changed)="shapes.change({ width: metres($event) })" />
+          <wp-slider [read]="readInches" [label]="'Width' | t" [min]="1" [max]="inches(most().tips)" [value]="inches(shape.width)" [text]="inInches(shape.width)" (changed)="shapes.change({ width: metres($event) })" />
         }
         @case ('Fin tip') {
-          <wp-slider [label]="'Width' | t" [min]="1" [max]="inches(most().tips)" [value]="inches(shape.width)" [text]="inInches(shape.width)" (changed)="shapes.change({ width: metres($event) })" />
+          <wp-slider [read]="readInches" [label]="'Width' | t" [min]="1" [max]="inches(most().tips)" [value]="inches(shape.width)" [text]="inInches(shape.width)" (changed)="shapes.change({ width: metres($event) })" />
         }
         @case ('Nose') {
-          <wp-slider [label]="'Length' | t" [min]="1" [max]="inches(most().nose)" [value]="inches(shape.length)" [text]="inInches(shape.length)" (changed)="shapes.change({ length: metres($event) })" />
+          <wp-slider [read]="readInches" [label]="'Length' | t" [min]="1" [max]="inches(most().nose)" [value]="inches(shape.length)" [text]="inInches(shape.length)" (changed)="shapes.change({ length: metres($event) })" />
           <label class="check"><input #top type="checkbox" [checked]="shape.topOnly" (change)="topOnly(top.checked)" /> {{ 'Top only' | t }}</label>
           @if (shape.topOnly) {
-            <wp-slider [label]="'Width' | t" [min]="4" [max]="80" [value]="inches(shape.width)" [text]="inInches(shape.width)" (changed)="shapes.change({ width: metres($event) })" />
+            <wp-slider [read]="readInches" [label]="'Width' | t" [min]="4" [max]="80" [value]="inches(shape.width)" [text]="inInches(shape.width)" (changed)="shapes.change({ width: metres($event) })" />
           }
         }
         @case ('Band') {
@@ -87,13 +81,13 @@
               </select>
             </div>
           }
-          <wp-slider [label]="'Place|where' | t" [min]="inches(most().from)" [max]="inches(most().to)" [value]="inches(shape.at)" [text]="inInches(shape.at - most().from)" (changed)="shapes.change({ at: metres($event) })" />
-          <wp-slider [label]="'Width' | t" [min]="1" [max]="80" [value]="inches(shape.width)" [text]="inInches(shape.width)" (changed)="shapes.change({ width: metres($event) })" />
+          <wp-slider [read]="readAt" [label]="'Place|where' | t" [min]="inches(most().from)" [max]="inches(most().to)" [value]="inches(shape.at)" [text]="inInches(shape.at - most().from)" (changed)="shapes.change({ at: metres($event) })" />
+          <wp-slider [read]="readInches" [label]="'Width' | t" [min]="1" [max]="80" [value]="inches(shape.width)" [text]="inInches(shape.width)" (changed)="shapes.change({ width: metres($event) })" />
           <wp-slider [label]="'Angle' | t" [min]="-60" [max]="60" [value]="shape.angle" [text]="shape.angle + '°'" (changed)="shapes.change({ angle: caught($event) })" />
           <wp-slider [label]="'Stripes' | t" [min]="1" [max]="12" [value]="shape.count" [text]="'' + shape.count" (changed)="shapes.change({ count: $event })" />
         }
         @case ('Leading edges') {
-          <wp-slider [label]="'Width' | t" [min]="1" [max]="40" [value]="inches(shape.width)" [text]="inInches(shape.width)" (changed)="shapes.change({ width: metres($event) })" />
+          <wp-slider [read]="readInches" [label]="'Width' | t" [min]="1" [max]="40" [value]="inches(shape.width)" [text]="inInches(shape.width)" (changed)="shapes.change({ width: metres($event) })" />
           @if (shapes.outline()?.wing && shapes.outline()?.fin) {
             <div class="row">
               <label for="edges-of">{{ 'Of|edges' | t }}</label>
@@ -117,7 +111,7 @@
           @if (unknown()) {
             <p class="quiet" role="status">{{ 'Some of these letters cannot be painted. Use an image or a text layer for them.' | t }}</p>
           }
-          <wp-slider [label]="'Height' | t" [min]="1" [max]="80" [value]="inches(shape.height)" [text]="inInches(shape.height)" (changed)="write({ height: metres($event) })" />
+          <wp-slider [read]="readInches" [label]="'Height' | t" [min]="1" [max]="80" [value]="inches(shape.height)" [text]="inInches(shape.height)" (changed)="write({ height: metres($event) })" />
         }
       } @else {
         <div class="row">
@@ -129,7 +123,7 @@
           </select>
         </div>
         @if (shape.border; as border) {
-          <wp-slider [label]="'Border' | t" [min]="1" [max]="40" [value]="inches(border.width)" [text]="inInches(border.width)" (changed)="shapes.change({ border: { color: border.color, width: metres($event) } })" />
+          <wp-slider [read]="readInches" [label]="'Border' | t" [min]="1" [max]="40" [value]="inches(border.width)" [text]="inInches(border.width)" (changed)="shapes.change({ border: { color: border.color, width: metres($event) } })" />
         }
         @if (shape.shape === 'Polygon') {
           <wp-slider [label]="'Sides|corners' | t" [min]="5" [max]="8" [value]="shape.corners ?? 6" [text]="'' + (shape.corners ?? 6)" (changed)="shapes.change({ corners: $event })" />
@@ -140,8 +134,8 @@
         <wp-slider [label]="'Soft edge' | t" [value]="shape.softness ?? 0" (changed)="shapes.change({ softness: $event })" />
       }
       @if (shape.shape !== 'Sign' || shape.sign !== 'Text') {
-        <wp-slider [label]="'Width' | t" [min]="1" [max]="max(200, inches(shape.width))" [value]="inches(shape.width)" [text]="inInches(shape.width)" (changed)="shapes.change({ width: metres($event) })" />
-        <wp-slider [label]="'Height' | t" [min]="1" [max]="max(200, inches(shape.height))" [value]="inches(shape.height)" [text]="inInches(shape.height)" (changed)="shapes.change({ height: metres($event) })" />
+        <wp-slider [read]="readInches" [label]="'Width' | t" [min]="1" [max]="max(200, inches(shape.width))" [value]="inches(shape.width)" [text]="inInches(shape.width)" (changed)="shapes.change({ width: metres($event) })" />
+        <wp-slider [read]="readInches" [label]="'Height' | t" [min]="1" [max]="max(200, inches(shape.height))" [value]="inches(shape.height)" [text]="inInches(shape.height)" (changed)="shapes.change({ height: metres($event) })" />
       }
       <wp-slider [label]="'Angle' | t" [min]="-180" [max]="180" [value]="shape.rotation" [text]="shape.rotation + '°'" (changed)="shapes.change({ rotation: caught($event) })" />
       <div class="row">
@@ -166,20 +160,37 @@
         </span>
       }
     }
-  </div>
+  </wp-fold>
 }
 @if (shapes.list().length) {
-  <div class="part">
-    <h3>{{ 'Shapes in this layer' | t }}</h3>
+  <wp-fold class="part" part="shapes" [name]="'Shapes in this layer' | t">
     <ul>
-      @for (each of shapes.list(); track each.id) {
-        <li>
-          <button type="button" [attr.aria-pressed]="each.id === shape()?.id" (click)="shapes.choose(each.id === shape()?.id ? '' : each.id)">
+      @for (each of shapes.list(); track each.id; let first = $first; let last = $last) {
+        @let on = each.id === shape()?.id;
+        @let name = sayIfKnown(nameOfShape(each));
+        <li [class.on]="on" [class.off]="each.hidden">
+          <button type="button" class="pick" [attr.aria-pressed]="on" (click)="shapes.choose(on ? '' : each.id)">
             <i aria-hidden="true" [style.background]="colorOf(each)"></i>
-            <span>{{ sayIfKnown(nameOfShape(each)) }}</span>
+            <span>{{ name }}</span>
+          </button>
+          @if (on && shapes.list().length > 1) {
+            <button type="button" class="icon" [disabled]="first" [attr.aria-label]="'Move {} up' | t: name" [title]="'Move up' | t" (click)="shapes.sort(each.id, 1)">
+              <svg aria-hidden="true" width="12" height="8" viewBox="0 0 12 8"><path d="M1 6.5l5-5 5 5" /></svg>
+            </button>
+            <button type="button" class="icon" [disabled]="last" [attr.aria-label]="'Move {} down' | t: name" [title]="'Move down' | t" (click)="shapes.sort(each.id, -1)">
+              <svg aria-hidden="true" width="12" height="8" viewBox="0 0 12 8"><path d="M1 1.5l5 5 5-5" /></svg>
+            </button>
+          }
+          <button type="button" class="icon" [attr.aria-label]="(each.hidden ? 'Show {}' : 'Hide {}') | t: name" [title]="(each.hidden ? 'Show {}' : 'Hide {}') | t: name" (click)="shapes.flip(each)">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20">
+              <path d="M1.5 10S4.5 4.5 10 4.5 18.5 10 18.5 10 15.5 15.5 10 15.5 1.5 10 1.5 10z" /><circle cx="10" cy="10" r="2.5" />
+              @if (each.hidden) {
+                <path d="M3 17L17 3" />
+              }
+            </svg>
           </button>
         </li>
       }
     </ul>
-  </div>
+  </wp-fold>
 }

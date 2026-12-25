@@ -3,15 +3,15 @@ import { BufferAttribute, BufferGeometry, Mesh, MeshBasicMaterial, Raycaster, Ve
 import { describe, expect, it } from 'vitest';
 import { toyPlatform, toyStrokes } from '../../../packages/engine/test/support/toy';
 import type { Edit } from '../src/app/projects/edits';
-import { flipHidden, moveLayer } from '../src/app/projects/edits';
-import { newProject } from '../src/app/projects/new-project';
-import { addPaint, addStroke, clearPaint, copyPaint, dropPaint, mergeDown, mergeTarget, MOST_STROKES, paintsOf, renamePaint } from '../src/app/projects/paint-edits';
+import { dropLayer, flipHidden, moveLayer } from '../src/app/projects/edits';
+import { fullProject } from '../src/app/projects/new-project';
+import { addPaint, addStroke, clearPaint, copyPaint, mergeDown, mergeTarget, MOST_STROKES, paintsOf, renamePaint } from '../src/app/projects/paint-edits';
 import { projectFrom } from '../src/app/projects/project-file';
 import { StrokePath } from '../src/app/projects/stroke-path';
 import { flatten, pickFlat } from '../src/app/viewer/flat-skin';
 
 const platform = { ...toyPlatform, zones: { Nose: ['side', 1, 0, 0.5, 0.4, 0.5] as const } };
-const start = newProject(platform as never);
+const start = fullProject(platform as never);
 const after = (...edits: Edit[]) => edits.reduce((project, edit) => edit(project), start);
 const ids = (project = start) => project.layers.map((l) => l.id);
 
@@ -30,8 +30,8 @@ describe('paint layers', () => {
   it('copy, name, clear and delete', () => {
     const made = after(addPaint('a', ''), addStroke('a', toyStrokes[0]), renamePaint('a', 'x'.repeat(60)), copyPaint('a', 'b'), clearPaint('a'));
     expect(paintsOf(made)).toMatchObject([{ id: 'b', strokes: [toyStrokes[0]] }, { id: 'a', strokes: [], name: 'x'.repeat(40) }]);
-    expect(ids(dropPaint('b')(made))).toEqual(['weathering', 'marks', 'numbers', 'a', 'camouflage', 'base']);
-    expect(dropPaint('camouflage')(made)).toEqual(made);
+    expect(ids(dropLayer('b')(made))).toEqual(['weathering', 'marks', 'numbers', 'a', 'camouflage', 'base']);
+    expect(dropLayer('base')(made)).toBe(made);
   });
   it('AC-008-5 only merge with a visible paint layer right below', () => {
     const two = after(addPaint('a', ''), addPaint('b', ''), addStroke('b', toyStrokes[0]));

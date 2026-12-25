@@ -13,7 +13,7 @@ Checked on 2026-12-24 in four templates: `.tga`, 32 bits, uncompressed, opaque, 
 
 ## How it goes
 1. In the editor, **+ → Skin from your game**. It lists what is in `UserSkins` for the aircraft that is open, with a small picture and the name of its folder. If there is nothing, it explains the wand in three steps, like the panel lines (spec 007).
-2. Choosing one puts it as a layer right above the Base, called like its folder. A notice says that the camouflage covers it, with **Hide camouflage** and **Keep both**.
+2. Choosing one puts it as a layer right above the Base, called like its folder. It shows at once: a camouflage that hid it goes to 50 % of opacity (spec 023).
 3. Everything else works on top: paint, numbers, images, shapes, weathering.
 
 Without the folder of the game, or where the browser cannot remember it, the user can choose the folder of the skin, or its `.tga`.

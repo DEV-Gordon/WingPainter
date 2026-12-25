@@ -4,7 +4,7 @@ import type { Page } from '@playwright/test';
 import type { Project } from '@wingpainter/engine';
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import sharp from 'sharp';
-import { expect, kept, openEditor, painted, test } from './site';
+import { addImage, expect, kept, openEditor, openNew, painted, test } from './site';
 import { toy } from './toy-files';
 
 const name = (page: Page) => page.getByRole('banner').getByLabel('Skin name');
@@ -40,8 +40,8 @@ test('AC-006-2 save, new skin, open: the project is identical', async ({ page })
 
   await file(page);
   await page.getByRole('button', { name: 'New skin' }).click();
-  await expect(name(page)).toHaveValue('Toy Tactical');
-  await expect(page.getByText('Empty', { exact: true })).toBeVisible();
+  await expect(name(page)).toHaveValue('Toy');
+  await expect(page.getByRole('region', { name: 'Layers' }).getByRole('listitem')).toHaveCount(1);
 
   await choose(page, first.name, first.bytes);
   await expect(name(page)).toHaveValue('Tiburón #1');
@@ -162,7 +162,7 @@ test('two quick drags are two steps, and a word or a row of arrows is one', asyn
     return size(page).inputValue();
   };
   const first = await drag(60);
-  const second = await drag(100);
+  const second = await drag(85);
   for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowRight');
   expect(await size(page).inputValue()).not.toBe(second);
   await name(page).click();
@@ -222,11 +222,10 @@ for (const [what, break_] of [
 ] as const)
   test(`AC-006-5 with storage ${what}, the editor works and says that it cannot save`, async ({ page }) => {
     await page.addInitScript(break_);
-    await openEditor(page);
+    await openNew(page);
     await name(page).fill('Mine');
     await expect(page.getByRole('banner').getByRole('status').first()).toContainText('Not saved');
-    await page.getByRole('button', { name: /^Images/ }).click();
-    await page.getByLabel('Add images').setInputFiles({ name: 'badge.png', mimeType: 'image/png', buffer: await sharp({ create: { width: 30, height: 30, channels: 3, background: '#ff0000' } }).png().toBuffer() });
+    await addImage(page, { name: 'badge.png', mimeType: 'image/png', buffer: await sharp({ create: { width: 30, height: 30, channels: 3, background: '#ff0000' } }).png().toBuffer() });
     await expect(page.getByRole('list', { name: 'Images and texts' }).getByRole('listitem')).toHaveCount(1);
     /* The project file still takes everything out. */
     const { bytes } = await save(page);
@@ -237,7 +236,7 @@ for (const [what, break_] of [
     /* A new skin would lose this one, so it only takes its place. */
     await file(page);
     await page.getByRole('button', { name: 'New skin' }).click();
-    await expect(name(page)).toHaveValue('Toy Tactical');
+    await expect(name(page)).toHaveValue('Toy');
     await undo(page).click();
     await expect(name(page)).toHaveValue('Mine');
   });

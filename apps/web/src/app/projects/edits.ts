@@ -13,7 +13,7 @@ export const findLayer = <K extends Layer['kind']>(project: Project, kind: K): L
 
 const editKind =
   <K extends 'base' | 'camouflage' | 'weathering'>(kind: K, change: (layer: LayerOf<K>) => Partial<LayerOf<K>>): Edit =>
-  (project) => ({ ...project, layers: project.layers.map((l) => (l.kind === kind ? { ...l, ...change(l as LayerOf<K>) } : l)) });
+  (project) => (findLayer(project, kind) ? { ...project, layers: project.layers.map((l) => (l.kind === kind ? { ...l, ...change(l as LayerOf<K>) } : l)) } : project);
 
 export const editBase = (change: Partial<BaseLayer>): Edit => editKind('base', () => change);
 export const editUnderside = (change: Partial<Underside>): Edit => editKind('base', ({ underside }) => ({ underside: { ...underside, ...change } }));
@@ -29,6 +29,20 @@ export const setOpacity =
 export const flipHidden =
   (id: string): Edit =>
   (project) => ({ ...project, layers: project.layers.map((l) => (l.id === id && l.kind !== 'base' ? { ...l, hidden: !l.hidden } : l)) });
+
+/** Takes a layer away. The base always stays. */
+export const dropLayer =
+  (id: string): Edit =>
+  (project) => (project.layers.some((l) => l.id === id && l.kind !== 'base') ? { ...project, layers: project.layers.filter((l) => l.id !== id) } : project);
+
+/** The one whose settings show first. */
+export const mainLayer = (project: Project): string => (findLayer(project, 'camouflage') ?? project.layers.at(-1)!).id;
+
+/** A skin with one layer on the bare base, only to look at it. */
+export const onlyWith = (project: Project, id: string): Project => ({
+  ...project,
+  layers: project.layers.filter((l) => l.id === id || l.kind === 'base').map((l) => (l.hidden ? { ...l, hidden: false } : l)),
+});
 
 /** They stay at the bottom: the base, and the skin that the project starts from. */
 export const isFixed = ({ kind }: Layer): boolean => kind === 'base' || kind === 'skin';
@@ -62,10 +76,11 @@ export const originalColors = ({ scheme, pattern }: CamouflageLayer): readonly s
 
 export const resetColors: Edit = editKind('camouflage', (layer) => ({ colors: { ...layer.colors, [layer.pattern]: originalColors(layer) } }));
 
-/** Sets the camouflage and the underside together. Everything else on the aircraft stays. */
+/** Sets the camouflage and the underside together. Everything else on the aircraft stays, and over a skin of the game, also how much of it shows. */
 export const applyScheme =
   ({ name, pattern, colors, size, coversUnderside, underside }: Scheme): Edit =>
   (project) => {
+    const worn = findLayer(project, 'skin');
     const camouflage = editKind('camouflage', (layer) => ({
       scheme: name,
       pattern,
@@ -73,8 +88,7 @@ export const applyScheme =
       colors: { ...layer.colors, [pattern]: colors },
       size,
       coversUnderside,
-      area: 'Whole aircraft',
-      opacity: 100,
+      ...(worn && !worn.hidden ? {} : { area: 'Whole aircraft' as const, opacity: 100 }),
       hidden: false,
     }));
     return editUnderside(underside)(camouflage(project));

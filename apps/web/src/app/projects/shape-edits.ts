@@ -190,6 +190,24 @@ const editStrokes =
 export const editShape = (layer: string, id: string, change: ShapeChange): Edit => editStrokes(layer, (strokes) => strokes.map((s) => (s.tool === 'shape' && s.id === id ? (Object.fromEntries(Object.entries({ ...s, ...change }).filter(([, v]) => v !== undefined)) as unknown as ShapeStroke) : s)));
 export const dropShape = (layer: string, id: string): Edit => editStrokes(layer, (strokes) => strokes.filter((s) => s.tool !== 'shape' || s.id !== id));
 
+/** To one side, so that it can be seen. */
+const ASIDE = 8 * INCH;
+/** The same shape again. One that goes with the aircraft has no other place to be. */
+export const copyOfShape = (shape: ShapeStroke): ShapeStroke => ({ ...shape, ...(isSeated(shape) && nudgedShape(shape, ASIDE, -ASIDE)), id: newId() }) as ShapeStroke;
+
+/** Puts a copy right over the original. */
+export const addShapeCopy = (layer: string, of: string, copy: ShapeStroke): Edit =>
+  editStrokes(layer, (strokes) => strokes.toSpliced(strokes.findIndex((s) => s.tool === 'shape' && s.id === of) + 1, 0, copy));
+
+/** Changes places with the next shape above, or below with -1. The strokes between them stay where they are. */
+export const moveShape = (layer: string, id: string, by: 1 | -1): Edit =>
+  editStrokes(layer, (strokes) => {
+    const from = strokes.findIndex((s) => s.tool === 'shape' && s.id === id);
+    let to = from + by;
+    while (to >= 0 && to < strokes.length && strokes[to].tool !== 'shape') to += by;
+    return from < 0 || !strokes[to] ? strokes : strokes.with(from, strokes[to]).with(to, strokes[from]);
+  });
+
 /** One arrow key, in metres. Null if this shape has its place from the aircraft. */
 export const nudgedShape = (shape: ShapeStroke, right: number, up: number): ShapeChange | null => {
   if (isSeated(shape)) return shape.axis === 'side' ? { x: shape.x + right, y: shape.y + up } : { x: shape.x + up, z: shape.z + right };

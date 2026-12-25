@@ -1,3 +1,14 @@
+@if (bare()) {
+  <div class="part">
+    <h3>{{ 'Start with' | t }}</h3>
+    <div class="starts" role="group" [attr.aria-label]="'Start with' | t">
+      <button type="button" class="button" (click)="skin.add('camouflage')">{{ 'Camouflage' | t }}</button>
+      <button type="button" class="button" (click)="skinWanted.emit()">{{ 'Skin from your game' | t }}</button>
+      <button type="button" class="button" (click)="painting.addLayer()">{{ 'Paint layer' | t }}</button>
+    </div>
+    <p class="quiet">{{ 'Or choose the color of the base. Add has the rest.' | t }}</p>
+  </div>
+}
 <div class="part">
   <div class="paints" role="group" [attr.aria-label]="'Base color' | t">
     @for (paint of paints; track paint.hex) {

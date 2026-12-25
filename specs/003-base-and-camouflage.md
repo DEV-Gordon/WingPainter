@@ -1,6 +1,6 @@
 # 003 Base and camouflage
 
-Two layers. Screens `02` and `03`.
+Two layers. Screens `02` and `03`. A new skin has only the base, and the camouflage is added (spec 023).
 
 ## Camouflage
 - **Schemes.** Six Eastern, six Western (`data/schemes.json`). A scheme sets pattern, colours, size, underside colour and underside edge together. Opens on the platform's side.

@@ -35,7 +35,7 @@ const saved = (page: Page) => expect(page.getByText('Saved in this browser', { e
 const accepted = (page: Page) => page.addInitScript(() => localStorage.setItem('wingpainter-authors', 'yes'));
 const ask = async (page: Page) => {
   await layers(page).getByRole('button', { name: 'Add' }).click();
-  await page.getByRole('button', { name: 'Skin from your game' }).click();
+  await layers(page).getByRole('group', { name: 'Add' }).getByRole('button', { name: 'Skin from your game' }).click();
 };
 const openSu25 = async (page: Page, files: Files) => {
   await page.addInitScript(() => document.addEventListener('readystatechange', () => delete document.documentElement.dataset['aircraft']));
@@ -64,11 +64,6 @@ const wornKept = (page: Page) =>
     db.close();
     return count;
   });
-/** Leaves nothing but the skin on the aircraft. */
-const alone = async (page: Page) => {
-  await settings(page).getByRole('button', { name: 'Hide camouflage' }).click();
-  for (const layer of ['Weathering', 'Numbers']) await layers(page).getByRole('button', { name: `Hide ${layer}` }).click();
-};
 const bodyOf = (skin: Record<string, Uint8Array>, end: string) => Object.entries(skin).find(([name]) => name.endsWith(end))![1];
 const colours = (tga: Uint8Array) => {
   const view = new Uint32Array(tga.slice(18).buffer);
@@ -84,12 +79,10 @@ test('AC-017-1 AC-017-2 AC-017-8 three clicks to a template, and alone it comes 
   });
   await openSu25(page, game());
   await layers(page).getByRole('button', { name: 'Add' }).click();
-  await page.getByRole('button', { name: 'Skin from your game' }).click();
+  await layers(page).getByRole('group', { name: 'Add' }).getByRole('button', { name: 'Skin from your game' }).click();
   await picker(page).getByRole('button', { name: /^template_su_25/ }).click();
   await expect(picker(page)).toBeHidden();
   await expect(layers(page).getByRole('button', { name: /^template_su_25/ })).toHaveAttribute('aria-pressed', 'true');
-  await expect(settings(page).getByText('The camouflage covers this skin.')).toBeVisible();
-  await alone(page);
   await name(page).fill('Same');
   const skin = await download(page, 'Control+e');
   const tga = bodyOf(skin, '/su_25.tga');
@@ -111,7 +104,6 @@ test('AC-017-2 at 4096 too, strip by strip', async ({ page }, info) => {
   await ask(page);
   await inHand(page).setInputFiles([large, list]);
   await expect(picker(page)).toBeHidden({ timeout: 30_000 });
-  await alone(page);
   await name(page).fill('Large');
   const tga = bodyOf(await download(page, 'Control+e'), '/su_25.tga');
   expect(tga.length).toBe(18 + side * side * 4);
@@ -137,7 +129,7 @@ test('AC-017-3 it shows in the three modes, what is on top covers it, and its se
   await accepted(page);
   await openEditor(page);
   await wearToy(page);
-  await settings(page).getByRole('button', { name: 'Hide camouflage' }).click();
+  await layers(page).getByRole('button', { name: 'Hide Camouflage' }).click();
   await layers(page).getByRole('button', { name: 'Hide Weathering' }).click();
   for (const mode of ['3D', 'Views', 'Texture']) {
     await page.getByRole('button', { name: mode, exact: true }).click();
@@ -185,7 +177,7 @@ test('AC-017-4 the list has only the skins of the open aircraft, whatever their 
   await expect(picker(page).getByRole('alert')).toHaveText('Broken: The file is damaged or not complete.');
   await rows.getByRole('button', { name: /^No file/ }).click();
   await expect(picker(page).getByRole('alert')).toContainText('No file is not complete');
-  await expect(layers(page).getByRole('listitem')).toHaveCount(5);
+  await expect(layers(page).getByRole('listitem')).toHaveCount(1);
 });
 
 test('without a skin for the aircraft, it says how to make a template, and looks again', async ({ page }) => {
@@ -279,7 +271,7 @@ test('AC-017-6 the project file does not hold it: whoever opens it is asked for 
   await inHand(page).setInputFiles(files(toySkin));
   await expect(picker(page)).toBeHidden();
   await expect(settings(page).getByRole('slider', { name: 'Contrast' })).toHaveValue('25');
-  await settings(page).getByRole('button', { name: 'Hide camouflage' }).click();
+  await layers(page).getByRole('button', { name: 'Hide Camouflage' }).click();
   await expect.poll(async () => (await pixelsOf(page.getByRole('application').first())).where(isRed).count).toBeGreaterThan(2000);
 });
 
@@ -328,7 +320,6 @@ test('AC-017-9 a setting of the skin shows in under 100 ms', async ({ page }) =>
   await openSu25(page, game());
   await ask(page);
   await picker(page).getByRole('button', { name: /^template_su_25/ }).click();
-  await settings(page).getByRole('button', { name: 'Hide camouflage' }).click();
   for (const [label, values] of [['Brightness', ['10', '20', '30']], ['Saturation', ['10', '-20', '30']], ['Amount', ['10', '20', '30']], ['Opacity', ['90', '80', '70']]] as const) {
     const times: number[] = [];
     for (const value of values) {
@@ -369,4 +360,40 @@ test('AC-017-10 deleting the skin frees the room of its picture, and so does rep
   await skinMenu(page, 'Gone', 'Delete');
   await page.getByRole('button', { name: 'Delete skin' }).click();
   await expect.poll(() => wornKept(page)).toBe(0);
+});
+
+test('AC-023-4 AC-017-1 a skin of the game shows as soon as it is chosen, and a camouflage over it lets it show', async ({ page }) => {
+  await accepted(page);
+  await openEditor(page);
+  await page.getByRole('button', { name: 'Texture', exact: true }).click();
+  const some = async () => (await pixelsOf(page.getByRole('application').first())).where((r, g, b) => r > g + 35 && r > b + 35).count;
+  await page.waitForTimeout(500);
+  const before = await some();
+  const undo = page.getByRole('button', { name: 'Undo', exact: true });
+  /* The camouflage that hid it, in the same step. */
+  await wearToy(page);
+  await expect(settings(page).getByRole('status')).toHaveText('The camouflage over it is now at 50 %, so that both show.');
+  await expect.poll(some).toBeGreaterThan(before + 2000);
+  await layers(page).getByRole('button', { name: /^Camouflage/ }).click();
+  const opacity = settings(page).getByRole('slider', { name: 'Opacity' });
+  await expect(opacity).toHaveValue('50');
+  /* What mixes them goes first. */
+  await expect(settings(page).getByRole('combobox', { name: 'Area' })).toBeInViewport();
+  await undo.click();
+  await expect(opacity).toHaveValue('100');
+  await expect(layers(page).getByRole('listitem')).toHaveCount(5);
+  await expect(undo).toBeDisabled();
+
+  /* The other way around. */
+  await layers(page).getByRole('button', { name: /^Camouflage/ }).focus();
+  await page.keyboard.press('Delete');
+  await wearToy(page);
+  await expect(settings(page).getByRole('status')).toHaveCount(0);
+  await layers(page).getByRole('button', { name: 'Add', exact: true }).click();
+  await layers(page).getByRole('group', { name: 'Add' }).getByRole('button', { name: 'Camouflage' }).click();
+  await expect(opacity).toHaveValue('50');
+  await expect.poll(some).toBeGreaterThan(before + 2000);
+  await undo.click();
+  await expect(layers(page).getByRole('button', { name: /^Camouflage/ })).toHaveCount(0);
+  await expect(layers(page).getByRole('button', { name: /^b_52h/ })).toBeVisible();
 });

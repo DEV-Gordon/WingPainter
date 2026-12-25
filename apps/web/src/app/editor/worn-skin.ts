@@ -4,7 +4,7 @@ import { PlatformCatalog } from '../catalogue/platform-catalog';
 import { SheetFileError, SheetReader } from '../engine/sheet-reader';
 import { InstalledGame } from '../game/installed-game';
 import { ProjectStore, type WornRow } from '../projects/project-store';
-import { wearSkin, wornIn } from '../projects/worn-edits';
+import { isCovered, wearSkin, wornIn } from '../projects/worn-edits';
 import { looseSkin, skinIn, type FoundSkin } from './found-skins';
 import { OpenSkin } from './open-skin';
 import { say } from '../language/language';
@@ -59,9 +59,9 @@ export class WornSkin {
   /** The project has a skin, and its picture is not in this browser. */
   readonly missing = computed(() => !!this.#id() && this.held()?.bytes === 0);
 
-  readonly #keeping = signal<ReadonlySet<string>>(new Set());
-  /** They said that the camouflage over it is fine. */
-  readonly keepsBoth = computed(() => this.#keeping().has(this.#skin.project()?.id ?? ''));
+  /** The skin for which the camouflage had to let it show. */
+  readonly #let = signal('');
+  readonly letShow = computed(() => !!this.#id() && this.#let() === this.#id());
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.#reader.dispose());
@@ -80,11 +80,6 @@ export class WornSkin {
     } catch {
       /* Storage is blocked: it will ask on the next visit. */
     }
-  }
-
-  keepBoth(): void {
-    const id = this.#skin.project()?.id;
-    if (id) this.#keeping.update((ids) => new Set(ids).add(id));
   }
 
   forgetProblem(): void {
@@ -206,6 +201,7 @@ export class WornSkin {
         if (kept) await this.#store.dropWorn([row.id]);
         return false;
       }
+      if (isCovered(this.#skin.project()!)) this.#let.set(row.id);
       this.#skin.edit(wearSkin(name, row.id), true);
       this.#skin.selected.set('skin');
       if (!kept) this.#fail(say('This browser has no room to keep the skin. It works now, but you will have to bring it again next time.'));

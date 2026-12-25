@@ -9,7 +9,7 @@
 .tools [aria-pressed='true'] { background: var(--sel); color: var(--selink); }
 .choices { gap: 6px; }
 .choice { font-size: 11px; white-space: nowrap; }
-.choice > :first-child { height: 34px; background: #3a4245; }
+.choice > :first-child { height: 34px; background: #3e403f; }
 .choice .mine { overflow: hidden; text-overflow: ellipsis; }
 .add { position: relative; cursor: pointer; }
 .add .plus { display: flex; align-items: center; justify-content: center; border-style: dashed; background: transparent; }
@@ -20,9 +20,6 @@
 .busy { opacity: 0.6; }
 .turn { grid-template-columns: 64px minmax(0, 1fr) auto; }
 .turn .button { width: 32px; height: 28px; padding: 0; }
-.quick { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
-.quick button { height: 24px; padding: 0; border: 1px solid var(--line2); }
-.quick button[aria-pressed='true'] { border: 2px solid var(--accent); }
 .area { grid-template-columns: 64px minmax(0, 1fr) auto; }
 .area .button { height: 28px; }
 .acts { display: flex; gap: 6px; }
@@ -31,6 +28,5 @@
 .name .field, .name .button { height: 28px; }
 
 @media (pointer: coarse) {
-  .quick button { height: 36px; }
   .acts .button, .turn .button { width: 40px; }
 }

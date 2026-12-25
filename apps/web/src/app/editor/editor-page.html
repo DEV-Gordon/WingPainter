@@ -1,7 +1,7 @@
 <header>
   <h1 class="heard">{{ platform() ? ('Paint the {}' | t: platform()!.name) : 'WingPainter' }}</h1>
   <a class="brand" routerLink="/">WingPainter</a>
-  <wp-file-menu [disabled]="!project()" (started)="startNew()" (opened)="openFile($event)" (saved)="saveProject()" (taken)="takeAway()" />
+  <wp-file-menu [disabled]="!project()" (started)="startNew()" (opened)="openFile($event)" (saved)="saveProject()" (taken)="takeAway()" (copied)="copySkin()" (keysAsked)="keys()?.open()" />
   <button type="button" class="icon" [attr.aria-label]="'Undo' | t" [title]="'Undo (Ctrl+Z)' | t" [disabled]="!skin.canUndo()" (click)="skin.undo()">
     <svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20"><path stroke-width="2" d="M7 4L3 8l4 4M3 8h8a5 5 0 010 10H8" /></svg>
   </button>
@@ -24,7 +24,7 @@
   </div>
   <wp-language-button />
   <wp-look-button />
-  <button type="button" class="how photo" [attr.aria-label]="'Take a picture' | t" [title]="'Take a picture' | t" [disabled]="!painted()" (click)="picture()?.start()">
+  <button type="button" class="how photo" [attr.aria-label]="'Take a picture' | t" [title]="'Take a picture' | t" [disabled]="!painted()" (click)="takePicture()">
     <svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20"><path d="M2.5 6h3.6l1.3-2h5.2l1.3 2h3.6v10h-15z" /><circle cx="10" cy="10.8" r="2.9" /></svg>
     <span>{{ 'Take a picture' | t }}</span>
   </button>
@@ -43,7 +43,8 @@
     }
   }
 }
-<div class="work">
+<wp-keys-dialog />
+<div class="work" [class.wide]="!panels()">
   <section class="layers" [attr.aria-label]="'Layers' | t" wpKeepFocus>
     <div class="title">
       <h2>{{ 'Layers' | t }}</h2>
@@ -77,7 +78,13 @@
         <button type="button" class="button" (click)="looks.set([])">{{ 'Got it' | t }}</button>
       </div>
     }
-    <div class="stage">
+    @if (skin.alone() && layer(); as only) {
+      <div class="doubts alone" role="status">
+        <p>{{ 'Only {} is shown. Your skin has not changed.' | t: titleOf(only) }}</p>
+        <button type="button" class="button" (click)="skin.alone.set(false)">{{ 'Show all' | t }}</button>
+      </div>
+    }
+    <div class="stage" [style.--view]="backdrop()?.color" [style.--viewink]="backdrop()?.ink">
       @if (platform(); as platform) {
         <wp-aircraft-view [name]="platform.name" [about]="about()" [shape]="shape()" [mode]="mode()" [sheet]="sheet()" [outlines]="outlines()" [tool]="marks.layer() ? marks : null" [brush]="painting.layer() ? painting : null" [ring]="painting.ring()" [placing]="marks.placing()" [cube]="true" [frame]="frame()" (picked)="marks.click($event)" (opened)="opened.set(true)" (unsupported)="unsupported.set(true)" (failed)="fail($event)" />
       }
@@ -106,9 +113,13 @@
       }
       <span class="reset">
         @if (mode() === '3D') {
+          <wp-ways-panel />
           <button type="button" (click)="view()?.level()">{{ 'Level' | t }}</button>
         }
+        <button type="button" [attr.aria-label]="'Zoom out' | t" [title]="'Zoom out' | t" (click)="view()?.zoom(false)"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 20 20"><path d="M4 10h12" /></svg></button>
+        <button type="button" [attr.aria-label]="'Zoom in' | t" [title]="'Zoom in' | t" (click)="view()?.zoom(true)"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 20 20"><path d="M4 10h12M10 4v12" /></svg></button>
         <button type="button" (click)="view()?.resetView()">{{ 'Reset view' | t }}</button>
+        <button type="button" [title]="'Hide or show the panels (H)' | t" (click)="panels.set(!panels())">{{ (panels() ? 'Hide panels' : 'Show panels') | t }}</button>
       </span>
     </div>
   </main>
@@ -121,7 +132,7 @@
           <wp-camouflage-panel [layer]="layer" [underside]="base()!.underside" [home]="platform()!.side" />
         }
         @case ('base') {
-          <wp-base-panel [layer]="layer" [platform]="platform()!" />
+          <wp-base-panel [layer]="layer" [platform]="platform()!" (skinWanted)="picker()?.start()" />
         }
         @case ('numbers') {
           <wp-numbers-panel [layer]="layer" />

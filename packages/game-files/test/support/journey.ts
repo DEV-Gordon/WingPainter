@@ -1,7 +1,7 @@
 import { decodeMap, landerOf, markAt, outlineOf, shapeAt, type Lettering, type Outline, type PaintLayer, type Place, type Platform, type PositionMap, type Project, type ShapeStroke, type Side } from '@wingpainter/engine';
 import { toyStrokes } from '../../../engine/test/support/toy';
 import { toAnother, type Adapted, type Land } from '../../../../apps/web/src/app/projects/another-aircraft';
-import { newProject } from '../../../../apps/web/src/app/projects/new-project';
+import { fullProject } from '../../../../apps/web/src/app/projects/new-project';
 import { placeAt, placeIn, zonesOf, type MarkKind } from '../../../../apps/web/src/app/projects/places';
 import { drawnShape, fittedShape, offered, seatAt, signShape, type Spot } from '../../../../apps/web/src/app/projects/shape-edits';
 import type { Aircraft } from '../../src/index';
@@ -46,7 +46,7 @@ const letters: Lettering = { font: 'Condensed', ink: '#f4f4f0', edge: '#1e2224',
 /** One with a mark in every zone, moved a little, others all over, every shape, a fill and strokes. */
 export const fullSkin = (at: Stop): Project => {
   const { platform, outline } = at;
-  const start = newProject(platform);
+  const start = fullProject(platform);
   const placed = (kind: MarkKind, by: number): Place[] => {
     const zones = zonesOf(platform).map((zone) => placeIn(platform, zone, kind)).map((p) => ({ ...p, x: p.x + by * p.size, size: p.size * 0.9 }));
     return spots(at, 8).reduce((all, { point, normal }) => [...all, placeAt(point, normal, kind, all)], zones);

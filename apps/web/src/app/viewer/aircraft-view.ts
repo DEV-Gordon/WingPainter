@@ -76,7 +76,7 @@ export class AircraftView {
 
   protected readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
   protected readonly sides = viewChild(SideCube);
-  protected readonly viewer = signal<AircraftViewer | null>(null);
+  readonly viewer = signal<AircraftViewer | null>(null);
   protected readonly noWebGl = signal(false);
   protected readonly alone = signal<FlatView | null>(null);
   protected readonly views = VIEWS;
@@ -138,6 +138,10 @@ export class AircraftView {
 
   resetView(): void {
     this.viewer()?.resetView();
+  }
+
+  zoom(closer: boolean): void {
+    this.viewer()?.zoom(closer);
   }
 
   level(): void {

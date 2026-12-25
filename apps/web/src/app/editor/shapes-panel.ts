@@ -2,8 +2,12 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, signal } f
 import { hasLetter, isSeated, type SignShape, type Sides } from '@wingpainter/engine';
 import { caught } from '../projects/places';
 import { bandOn, DRAWN, INCH, inInches, longOf, LONGEST_SIGN, nameOfShape, paintAs, paintOf, SIGN_NAMES, topOfNose, written, type DrawnName, type FittedName, type Paint, type ShapeChange, type SignName } from '../projects/shape-edits';
+import { readMetres } from '../projects/measures';
 import { ColorPicker, Slider } from './controls';
+import { Fold } from './fold';
 import { Painting } from './painting';
+import { QuickColors } from './quick-colors';
+import { RecentColors } from './recent-colors';
 import { Shapes } from './shapes';
 import { sayIfKnown } from '../language/language';
 import { T } from '../language/t';
@@ -15,7 +19,7 @@ const TWO_COLORS: readonly SignShape['sign'][] = ['Hazard stripes', 'Rescue', 'E
 /** The shapes: what can be added, those of the layer, and the settings of the selected one. */
 @Component({
   selector: 'wp-shapes-panel',
-  imports: [T, ColorPicker, Slider],
+  imports: [T, ColorPicker, Fold, QuickColors, Slider],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './shapes-panel.html',
   styleUrls: ['./panel.css', './shapes-panel.css'],
@@ -23,6 +27,7 @@ const TWO_COLORS: readonly SignShape['sign'][] = ['Hazard stripes', 'Rescue', 'E
 export class ShapesPanel {
   protected readonly shapes = inject(Shapes);
   protected readonly painting = inject(Painting);
+  protected readonly recent = inject(RecentColors);
   /** Colours to pick with one click. */
   readonly quick = input.required<readonly string[]>();
 
@@ -74,6 +79,16 @@ export class ShapesPanel {
   protected readonly caught = caught;
   protected readonly inches = (metres: number) => Math.round(metres / INCH);
   protected readonly metres = (inches: number) => inches * INCH;
+  /** What was written, in the inches of the slider. */
+  protected readonly readInches = (text: string, shown: string) => {
+    const metres = readMetres(text, shown);
+    return metres === null ? null : metres / INCH;
+  };
+  /** The same for the place of a band, which is said from the end. */
+  protected readonly readAt = (text: string, shown: string) => {
+    const inches = this.readInches(text, shown);
+    return inches === null ? null : inches + this.most().from / INCH;
+  };
   protected readonly round = Math.round;
   protected readonly max = Math.max;
 
@@ -93,7 +108,10 @@ export class ShapesPanel {
   /** The first colour of the selected shape, or that of the next one. */
   protected pick(color: string): void {
     const [first] = this.colors();
-    if (first) this.shapes.change(first.change(color));
+    if (first) {
+      this.shapes.change(first.change(color));
+      this.recent.use(color);
+    }
     else this.painting.color.set(color);
   }
 

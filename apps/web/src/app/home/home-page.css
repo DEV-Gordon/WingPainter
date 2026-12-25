@@ -1,6 +1,6 @@
 :host { display: flex; flex-direction: column; height: 100dvh; }
 header { flex: none; display: flex; align-items: center; gap: 16px; min-height: 42px; padding: 4px 12px; border-bottom: 1px solid var(--line); }
-.brand { font-size: 15px; }
+.brand { font-size: 15px; font-weight: 700; }
 .file { position: relative; cursor: pointer; }
 .file input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
 .file input::file-selector-button { cursor: pointer; }

@@ -2,7 +2,7 @@ import { closeSync, existsSync, openSync, readdirSync, readFileSync, readSync } 
 import { join } from 'node:path';
 import { prepare, type Platform, type Project } from '@wingpainter/engine';
 import { describe, expect, test } from 'vitest';
-import { newProject } from '../../../../apps/web/src/app/projects/new-project';
+import { fullProject } from '../../../../apps/web/src/app/projects/new-project';
 import { toyProject } from '../../../engine/test/support/toy';
 import { listTextures, nameAtFullSize, TEXTURES_HEAD, texturesSize } from '../../src/index';
 import { compare, paintLarge, paintUsual } from '../support/large';
@@ -67,7 +67,7 @@ describe.skipIf(!isInstalled || !existsSync(textures))('The large textures of th
       const { differ, skin } = compare(plane, paintLarge(plane, recipe), paintUsual(plane, recipe));
       return differ.length / skin;
     };
-    const share = shareOf(newProject(platform));
+    const share = shareOf(fullProject(platform));
     const start = toyProject();
     const hard = shareOf({ ...start, platform: model, layers: start.layers.filter(({ kind }) => kind !== 'paint') });
     console.log(`${model}: ${(share * 100).toFixed(2)} % of the skin differs, ${(hard * 100).toFixed(2)} % with a hard design`);

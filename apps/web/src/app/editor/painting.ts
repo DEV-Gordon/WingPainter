@@ -1,10 +1,11 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import type { AreaName, Brush, FillStroke, OwnBrush, PaintLayer, PathStroke, TipName, Turn } from '@wingpainter/engine';
 import type { SkinPainter } from '../engine/skin-painter';
-import { addPaint, addStroke, brushesIn, copyPaint, dropPaint, LONGEST_PATH, mergeDown, mergeTarget, MOST_BRUSHES, MOST_PAINTS, MOST_STROKES, paintsOf } from '../projects/paint-edits';
+import { addPaint, addStroke, brushesIn, copyPaint, LONGEST_PATH, mergeDown, mergeTarget, MOST_BRUSHES, MOST_PAINTS, MOST_STROKES, paintsOf } from '../projects/paint-edits';
 import { StrokePath } from '../projects/stroke-path';
 import type { Held, Look, PenPoint, SkinBrush, Touch } from '../viewer/viewer';
 import { OpenSkin } from './open-skin';
+import { RecentColors } from './recent-colors';
 import { Shapes } from './shapes';
 
 export type ToolName = 'Brush' | 'Airbrush' | 'Line' | 'Eraser' | 'Shapes' | 'Fill' | 'Pick color';
@@ -22,6 +23,12 @@ const straight = ([x, y]: PenPoint, [toX, toY]: PenPoint): readonly [number, num
   const long = Math.hypot(toX - x, toY - y);
   return [x + long * Math.cos(angle), y + long * Math.sin(angle)];
 };
+
+/** The radius of the smallest brush, in metres, and how many times that is the largest. */
+const THINNEST = 0.012;
+const WIDEST = 75;
+/** Where the slider of the size has to be for a radius. */
+export const sizeOf = (radius: number): number => (radius > 0 ? (100 * Math.log(radius / THINNEST)) / Math.log(WIDEST) : 0);
 
 interface Stroke {
   readonly layer: string;
@@ -41,6 +48,7 @@ interface Stroke {
 export class Painting implements SkinBrush {
   readonly #skin = inject(OpenSkin);
   readonly #shapes = inject(Shapes);
+  readonly #recent = inject(RecentColors);
 
   readonly painter = signal<SkinPainter | null>(null);
   /** The layer whose settings show, if it is one of paint. */
@@ -89,7 +97,7 @@ export class Painting implements SkinBrush {
   readonly area = signal<AreaName>('Whole aircraft');
 
   /** In metres: from an inch to six feet across. */
-  readonly radius = computed(() => 0.012 * 75 ** (this.size() / 100));
+  readonly radius = computed(() => THINNEST * WIDEST ** (this.size() / 100));
   readonly hasTips = computed(() => ['Brush', 'Line', 'Eraser'].includes(this.tool()));
   readonly draws = computed(() => !['Shapes', 'Fill', 'Pick color'].includes(this.tool()));
   readonly ring = computed(() => (this.layer() && !this.layer()!.hidden && this.draws() ? this.radius() : 0));
@@ -160,21 +168,18 @@ export class Painting implements SkinBrush {
     this.#skin.selected.set(target.id);
   }
 
-  /** The layer right below takes its place. */
   remove(): void {
     const layer = this.layer();
-    const layers = this.#skin.project()?.layers;
-    if (!layer || !layers) return;
-    const next = layers[layers.indexOf(layer) + 1];
-    this.#skin.edit(dropPaint(layer.id), true);
-    this.#skin.selected.set(next.id);
+    if (layer) this.#skin.remove(layer.id);
   }
 
   fill(): void {
     const layer = this.layer();
     if (!layer) return;
     const stroke: FillStroke = { tool: 'fill', color: this.color(), area: this.area(), strength: this.strength() / 100 };
+    if (this.tooMany()) return;
     this.#skin.edit(addStroke(layer.id, stroke), true);
+    this.#recent.use(stroke.color);
   }
 
   /* ---- On the aircraft ---- */
@@ -210,7 +215,7 @@ export class Painting implements SkinBrush {
       bothSides: this.bothSides(),
     };
     this.#stroke = { layer: layer.id, brush, own, look, from: tool === 'Line' ? point : null, at: point, path: new StrokePath(brush.radius), most: point[2] };
-    this.painter()?.startStroke(project, layer.id, brush, own);
+    this.painter()?.startStroke(this.#skin.seen(project), layer.id, brush, own);
     this.#stroke.path.add(look(point[0], point[1]), 0, point[2]);
     this.#show();
     return true;
@@ -250,7 +255,8 @@ export class Painting implements SkinBrush {
     const { numbers: path, pressure } = stroke.path;
     if (!path.length) return this.painter()?.cancelStroke();
     this.#skin.edit(addStroke(stroke.layer, { ...stroke.brush, path, ...(pressure && { pressure }) } satisfies PathStroke, stroke.own), true);
-    this.painter()?.endStroke(this.#skin.project()!);
+    this.#recent.use(stroke.brush.color);
+    this.painter()?.endStroke(this.#skin.seen(this.#skin.project()!));
   }
 
   cancel(): void {
@@ -294,7 +300,7 @@ export class Painting implements SkinBrush {
     const project = this.#skin.project();
     if (!project) return;
     try {
-      const color = await this.painter()?.colourAt(project, touch.texture, touch.texel);
+      const color = await this.painter()?.colourAt(this.#skin.seen(project), touch.texture, touch.texel);
       if (!color) return;
       this.color.set(color);
       if (this.tool() === 'Pick color') this.#tool.set(this.#before);

@@ -13,7 +13,7 @@ Paint aircraft skins for War Thunder in your browser, on the aircraft itself, an
 ## How it works
 1. **Find your War Thunder.** Choose the folder of your game. It is only read, and nothing leaves your computer.
 2. **Choose an aircraft.** The list has 405 aircraft of rank VI and up, and shows the shape of each one as soon as you choose it. Getting one ready to paint takes a few seconds, only the first time.
-3. **Choose a scheme**, or make your own.
+3. **Start with what you like**: a camouflage, a skin from your game or free paint. Add the rest when you need it.
 4. **Name it and download.** You get a ZIP with one folder per variant.
 5. **Unzip it** into `War Thunder/UserSkins`, refresh the list in Customization and pick your skin.
 
@@ -33,7 +33,9 @@ Paint aircraft skins for War Thunder in your browser, on the aircraft itself, an
 | **Shapes** | Wing tips, bands, stripes, leading edges and whole rudders with one click. Rectangles, circles and polygons, and signs with your own text |
 | **Skin from your game** | A skin that is already in your `UserSkins`, below everything else. It is always right above the base |
 
-Every layer can be hidden, moved and edited at any time, and every change can be undone.
+A new skin has only its base, and you add the rest. Every layer can be hidden, moved, edited, shown alone or deleted at any time, and every change can be undone.
+
+**Look** changes how you see the aircraft, never the skin: daylight, sunset, night, or flat, with the exact colours of the file. It also marks where both sides share the same paint.
 
 ![The download window: the name of the skin and the variants to include](docs/images/download.png)
 
@@ -59,6 +61,7 @@ There is no server. Your images, your projects and the files of your game never 
 | Download, ready for `UserSkins` | Done, to be checked in the game |
 | Numbers, images and text | Done, to be checked in the game |
 | Undo, saving and project files | Done |
+| Layers that are added and deleted, ways to look, and a more sober interface | Done |
 | Weathering | Done |
 | Free painting | Done, to be checked in the game |
 | Shapes | Done, to be checked in the game |

@@ -1,11 +1,12 @@
-import type { Platform, Project } from '@wingpainter/engine';
+import type { Layer, Platform, Project } from '@wingpainter/engine';
+import { findLayer, type Edit } from './edits';
 import { firstZone, placeIn } from './places';
 import { SCHEMES } from './schemes';
 
 const SEED = 1482;
 
-/** The skin every aircraft opens with. With a `variant`, the download offers that one first. */
-export const newProject = (platform: Platform, variant?: string): Project => {
+/** A skin with one of each layer, as they begin. */
+export const fullProject = (platform: Platform, variant?: string): Project => {
   const { start, side } = platform;
   const scheme = SCHEMES.find((s) => s.name === start.scheme && s.side === side);
   if (!scheme) throw new Error(`${platform.name} starts with ${start.scheme}, which is not an ${side}ern scheme.`);
@@ -41,3 +42,30 @@ export const newProject = (platform: Platform, variant?: string): Project => {
     ],
   };
 };
+
+/** The skin every aircraft opens with: only its base. With a `variant`, the download offers that one first. */
+export const newProject = (platform: Platform, variant?: string): Project => {
+  const full = fullProject(platform, variant);
+  return { ...full, layers: full.layers.slice(-1) };
+};
+
+/** From top to bottom, where each one goes when it is added. */
+const ORDER: readonly Layer['kind'][] = ['weathering', 'marks', 'numbers', 'paint', 'camouflage', 'skin', 'base'];
+/** Those that a skin has once, or not at all. */
+export type SingleKind = 'weathering' | 'marks' | 'numbers' | 'camouflage';
+export const SINGLES: readonly SingleKind[] = ['weathering', 'marks', 'numbers', 'camouflage'];
+
+/** A camouflage over a skin of the game lets it show. */
+export const OVER_A_SKIN = 50;
+
+/** Adds one of the layers that a skin has once, in its usual place. */
+export const addLayer =
+  (platform: Platform, kind: SingleKind): Edit =>
+  (project) => {
+    if (findLayer(project, kind)) return project;
+    const fresh = findLayer(fullProject(platform), kind)!;
+    const worn = findLayer(project, 'skin');
+    const layer: Layer = kind === 'camouflage' && worn && !worn.hidden ? { ...fresh, opacity: OVER_A_SKIN } : fresh;
+    const at = project.layers.findIndex((l) => ORDER.indexOf(l.kind) > ORDER.indexOf(kind));
+    return { ...project, layers: project.layers.toSpliced(at, 0, layer) };
+  };

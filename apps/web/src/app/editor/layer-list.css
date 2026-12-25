@@ -1,7 +1,16 @@
 :host { display: block; }
 ol { margin: 0; padding: 0; list-style: none; }
-li { display: flex; align-items: center; min-height: 47px; padding-right: 6px; border-bottom: 1px solid var(--line); }
+li { display: flex; align-items: center; min-height: 47px; padding-right: 3px; border-bottom: 1px solid var(--line); }
+li { position: relative; }
 li.on { background: var(--rowsel); }
+.moving { opacity: 0.4; }
+/* Where the layer that is being dragged would fall. */
+.above::before, .below::after { content: ''; position: absolute; z-index: 1; left: 0; right: 0; height: 3px; background: var(--accent); pointer-events: none; }
+.above::before { top: -2px; }
+.below::after { bottom: -1px; }
+li .icon { width: 22px; }
+.rename { flex: 1; min-width: 0; height: 28px; margin: 0 6px 0 12px; }
+[hidden] { display: none; }
 .pick { flex: 1; min-width: 0; align-self: stretch; display: flex; align-items: center; gap: 10px; padding: 6px 0 6px 12px; border: 0; background: transparent; text-align: left; }
 .pick:focus-visible { outline-offset: -3px; }
 .picture { flex: none; display: block; width: 44px; height: 32px; border: 1px solid var(--line2); background: var(--btn); overflow: hidden; }
@@ -13,9 +22,10 @@ li.on { background: var(--rowsel); }
 .words { min-width: 0; }
 .words > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .note { color: var(--muted); }
+.on strong { font-weight: 700; }
 .on .note { color: var(--ink); }
 .sort { flex: none; display: flex; flex-direction: column; }
-.sort button { display: flex; align-items: center; justify-content: center; width: 22px; height: 16px; padding: 0; border: 0; background: transparent; }
+.sort button { display: flex; align-items: center; justify-content: center; width: 18px; height: 16px; padding: 0; border: 0; background: transparent; }
 .sort svg { fill: none; stroke: currentColor; stroke-width: 2; }
 
 @media (max-width: 1180px) {
@@ -24,6 +34,9 @@ li.on { background: var(--rowsel); }
   li { padding-right: 2px; }
 }
 @media (pointer: coarse) {
+  li .icon { width: 36px; }
+  /* The row has no room for it until it is chosen. */
+  li:not(.on) wp-layer-menu { display: none; }
   .sort { flex-direction: row; }
   .sort button { width: 36px; height: 36px; }
 }

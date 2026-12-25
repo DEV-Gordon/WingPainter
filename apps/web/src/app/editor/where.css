@@ -11,7 +11,7 @@
 .zones .on rect { fill: var(--sel); }
 .zones path { stroke: var(--selink); stroke-width: 2; }
 .zones .selected { padding: 0 5px; border: 2px solid var(--accent); font-weight: 700; }
-.free { width: 100%; font-weight: 700; }
+.free { width: 100%; }
 .free svg { stroke-width: 2; }
 .free.armed { background: var(--sel); color: var(--selink); }
 .shared { padding: 6px 8px; border-left: 3px solid var(--line2); background: var(--tint); }

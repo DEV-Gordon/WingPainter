@@ -2,7 +2,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import type { Page, TestInfo } from '@playwright/test';
 import { strFromU8, unzipSync } from 'fflate';
 import { toyTga } from '../../../packages/engine/test/support/toy';
-import { expect, openEditor, pixelsOf, test } from './site';
+import { addLayers, expect, openEditor, openNew, pixelsOf, test } from './site';
 
 const weathering = (page: Page) => page.getByRole('region', { name: 'Layers' }).getByRole('button', { name: /^Weathering/ });
 const slider = (page: Page, name: string) => page.getByRole('slider', { name, exact: true });
@@ -159,7 +159,8 @@ test('without storage the lines still work, and it says that they were not kept'
       throw new DOMException('Full.', 'QuotaExceededError');
     };
   });
-  await open(page);
+  await openNew(page);
+  await addLayers(page, ['Weathering']);
   await input(page).setInputFiles(await file(info, 'b_52h_n.tga', toyTga(1024)));
   await expect(slider(page, 'Strength')).toBeVisible();
   await expect(alert(page)).toContainText('could not keep the file');

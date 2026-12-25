@@ -3,7 +3,7 @@ import type { Layer, Project } from '@wingpainter/engine';
 import sharp from 'sharp';
 import { drawnShape } from '../src/app/projects/shape-edits';
 import { chooserGives, gameFiles } from './invented-game';
-import { expect, home, kept, manyStrokes, painted, test, within } from './site';
+import { addImage, addLayers, expect, home, kept, manyStrokes, painted, test } from './site';
 
 const files = gameFiles();
 const row = (page: Page, name: string) => page.getByRole('button', { name: new RegExp(`^${name}`) });
@@ -46,6 +46,24 @@ test.beforeEach(async ({ page }) => {
   await expect(page.getByRole('status')).toHaveText('5 aircraft');
 });
 
+test('AC-014-1 under 3 s to an aircraft that was read before', async ({ page }) => {
+  await row(page, 'F-15A').click();
+  await page.getByRole('link', { name: 'Start painting' }).click();
+  await painted(page);
+  await home(page);
+  await open(page, 'Su-25', 'Squadron');
+  await addLayers(page);
+  await page.waitForTimeout(900);
+  const start = Date.now();
+  await take(page);
+  await row(page, 'F-15A').click();
+  await painted(page);
+  await expect(name(page)).toHaveValue('Squadron');
+  const took = Date.now() - start;
+  console.log(`To another aircraft: ${took} ms`);
+  expect(took).toBeLessThan(3000);
+});
+
 test('AC-014-1 AC-014-2 three clicks to the same design on an aircraft that was read before, and the original stays', async ({ page }) => {
   /* It is read, and nothing is painted on it. */
   await row(page, 'F-15A').click();
@@ -53,21 +71,17 @@ test('AC-014-1 AC-014-2 three clicks to the same design on an aircraft that was 
   await painted(page);
   await home(page);
   await open(page, 'Su-25', 'Squadron');
-  await page.getByRole('button', { name: /^Images/ }).click();
-  await page.getByLabel('Add images').setInputFiles({ name: 'badge.png', mimeType: 'image/png', buffer: await sharp({ create: { width: 90, height: 30, channels: 4, background: '#d3222a' } }).png().toBuffer() });
+  await addLayers(page);
+  await addImage(page, { name: 'badge.png', mimeType: 'image/png', buffer: await sharp({ create: { width: 90, height: 30, channels: 4, background: '#d3222a' } }).png().toBuffer() });
   await expect(page.getByRole('list', { name: 'Images and texts' }).getByRole('listitem')).toHaveCount(1);
   await page.waitForTimeout(900);
   const before = await on(page, 'su-25');
 
-  const start = Date.now();
   await take(page);
   await expect(page.getByText('Choose the aircraft for Squadron, the skin of the Su-25.')).toBeVisible();
   await expect(row(page, 'Su-25')).toBeDisabled();
   await row(page, 'F-15A').click();
   await painted(page);
-  const took = Date.now() - start;
-  console.log(`To another aircraft: ${took} ms`);
-  expect(took).toBeLessThan(within(3000));
   await expect(name(page)).toHaveValue('Squadron');
   await expect(looks(page)).toHaveCount(0);
   await expect.poll(async () => (await on(page, 'f-15a'))?.name).toBe('Squadron');

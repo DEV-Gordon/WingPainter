@@ -75,6 +75,7 @@ interface Stamp {
 }
 
 const stampOf = (map: PositionMap, shape: ShapeStroke): Stamp => {
+  if (shape.hidden) return { points: [], paint: [] };
   const placed = placeShape(map, shape);
   const { position } = map;
   const out = new Float64Array(4);
@@ -97,7 +98,7 @@ const press = (wet: Wet, { paint }: Stamp, n: number) => {
 /** The last shape of a list that paints a point of the map. */
 export const shapeOver = (map: PositionMap, strokes: readonly Stroke[], k: number): ShapeStroke | null => {
   const out = new Float64Array(4);
-  return strokes.findLast((s): s is ShapeStroke => s.tool === 'shape' && placeShape(map, s).sample(k, map.position[k * 3], map.position[k * 3 + 1], map.position[k * 3 + 2], out)) ?? null;
+  return strokes.findLast((s): s is ShapeStroke => s.tool === 'shape' && !s.hidden && placeShape(map, s).sample(k, map.position[k * 3], map.position[k * 3 + 1], map.position[k * 3 + 2], out)) ?? null;
 };
 
 const sprayGrain = makeNoise(mulberry(99));

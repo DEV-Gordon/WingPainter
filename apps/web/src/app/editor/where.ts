@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { caught, inFeet, isShared, largest, SMALLEST, zonesOf } from '../projects/places';
+import { readMetres } from '../projects/measures';
 import { Slider } from './controls';
 import { Marks } from './marks';
 import { OpenSkin } from './open-skin';
@@ -31,6 +32,7 @@ export class Where {
   protected readonly smallest = SMALLEST;
   protected readonly largest = computed(() => largest(this.marks.kind()));
   protected readonly inFeet = inFeet;
+  protected readonly readMetres = readMetres;
   protected readonly placeName = placeName;
   protected readonly caught = caught;
 }

@@ -1,7 +1,7 @@
 import { brushId, coverOf, PATTERN_NAMES, PATTERNS, type Layer, type Mark, type PatternName, type Place, type Platform, type Project } from '@wingpainter/engine';
 import schema from '../../../../../schemas/project.schema.json';
 import { isFixed } from './edits';
-import { newProject } from './new-project';
+import { SINGLES } from './new-project';
 import { MOST_PAINTS } from './paint-edits';
 import { DAMAGED, NEWER, NOT_ONE, ProjectFileError } from './project-file-error';
 import { readAs, type Schema } from './schema';
@@ -34,12 +34,13 @@ const withOwnIds = <T extends { readonly id: string }>(items: readonly T[], used
 
 const withOwnPlaces = (places: readonly Place[]) => withOwnIds(places, new Set(), (n) => `Free ${n}`);
 
+const ONCE: readonly Layer['kind'][] = [...SINGLES, 'skin', 'base'];
+
 /** What the schema cannot say: which layers there are, and in what order. */
 const complete = (project: Project, platform: Platform): Project => {
-  const fresh = newProject(platform);
   const { layers } = project;
   const of = (kind: Layer['kind']) => layers.filter((l) => l.kind === kind).length;
-  if (layers.at(-1)?.kind !== 'base' || of('paint') > MOST_PAINTS || of('skin') > 1 || fresh.layers.some(({ kind }) => of(kind) > 1)) throw new Error('The layers are not those of a project.');
+  if (layers.at(-1)?.kind !== 'base' || of('paint') > MOST_PAINTS || ONCE.some((kind) => of(kind) > 1)) throw new Error('The layers are not those of a project.');
 
   const tidy = (layer: Layer): Layer => {
     switch (layer.kind) {
@@ -63,16 +64,12 @@ const complete = (project: Project, platform: Platform): Project => {
         return { ...layer, id: layer.kind };
     }
   };
-  const singles = new Set<string>(['skin', ...fresh.layers.map((l) => l.kind)]);
-  const mine = withOwnIds(layers.map(tidy), new Set(), () => crypto.randomUUID()).map((layer) => (layer.kind === 'paint' && singles.has(layer.id) ? { ...layer, id: crypto.randomUUID() } : layer));
-  /* A layer that is missing comes back without anything on the aircraft. */
-  const missing = fresh.layers.filter(({ kind }) => !of(kind)).map((layer): Layer => (layer.kind === 'numbers' ? { ...layer, places: [] } : layer.kind === 'camouflage' ? { ...layer, hidden: true } : layer));
-  const [camouflage, others] = [missing.filter((l) => l.kind === 'camouflage'), missing.filter((l) => l.kind !== 'camouflage')];
+  const mine = withOwnIds(layers.map(tidy), new Set(), () => crypto.randomUUID()).map((layer) => (layer.kind === 'paint' && ONCE.some((kind) => kind === layer.id) ? { ...layer, id: crypto.randomUUID() } : layer));
   const { variants } = project;
   return {
     ...project,
     ...(variants && { variants: variants.filter((id) => platform.variants.some((v) => v.id === id)) }),
-    layers: [...others, ...mine.filter((l) => !isFixed(l)), ...camouflage, ...mine.filter((l) => l.kind === 'skin'), mine.at(-1)!],
+    layers: [...mine.filter((l) => !isFixed(l)), ...mine.filter((l) => l.kind === 'skin'), mine.at(-1)!],
   };
 };
 

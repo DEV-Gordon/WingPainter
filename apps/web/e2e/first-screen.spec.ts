@@ -1,14 +1,14 @@
 import type { Page } from '@playwright/test';
 import type { Layer } from '@wingpainter/engine';
 import { chooserGives, gameFiles } from './invented-game';
-import { expect, home, keep, kept, openEditor, painted, projectOf, showAircraft, skinMenu, test, within } from './site';
+import { expect, home, keep, kept, openEditor, openNew, painted, projectOf, showAircraft, skinMenu, test, within } from './site';
 
 const name = (page: Page) => page.getByRole('banner').getByLabel('Skin name');
 const card = (page: Page, title: string) => page.getByRole('listitem').getByRole('button', { name: new RegExp(`^${title}`) });
 const newSkin = async (page: Page) => {
   await page.getByRole('button', { name: 'File', exact: true }).click();
   await page.getByRole('button', { name: 'New skin' }).click();
-  await expect(name(page)).toHaveValue('Toy Tactical');
+  await expect(name(page)).toHaveValue('Toy');
 };
 const toSkins = async (page: Page) => {
   await page.getByRole('link', { name: 'WingPainter' }).click();
@@ -44,7 +44,7 @@ test('AC-019-1 two clicks to paint, and one to go on another day', async ({ page
 });
 
 test('AC-019-2 AC-019-11 two skins of one aircraft, each with its address', async ({ page }) => {
-  await openEditor(page);
+  await openNew(page);
   await expect(page).toHaveURL(/skin=new$/);
   await name(page).fill('First');
   await expect(page).toHaveURL(/skin=[0-9a-f-]{36}$/);

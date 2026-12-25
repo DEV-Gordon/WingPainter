@@ -3,6 +3,7 @@ import { markAt, type Mark, type MarkImage, type MarksLayer, type NumbersLayer, 
 import { SkinArt, type Drawable } from '../engine/art';
 import { SkinImages } from '../engine/skin-images';
 import { findLayer } from '../projects/edits';
+import { addLayer } from '../projects/new-project';
 import { addCopy, addItems, addPlace, copyItem, dropItem, dropPlace, editImage, editItem, editPlace, MOST, newItem, newText } from '../projects/mark-edits';
 import { dragged, freeZone, nudged, placeAt, placeIn, type MarkKind, type Point } from '../projects/places';
 import type { Frame } from '../viewer/frame';
@@ -101,9 +102,13 @@ export class Marks implements SkinTool {
     this.#add([(places) => newItem({ name, image: { source: `sample:${id}`, shape: 'Original' } }, places)]);
   }
 
+  /** They go to the layer of images, which comes with them if there is none. */
   async addFiles(files: readonly File[]): Promise<void> {
-    const layer = this.layer();
-    if (layer?.kind !== 'marks') return;
+    if (!files.length) return;
+    const project = this.#skin.project();
+    if (!project) return;
+    if (!findLayer(project, 'marks')) this.#skin.add('marks');
+    const layer = findLayer(this.#skin.project()!, 'marks')!;
     const read = await this.#read(files.slice(0, MOST - layer.items.length));
     this.#add(read.map(({ name, source }) => (places) => newItem({ name, image: { source, shape: 'Original' } }, places)));
   }
@@ -211,15 +216,15 @@ export class Marks implements SkinTool {
     const platform = this.#skin.platform();
     const project = this.#skin.project();
     /* Another layer may be selected by the time the files are read. */
-    const layer = project && findLayer(project, 'marks');
-    if (!platform || !layer || !makers.length || layer.items.length >= MOST) return;
+    if (!platform || !project || !makers.length || (findLayer(project, 'marks')?.items.length ?? 0) >= MOST) return;
     const taken = this.#taken();
     const items = makers.map((make) => {
       const place = placeIn(platform, freeZone(platform, taken), 'marks');
       taken.push(place);
       return make([place]);
     });
-    this.#skin.edit(addItems(items), true);
+    this.#skin.edit((now) => addItems(items)(addLayer(platform, 'marks')(now)), true);
+    this.#skin.selected.set('marks');
     this.choose(items[0]);
   }
 

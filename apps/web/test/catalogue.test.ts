@@ -3,7 +3,7 @@ import catalog from '../../../data/catalog.json';
 import schemes from '../../../data/schemes.json';
 import { toyPlatform } from '../../../packages/engine/test/support/toy';
 import { countriesOf, findAircraft, listAircraft, NO_FILTERS, type CatalogueFile, type Filters } from '../src/app/catalogue/catalogue';
-import { newProject } from '../src/app/projects/new-project';
+import { fullProject } from '../src/app/projects/new-project';
 
 const file = catalog as CatalogueFile;
 const variant = toyPlatform.variants[0];
@@ -66,7 +66,7 @@ describe('AC-012-2 with the game, only what it has', () => {
 it('a new skin takes the scheme of its platform', () => {
   for (const scheme of schemes) {
     const start = { ...toyPlatform.start, scheme: scheme.name };
-    const project = newProject({ ...toyPlatform, side: scheme.side as 'East', start, zones: { Nose: ['side', 1, 0, 0.5, 0.4, 0.5] } });
+    const project = fullProject({ ...toyPlatform, side: scheme.side as 'East', start, zones: { Nose: ['side', 1, 0, 0.5, 0.4, 0.5] } });
     const camouflage = project.layers.find((l) => l.kind === 'camouflage')!;
     expect(camouflage).toMatchObject({ pattern: scheme.pattern, size: scheme.size, colors: { [scheme.pattern]: scheme.colors } });
     expect(project.layers.map((l) => l.kind)).toEqual(['weathering', 'marks', 'numbers', 'camouflage', 'base']);

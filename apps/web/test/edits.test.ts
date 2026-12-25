@@ -2,10 +2,10 @@ import { PATTERNS } from '@wingpainter/engine';
 import { describe, expect, it } from 'vitest';
 import { toyPlatform } from '../../../packages/engine/test/support/toy';
 import { applyScheme, choosePattern, colorsOf, editCamouflage, editUnderside, findLayer, flipHidden, moveLayer, originalColors, resetColors, seedOf, setColor, setSeed, wearsScheme, type Edit } from '../src/app/projects/edits';
-import { newProject } from '../src/app/projects/new-project';
+import { fullProject } from '../src/app/projects/new-project';
 import { SCHEMES } from '../src/app/projects/schemes';
 
-const start = newProject({ ...toyPlatform, zones: { Nose: ['side', 1, 0, 0.5, 0.4, 0.5] } });
+const start = fullProject({ ...toyPlatform, zones: { Nose: ['side', 1, 0, 0.5, 0.4, 0.5] } });
 const after = (...edits: Edit[]) => edits.reduce((project, edit) => edit(project), start);
 const camouflage = (project = start) => findLayer(project, 'camouflage')!;
 const underside = (project = start) => findLayer(project, 'base')!.underside;

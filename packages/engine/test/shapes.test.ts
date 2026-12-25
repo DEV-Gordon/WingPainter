@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { decodeMap, outlineOf, paint, prepare, SURFACES, type FittedShape, type Outline, type PaintLayer, type PositionMap, type Project, type ShapeStroke, type SignShape, type Stroke, type DrawnShape } from '../src';
 import { exportSheet, shapeAt } from '../src';
-import { PaintedStrokes } from '../src/strokes';
+import { PaintedStrokes, shapeOver } from '../src/strokes';
 import { RANGE, samePicture, SIDE, STEP, texelAt, toyMap, toyPlatform, toyStrokes } from './support/toy';
 
 const decode = (rgba: Uint8ClampedArray) => decodeMap(rgba, SIDE, SIDE * 3, { metresPerTexel: STEP, range: RANGE });
@@ -275,6 +275,20 @@ describe('shapes among strokes', () => {
       }
     for (let i = 0; i < picture.length; i += 4) if (!picture[i + 3]) back.set(picture.subarray(i, i + 4), i);
     expect(samePicture(picture, back)).toBe(true);
+  });
+  it('AC-023-7 a hidden one is not painted nor found, also right after hiding it', () => {
+    const [under, over] = [circle, { ...circle, id: 'd', color: '#0000ff', x: 0.2 }];
+    const hidden = { ...over, hidden: true };
+    const whole = covered(map, under);
+    expect(covered(map, under, hidden)).toEqual(whole);
+    const painted = new PaintedStrokes(map);
+    painted.follow([under, over]);
+    painted.followShape([under, hidden]);
+    const alone = new PaintedStrokes(map);
+    alone.follow([under]);
+    expect(painted.buffer).toEqual(alone.buffer);
+    const k = whole.findIndex((v) => v === 1);
+    expect(shapeOver(map, [under, { ...under, id: 'e', hidden: true }], k)?.id).toBe('c');
   });
   it('a strength of nothing leaves nothing', () => {
     const none: ShapeStroke = { ...circle, strength: 0 };

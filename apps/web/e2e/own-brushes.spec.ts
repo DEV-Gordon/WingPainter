@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 import type { PaintLayer, PathStroke, Project } from '@wingpainter/engine';
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import sharp from 'sharp';
-import { enlarge, expect, openEditor, painted, pixelsOf, test } from './site';
+import { addLayers, enlarge, expect, openEditor, painted, pixelsOf, test } from './site';
 
 const settings = (page: Page) => page.getByRole('region', { name: 'Layer settings' });
 const tips = (page: Page) => settings(page).getByRole('group', { name: 'Brush tip' });
@@ -107,6 +107,7 @@ test('AC-021-7 the tips are there another day and in another skin, and deleting 
   await painted(page);
   await page.getByRole('button', { name: 'File', exact: true }).click();
   await page.getByRole('button', { name: 'New skin' }).click();
+  await addLayers(page, ['Camouflage']);
   await addLayer(page);
   await tips(page).getByRole('button', { name: 'bars' }).click();
   await settings(page).getByRole('button', { name: 'Delete tip' }).click();
@@ -116,7 +117,7 @@ test('AC-021-7 the tips are there another day and in another skin, and deleting 
 
   await page.getByRole('link', { name: 'WingPainter' }).click();
   await page.getByRole('link', { name: 'Start painting' }).or(page.getByRole('link', { name: /^Continue/ })).first().waitFor();
-  await page.getByRole('listitem').getByRole('button', { name: /^Toy plain/ }).last().dblclick();
+  await page.getByRole('listitem').getByRole('button', { name: /^Toy(?! ?\d)/ }).last().dblclick();
   await painted(page);
   await page.getByRole('region', { name: 'Layers' }).getByRole('button', { name: /^Paint 1/ }).click();
   await page.getByRole('button', { name: 'Views', exact: true }).click();

@@ -1,8 +1,10 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal } from '@angular/core';
 import { PATTERN_NAMES, patternSwatch, schemeSwatch, type AreaName, type CamouflageLayer, type Side, type Underside } from '@wingpainter/engine';
-import { applyScheme, choosePattern, colorsOf, editCamouflage, originalColors, resetColors, sameColors, seedOf, setColor, setOpacity, setSeed, wearsScheme } from '../projects/edits';
+import { applyScheme, choosePattern, colorsOf, editCamouflage, findLayer, originalColors, resetColors, sameColors, seedOf, setColor, setOpacity, setSeed, wearsScheme } from '../projects/edits';
 import { SCHEMES } from '../projects/schemes';
 import { ColorPicker, Slider, Swatch, Variation } from './controls';
+import { Fold } from './fold';
 import { OpenSkin } from './open-skin';
 import { T } from '../language/t';
 
@@ -12,7 +14,7 @@ const schemes = SCHEMES.map((scheme) => ({ scheme, rgba: schemeSwatch(scheme, WI
 
 @Component({
   selector: 'wp-camouflage-panel',
-  imports: [T, ColorPicker, Slider, Swatch, Variation],
+  imports: [T, Fold, NgTemplateOutlet, ColorPicker, Slider, Swatch, Variation],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './camouflage-panel.html',
   styleUrl: './panel.css',
@@ -24,6 +26,11 @@ export class CamouflagePanel {
   /** The side of the platform. */
   readonly home = input.required<Side>();
 
+  /** There is a skin of the game below: what mixes both goes first. */
+  protected readonly worn = computed(() => {
+    const project = this.skin.project();
+    return !!project && !!findLayer(project, 'skin');
+  });
   protected readonly side = linkedSignal(() => this.home());
   protected readonly schemes = computed(() => schemes.filter(({ scheme }) => scheme.side === this.side()));
   protected readonly patterns = PATTERN_NAMES.map((name) => {

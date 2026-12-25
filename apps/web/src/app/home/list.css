@@ -8,20 +8,20 @@ h1 { font-size: 16px; color: var(--ink); }
 .row { width: 100%; min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 7px 16px; border: 0; background: transparent; text-align: left; }
 .row:focus-visible { outline-offset: -3px; }
 .row:disabled { cursor: default; color: var(--muted); }
-.row strong { display: block; font-size: 14px; }
+.row strong { display: block; font-size: 13px; }
+.open strong { font-weight: 700; }
 .quiet { color: var(--muted); }
 .open .quiet { color: var(--ink); }
 .bad { color: var(--bad); }
 .details { padding: 0 16px 14px; overflow-wrap: anywhere; }
 .actions { display: flex; gap: 8px; margin: 4px 0 0; }
-.actions .button { height: 38px; }
 .actions .main, .question .button { flex: 1; min-width: 0; }
 .actions .main span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .actions + p, .details > p + p { margin-top: 10px; }
 .question { padding: 12px; border: 1px solid var(--line2); border-radius: 2px; }
 .question p { margin-bottom: 10px; }
 .none { padding: 14px 16px; color: var(--muted); }
-.link { padding: 0; border: 0; background: transparent; color: var(--ink); font-weight: 700; text-decoration: underline; }
+.link { padding: 0; border: 0; background: transparent; color: var(--ink); text-decoration: underline; }
 @media (pointer: coarse) {
   .link { min-height: 36px; }
 }

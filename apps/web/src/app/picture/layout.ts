@@ -27,7 +27,7 @@ export const pixelsOf = (size: Size): { width: number; height: number } => {
 };
 
 /** Null for none. */
-export const colorOf = ({ background, color }: Choices): string | null => ({ Grey: '#5f686c', Light: '#e4e8e8', Color: color, None: null })[background];
+export const colorOf = ({ background, color }: Choices): string | null => ({ Grey: '#5c5e5d', Light: '#e6e7e5', Color: color, None: null })[background];
 
 /** Whatever was kept, with the usual one in place of what is missing or strange. */
 export const readChoices = (kept: unknown): Choices => {

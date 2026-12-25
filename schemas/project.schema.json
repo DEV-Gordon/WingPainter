@@ -146,7 +146,7 @@
     },
     "shape": {
       "type": "object", "description": "Exact, with its measures in metres", "required": ["id", "strength", "shape"],
-      "properties": { "id": { "type": "string", "maxLength": 64 }, "strength": { "type": "number", "minimum": 0, "maximum": 1 } },
+      "properties": { "id": { "type": "string", "maxLength": 64 }, "hidden": { "type": "boolean" }, "strength": { "type": "number", "minimum": 0, "maximum": 1 } },
       "oneOf": [
         { "allOf": [{ "$ref": "#/$defs/fitted" }], "type": "object", "required": ["tip", "width"], "properties": { "shape": { "const": "Wing tips" }, "tip": { "$ref": "#/$defs/metres" }, "width": { "$ref": "#/$defs/width" } } },
         { "allOf": [{ "$ref": "#/$defs/fitted" }], "type": "object", "required": ["tip", "width", "lean"], "properties": { "shape": { "const": "Fin tip" }, "tip": { "$ref": "#/$defs/metres" }, "width": { "$ref": "#/$defs/width" }, "lean": { "$ref": "#/$defs/lean" } } },

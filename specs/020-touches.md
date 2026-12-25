@@ -5,7 +5,7 @@ Written on 2026-12-25 from two notes that Carlos approved that day. He asked for
 ## Names by themselves
 Every skin has a name from the start, so nobody has to think of one to download it.
 
-- It says the aircraft and what it wears: **Su-25 Tactical**, **AV-8B (NA) Digital grey**. With a camouflage of the user's own it says the pattern: **F-16C Tiger**. With the camouflage hidden and a skin of the game below, the name of that skin. Without either, **Su-25 plain**.
+- It says the aircraft and what it wears: **Su-25 Tactical**, **AV-8B (NA) Digital grey**. With a camouflage of the user's own it says the pattern: **F-16C Tiger**. With the camouflage hidden and a skin of the game below, the name of that skin. Without either, **Su-25** (spec 023).
 - It follows the skin: if the scheme changes, so does the name. Once the user writes one, it is theirs and nothing changes it.
 - Two never have the same: the second one is **Su-25 Tactical 2**.
 - If the user empties the field and leaves it, the automatic one comes back.
@@ -26,7 +26,7 @@ Today the panel asks for a file called `_n.tga` before saying what for, and expl
 It is still not used until the user says so: it changes how a skin looks.
 
 ## Acceptance
-- **AC-020-1** From an aircraft to a downloaded skin without writing anything: three clicks, and the folder of the skin has the name of the aircraft and of its scheme.
+- **AC-020-1** From an aircraft to a downloaded skin without writing anything: three clicks, or five with a camouflage (spec 023), and the folder of the skin has the name of the aircraft and of its scheme.
 - **AC-020-2** The name follows the scheme, the pattern and the skin below while it is automatic, in the same step of undo. One that the user wrote never changes.
 - **AC-020-3** Two skins never get the same automatic name, whatever the capitals. It fits in 40 letters and leaves a folder that the game can use.
 - **AC-020-4** An empty name comes back when the field is left, and not while the user writes.

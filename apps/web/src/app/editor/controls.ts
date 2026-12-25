@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, effect, type ElementRef, input, output, viewChild } from '@angular/core';
 import { MAX_SEED, randomSeed } from '../projects/edits';
+import { readNumber } from '../projects/measures';
 import { T } from '../language/t';
 
 const OnPush = ChangeDetectionStrategy.OnPush;
@@ -30,13 +31,14 @@ export class Swatch {
 let last = 0;
 const nextId = () => `wp-control-${++last}`;
 
-/** Name, slider and value: a percentage, unless `text` says otherwise. */
+/** Name, slider and value: a percentage, unless `text` says otherwise. The value can be written too. */
 @Component({
   selector: 'wp-slider',
+  imports: [T],
   changeDetection: OnPush,
   template: `<label [for]="id">{{ label() }}</label>
     <input #slider type="range" [id]="id" [min]="min()" [max]="max()" [step]="step()" [value]="value()" [attr.aria-valuetext]="shown()" (input)="changed.emit(+slider.value)" />
-    <output [for]="id">{{ shown() }}</output>`,
+    <input #exact type="text" class="exact" autocomplete="off" spellcheck="false" maxlength="12" [attr.aria-label]="'{}, exact value' | t: label()" [value]="shown()" (focus)="exact.select()" (keydown.enter)="accept(exact); exact.select()" (keydown.escape)="exact.value = shown(); exact.select()" (blur)="accept(exact)" />`,
   styleUrl: './controls.css',
 })
 export class Slider {
@@ -46,9 +48,23 @@ export class Slider {
   readonly max = input(100);
   readonly step = input(1);
   readonly text = input<string>();
+  /** The value that a text says, next to what was shown. Null if it makes no sense. */
+  readonly read = input<(text: string, shown: string) => number | null>((text) => {
+    const value = readNumber(text);
+    return value === null ? null : Math.round(value / this.step()) * this.step();
+  });
   readonly changed = output<number>();
   protected readonly shown = computed(() => this.text() ?? `${this.value()}%`);
   protected readonly id = nextId();
+
+  protected accept(field: HTMLInputElement): void {
+    const written = field.value;
+    /* If nothing changes, or not to what was written, it says what there is. */
+    field.value = this.shown();
+    if (written.trim() === this.shown()) return;
+    const value = this.read()(written, this.shown());
+    if (value !== null) this.changed.emit(Math.min(this.max(), Math.max(this.min(), value)));
+  }
 }
 
 /** The number a design comes from, and a button for another one. */
@@ -83,7 +99,7 @@ export class Variation {
   selector: 'wp-color',
   changeDetection: OnPush,
   template: `<label>
-    <input #picker type="color" [attr.aria-label]="label()" [value]="color()" (input)="changed.emit(picker.value)" />@if (!quiet()) {
+    <input #picker type="color" [attr.aria-label]="label()" [value]="color()" (input)="changed.emit(picker.value)" (change)="chosen.emit(picker.value)" />@if (!quiet()) {
       <span>{{ label() }}</span>
     }
     <code>{{ color() }}</code>
@@ -96,4 +112,6 @@ export class ColorPicker {
   /** The label is only for screen readers. */
   readonly quiet = input(false);
   readonly changed = output<string>();
+  /** The one that was looked for. */
+  readonly chosen = output<string>();
 }

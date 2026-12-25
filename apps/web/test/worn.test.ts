@@ -3,13 +3,13 @@ import { describe, expect, it } from 'vitest';
 import { toyPlatform, toyStrokes } from '../../../packages/engine/test/support/toy';
 import { looseSkin, skinIn } from '../src/app/editor/found-skins';
 import { toAnother } from '../src/app/projects/another-aircraft';
-import { moveLayer } from '../src/app/projects/edits';
-import { newProject } from '../src/app/projects/new-project';
+import { dropLayer, moveLayer } from '../src/app/projects/edits';
+import { fullProject } from '../src/app/projects/new-project';
 import { addPaint } from '../src/app/projects/paint-edits';
 import { projectFrom } from '../src/app/projects/project-file';
 import { wornBy } from '../src/app/projects/project-store';
 import { packProject, unpackProject } from '../src/app/projects/project-zip';
-import { editWorn, takeOffSkin, wearSkin, wornIn } from '../src/app/projects/worn-edits';
+import { editWorn, wearSkin, wornIn } from '../src/app/projects/worn-edits';
 
 const [variant] = toyPlatform.variants;
 const platform: Platform = {
@@ -53,7 +53,7 @@ describe('AC-017-4 which skins are for the open aircraft', () => {
 });
 
 describe('the layer of a skin', () => {
-  const fresh = newProject(platform);
+  const fresh = fullProject(platform);
   const worn = wearSkin('template_su_25', 'one')(fresh);
 
   it('goes right above the base, there is only one, and another one keeps its settings', () => {
@@ -62,7 +62,7 @@ describe('the layer of a skin', () => {
     expect(kinds(again).filter((kind) => kind === 'skin')).toHaveLength(1);
     expect(wornIn(again)).toMatchObject({ name: 'other', picture: 'two', contrast: 20, hidden: false });
     expect(wornBy(again)).toEqual(['two']);
-    expect(takeOffSkin(worn)).toEqual(fresh);
+    expect(kinds(dropLayer('skin')(worn))).toEqual(kinds(fresh));
   });
   it('does not move, and nothing goes below it', () => {
     const at = worn.layers.length - 2;
@@ -85,7 +85,7 @@ describe('the layer of a skin', () => {
     const layer = wornIn(worn)!;
     const odd = { ...worn, layers: [layer, { kind: 'paint', id: 'skin', name: 'Paint 1', strokes: [] }, ...fresh.layers.filter(({ kind }) => kind !== 'camouflage')] };
     const project = projectFrom(odd, platform);
-    expect(kinds(project).slice(-3)).toEqual(['camouflage', 'skin', 'base']);
+    expect(kinds(project).slice(-3)).toEqual(['numbers', 'skin', 'base']);
     expect(new Set(project.layers.map(({ id }) => id)).size).toBe(project.layers.length);
     expect(wornIn(project)?.id).toBe('skin');
   });

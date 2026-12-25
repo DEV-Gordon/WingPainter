@@ -12,6 +12,7 @@ import { keepSite } from '../keep-site';
 import { fingers } from '../look/fingers';
 import { KeepFocus } from '../look/keep-focus';
 import { LookButton } from '../look/look-button';
+import { copyName } from '../home/words';
 import { isAutomatic } from '../projects/names';
 import { newProject } from '../projects/new-project';
 import { findLayer, editWeathering, randomSeed, setSeed } from '../projects/edits';
@@ -23,12 +24,14 @@ import { imagesOf, ProjectStore, renameImages } from '../projects/project-store'
 import { TakenSkin, type Taken } from '../projects/taken-skin';
 import { PictureDialog } from '../picture/picture-dialog';
 import { AircraftView, type ViewMode } from '../viewer/aircraft-view';
+import { OverSkin } from '../viewer/over-skin';
 import { fileOf } from '../viewer/picture-file';
 import { NEW } from './address';
 import { AddMenu } from './add-menu';
 import { BasePanel } from './base-panel';
 import { CamouflagePanel } from './camouflage-panel';
 import { FileMenu } from './file-menu';
+import { KeysDialog } from './keys-dialog';
 import { LayerList, noteOf, titleOf } from './layer-list';
 import { Marks } from './marks';
 import { MarksPanel } from './marks-panel';
@@ -41,6 +44,8 @@ import { PanelFile } from './panel-file';
 import { Shapes } from './shapes';
 import { SkinPanel } from './skin-panel';
 import { SkinPicker } from './skin-picker';
+import { WaysToLook } from './ways';
+import { WaysPanel } from './ways-panel';
 import { WeatheringPanel } from './weathering-panel';
 import { WornSkin } from './worn-skin';
 import { doubtOf } from '../language/names';
@@ -58,7 +63,8 @@ const TYPING = 'input, select, textarea';
 const STILL = 2500;
 /** Leaving does not wait longer than this for it. */
 const PATIENCE = 1500;
-const PICTURE = { width: 320, height: 180 };
+const PICTURE = { width: 320, height: 180, byDay: true };
+const MODES: readonly ViewMode[] = ['3D', 'Views', 'Texture'];
 
 const HINTS: Readonly<Record<ViewMode, readonly { readonly key: string; readonly does: string }[]>> = {
   '3D': [
@@ -111,8 +117,8 @@ const MARKS = [
 
 @Component({
   selector: 'wp-editor-page',
-  imports: [T, RouterLink, KeepFocus, LanguageButton, LookButton, AddMenu, AircraftView, BasePanel, CamouflagePanel, DownloadDialog, FileMenu, LayerList, MarksPanel, NumbersPanel, PaintPanel, PictureDialog, SkinPanel, SkinPicker, WeatheringPanel],
-  providers: [OpenSkin, SkinImages, SkinArt, Marks, Shapes, OwnTips, Painting, PanelFile, WornSkin],
+  imports: [T, RouterLink, KeepFocus, LanguageButton, LookButton, AddMenu, AircraftView, BasePanel, CamouflagePanel, DownloadDialog, FileMenu, KeysDialog, LayerList, MarksPanel, NumbersPanel, PaintPanel, PictureDialog, SkinPanel, SkinPicker, WaysPanel, WeatheringPanel],
+  providers: [OpenSkin, SkinImages, SkinArt, Marks, Shapes, OwnTips, Painting, PanelFile, WaysToLook, WornSkin],
   host: { '(document:keydown)': 'onKey($event)', '(document:dragover)': 'refuse($event)', '(document:drop)': 'refuse($event)' },
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './editor-page.html',
@@ -132,6 +138,7 @@ export class EditorPage {
   protected readonly marks = inject(Marks);
   protected readonly painting = inject(Painting);
   readonly #shapes = inject(Shapes);
+  readonly #ways = inject(WaysToLook);
   protected readonly frame = computed(() => (!this.painting.layer() ? this.marks.frame() : this.painting.tool() === 'Shapes' ? this.#shapes.frame() : null));
 
   /** Id of the platform, from the address. */
@@ -146,6 +153,7 @@ export class EditorPage {
   protected readonly download = viewChild(DownloadDialog);
   protected readonly picker = viewChild(SkinPicker);
   protected readonly picture = viewChild(PictureDialog);
+  protected readonly keys = viewChild(KeysDialog);
   protected readonly platform = this.skin.platform;
   protected readonly shape = signal<ArrayBuffer | null>(null);
   protected readonly project = this.skin.project;
@@ -183,7 +191,9 @@ export class EditorPage {
   protected readonly sheet = signal(0);
   protected readonly showOutlines = signal(true);
   protected readonly outlines = signal<ImageBitmap | null>(null);
-  protected readonly modes: readonly ViewMode[] = ['3D', 'Views', 'Texture'];
+  protected readonly modes = MODES;
+  protected readonly panels = signal(true);
+  protected readonly backdrop = computed(() => (this.mode() === '3D' ? this.#ways.backdrop() : null));
   protected readonly titleOf = titleOf;
   protected readonly sayEach = sayEach;
   protected readonly hints = computed(() => {
@@ -244,7 +254,7 @@ export class EditorPage {
       if (id) untracked(() => this.#setAddress(id, kept ? id : NEW));
     });
     effect((onCleanup) => {
-      if (!this.project() || !this.painted()) return;
+      if (!this.project() || !this.painted() || this.skin.alone()) return;
       const waiting = setTimeout(() => this.download()?.isOpen || void this.#takePicture(), STILL);
       onCleanup(() => clearTimeout(waiting));
     });
@@ -252,7 +262,7 @@ export class EditorPage {
       const project = this.project();
       /* The same project looks different with other lines. */
       this.#panelFile.version();
-      if (project && this.opened()) this.painter()?.paint(project);
+      if (project && this.opened()) this.painter()?.paint(this.skin.seen(project));
     });
     /* The flat sheet is not a place to click on the aircraft. */
     effect(() => {
@@ -269,6 +279,26 @@ export class EditorPage {
       onCleanup(() => stop.abort());
       void this.#readOutlines(platform.id, sheet, stop.signal);
     });
+    effect(() => this.view()?.viewer()?.setLighting(this.#ways.lighting()));
+    const over = computed(() => {
+      const viewer = this.opened() ? this.view()?.viewer() : null;
+      return viewer ? new OverSkin(viewer) : null;
+    });
+    effect((onCleanup) => {
+      const made = over();
+      onCleanup(() => made?.dispose());
+    });
+    effect(() => over()?.show(this.#ways.show()));
+    effect((onCleanup) => {
+      const [made, platform] = [over(), this.platform()];
+      if (!made || !platform || !this.#ways.edges() || this.mode() !== '3D') return;
+      const stop = new AbortController();
+      onCleanup(() => {
+        stop.abort();
+        made.setEdges([]);
+      });
+      void Promise.all(this.sheets().map((sheet) => this.#readEdges(platform.id, sheet, stop.signal))).then((edges) => stop.signal.aborted || made.setEdges(edges));
+    });
     inject(DestroyRef).onDestroy(() => {
       this.#left = true;
       this.#close();
@@ -278,17 +308,31 @@ export class EditorPage {
 
   /** Before going to another page. It never says no. */
   async leave(): Promise<true> {
+    this.#showAll();
     await Promise.race([this.#takePicture(), new Promise((resolve) => setTimeout(resolve, PATIENCE))]);
     return true;
+  }
+
+  /** Every layer is on the aircraft again, or on its way: who waits for the painter gets the whole skin. */
+  #showAll(): void {
+    const project = this.project();
+    if (!project || !this.skin.alone()) return;
+    this.skin.alone.set(false);
+    this.painter()?.paint(project);
+  }
+
+  protected takePicture(): void {
+    this.#showAll();
+    this.picture()?.start();
   }
 
   /** Keeps how the skin looks, for the list of skins. */
   async #takePicture(): Promise<void> {
     const [project, painter, visit] = [this.project(), this.painter(), this.#visit];
-    if (!project || !painter || !this.painted() || !this.skin.kept() || project === this.#pictured) return;
+    if (!project || !painter || !this.painted() || !this.skin.kept() || project === this.#pictured || this.skin.alone()) return;
     try {
       await Promise.all([painter.settled(), this.skin.save()]);
-      const pixels = visit === this.#visit && project === this.project() ? this.view()?.shoot(PICTURE) : null;
+      const pixels = visit === this.#visit && project === this.project() && !this.skin.alone() ? this.view()?.shoot(PICTURE) : null;
       if (!pixels) return;
       await this.#store.savePicture(project.id, await fileOf(pixels, 'image/webp'));
       this.#pictured = project;
@@ -308,6 +352,14 @@ export class EditorPage {
   protected async startNew(): Promise<void> {
     const platform = this.platform();
     if (platform) await this.#swap(newProject(platform, this.project()?.variants?.[0]), 'new');
+  }
+
+  /** Goes on with a copy, and leaves this one as it is. */
+  protected async copySkin(): Promise<void> {
+    const project = this.project();
+    if (!project) return;
+    const names = (await this.#store.list().catch(() => [])).map(({ name }) => name);
+    await this.#swap({ ...project, id: crypto.randomUUID(), name: copyName(project.name, names) }, 'from outside');
   }
 
   async #swap(project: Project, comes: Origin): Promise<void> {
@@ -334,7 +386,7 @@ export class EditorPage {
 
   /** One of the dialogs has the keyboard. */
   get #asking(): boolean {
-    return !!(this.download()?.isOpen || this.picker()?.isOpen || this.picture()?.isOpen);
+    return !!(this.download()?.isOpen || this.picker()?.isOpen || this.picture()?.isOpen || this.keys()?.isOpen);
   }
 
   protected onKey(event: KeyboardEvent): void {
@@ -360,6 +412,7 @@ export class EditorPage {
       else this.skin.undo();
       return;
     }
+    if (!(event.target instanceof Element && event.target.matches(WRITING)) && this.#shortcut(event, key)) return event.preventDefault();
     if (!(event.target instanceof Element && event.target.matches(TYPING)) && this.marks.key(event)) return event.preventDefault();
     if (!(event.target instanceof Element && event.target.matches(WRITING)) && this.painting.key(event)) return event.preventDefault();
     if (key !== 'r' || event.ctrlKey || event.metaKey || event.altKey) return;
@@ -367,6 +420,30 @@ export class EditorPage {
     if (this.painting.layer()) return;
     const seed = randomSeed();
     this.skin.edit(this.layer()?.kind === 'weathering' ? editWeathering({ seed }) : setSeed(seed));
+  }
+
+  /** The keys that do the same whatever layer is in use. */
+  #shortcut(event: KeyboardEvent, key: string): boolean {
+    if (event.altKey) return false;
+    if (event.ctrlKey || event.metaKey) {
+      if (key !== 'd' || event.shiftKey) return false;
+      this.#duplicate();
+      return true;
+    }
+    const mode = MODES[Number(key) - 1];
+    if (mode) this.mode.set(mode);
+    else if (key === 'h') this.panels.update((shown) => !shown);
+    else if (key === 'd' && this.mode() === '3D') this.#ways.flipLight();
+    else if (key === '?') this.keys()?.open();
+    else return false;
+    return true;
+  }
+
+  #duplicate(): void {
+    const mark = this.marks.item();
+    if (this.painting.layer()) {
+      if (this.painting.tool() !== 'Shapes' || !this.#shapes.duplicate()) this.painting.duplicate();
+    } else if (this.layer()?.kind === 'marks' && mark && !this.marks.full()) this.marks.duplicate(mark);
   }
 
   protected async saveProject(): Promise<void> {
@@ -465,6 +542,7 @@ export class EditorPage {
     await this.skin.close();
     if (isOver()) return;
     this.opened.set(false);
+    this.#ways.show.set('Paint');
     this.painted.set(false);
     this.problem.set('');
     this.doubts.set([]);
@@ -518,13 +596,18 @@ export class EditorPage {
   }
 
   async #readOutlines(id: string, sheet: number, signal: AbortSignal): Promise<void> {
+    const picture = await this.#readEdges(id, sheet, signal);
+    if (!signal.aborted) this.outlines.set(picture);
+  }
+
+  /** Null if there is none: the aircraft is still there without them. */
+  async #readEdges(id: string, sheet: number, signal: AbortSignal): Promise<ImageBitmap | null> {
     try {
       const response = await fetch(this.#catalog.picture(id, sheet ? `outlines-${sheet + 1}` : 'outlines'), { signal });
-      const picture = response.ok ? await createImageBitmap(await response.blob(), { premultiplyAlpha: 'none' }) : null;
-      if (!signal.aborted) this.outlines.set(picture);
+      return response.ok ? await createImageBitmap(await response.blob(), { premultiplyAlpha: 'none' }) : null;
     } catch (error) {
-      /* The sheet is still there without them. */
       if (!signal.aborted) console.warn('No outlines.', error);
+      return null;
     }
   }
 

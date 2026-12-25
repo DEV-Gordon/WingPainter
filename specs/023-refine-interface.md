@@ -1,6 +1,6 @@
 # 023 Refine the interface
 
-Approved by Carlos on 2026-12-25, all 17 points, before the first release. Numbers in brackets are those of the list he approved.
+Approved by Carlos on 2026-12-25, all 17 points and the ways to look, before the first release. Numbers in brackets are those of the list he approved.
 
 A skin starts empty and grows with what the user adds. What can be done with a layer is on the layer. And the whole looks like a tool, not like a toy.
 
@@ -42,14 +42,29 @@ The list of shapes of a layer gets what images already have: hide, move up and d
 | 1, 2, 3 | 3D, Views, Texture |
 | Ctrl+D | Duplicate what is selected: a shape, an image or a paint layer |
 | H | Hide or show the panels |
+| D | Day or Flat light. It was going to be L, but that is the line of the paint layers |
 | ? | The list of keys, also in the File menu |
 
 ## More room (10, 11)
 - **Hide panels**, next to Reset view, leaves the aircraft, the modes and the line below. The brush that was chosen still paints. The same button brings them back.
 - The parts of a long panel fold with their title: Schemes, Pattern and Colors in the camouflage, and those of the shapes. What was folded stays folded in this browser. Nothing starts folded.
 
-## Light (12)
-In 3D, **Light** turns the sun around the aircraft and raises or lowers it, with **Reset**. It is only for looking: it is not in the skin nor in the download. Pictures (spec 015) come out with the light that is on.
+## Ways to look (12, and a note of Carlos on 2026-12-25)
+A button **Look** next to Reset view, in 3D, opens a small panel over the aircraft.
+
+| Choice | Options |
+|---|---|
+| **Light** | **Day**, the one of today. **Flat**, without light or shadows: the colours are exactly those of the file. **Sunset**, low and warm. **Overcast**, soft and without shadows. **Night**, dark and cold, to see what still shows |
+| **Sun** | Around the aircraft and height, with Reset. Only in Day and Sunset |
+| **Show** | **Paint**, the one of today. **Shape**, all in one grey, to see the aircraft without its paint. **Same paint on both sides**, which marks where left and right share the texture and a text would read backwards |
+| **Part outlines** | The edges of the parts of the texture, over the aircraft. The Texture mode has them today |
+| **Background** | Hangar grey, dark, light, sky blue |
+
+- **D** goes between Day and Flat, the change that is used most.
+- It is only for looking: nothing of it is in the skin nor in the download.
+- It is remembered in this browser, except **Show**, which is always Paint when an aircraft opens.
+- Pictures and the video (spec 015) come out with the light that is on, and always with the paint. Their background is still chosen in their window.
+- Views and Texture are flat already and do not change.
 
 ## Colours of the interface (17)
 What looks like a toy today: a large mustard button, blue in every grey, and bold text everywhere.
@@ -64,7 +79,7 @@ What looks like a toy today: a large mustard button, blue in every grey, and bol
 The values go in `docs/design.md` and in one place of the code, so changing them again is quick. Every text keeps a contrast of 4.5 to 1.
 
 ## Not here
-The colours of the camouflages, groups of layers, several layers of numbers or of camouflage, blending modes, and a history of steps to choose from.
+The colours of the camouflages, groups of layers, several layers of numbers or of camouflage, blending modes, clouds and scenery, the shine and the relief of the game, and a history of steps to choose from.
 
 ## What it changes
 | Where | Change |
@@ -81,7 +96,7 @@ The colours of the camouflages, groups of layers, several layers of numbers or o
 3. The skin of the game with camouflage.
 4. Dragging, and show only one layer.
 5. Shapes, exact values, recent colours, zoom, File and keys.
-6. Hiding panels, folding, and light.
+6. Hiding panels, folding, and ways to look.
 7. Colours, with the pictures of the README again.
 
 ## Acceptance
@@ -97,6 +112,7 @@ The colours of the camouflages, groups of layers, several layers of numbers or o
 - **AC-023-10** A copy from File is another skin: changing it does not change the original.
 - **AC-023-11** Every key of the list does what it says, and none acts while the user writes.
 - **AC-023-12** With the panels hidden the aircraft takes their room, the brush paints and the button to bring them back is there, also with fingers.
-- **AC-023-13** The light changes the 3D view and not one pixel of the download.
+- **AC-023-13** No way to look changes the project or one pixel of the download. In Flat, a point of the aircraft has the same colour as its texel in the file.
 - **AC-023-14** Everything new works with the keyboard and with fingers, nothing is cut on a tablet, and axe finds nothing serious in both looks and both languages.
+- **AC-023-16** Same paint on both sides marks the places where the two sides share texels, and no other.
 - **AC-023-15 (Carlos)** By eye: it no longer looks like a toy.

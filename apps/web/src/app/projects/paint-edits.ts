@@ -44,9 +44,6 @@ export const copyPaint =
 
 export const renamePaint = (id: string, name: string): Edit => editPaint(id, { name: name.slice(0, 40) });
 export const clearPaint = (id: string): Edit => editPaint(id, { strokes: [] });
-export const dropPaint =
-  (id: string): Edit =>
-  (project) => ({ ...project, layers: project.layers.filter((l) => l.id !== id || l.kind !== 'paint') });
 
 /** `brush` is the tip of the user that the stroke names, if it names one. */
 export const addStroke =

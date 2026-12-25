@@ -2,7 +2,7 @@
 header { flex: none; display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 4px 12px; border-bottom: 1px solid var(--line); }
 .brand { font-size: 15px; font-weight: 700; color: inherit; text-decoration: none; }
 .name { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--muted); }
-.name .field { flex: 0 1 200px; min-width: 0; height: 28px; color: var(--ink); font-weight: 700; }
+.name .field { flex: 0 1 200px; min-width: 0; height: 28px; color: var(--ink); }
 .name span { max-width: 340px; }
 .brand, .how { display: inline-flex; align-items: center; }
 .how { gap: 6px; height: 30px; padding: 0 6px; border: 0; background: transparent; white-space: nowrap; }
@@ -19,8 +19,8 @@ h2 { flex: none; display: flex; align-items: center; height: 36px; padding: 0 12
 .aircraft strong { display: block; }
 main { min-width: 0; display: flex; flex-direction: column; }
 .modes { flex: none; display: flex; justify-content: center; height: 36px; border-bottom: 1px solid var(--line); }
-.modes button { min-width: 84px; padding: 0 14px; border: 0; background: var(--btn); font-weight: 700; }
-.modes button[aria-pressed='true'] { background: var(--sel); color: var(--selink); }
+.modes button { min-width: 84px; padding: 0 14px; border: 0; background: var(--btn); }
+.modes button[aria-pressed='true'] { background: var(--sel); color: var(--selink); font-weight: 700; }
 .modes button:focus-visible { outline-offset: -3px; }
 .doubts { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 12px; border-bottom: 1px solid var(--line); background: var(--tint); }
 .stage { position: relative; flex: 1; min-height: 0; background: var(--view); }
@@ -32,8 +32,14 @@ wp-aircraft-view { position: absolute; inset: 0; }
 .status label { display: flex; align-items: center; gap: 6px; }
 .status input { margin: 0; accent-color: var(--ctl); }
 .status .segments button { height: 22px; }
-.reset { display: flex; margin-left: auto; }
+.reset { display: flex; flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
 .reset button { height: 24px; padding: 0 6px; border: 0; background: transparent; color: var(--ink); }
+
+/* The panels are still there: what was chosen in them goes on. */
+.work.wide { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+.wide > section { display: none; }
+.wide > main { grid-area: auto; border: 0; }
+.reset svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.8; }
 
 .how svg { fill: none; stroke: currentColor; stroke-width: 1.5; }
 
@@ -53,6 +59,7 @@ wp-aircraft-view { position: absolute; inset: 0; }
 }
 @media (pointer: coarse) {
   .brand, .how, .reset button, .status label { min-height: 36px; }
+  .reset button { min-width: 36px; }
   .photo { justify-content: center; min-width: 36px; }
   .modes { height: 37px; }
   .status .segments button { height: 36px; }

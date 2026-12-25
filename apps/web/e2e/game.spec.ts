@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { unzipSync } from 'fflate';
 import { chooserGives, gameFiles, onDisk, written } from './invented-game';
-import { expect, home, keep, painted, projectOf, showAircraft, test } from './site';
+import { addLayers, expect, home, keep, painted, projectOf, showAircraft, test } from './site';
 
 const FIND = { name: 'Find my War Thunder' };
 const row = (name: string) => ({ name: new RegExp(`^${name}`) });
@@ -200,7 +200,7 @@ test('AC-012-1 a browser without a folder button uses the plain chooser', async 
   await page.getByRole('link', { name: 'Start painting' }).click();
   await painted(page);
   /* The game made this file for the template: there is nothing to look for. */
-  await page.getByRole('region', { name: 'Layers' }).getByRole('button', { name: /^Weathering/ }).click();
+  await addLayers(page, ['Weathering']);
   await expect(page.getByRole('button', { name: 'Use that file' })).toBeVisible();
 });
 
@@ -217,7 +217,7 @@ test('AC-012-13 a number on a place that both sides share says that it reads bac
   await page.getByRole('link', { name: 'Start painting' }).click();
   await painted(page);
   await page.getByRole('button', { name: 'Got it' }).click();
-  await page.getByRole('region', { name: 'Layers' }).getByRole('button', { name: /^Number/ }).first().click();
+  await addLayers(page, ['Numbers']);
   await expect(page.getByRole('note')).toHaveCount(0);
   await page.getByRole('button', { name: 'Wing tops' }).click();
   await expect(page.getByRole('note')).toHaveText('Left and right wear the same paint here, so the number reads backwards on one side.');

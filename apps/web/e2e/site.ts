@@ -1,7 +1,10 @@
 import { test as base, expect, type Locator, type Page } from '@playwright/test';
-import type { Layer, PathStroke, Project } from '@wingpainter/engine';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import type { Layer, PathStroke, Platform, Project } from '@wingpainter/engine';
 import sharp from 'sharp';
-import { toyFiles } from './toy-files';
+import { toy, toyFiles } from './toy-files';
+import { wholeSkin } from './whole-skin';
 
 /** Serves the invented aircraft instead of whatever `public/platforms` has, and fails on any error in the console. */
 export const test = base.extend<{ errors: string[]; toy: void }>({
@@ -32,8 +35,50 @@ export { expect };
 /** Finds what a text of the app is on the page, when it is in another language. */
 export type Say = (text: string) => string;
 
-export const openEditor = async (page: Page, id = 'toy', say?: Say) => {
+/** The editor as anybody finds it: a new skin has only its base. */
+export const openNew = async (page: Page, id = 'toy', say?: Say) => {
   await page.goto(`#/editor/${id}`);
+  await painted(page, say);
+};
+
+/** The editor with a skin that has one of each layer, unless there already is a skin to go on with. */
+export const openEditor = async (page: Page, id = 'toy', say?: Say) => {
+  await openNew(page, id, say);
+  if (new URL(page.url()).hash.includes('skin=new')) await wearAll(page, id, say);
+};
+
+/** Adds the layers that a new skin does not have, as anybody would. */
+export const addLayers = async (page: Page, names: readonly string[] = ['Camouflage', 'Numbers', 'Weathering']) => {
+  const layers = page.getByRole('region', { name: 'Layers' });
+  for (const name of names) {
+    await layers.getByRole('button', { name: 'Add', exact: true }).click();
+    await layers.getByRole('group', { name: 'Add' }).getByRole('button', { name, exact: true }).click();
+  }
+};
+
+/** An image from a file, also in a skin that has none. */
+export const addImage = async (page: Page, file: { readonly name: string; readonly mimeType: string; readonly buffer: Buffer }) => {
+  const layers = page.getByRole('region', { name: 'Layers' });
+  await layers.getByRole('button', { name: 'Add', exact: true }).click();
+  await layers.getByRole('group', { name: 'Add' }).locator('input').setInputFiles(file);
+};
+
+const wearAll = async (page: Page, id: string, say?: Say) => {
+  const platform = id === 'toy' ? toy : (JSON.parse(await readFile(join(import.meta.dirname, '../../../public/platforms', id, 'platform.json'), 'utf8')) as Platform);
+  const project = wholeSkin(platform);
+  await page.evaluate(async (project) => {
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open('wingpainter');
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const change = db.transaction('skins', 'readwrite');
+    change.objectStore('skins').put({ id: project.id, platform: project.platform, updated: Date.now(), project });
+    await new Promise((resolve) => (change.oncomplete = resolve));
+    db.close();
+    location.replace(`#/editor/${project.platform}?skin=${project.id}`);
+  }, project);
+  await expect(page.getByRole('banner').getByRole('textbox')).toHaveValue(project.name);
   await painted(page, say);
 };
 

@@ -5,7 +5,7 @@ import { toyPlatform, toyProject, toyStrokes } from '../../../packages/engine/te
 import { findLayer } from '../src/app/projects/edits';
 import { History } from '../src/app/projects/history';
 import { addItems, newItem, newText } from '../src/app/projects/mark-edits';
-import { newProject } from '../src/app/projects/new-project';
+import { fullProject } from '../src/app/projects/new-project';
 import { placeIn } from '../src/app/projects/places';
 import { platformOf, projectFrom } from '../src/app/projects/project-file';
 import { imagesOf, renameImages } from '../src/app/projects/project-store';
@@ -26,7 +26,7 @@ const png = (width = 10, height = 20, fill = 7) => {
 
 /** One of each kind of layer, with everything it can hold. */
 const full = (): Project => {
-  const start = addItems([newItem({ name: 'mine', image: { source: 'file:abc-1', shape: 'Circle', border: 12, borderColor: '#aabbcc', softness: 4, flipped: true } }, [nose]), newItem({ text: { ...newText, value: 'Дон\nГордон' } }, [nose])])(newProject(platform));
+  const start = addItems([newItem({ name: 'mine', image: { source: 'file:abc-1', shape: 'Circle', border: 12, borderColor: '#aabbcc', softness: 4, flipped: true } }, [nose]), newItem({ text: { ...newText, value: 'Дон\nГордон' } }, [nose])])(fullProject(platform));
   return { ...start, name: 'Tiburón <b>#1</b>', variants: ['toy'], layers: start.layers.toSpliced(1, 0, { kind: 'paint', id: 'p1', name: 'Paint 1', opacity: 80, strokes: [...toyStrokes, { tool: 'group', strength: 0.5, strokes: toyStrokes }] }) };
 };
 const open = (file: Uint8Array) => projectFrom(unpackProject(file).json, platform);
@@ -126,12 +126,13 @@ describe('AC-006-4 a file is not to be trusted', () => {
     const twins = open(zipOf(broken('layers', [paint, { ...paint, id: 'numbers' }, ...layers]))).layers.map((l) => l.id);
     expect(new Set(twins).size).toBe(twins.length);
   });
-  it('missing layers come back without anything painted', () => {
-    const base = full().layers.at(-1)!;
-    const project = open(zipOf(broken('layers', [base])));
-    expect(project.layers.map((l) => l.kind)).toEqual(['weathering', 'marks', 'numbers', 'camouflage', 'base']);
-    expect(findLayer(project, 'camouflage')!.hidden).toBe(true);
-    expect(findLayer(project, 'numbers')!.places).toEqual([]);
+  it('AC-023-3 a layer that is not there stays away, and those that are keep their order', () => {
+    const { layers } = full();
+    const kinds = (each: readonly unknown[]) => open(zipOf(broken('layers', each))).layers.map((l) => l.kind);
+    expect(kinds([layers.at(-1)])).toEqual(['base']);
+    const some = layers.filter(({ kind }) => kind !== 'camouflage');
+    expect(kinds(some)).toEqual(some.map(({ kind }) => kind));
+    expect(kinds(layers)).toEqual(layers.map(({ kind }) => kind));
   });
   it('a project of the engine tests is read too', () => {
     const { layers, ...rest } = toyProject();

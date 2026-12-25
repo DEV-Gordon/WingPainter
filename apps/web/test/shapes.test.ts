@@ -2,10 +2,10 @@ import type { Outline, PaintLayer, Platform, Project, ShapeStroke, SignShape } f
 import { describe, expect, it } from 'vitest';
 import { toyPlatform, toyStrokes } from '../../../packages/engine/test/support/toy';
 import { frameOf } from '../src/app/editor/shapes';
-import { newProject } from '../src/app/projects/new-project';
+import { fullProject } from '../src/app/projects/new-project';
 import { addPaint, addStroke, mergeDown } from '../src/app/projects/paint-edits';
 import { projectFrom } from '../src/app/projects/project-file';
-import { drawnShape, dropShape, editShape, fittedShape, INCH, inInches, nameOfShape, nudgedShape, offered, paintAs, paintOf, seatAt, seatFrom, shapesOf, SIGN_NAMES, signShape, written, type FittedName } from '../src/app/projects/shape-edits';
+import { addShapeCopy, copyOfShape, drawnShape, dropShape, editShape, fittedShape, INCH, inInches, moveShape, nameOfShape, nudgedShape, offered, paintAs, paintOf, seatAt, seatFrom, shapesOf, SIGN_NAMES, signShape, written, type FittedName } from '../src/app/projects/shape-edits';
 
 const platform: Platform = { ...toyPlatform, zones: { Nose: ['side', 3, 0, 0.6, 0.4, 0.5] } };
 const outline: Outline = {
@@ -22,7 +22,7 @@ const every = (): ShapeStroke[] => [
   ...(['Rectangle', 'Ellipse', 'Ring', 'Triangle', 'Polygon'] as const).map((name) => drawnShape(name, seatAt(side, 1, 0.5), '#d3222a', true)),
   ...SIGN_NAMES.map((name) => signShape(name, (w, h) => seatAt(side, w, h), true)),
 ];
-const withStrokes = (strokes: PaintLayer['strokes']): Project => strokes.reduce((project, stroke) => addStroke('a', stroke)(project), addPaint('a', '')(newProject(platform)));
+const withStrokes = (strokes: PaintLayer['strokes']): Project => strokes.reduce((project, stroke) => addStroke('a', stroke)(project), addPaint('a', '')(fullProject(platform)));
 const paintIn = (project: Project) => project.layers.find((l): l is PaintLayer => l.kind === 'paint')!;
 const reopen = (project: unknown) => projectFrom(JSON.parse(JSON.stringify(project)), platform);
 
@@ -127,5 +127,33 @@ describe('shapes in a project', () => {
     expect(new Set(twins.map(({ id }) => id)).size).toBe(2);
     const merged = mergeDown('b')(addStroke('b', tips)(addPaint('b', 'a')(withStrokes([tips]))));
     expect(reopen(merged)).toEqual(merged);
+  });
+});
+
+describe('AC-023-7 the list of shapes', () => {
+  const [tips, , nose] = every();
+  const [brush] = toyStrokes;
+  const mixed = withStrokes([tips, brush, nose, brush]);
+  const strokes = (project: Project) => paintIn(project).strokes;
+
+  it('a shape changes places with the next one, and the strokes between them stay', () => {
+    expect(strokes(moveShape('a', tips.id, 1)(mixed))).toEqual([nose, brush, tips, brush]);
+    expect(strokes(moveShape('a', nose.id, -1)(mixed))).toEqual([nose, brush, tips, brush]);
+    expect(strokes(moveShape('a', nose.id, 1)(mixed))).toEqual([tips, brush, nose, brush]);
+    expect(strokes(moveShape('a', tips.id, -1)(mixed))).toEqual([tips, brush, nose, brush]);
+  });
+  it('a copy goes right over the original: a little to one side, or in the same place if the aircraft says it', () => {
+    for (const shape of every()) {
+      const copy = copyOfShape(shape);
+      expect(copy.id).not.toBe(shape.id);
+      if ('axis' in shape) expect(copy).not.toMatchObject({ x: shape.x });
+      else expect(copy).toEqual({ ...shape, id: copy.id });
+      expect(strokes(addShapeCopy('a', tips.id, copy)(mixed))).toEqual([tips, copy, brush, nose, brush]);
+    }
+  });
+  it('a hidden one is kept in the file', () => {
+    const hidden = editShape('a', tips.id, { hidden: true })(mixed);
+    expect(reopen(hidden)).toEqual(hidden);
+    expect(editShape('a', tips.id, { hidden: undefined })(hidden)).toEqual(mixed);
   });
 });

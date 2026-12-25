@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import type { SkinLayer } from '@wingpainter/engine';
 import { findLayer, flipHidden, setOpacity } from '../projects/edits';
-import { editWorn, takeOffSkin } from '../projects/worn-edits';
+import { editWorn } from '../projects/worn-edits';
+import { OVER_A_SKIN } from '../projects/new-project';
 import { ColorPicker, Slider } from './controls';
 import { OpenSkin } from './open-skin';
 import { WornSkin } from './worn-skin';
@@ -21,11 +22,13 @@ export class SkinPanel {
   /** The user wants to choose another one. */
   readonly replaced = output();
 
-  protected readonly covered = computed(() => {
+  /** The camouflage was made lighter to let this skin show, and still is. */
+  protected readonly shared = computed(() => {
     const project = this.skin.project();
     const camouflage = project && findLayer(project, 'camouflage');
-    return !!camouflage && !camouflage.hidden && !this.layer().hidden && !this.worn.keepsBoth();
+    return this.worn.letShow() && !!camouflage && !camouflage.hidden && camouflage.opacity === OVER_A_SKIN;
   });
+  protected readonly over = OVER_A_SKIN;
   protected readonly size = computed(() => `${Math.max(1, Math.round((this.worn.held()?.bytes ?? 0) / 1e6))} MB`);
   protected readonly settings = computed(() => {
     const { brightness, contrast, saturation } = this.layer();
@@ -37,7 +40,6 @@ export class SkinPanel {
   });
   protected readonly flipHidden = flipHidden;
   protected readonly setOpacity = setOpacity;
-  protected readonly takeOffSkin = takeOffSkin;
 
   protected edit(change: Partial<SkinLayer>): void {
     this.skin.edit(editWorn(change));

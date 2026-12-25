@@ -172,6 +172,7 @@ interface ShapeBase {
   readonly tool: 'shape';
   /** Its own in the layer. */
   readonly id: string;
+  readonly hidden?: boolean;
   readonly strength: number;
 }
 

@@ -21,54 +21,56 @@
 /* The tokens of docs/design.md. A test compares them. */
 :root {
   color-scheme: dark;
-  --panel: #1f2427;
-  --btn: #2a3135;
-  --view: #5f686c;
+  --panel: #1a1b1b;
+  --btn: #262727;
+  --view: #5c5e5d;
   --viewink: #ffffff;
-  --line: #363e42;
-  --line2: #566267;
-  --ink: #dde1e0;
-  --muted: #9ba6a9;
-  --off: #667277;
-  --sel: #566870;
+  --line: #323333;
+  --line2: #5a5c5b;
+  --ink: #dedfdd;
+  --muted: #a0a29f;
+  --off: #6e706e;
+  --sel: #565856;
   --selink: #ffffff;
-  --accent: #c9a65a;
-  --accink: #17191a;
-  --rowsel: #343d42;
-  --tint: #283034;
-  --well: #3b4449;
-  --grid: #6a7377;
-  --ctl: #a3b0b5;
+  --accent: #d8cfb9;
+  --accink: #1a1b1b;
+  --rowsel: #343534;
+  --tint: #242525;
+  --well: #3a3b3a;
+  --grid: #6a6c6b;
+  --ctl: #b4b4af;
   --bad: #ea9a8c;
-  --drawing: invert(1) hue-rotate(180deg) saturate(0.25);
+  --drawing: invert(1) saturate(0);
 }
 :root[data-look='light'] {
   color-scheme: light;
-  --panel: #eceeed;
-  --btn: #fbfcfb;
-  --view: #c0c7c9;
-  --viewink: #1d2326;
-  --line: #cdd3d3;
-  --line2: #96a2a6;
-  --ink: #1d2326;
-  --muted: #546066;
-  --off: #a5afb2;
-  --sel: #44535b;
+  --panel: #ecedeb;
+  --btn: #fbfbfa;
+  --view: #c2c4c2;
+  --viewink: #1f2020;
+  --line: #d0d2cf;
+  --line2: #989a98;
+  --ink: #1f2020;
+  --muted: #575957;
+  --off: #a7a9a7;
+  --sel: #4a4c4a;
   --selink: #ffffff;
-  --accent: #7d5f1b;
+  --accent: #5f5744;
   --accink: #ffffff;
-  --rowsel: #d3dadb;
-  --tint: #e1e6e6;
-  --well: #d9dfdf;
-  --grid: #b3bbbe;
-  --ctl: #44535b;
+  --rowsel: #d6d7d4;
+  --tint: #e1e2e0;
+  --well: #dadbd9;
+  --grid: #b4b6b4;
+  --ctl: #4a4c4a;
   --bad: #a3271b;
-  --drawing: saturate(0.25);
+  --drawing: saturate(0);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; background: var(--panel); color: var(--ink); font: 12px/1.4 B612, sans-serif; }
 h1, h2, h3, p { margin: 0; }
+/* Bold is for titles and for what is selected. */
+strong { font-weight: 400; }
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: default; color: var(--off); }
@@ -79,7 +81,7 @@ button:disabled { cursor: default; color: var(--off); }
 .heard { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 30px; padding: 0 12px; border: 1px solid var(--line2); border-radius: 2px; background: var(--btn); color: var(--ink); text-decoration: none; }
-.button.main { border-color: var(--accent); background: var(--accent); color: var(--accink); font-weight: 700; }
+.button.main { border-color: var(--accent); background: var(--accent); color: var(--accink); }
 .button.bad { color: var(--bad); }
 .icon { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; border: 0; background: transparent; }
 .icon svg, .button svg { fill: none; stroke: currentColor; stroke-width: 1.5; }

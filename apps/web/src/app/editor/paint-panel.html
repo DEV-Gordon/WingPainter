@@ -58,14 +58,10 @@
   }
   @if (painting.tool() !== 'Eraser' && painting.tool() !== 'Shapes') {
     <wp-color [label]="'Color' | t" [color]="painting.color()" (changed)="painting.color.set($event)" />
-    <div class="quick" role="group" [attr.aria-label]="'Quick colors' | t">
-      @for (color of quick(); track color) {
-        <button type="button" [style.background]="color" [attr.aria-label]="'Use {}' | t: color" [title]="color" [attr.aria-pressed]="painting.color() === color" (click)="painting.color.set(color)"></button>
-      }
-    </div>
+    <wp-quick-colors [colors]="quick()" [chosen]="painting.color()" (picked)="painting.color.set($event)" />
   }
   @if (painting.draws()) {
-    <wp-slider [label]="'Size' | t" [value]="painting.size()" [text]="sizeName()" (changed)="painting.size.set($event)" />
+    <wp-slider [label]="'Size' | t" [value]="painting.size()" [text]="sizeName()" [read]="readSize" (changed)="painting.size.set($event)" />
     @if (painting.hasTips() && painting.own(); as brush) {
       <wp-slider [label]="'Spacing' | t" [min]="5" [max]="200" [value]="painting.spacing()" (changed)="painting.spacing.set($event)" />
       <div class="row turn">

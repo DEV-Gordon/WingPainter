@@ -1,10 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, computed, ElementRef, inject, Injector, signal } from '@angular/core';
 import { patternSwatch, weatherSwatch, type Layer } from '@wingpainter/engine';
 import { colorsOf, fixedIn, flipHidden, isFixed, moveLayer, seedOf } from '../projects/edits';
 import { BASE_COLORS } from './base-colors';
 import { fontOf } from '../engine/fonts';
+import { renamePaint } from '../projects/paint-edits';
 import { labelOf } from '../projects/mark-edits';
 import { Swatch } from './controls';
+import { LayerMenu } from './layer-menu';
 import { MarkPicture } from './mark-picture';
 import { OpenSkin } from './open-skin';
 import { PaintPicture } from './paint-picture';
@@ -54,7 +56,7 @@ export const noteOf = (layer: Layer, hasLines: boolean): string => {
 /** The layers, from top to bottom. */
 @Component({
   selector: 'wp-layer-list',
-  imports: [T, MarkPicture, PaintPicture, Swatch],
+  imports: [T, LayerMenu, MarkPicture, PaintPicture, Swatch],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './layer-list.html',
   styleUrl: './layer-list.css',
@@ -84,21 +86,75 @@ export class LayerList {
   protected readonly flipHidden = flipHidden;
   protected readonly moveLayer = moveLayer;
   protected readonly fontOf = fontOf;
-  #dragged = '';
+  /** Id of the one that is being dragged, and the place between two rows where it would fall, from 0. */
+  protected readonly dragged = signal('');
+  protected readonly gap = signal(-1);
+  /** The one whose name is being written. */
+  protected readonly renaming = signal('');
+  readonly #injector = inject(Injector);
+  readonly #host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   protected drag(event: DragEvent, layer: Layer): void {
-    this.#dragged = layer.id;
+    this.dragged.set(layer.id);
     /* Firefox drags nothing without data. */
     event.dataTransfer?.setData('text/plain', titleOf(layer));
   }
 
-  protected over(event: DragEvent, layer: Layer): void {
-    if (this.#dragged && !isFixed(layer)) event.preventDefault();
+  /** Over the upper half of a row it goes above it, and below it over the other one. */
+  protected over(event: DragEvent, at: number): void {
+    if (!this.dragged()) return;
+    const { top, height } = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    const gap = event.clientY < top + height / 2 ? at : at + 1;
+    const from = this.layers().findIndex((l) => l.id === this.dragged());
+    const moves = gap <= this.lowest() + 1 && gap !== from && gap !== from + 1;
+    this.gap.set(moves ? gap : -1);
+    if (moves) event.preventDefault();
   }
 
-  protected drop(event: DragEvent, at: number): void {
+  protected drop(event: DragEvent): void {
+    const [gap, from] = [this.gap(), this.layers().findIndex((l) => l.id === this.dragged())];
+    if (gap < 0) return;
     event.preventDefault();
-    this.skin.edit(moveLayer(this.#dragged, at));
-    this.#dragged = '';
+    this.skin.edit(moveLayer(this.dragged(), gap > from ? gap - 1 : gap));
+    this.stop();
   }
+
+  /** Out of the list. From one row to the next, the other one already says where it falls. */
+  protected leave(event: DragEvent): void {
+    if (!(event.relatedTarget instanceof Node && (event.currentTarget as HTMLElement).parentElement!.contains(event.relatedTarget))) this.gap.set(-1);
+  }
+
+  protected stop(): void {
+    this.dragged.set('');
+    this.gap.set(-1);
+  }
+
+  protected ask(event: MouseEvent, menu: LayerMenu): void {
+    /* The keyboard has its own key for it, and says no place. */
+    if (event.target instanceof HTMLInputElement) return;
+    event.preventDefault();
+    const { left, bottom } = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    menu.open(event.clientX || event.clientY ? { x: event.clientX, y: event.clientY } : { x: left, y: bottom });
+  }
+
+  protected remove(event: Event, layer: Layer): void {
+    if (layer.kind === 'base') return;
+    event.preventDefault();
+    this.skin.remove(layer.id);
+  }
+
+  protected startRenaming(id: string): void {
+    this.skin.selected.set(id);
+    this.renaming.set(id);
+    /* It is not there yet. */
+    afterNextRender(() => this.#host.nativeElement.querySelector<HTMLInputElement>('.rename')?.select(), { injector: this.#injector });
+  }
+
+  protected rename(id: string, name: string): void {
+    if (this.renaming() !== id) return;
+    this.renaming.set('');
+    const layer = this.layers().find((l) => l.id === id);
+    if (layer && name.trim() && name !== titleOf(layer)) this.skin.edit(renamePaint(id, name.trim()), true);
+  }
+
 }

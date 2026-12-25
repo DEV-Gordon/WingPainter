@@ -3,10 +3,12 @@ import { brushSwatch, TIPS, tipSwatch, type AreaName, type OwnBrush, type PaintL
 import { colorsOf, findLayer, flipHidden, setOpacity } from '../projects/edits';
 import { clearPaint, MOST_BRUSHES, MOST_PAINTS, MOST_STROKES, paintsOf, renamePaint } from '../projects/paint-edits';
 import { fingers } from '../look/fingers';
+import { readMetres } from '../projects/measures';
 import { ColorPicker, Slider, Swatch } from './controls';
 import { OpenSkin } from './open-skin';
 import { OwnTips } from './own-tips';
-import { Painting, type ToolName } from './painting';
+import { Painting, sizeOf, type ToolName } from './painting';
+import { QuickColors } from './quick-colors';
 import { ShapesPanel } from './shapes-panel';
 import { T } from '../language/t';
 import { inMetres, isMetric, layerName } from '../language/names';
@@ -45,7 +47,7 @@ const inFeet = (metres: number) => {
 
 @Component({
   selector: 'wp-paint-panel',
-  imports: [T, ColorPicker, ShapesPanel, Slider, Swatch],
+  imports: [T, ColorPicker, QuickColors, ShapesPanel, Slider, Swatch],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './paint-panel.html',
   styleUrls: ['./panel.css', './paint-panel.css'],
@@ -71,6 +73,11 @@ export class PaintPanel {
   });
   protected readonly layerName = layerName;
   protected readonly sizeName = computed(() => inFeet(this.painting.radius() * 2));
+
+  protected readonly readSize = (text: string, shown: string) => {
+    const metres = readMetres(text, shown);
+    return metres === null ? null : sizeOf(metres / 2);
+  };
 
   /** Only a mouse can ask a button why it is off. */
   protected readonly apart = computed(() => fingers() && !this.painting.target() && paintsOf(this.skin.project()!).length > 1);

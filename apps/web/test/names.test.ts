@@ -3,13 +3,13 @@ import { describe, expect, it } from 'vitest';
 import { toyPlatform } from '../../../packages/engine/test/support/toy';
 import { folderName } from '../src/app/download/skin-files';
 import { freeName, isAutomatic, LONGEST, nameAfter } from '../src/app/projects/names';
-import { newProject } from '../src/app/projects/new-project';
+import { fullProject } from '../src/app/projects/new-project';
 import { wearSkin } from '../src/app/projects/worn-edits';
 
 const toy: Platform = { ...toyPlatform, name: 'Su-25', zones: { Nose: ['side', 3, 0, 0.6, 0.5, 0.5] }, variants: [{ ...toyPlatform.variants[0], name: 'Su-25' }] };
 const named = (project: Project, name: string): Project => ({ ...project, name });
 const camouflage = (project: Project, change: Partial<CamouflageLayer>): Project => ({ ...project, layers: project.layers.map((layer) => (layer.kind === 'camouflage' ? { ...layer, ...change } : layer)) });
-const fresh = newProject(toy);
+const fresh = fullProject(toy);
 const born = named(fresh, freeName(fresh, toy, []));
 
 describe('AC-020-2 the name by itself', () => {
@@ -19,7 +19,11 @@ describe('AC-020-2 the name by itself', () => {
     expect(after({ scheme: 'Digital grey', pattern: 'Digital' })).toBe('Su-25 Digital grey');
     expect(after({ pattern: 'Tiger' })).toBe('Su-25 Tiger');
     expect(after({ size: 2 })).toBe('Su-25 Tactical');
-    expect(after({ hidden: true })).toBe('Su-25 plain');
+    expect(after({ hidden: true })).toBe('Su-25');
+    /* What a bare skin was called before is still not a name of the user. */
+    const bare = camouflage(born, { hidden: true });
+    expect(isAutomatic(named(bare, 'Su-25 plain 2'), toy)).toBe(true);
+    expect(nameAfter(named(bare, 'Su-25 plain'), born, toy, []).name).toBe(born.name);
     const worn = wearSkin('Red Star', 'p')(born);
     expect(nameAfter(born, camouflage(worn, { hidden: true }), toy, []).name).toBe('Su-25 Red Star');
     expect((worn.layers.at(-2) as SkinLayer).name).toBe('Red Star');

@@ -10,7 +10,7 @@ const LEAST = 0.3;
 const SETTLED = 120;
 
 type Plain = PathStroke | FillStroke | ShapeStroke;
-const flat = (strokes: readonly Stroke[]): Plain[] => strokes.flatMap((s) => (s.tool === 'group' ? flat(s.strokes) : [s]));
+const flat = (strokes: readonly Stroke[]): Plain[] => strokes.flatMap((s) => (s.tool === 'group' ? flat(s.strokes) : s.tool === 'shape' && s.hidden ? [] : [s]));
 
 /** A small drawing of a paint layer, from the side or from above: from where most of it is seen. */
 const draw = (x: CanvasRenderingContext2D, layer: readonly Stroke[]): void => {

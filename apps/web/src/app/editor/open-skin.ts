@@ -1,11 +1,11 @@
-import { DestroyRef, inject, Injectable, signal } from '@angular/core';
+import { DestroyRef, inject, Injectable, linkedSignal, signal } from '@angular/core';
 import type { Platform, Project } from '@wingpainter/engine';
 import { NEW } from './address';
-import type { Edit } from '../projects/edits';
+import { dropLayer, mainLayer, onlyWith, type Edit } from '../projects/edits';
 import { Gestures } from '../projects/gestures';
 import { History } from '../projects/history';
 import { freeName, isAutomatic, isTaken, nameAfter } from '../projects/names';
-import { newProject } from '../projects/new-project';
+import { addLayer, newProject, type SingleKind } from '../projects/new-project';
 import { imagesOf, ProjectStore, wornBy } from '../projects/project-store';
 
 /** A new skin is kept from its first change on, and one from outside at once. */
@@ -24,7 +24,11 @@ export class OpenSkin {
   readonly project = this.#project.asReadonly();
   readonly platform = signal<Platform | null>(null);
   /** Id of the layer whose settings show. */
-  readonly selected = signal('camouflage');
+  readonly selected = signal('base');
+  /** Only the layer whose settings show is on the aircraft. It is a way to look: the skin does not change. */
+  readonly alone = linkedSignal({ source: this.selected, computation: () => false });
+  /** The same skin always gives the same one, so that the painter knows what it has. */
+  readonly #looks = new WeakMap<Project, { readonly layer: string; readonly project: Project }>();
   readonly note = signal<'' | 'saved' | 'not saved'>('');
 
   /** It is in this browser, or was going to be. A new one that nobody changed is not. */
@@ -67,6 +71,37 @@ export class OpenSkin {
     const after = platform ? nameAfter(before, changed, platform, this.#others) : changed;
     this.#history.record(before, alone ? null : this.#gestures.current, this.#gestures.held);
     this.#show(after);
+  }
+
+  /** A project as it has to be on the aircraft. */
+  seen(project: Project): Project {
+    if (!this.alone()) return project;
+    const layer = this.selected();
+    const had = this.#looks.get(project);
+    if (had?.layer === layer) return had.project;
+    const look = { layer, project: onlyWith(project, layer) };
+    this.#looks.set(project, look);
+    return look.project;
+  }
+
+  /** Adds a layer that the skin has once, and shows its settings. */
+  add(kind: SingleKind): void {
+    const platform = this.platform();
+    if (!platform) return;
+    this.alone.set(false);
+    this.edit(addLayer(platform, kind), true);
+    this.selected.set(kind);
+  }
+
+  /** The one right below takes its place. */
+  remove(id: string): void {
+    const layers = this.#project()?.layers ?? [];
+    const next = layers[layers.findIndex((l) => l.id === id) + 1];
+    if (!next) return;
+    const chosen = this.selected();
+    this.alone.set(false);
+    this.edit(dropLayer(id), true);
+    this.selected.set(chosen === id ? next.id : chosen);
   }
 
   undo(): void {
@@ -112,7 +147,7 @@ export class OpenSkin {
     if (this.#unsaved) {
       /* It cannot be kept, so it would be lost: the other one takes its place, and Undo brings it back. */
       this.edit(({ id }) => ({ ...project, id }), true);
-      this.selected.set('camouflage');
+      this.selected.set(mainLayer(project));
       return;
     }
     const [images, worn] = [[...this.#images], [...this.#worn]];
@@ -132,7 +167,7 @@ export class OpenSkin {
     this.#kept.set(true);
     this.#note(project);
     this.#count();
-    if (!project.layers.some((layer) => layer.id === this.selected())) this.selected.set('camouflage');
+    if (!project.layers.some((layer) => layer.id === this.selected())) this.selected.set(mainLayer(project));
     const now = Date.now();
     if (!this.#unsaved) this.#since = now;
     this.#unsaved = project;
@@ -167,7 +202,8 @@ export class OpenSkin {
     this.#note(project);
     this.#history.clear();
     this.#count();
-    this.selected.set('camouflage');
+    this.selected.set(mainLayer(project));
+    this.alone.set(false);
   }
 
   #note(project: Project): void {

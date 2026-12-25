@@ -2,9 +2,10 @@ import { BRUSH_SIDE, ownBrush, type PathStroke, type Platform, type Project, typ
 import { strToU8, zipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
 import { toyPlatform as bare, toyStrokes } from '../../../packages/engine/test/support/toy';
+import { dropLayer } from '../src/app/projects/edits';
 import { coverFrom } from '../src/app/projects/brush-image';
-import { newProject } from '../src/app/projects/new-project';
-import { addStroke, brushesIn, dropPaint, MOST_BRUSHES } from '../src/app/projects/paint-edits';
+import { fullProject } from '../src/app/projects/new-project';
+import { addStroke, brushesIn, MOST_BRUSHES } from '../src/app/projects/paint-edits';
 import { projectFrom } from '../src/app/projects/project-file';
 import { packProject, unpackProject } from '../src/app/projects/project-zip';
 
@@ -38,7 +39,7 @@ describe('AC-021-6 own tips in a project', () => {
   const tip = ownBrush('L', coverFrom(image(BLACK, WHITE), 200, 120)!);
   const other = ownBrush('Full', new Uint8Array(BRUSH_SIDE ** 2).fill(255));
   const toyPlatform: Platform = { ...bare, zones: { Nose: ['side', 3, 0, 0.6, 0.5, 0.5] } };
-  const fresh = newProject(toyPlatform);
+  const fresh = fullProject(toyPlatform);
   const start: Project = { ...fresh, layers: [{ kind: 'paint', id: 'mine', name: 'Paint 1', strokes: [] }, ...fresh.layers] };
   const strokeWith = (brush: string): Stroke => ({ ...(toyStrokes[0] as PathStroke), own: { brush, spacing: 0.4, turn: 'Random' } });
   const painted = addStroke('mine', strokeWith(tip.id), tip)(start);
@@ -49,7 +50,7 @@ describe('AC-021-6 own tips in a project', () => {
     expect(addStroke('mine', strokeWith(tip.id), tip)(painted).brushes).toHaveLength(1);
     const inFile = (project: Project) => (unpackProject(packProject(project, new Map())).json as Project).brushes;
     expect(inFile(painted)).toEqual([tip]);
-    expect(inFile(dropPaint('mine')(painted))).toBeUndefined();
+    expect(inFile(dropLayer('mine')(painted))).toBeUndefined();
     expect(brushesIn(addStroke('mine', strokeWith(other.id), other)(painted))).toEqual([tip, other]);
     expect(brushesIn({ ...painted, layers: painted.layers.map((l) => (l.kind === 'paint' ? { ...l, strokes: [{ tool: 'group', strength: 1, strokes: l.strokes }] } : l)) })).toEqual([tip]);
   });

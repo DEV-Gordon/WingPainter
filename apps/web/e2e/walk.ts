@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import sharp from 'sharp';
-import { expect, openEditor, type Say } from './site';
+import { expect, openEditor, openNew, type Say } from './site';
 
 /* All the screens, for what has to be true in every one: sizes, contrast, language. */
 
@@ -21,8 +21,26 @@ export const walk = async (page: Page, see: (name: string) => Promise<void>, say
   await page.goto('');
   await expect(page.getByRole('status')).toContainText(/aircraft|skin|aviones/);
   await see('choosing an aircraft');
+  await openNew(page, 'toy', say);
+  await see('what to start with');
   await openEditor(page, 'toy', say);
   await see('camouflage');
+  await press(page, 'Look|ways').click();
+  await press(page, 'Same paint on both sides').click();
+  await see('the ways to look');
+  await press(page, 'Paint').click();
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('?');
+  await see('the keys');
+  await page.keyboard.press('Escape');
+  await row(say('Camouflage')).click({ button: 'right' });
+  await see('the menu of a layer');
+  await press(page, 'Show only this layer').filter({ visible: true }).click();
+  await see('only one layer');
+  await press(page, 'Show all').click();
+  await press(page, 'Hide panels').click();
+  await see('without the panels');
+  await press(page, 'Show panels').click();
   for (const name of ['Base', 'Numbers', 'Weathering', 'Images']) {
     await row(name === 'Images' ? say('Images, text').split(',')[0] : say(name)).click();
     if (name === 'Images') {

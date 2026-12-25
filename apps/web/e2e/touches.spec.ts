@@ -3,7 +3,7 @@ import { unzipSync } from 'fflate';
 import { readFile } from 'node:fs/promises';
 import { toyTga } from '../../../packages/engine/test/support/toy';
 import { chooserGives, gameFiles, type Files } from './invented-game';
-import { expect, home, openEditor, painted, showAircraft, test } from './site';
+import { addLayers, expect, home, openEditor, painted, showAircraft, test } from './site';
 
 const name = (page: Page) => page.getByRole('banner').getByLabel('Skin name');
 const settings = (page: Page) => page.getByRole('region', { name: 'Layer settings' });
@@ -17,7 +17,7 @@ test('AC-020-1 from an aircraft to its folder in three clicks, without writing a
   const file = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download', exact: true }).click();
   const zip = unzipSync(await readFile(await (await file).path()));
-  expect(new Set(Object.keys(zip).map((path) => path.split('/')[0]))).toEqual(new Set(['Toy_Tactical']));
+  expect(new Set(Object.keys(zip).map((path) => path.split('/')[0]))).toEqual(new Set(['Toy']));
 });
 
 test('AC-020-2 AC-020-4 the name follows the skin until the user writes one, and an empty one comes back', async ({ page }) => {
@@ -51,6 +51,8 @@ test('AC-020-3 a second skin of the same aircraft counts', async ({ page }) => {
   await expect(page.getByText('Saved in this browser')).toBeVisible();
   await page.getByRole('button', { name: 'File', exact: true }).click();
   await page.getByRole('button', { name: 'New skin' }).click();
+  await expect(name(page)).toHaveValue('Toy');
+  await addLayers(page, ['Camouflage']);
   await expect(name(page)).toHaveValue('Toy Tactical 2');
   await size.fill('140');
   await expect(name(page)).toHaveValue('Toy Tactical 2');
@@ -59,6 +61,8 @@ test('AC-020-3 a second skin of the same aircraft counts', async ({ page }) => {
   await showAircraft(page);
   await page.getByRole('button', { name: /^B-52/ }).click();
   await page.getByRole('link', { name: 'Start painting' }).click();
+  await painted(page);
+  await addLayers(page, ['Camouflage']);
   await expect(name(page)).toHaveValue('Toy Tactical 3');
 });
 
@@ -84,7 +88,7 @@ test.describe('panel lines', () => {
     await page.getByRole('button', { name: /^Su-25/ }).click();
     await page.getByRole('link', { name: 'Start painting' }).click();
     await painted(page);
-    await layer(page, 'Weathering').click();
+    await addLayers(page, ['Weathering']);
   };
 
   test('AC-020-5 one thing to do, and Look again says when it is still not there', async ({ page }) => {

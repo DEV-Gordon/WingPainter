@@ -7,7 +7,6 @@ import { language } from './language';
   selector: 'wp-language-button',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<button type="button" class="icon" [lang]="other()" [attr.aria-label]="name()" [title]="name()" (click)="flip()">{{ other() === 'es' ? 'ES' : 'EN' }}</button>`,
-  styles: '.icon { font-weight: 700; }',
 })
 export class LanguageButton {
   protected readonly other = computed(() => (language() === 'en' ? 'es' : 'en'));

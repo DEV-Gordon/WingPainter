@@ -90,9 +90,9 @@ test('layers move with the arrows and by dragging', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Move Camouflage down' })).toBeDisabled();
   await page.getByRole('button', { name: 'Move Camouflage up' }).click();
   await expect.poll(names).toEqual(['Weathering', 'Images, text', 'Camouflage', 'Numbers', 'Base']);
-  await layer(page, 'Weathering').dragTo(layer(page, 'Numbers'));
+  await layer(page, 'Weathering').dragTo(layer(page, 'Numbers'), { targetPosition: { x: 40, y: 30 } });
   await expect.poll(names).toEqual(['Images, text', 'Camouflage', 'Numbers', 'Weathering', 'Base']);
-  await layer(page, 'Images, text').dragTo(layer(page, 'Base'));
+  await layer(page, 'Images, text').dragTo(layer(page, 'Base'), { targetPosition: { x: 40, y: 30 } });
   await expect.poll(names).toEqual(['Images, text', 'Camouflage', 'Numbers', 'Weathering', 'Base']);
   await expect(page.getByRole('button', { name: 'Hide Base' })).toHaveCount(0);
 });

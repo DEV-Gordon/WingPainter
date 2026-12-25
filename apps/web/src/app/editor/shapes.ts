@@ -2,12 +2,13 @@ import { computed, effect, inject, Injectable, linkedSignal, signal, untracked }
 import { isSeated, shapeAt, type DrawnShape, type Extent, type Outline, type PaintLayer, type ShapeStroke, type SignShape } from '@wingpainter/engine';
 import type { SkinPainter } from '../engine/skin-painter';
 import type { Edit } from '../projects/edits';
-import { addStroke } from '../projects/paint-edits';
+import { addStroke, MOST_STROKES } from '../projects/paint-edits';
 import { dragged, freeZone, isShared, zonesOf, type Point } from '../projects/places';
-import { drawnShape, dropShape, editShape, fittedShape, INCH, longOf, middleOf, nudgedShape, offered, seatAt, seatFrom, seatIn, shapesOf, signShape, type DrawnName, type FittedName, type Seat, type ShapeChange, type SignName } from '../projects/shape-edits';
+import { addShapeCopy, copyOfShape, drawnShape, dropShape, editShape, fittedShape, INCH, longOf, middleOf, moveShape, nudgedShape, offered, seatAt, seatFrom, seatIn, shapesOf, signShape, type DrawnName, type FittedName, type Seat, type ShapeChange, type SignName } from '../projects/shape-edits';
 import type { Frame } from '../viewer/frame';
 import type { Held, Look, PenPoint, Touch } from '../viewer/viewer';
 import { OpenSkin } from './open-skin';
+import { RecentColors } from './recent-colors';
 
 const ARROWS: Readonly<Record<string, readonly [right: number, up: number]>> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
 /** Pixels of the screen that make a drag, and not a click with a shaky hand. */
@@ -71,6 +72,7 @@ export const frameOf = (shape: ShapeStroke, outline: Outline | null): Frame | nu
 @Injectable()
 export class Shapes {
   readonly #skin = inject(OpenSkin);
+  readonly #recent = inject(RecentColors);
 
   readonly painter = signal<SkinPainter | null>(null);
   /** Null until it has been worked out. */
@@ -94,7 +96,7 @@ export class Shapes {
   readonly armed = linkedSignal<string | undefined, Armed | null>({ source: () => this.#layer()?.id, computation: () => null });
   readonly frame = computed((): Frame | null => {
     const shape = this.selected();
-    return shape && !this.#layer()?.hidden ? frameOf(shape, this.outline()) : null;
+    return shape && !shape.hidden && !this.#layer()?.hidden ? frameOf(shape, this.outline()) : null;
   });
   /** Whether the selected one looks backwards on one side. */
   readonly backwards = computed(() => {
@@ -167,6 +169,28 @@ export class Shapes {
     if (layer && shape) this.#skin.edit(dropShape(layer.id, shape.id), true);
   }
 
+  /** Changes one of the list, whichever is selected. */
+  flip({ id, hidden }: ShapeStroke): void {
+    const layer = this.#layer();
+    if (layer) this.#skin.edit(editShape(layer.id, id, { hidden: hidden ? undefined : true }), true);
+  }
+
+  /** The list goes from top to bottom: up is over the others. */
+  sort(id: string, by: 1 | -1): void {
+    const layer = this.#layer();
+    if (layer) this.#skin.edit(moveShape(layer.id, id, by), true);
+  }
+
+  duplicate(): boolean {
+    const layer = this.#layer();
+    const shape = this.selected();
+    if (!layer || !shape || layer.strokes.length >= MOST_STROKES) return false;
+    const copy = copyOfShape(shape);
+    this.#skin.edit(addShapeCopy(layer.id, shape.id, copy), true);
+    this.choose(copy.id);
+    return true;
+  }
+
   moveTo(zone: string): void {
     const platform = this.#skin.platform();
     if (platform && zone in platform.zones) this.change(seatIn(platform, zone));
@@ -189,7 +213,7 @@ export class Shapes {
       return true;
     }
     for (const shape of this.list()) {
-      const at = isSeated(shape) && shapeAt(shape, from.point, from.normal);
+      const at = isSeated(shape) && !shape.hidden && shapeAt(shape, from.point, from.normal);
       if (!at || !isSeated(shape)) continue;
       this.choose(shape.id);
       this.#gesture = { ...common, kind: 'move', shape, copy: at === 'copy' };
@@ -276,6 +300,7 @@ export class Shapes {
     if (!layer) return '';
     const add: Edit = addStroke(layer.id, shape);
     this.#skin.edit(add, alone);
+    this.#recent.use(shape.color);
     this.#chosen.set(shape.id);
     if (alone) this.armed.set(null);
     return shape.id;

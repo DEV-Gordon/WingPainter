@@ -208,7 +208,7 @@ test('AC-013-10 everything with the keyboard only', async ({ page }) => {
   await settings(page).getByLabel('Move to').selectOption('Nose');
   expect((await strokesIn(page))[1]).toMatchObject({ axis: 'side', x: 3 });
   /* In a slider, the arrows are for the slider. */
-  await settings(page).getByLabel('Angle').focus();
+  await settings(page).getByLabel('Angle', { exact: true }).focus();
   await page.keyboard.press('ArrowRight');
   expect((await strokesIn(page))[1]).toMatchObject({ x: 3, rotation: 0 });
   await button(page, 'Ellipse').last().focus();

@@ -7,7 +7,7 @@ import { enlarge, expect, openEditor, pixelsOf, test } from './site';
 
 const MAGENTA = '#ff00ff';
 const magenta = (r: number, g: number, b: number) => r > 90 && b > 90 && g < 70;
-const brass = (r: number, g: number, b: number) => r > 170 && Math.abs(r - g - 35) < 25 && g - b > 50;
+const bone = (r: number, g: number, b: number) => r > 195 && Math.abs(r - g - 9) < 6 && Math.abs(g - b - 22) < 9;
 const settings = (page: Page) => page.getByRole('region', { name: 'Layer settings' });
 const view3d = (page: Page) => page.getByRole('application', { name: /in 3D/ });
 const cube = (page: Page) => page.getByRole('button', { name: 'Look from a side' });
@@ -164,7 +164,7 @@ test('AC-018-3 AC-018-5 what is held stays under the pointer, and upside down it
   await page.mouse.click(...at(0.65, 0.48));
   await expect(settings(page).getByRole('group', { name: 'Selected shape' })).toBeVisible();
   await settle(page);
-  const frame = (await pixelsOf(view3d(page))).where(brass);
+  const frame = (await pixelsOf(view3d(page))).where(bone);
   expect(frame.count).toBeGreaterThan(10);
   expect(Math.hypot((frame.x - 0.65) * width, (frame.y - 0.48) * height)).toBeLessThan(12);
 });

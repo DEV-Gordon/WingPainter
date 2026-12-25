@@ -20,7 +20,7 @@ const press = async (page: Page, name = 'Save picture') => {
 };
 
 /** What there is in a picture that is not its background. */
-const inside = async (bytes: Buffer, [r, g, b]: readonly [number, number, number] = [0x5f, 0x68, 0x6c]) => {
+const inside = async (bytes: Buffer, [r, g, b]: readonly [number, number, number] = [0x5c, 0x5e, 0x5d]) => {
   const { data, info } = await sharp(bytes).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   let [left, right, top, bottom] = [info.width, -1, info.height, -1];
   for (let i = 0; i < data.length; i += 4) {
@@ -180,7 +180,7 @@ test('AC-015-7 four views, one scale, each where it says', async ({ page }) => {
   const { info, data } = await sharp(bytes).removeAlpha().raw().toBuffer({ resolveWithObject: true });
   const drawn = (x: number, y: number) => {
     const i = (y * info.width + x) * 3;
-    return Math.abs(data[i] - 0x5f) + Math.abs(data[i + 1] - 0x68) + Math.abs(data[i + 2] - 0x6c) >= 9;
+    return Math.abs(data[i] - 0x5c) + Math.abs(data[i + 1] - 0x5e) + Math.abs(data[i + 2] - 0x5d) >= 9;
   };
   /* Where the empty rows between the two pairs begin. */
   const rows = Array.from({ length: height }, (_, y) => Array.from({ length: 960 }, (_, x) => x).some((x) => drawn(x, y)));

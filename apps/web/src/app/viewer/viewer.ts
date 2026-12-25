@@ -1,7 +1,6 @@
 import {
   Box3,
   BufferAttribute,
-  Color,
   DataTexture,
   DirectionalLight,
   HemisphereLight,
@@ -48,6 +47,19 @@ export type Side = FlatView | 'nose' | 'tail';
 export class NoWebGlError extends Error {
   override readonly name = 'NoWebGlError';
 }
+
+/** The light of the 3D view. The three amounts are parts of the light that shows a colour as it is. */
+export interface Lighting {
+  readonly sky: number;
+  readonly above: string;
+  readonly below: string;
+  readonly sun: number;
+  readonly sunColor: string;
+  /** Towards the sun. */
+  readonly from: readonly [x: number, y: number, z: number];
+}
+/** Light from above and a little from the front. */
+export const DAY: Lighting = { sky: 0.52, above: '#ffffff', below: '#8d9497', sun: 0.62, sunColor: '#ffffff', from: [0.35, 1, 0.22] };
 
 /** Where each flat view looks from, and what is up on the screen. */
 const FLAT: Readonly<Record<FlatView, { from: Vector3; up: Vector3 }>> = {
@@ -142,6 +154,8 @@ export interface Shot {
   readonly metresPerPixel?: number;
   /** This much of a whole turn around the aircraft, always from the same distance. */
   readonly around?: number;
+  /** By day, whatever the light of the view is. */
+  readonly byDay?: boolean;
 }
 
 /** The largest piece of a picture that is drawn at once, in pixels. */
@@ -228,7 +242,7 @@ export class AircraftViewer {
   readonly #renderer: WebGLRenderer;
   readonly #scene = new Scene();
   readonly #sheetScene = new Scene();
-  readonly #sky = new HemisphereLight('#ffffff', '#c9ced0');
+  readonly #sky = new HemisphereLight();
   readonly #sun = new DirectionalLight('#ffffff');
   /** Goes with the view, for the belly when the aircraft is upside down. */
   readonly #lamp = new DirectionalLight('#ffffff', 0);
@@ -268,6 +282,10 @@ export class AircraftViewer {
   #preparing = 0;
   #turning = false;
   #lastTurn = 0;
+  /** Null is without light or shadows: every colour is that of its texel. */
+  #lighting: Lighting | null = DAY;
+  /** On while the 3D view is drawn, and only then: what is drawn over the skin there is not in the pictures. */
+  readonly dressed = { value: false };
   /** From how far the aircraft fits all the way around, for a width and height. */
   #roundabout: { readonly aspect: number; readonly distance: number } | null = null;
 
@@ -417,7 +435,8 @@ export class AircraftViewer {
     const sheet = new WebGLRenderTarget(piece(width), piece(height), { samples: SAMPLES, colorSpace: SRGBColorSpace });
     const picture = new ImageData(width, height);
     const renderer = this.#renderer;
-    const frame = this.#framed;
+    const [frame, lighting] = [this.#framed, this.#lighting];
+    if (shot.byDay) this.setLighting(DAY);
     this.setFrame(null);
     this.#ring.set(null, 0);
     try {
@@ -442,11 +461,29 @@ export class AircraftViewer {
       renderer.setRenderTarget(null);
       renderer.setClearColor('#000000', 0);
       sheet.dispose();
+      if (shot.byDay) this.setLighting(lighting);
       this.setFrame(frame);
       this.#hover(this.#hovered);
     }
     if (!background) clearEdges(picture.data);
     return picture;
+  }
+
+  setLighting(lighting: Lighting | null): void {
+    this.#lighting = lighting;
+    this.#placeSun();
+    this.requestFrame();
+  }
+
+  /** The painted meshes, one for each texture. */
+  get skins(): readonly Mesh[] {
+    return this.#shape?.paint ?? [];
+  }
+
+  /** One step closer, or farther, in every view there is. */
+  zoom(closer: boolean): void {
+    for (const pane of this.#panes.values()) if (this.#byKey(pane, closer ? '+' : '-', false)) pane.moved = true;
+    this.requestFrame();
   }
 
   /** Draws a frame around a mark, wherever it lands. Null takes it off. */
@@ -505,6 +542,8 @@ export class AircraftViewer {
         controls.update();
       }
     }
+    /* Who came first had the room for itself, and now shares its scale. */
+    for (const other of this.#panes.values()) if (other !== pane) this.#resize(other, other.width, other.height);
     this.requestFrame();
   }
 
@@ -754,7 +793,7 @@ export class AircraftViewer {
   #placeSun(): void {
     const { center, radius } = this.#box.getBoundingSphere(new Sphere());
     this.#sun.target.position.copy(center);
-    this.#sun.position.set(0.35, 1, 0.22).normalize().multiplyScalar(radius * 2).add(center);
+    this.#sun.position.set(...(this.#lighting ?? DAY).from).normalize().multiplyScalar(radius * 2).add(center);
     this.#sun.target.updateMatrixWorld();
     const { camera } = this.#sun.shadow;
     camera.left = camera.bottom = -radius;
@@ -1124,7 +1163,9 @@ export class AircraftViewer {
       renderer.setScissor(at.left - left, y, at.width, at.height);
       this.#light(pane.controls instanceof FreeControls ? pane.controls.view : null);
       if (pane.id === '3d') this.onView(pane.camera.quaternion);
+      this.dressed.value = pane.id === '3d';
       renderer.render(pane.id === 'texture' ? this.#sheetScene : this.#scene, pane.camera);
+      this.dressed.value = false;
     }
   }
 
@@ -1140,12 +1181,15 @@ export class AircraftViewer {
     pane.camera.updateProjectionMatrix();
   }
 
-  /** In 3D, light from above and a little from the front. Flat views are for reading colours: even light, no shadows. */
+  /** Flat views are for reading colours: even light, no shadows. */
   #light(view: { readonly up: Vector3; readonly back: Vector3 } | null): void {
-    const inSpace = !!view;
-    this.#sky.intensity = Math.PI * (inSpace ? 0.52 : 1);
-    this.#sky.groundColor = new Color(inSpace ? '#8d9497' : '#ffffff');
-    this.#sun.intensity = Math.PI * (inSpace ? 0.62 : 0);
+    const light = view && this.#lighting;
+    this.#sky.intensity = Math.PI * (light ? light.sky : 1);
+    this.#sky.color.set(light ? light.above : '#ffffff');
+    this.#sky.groundColor.set(light ? light.below : '#ffffff');
+    this.#sun.intensity = Math.PI * (light ? light.sun : 0);
+    this.#sun.color.set(light ? light.sunColor : '#ffffff');
+    this.#lamp.color.copy(this.#sun.color);
     this.#lamp.intensity = view ? this.#sun.intensity * Math.max(0, -view.up.y) : 0;
     if (!view || !this.#lamp.intensity) return;
     /* A light from far away: only where it comes from counts. */

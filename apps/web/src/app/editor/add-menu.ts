@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, type ElementRef, inject, output, viewChild } from '@angular/core';
+import type { Layer } from '@wingpainter/engine';
 import { MOST_PAINTS } from '../projects/paint-edits';
 import { Marks } from './marks';
 import { OpenSkin } from './open-skin';
@@ -10,24 +11,29 @@ import { T } from '../language/t';
   selector: 'wp-add-menu',
   imports: [T],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<button #button type="button" class="icon" popovertarget="add-menu" [attr.aria-label]="'Add' | t" [title]="'Add' | t" [disabled]="!skin.project()">
-      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20"><path stroke-width="2" d="M10 3v14M3 10h14" /></svg>
+  template: `<button #button type="button" class="button" popovertarget="add-menu" [disabled]="!skin.project()">
+      <svg aria-hidden="true" width="12" height="12" viewBox="0 0 20 20"><path stroke-width="2.4" d="M10 3v14M3 10h14" /></svg>
+      {{ 'Add' | t }}
     </button>
     <div #menu popover id="add-menu" role="group" [attr.aria-label]="'Add' | t" (beforetoggle)="place(button)">
+      <button type="button" [disabled]="has('camouflage')" (click)="menu.hidePopover(); skin.add('camouflage')">{{ 'Camouflage' | t }}</button>
+      <button type="button" [disabled]="has('skin')" (click)="menu.hidePopover(); skinWanted.emit()">{{ 'Skin from your game' | t }}</button>
       <button type="button" [disabled]="painting.full()" [title]="painting.full() ? ('Up to {} paint layers' | t: most) : ''" (click)="menu.hidePopover(); painting.addLayer()">{{ 'Paint layer' | t }} @if (painting.full()) { <kbd>{{ '{} of {}' | t: most : most }}</kbd> }</button>
-      <button type="button" (click)="menu.hidePopover(); addText()">{{ 'Text' | t }}</button>
+      <button type="button" [disabled]="has('numbers')" (click)="menu.hidePopover(); skin.add('numbers')">{{ 'Numbers' | t }}</button>
+      <button type="button" (click)="menu.hidePopover(); marks.addText()">{{ 'Text' | t }}</button>
       <label>
         {{ 'Image' | t }}
         <input #file type="file" accept="image/*" multiple (change)="addImages(file)" />
       </label>
-      <button type="button" (click)="menu.hidePopover(); skinWanted.emit()">{{ 'Skin from your game' | t }}</button>
+      <button type="button" [disabled]="has('weathering')" (click)="menu.hidePopover(); skin.add('weathering')">{{ 'Weathering' | t }}</button>
     </div>`,
   styleUrl: './menu.css',
+  styles: '.button { height: 28px; gap: 5px; } @media (pointer: coarse) { .button { min-height: 36px; } }',
 })
 export class AddMenu {
   protected readonly skin = inject(OpenSkin);
   protected readonly painting = inject(Painting);
-  readonly #marks = inject(Marks);
+  protected readonly marks = inject(Marks);
   readonly skinWanted = output();
   protected readonly menu = viewChild.required<ElementRef<HTMLElement>>('menu');
   protected readonly most = MOST_PAINTS;
@@ -35,13 +41,13 @@ export class AddMenu {
   protected place(button: HTMLElement): void {
     const { right, bottom } = button.getBoundingClientRect();
     const { style } = this.menu().nativeElement;
-    style.left = `${Math.max(4, right - 150)}px`;
+    style.left = `${Math.max(4, right - 170)}px`;
     style.top = `${bottom + 2}px`;
   }
 
-  protected addText(): void {
-    this.skin.selected.set('marks');
-    this.#marks.addText();
+  /** A skin has these once. */
+  protected has(kind: Layer['kind']): boolean {
+    return !!this.skin.project()?.layers.some((l) => l.kind === kind);
   }
 
   protected addImages(input: HTMLInputElement): void {
@@ -49,7 +55,7 @@ export class AddMenu {
     /* So that the same file can be chosen again. */
     input.value = '';
     this.menu().nativeElement.hidePopover();
-    this.skin.selected.set('marks');
-    void this.#marks.addFiles(files);
+    if (this.has('marks')) this.skin.selected.set('marks');
+    void this.marks.addFiles(files);
   }
 }

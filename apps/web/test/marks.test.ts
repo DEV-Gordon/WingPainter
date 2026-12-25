@@ -4,7 +4,7 @@ import { toyPlatform } from '../../../packages/engine/test/support/toy';
 import { finishEdge } from '../src/app/engine/image-art';
 import { findLayer, type Edit } from '../src/app/projects/edits';
 import { addCopy, addItems, addPlace, copyItem, dropItem, dropPlace, editImage, editPlace, editText, labelOf, moveItem, newItem, newText } from '../src/app/projects/mark-edits';
-import { newProject } from '../src/app/projects/new-project';
+import { fullProject } from '../src/app/projects/new-project';
 import { caught, dragged, firstZone, freeZone, inFeet, isShared, nudged, placeAt, placeIn } from '../src/app/projects/places';
 
 const platform: Platform = {
@@ -12,7 +12,7 @@ const platform: Platform = {
   zones: { Nose: ['side', 3, 0, 0.6, 0.4, 0.5], Tail: ['side', -3, 1, 0, 0.6, 0.9], 'Wing tops': ['top', 0, 0.15, 3, 0.8, 1.2] },
   shift: { Nose: [0.1, 0.2], tailNumber: 0.3, tailImage: -0.1 },
 };
-const start = newProject(platform);
+const start = fullProject(platform);
 const after = (project: Project, ...edits: Edit[]) => edits.reduce((p, edit) => edit(p), project);
 const items = (project: Project) => findLayer(project, 'marks')!.items;
 const image = (name: string) => newItem({ name, image: { source: 'sample:star', shape: 'Original' } }, [placeIn(platform, 'Tail', 'marks')]);

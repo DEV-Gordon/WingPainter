@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component, type ElementRef, input, output, viewChild } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { T } from '../language/t';
 
-/** New skin, project files, and the way to another aircraft. The browser closes it with Escape or a click outside. */
+/** New skin, project files, the list of keys, and the way to another aircraft. The browser closes it with Escape or a click outside. */
 @Component({
   selector: 'wp-file-menu',
-  imports: [T],
+  imports: [T, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<button #button type="button" class="file" popovertarget="file-menu" [disabled]="disabled()">{{ 'File' | t }}</button>
     <div #menu popover id="file-menu" role="group" [attr.aria-label]="'File' | t" (beforetoggle)="place(button)">
@@ -14,7 +15,10 @@ import { T } from '../language/t';
         <input #file type="file" accept=".wingpainter,.zip" (change)="open(file)" />
       </label>
       <button type="button" (click)="menu.hidePopover(); saved.emit()">{{ 'Save project file' | t }} <kbd>Ctrl+S</kbd></button>
+      <button type="button" (click)="menu.hidePopover(); copied.emit()">{{ 'Duplicate this skin' | t }}</button>
       <button type="button" (click)="menu.hidePopover(); taken.emit()">{{ 'Use on another aircraft' | t }}</button>
+      <a routerLink="/" (click)="menu.hidePopover()">{{ 'My skins' | t }}</a>
+      <button type="button" (click)="menu.hidePopover(); keysAsked.emit()">{{ 'Keys' | t }} <kbd>?</kbd></button>
     </div>`,
   styles: `
     .file { height: 30px; padding: 0 8px; border: 0; background: transparent; }
@@ -29,6 +33,8 @@ export class FileMenu {
   readonly opened = output<File>();
   readonly saved = output<void>();
   readonly taken = output<void>();
+  readonly copied = output<void>();
+  readonly keysAsked = output<void>();
   protected readonly menu = viewChild.required<ElementRef<HTMLElement>>('menu');
 
   protected place(button: HTMLElement): void {

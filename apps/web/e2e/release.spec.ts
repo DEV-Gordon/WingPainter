@@ -4,7 +4,7 @@ import { type AddressInfo } from 'node:net';
 import { extname, join, normalize } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { unzipSync } from 'fflate';
-import { expect, openEditor, painted, showAircraft, test } from './site';
+import { addLayers, expect, openEditor, painted, showAircraft, test } from './site';
 import { toyFiles } from './toy-files';
 
 const FOLDER = '/WingPainter/';
@@ -80,6 +80,7 @@ test.describe('the published site', () => {
     await stop();
 
     const settings = page.getByRole('region', { name: 'Layer settings' });
+    await addLayers(page, ['Numbers', 'Camouflage']);
     await settings.getByRole('group', { name: 'Schemes', exact: true }).getByRole('button').nth(1).click();
     await page.getByRole('region', { name: 'Layers' }).getByRole('button', { name: /^Numbers/ }).click();
     await settings.getByRole('button', { name: 'Script' }).click();
@@ -131,7 +132,8 @@ test.describe('the published site', () => {
     await expect(page.getByRole('heading', { name: 'Credits and licences' })).toBeVisible();
     await page.goto(`${site}#/editor/toy`);
     await painted(page);
-    for (const name of [/^Images/, /^Weathering/, /^Base/, /^Numbers/]) await page.getByRole('region', { name: 'Layers' }).getByRole('button', { name }).click();
+    await addLayers(page);
+    for (const name of [/^Weathering/, /^Base/, /^Numbers/]) await page.getByRole('region', { name: 'Layers' }).getByRole('button', { name }).click();
     for (const mode of ['Views', 'Texture']) await page.getByRole('button', { name: mode, exact: true }).click();
     await page.getByRole('banner').getByLabel('Skin name').fill('Alone');
     const file = page.waitForEvent('download');

@@ -3,8 +3,11 @@
     @let title = titleOf(layer);
     @let on = skin.selected() === layer.id;
     @let free = !isFixed(layer);
-    <li [class.on]="on" [class.off]="layer.hidden" [attr.draggable]="free" (dragstart)="drag($event, layer)" (dragover)="over($event, layer)" (drop)="drop($event, at)">
-      <button type="button" class="pick" [attr.aria-pressed]="on" (click)="skin.selected.set(layer.id)">
+    <li [class.on]="on" [class.off]="layer.hidden" [class.moving]="dragged() === layer.id" [class.above]="gap() === at" [class.below]="gap() === at + 1 && at === layers().length - 1" [attr.draggable]="free && renaming() !== layer.id" (dragstart)="drag($event, layer)" (dragover)="over($event, at)" (dragleave)="leave($event)" (drop)="drop($event)" (dragend)="stop()" (contextmenu)="ask($event, menu)">
+      @if (renaming() === layer.id) {
+        <input #name type="text" class="field rename" [attr.aria-label]="'Layer name' | t" maxlength="40" autocomplete="off" [value]="title" (keydown.enter)="name.blur()" (keydown.escape)="renaming.set('')" (blur)="rename(layer.id, name.value)" />
+      }
+      <button type="button" class="pick" [title]="title" [hidden]="renaming() === layer.id" [attr.aria-pressed]="on" (click)="skin.selected.set(layer.id)" (keydown.delete)="remove($event, layer)">
         <span class="picture" aria-hidden="true">
           @switch (layer.kind) {
             @case ('camouflage') {
@@ -59,6 +62,7 @@
           </svg>
         </button>
       }
+      <wp-layer-menu #menu [layer]="layer" [name]="title" (renamed)="startRenaming(layer.id)" />
     </li>
   }
 </ol>

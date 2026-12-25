@@ -102,7 +102,7 @@ test.describe('in Spanish', () => {
 
     test.describe(`a tablet of ${size}`, () => {
       test.use({ viewport, hasTouch: true, isMobile: true });
-      test('AC-022-5 nothing is cut, and fingers can hit everything', async ({ page }) => {
+      test('AC-022-5 AC-023-14 nothing is cut, and fingers can hit everything', async ({ page }) => {
         await walk(page, async (name) => expect.soft(await wrongForFingers(page), name).toEqual([]), es);
       });
     });

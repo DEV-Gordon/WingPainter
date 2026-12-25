@@ -8,14 +8,8 @@
     <span>{{ 'This layer is hidden.' | t }}</span>
     <span class="answers"><button type="button" class="button yes" (click)="skin.edit(flipHidden(layer().id))">{{ 'Show layer' | t }}</button></span>
   </div>
-} @else if (covered()) {
-  <div class="part notice" role="status">
-    <span>{{ 'The camouflage covers this skin.' | t }}</span>
-    <span class="answers">
-      <button type="button" class="button yes" (click)="skin.edit(flipHidden('camouflage'))">{{ 'Hide camouflage' | t }}</button>
-      <button type="button" class="button" (click)="worn.keepBoth()">{{ 'Keep both' | t }}</button>
-    </span>
-  </div>
+} @else if (shared()) {
+  <p class="part quiet" role="status">{{ 'The camouflage over it is now at {} %, so that both show.' | t: over }}</p>
 }
 @if (worn.problem()) {
   <p class="part bad" role="alert">{{ worn.problem() }}</p>
@@ -24,7 +18,7 @@
   <p class="quiet">{{ 'It is a flat picture: what is drawn on it can be covered, not moved, and its camouflage cannot be changed.' | t }}</p>
   <span class="answers">
     <button type="button" class="button" (click)="replaced.emit()">{{ 'Replace' | t }}</button>
-    <button type="button" class="button" (click)="skin.edit(takeOffSkin, true)">{{ 'Delete layer' | t }}</button>
+    <button type="button" class="button" (click)="skin.remove(layer().id)">{{ 'Delete layer' | t }}</button>
   </span>
   @if (!worn.missing() && worn.held()) {
     <p class="quiet">{{ 'It takes {} in this browser, and goes away with your skin. Project files do not hold it.' | t: size() }}</p>

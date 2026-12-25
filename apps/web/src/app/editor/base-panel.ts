@@ -1,10 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { edgeProfile, EDGES, type BaseLayer, type Platform, type Underside } from '@wingpainter/engine';
 import { editBase, editUnderside, findLayer } from '../projects/edits';
 import { newProject } from '../projects/new-project';
 import { BASE_COLORS } from './base-colors';
 import { ColorPicker, Slider, Variation } from './controls';
 import { OpenSkin } from './open-skin';
+import { Painting } from './painting';
 import { T } from '../language/t';
 
 const POINTS = 73;
@@ -23,6 +24,10 @@ export class BasePanel {
   protected readonly skin = inject(OpenSkin);
   readonly layer = input.required<BaseLayer>();
   readonly platform = input.required<Platform>();
+  readonly skinWanted = output();
+  protected readonly painting = inject(Painting);
+  /** There is nothing else yet. */
+  protected readonly bare = computed(() => this.skin.project()?.layers.length === 1);
 
   protected readonly underside = computed(() => this.layer().underside);
   /** The underside the aircraft opens with. Reset leaves the variation alone. */

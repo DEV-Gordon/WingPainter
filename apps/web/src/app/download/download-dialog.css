@@ -16,7 +16,7 @@ fieldset > .button { position: absolute; top: -26px; right: 0; height: 26px; }
 .bottom { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--line); }
 .bottom > span { flex: 1; }
 .main:disabled { border-color: var(--line2); background: var(--btn); color: var(--off); }
-.keep { border-color: var(--sel); background: var(--sel); color: var(--selink); font-weight: 700; }
+.keep { border-color: var(--sel); background: var(--sel); color: var(--selink); }
 .progress { display: flex; align-items: center; gap: 14px; padding: 14px 20px; border-bottom: 1px solid var(--line); }
 p.size { padding: 10px 20px; border-bottom: 1px solid var(--line); }
 progress { flex: 1; height: 8px; accent-color: var(--accent); }

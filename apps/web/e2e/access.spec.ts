@@ -55,7 +55,7 @@ for (const viewport of TABLETS) {
   test.describe(`a tablet of ${size}`, () => {
     test.use({ viewport, hasTouch: true, isMobile: true });
 
-    test('AC-009-1 AC-009-3 nothing is cut, the page does not scroll and fingers can hit everything', async ({ page }) => {
+    test('AC-009-1 AC-009-3 AC-023-14 nothing is cut, the page does not scroll and fingers can hit everything', async ({ page }) => {
       await walk(page, async (name) => {
         expect.soft(await wrongForFingers(page), name).toEqual([]);
       });
@@ -103,6 +103,8 @@ test('AC-009-5 with only the keyboard: an aircraft, a scheme, a name and the dow
   await tabTo(page.getByRole('link', { name: 'Start painting' }));
   await page.keyboard.press('Enter');
   await painted(page);
+  await tabTo(settings(page).getByRole('group', { name: 'Start with' }).getByRole('button', { name: 'Camouflage' }));
+  await page.keyboard.press('Space');
   const scheme = settings(page).getByRole('group', { name: 'Schemes', exact: true }).getByRole('button').nth(1);
   await tabTo(scheme);
   await page.keyboard.press('Space');
