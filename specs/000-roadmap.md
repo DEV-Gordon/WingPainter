@@ -15,6 +15,11 @@ Each spec ends in something Carlos can try. Do not start one before the one abov
 | 012 Aircraft from the user's game | Choose the folder of the game and paint any aircraft of rank VI and up | Yes | 2026-12-24 |
 | 009 Tablets and access | Fingers, pen, keyboard, screen reader | | 2026-12-24 |
 | 010 Release | Public site, with nothing of the game in it | | 2026-12-24 |
+| 013 Shapes | Wing tips, bands, rudders, geometric shapes and signs, without a steady hand | Yes | |
+| 014 Another aircraft | Take a skin to another aircraft, already adapted | Yes | |
+| 015 Pictures | A clean picture of the skin, to show it | | |
+| 016 Texture size | Each skin at the size its aircraft has in the game | Yes | |
+| 017 Start from a skin | Change a skin the user already has in `UserSkins` | Yes | |
 
 ## Out of the first release
 Mask tape, stamping images with the brush, turning the camouflage into paint, gloss and metal, tanks and ships, gallery, accounts, desktop app. Keep the door open; do not build them.

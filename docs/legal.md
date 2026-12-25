@@ -14,9 +14,11 @@
 | `public/platforms/`: position maps, covers, views, `platform.json` | Measured on the game's meshes | | No |
 | `reference/screens/`; in `tests/golden/`, the sheets, `map-decode.json` and `geometry.json` | Show or hold those measurements | | No |
 | The user's `_n.tga` | The game's | | Never. It stays in the user's browser |
+| Skins the user brings from their `UserSkins` (spec 017, not built yet) | The game's, or of whoever made them | | Never. They stay in the user's browser, and out of project files |
 
 ## Rules for the code
 - The site must not contain, download or send game archives. It may read the ones the user points to, in their browser, and never writes there (spec 012).
+- The app never takes the paint of an aircraft out of the packs of the game. It only reads the names and sizes of textures (spec 016).
 - What is marked No or Never above is git-ignored, and so is the F-16 drawing.
 - A build for the public must fail if it holds anything from `public/platforms/`, or any model but `cover/su-25.glb`.
 - Pictures in `docs/images` never show a model of the game.

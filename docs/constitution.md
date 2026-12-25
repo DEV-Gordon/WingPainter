@@ -1,7 +1,7 @@
 # Constitution
 
 1. **Simple first.** Someone who has never made a skin downloads a good one in under two minutes: choose the aircraft, choose a scheme, name it, download. The first time, they also choose the folder of their game; the two minutes start after that. Everything else is optional and stays out of the way.
-2. **Paint in space, not on the sheet.** Every colour is a function of a 3D point on the aircraft. That is why marks cross from part to part and one design fits several variants. Nothing is stored as pixels of the sheet.
+2. **Paint in space, not on the sheet.** Every colour is a function of a 3D point on the aircraft. That is why marks cross from part to part and one design fits several variants. Nothing is stored as pixels of the sheet, with one exception: a skin that the user brings from their own `UserSkins` (spec 017).
 3. **One engine.** The viewer and the download use the same code. What you see is what the game gets.
 4. **The engine knows nothing about the web.** `packages/engine` has no Angular, no DOM and no fetch. It takes arrays and returns arrays. It runs in a worker and in Node.
 5. **Nothing destructive.** Layers can be hidden, moved and edited at any time. Every change can be undone.

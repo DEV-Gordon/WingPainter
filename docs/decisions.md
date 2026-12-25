@@ -45,6 +45,7 @@ What is settled, and why. To change one, ask Carlos first, then edit its row.
 | D22 | Before the release, one aircraft of each kind is checked in the game: one and two engines, delta wing, side intakes, two textures | The rest follow the same rules |
 | D23 | The 3D view shows the shape in the user's game. Our own models stay for the pictures of the site | People paint on the real shape |
 | D28 | The user points to the folder of their game and the app reads the aircraft from it, in the browser. The folder is only read | More work once, but every aircraft is there and the shape is exact. There are no maps to publish or to host |
+| D29 | A skin the user already has in `UserSkins` can be the start of another one. The app never takes skins out of the packs of the game, and says that those of the market are not to be used | The wand of the game writes that file for people who make skins. The app cannot tell where a file comes from, so it is a notice and not a lock |
 
 ## Repository
 | # | Decision | Why |
