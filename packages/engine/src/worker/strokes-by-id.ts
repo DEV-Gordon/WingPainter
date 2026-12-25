@@ -1,7 +1,8 @@
 import type { Layer, PaintLayer, Project, Stroke } from '../project';
 
 /* Strokes are many and never change, so each one crosses to the worker once. After that, a project only names them. It
-   also lets the painter see that a stroke is one it has already painted. */
+   also lets the painter see that a stroke is one it has already painted. The tips of the user cross once too: the
+   painter remembers them. */
 
 interface SentPaint extends Omit<PaintLayer, 'strokes'> {
   readonly strokes: readonly number[];
@@ -17,6 +18,7 @@ export interface SentProject {
 export const strokeSender = () => {
   let ids = new WeakMap<Stroke, number>();
   let last = 0;
+  let brushes = new Set<string>();
   return {
     pack: (project: Project): SentProject => {
       const strokes: [number, Stroke][] = [];
@@ -29,9 +31,14 @@ export const strokeSender = () => {
         return id;
       };
       const layers = project.layers.map((layer) => (layer.kind === 'paint' ? { ...layer, strokes: layer.strokes.map(idOf) } : layer));
-      return { project: { ...project, layers }, strokes };
+      const learnt = project.brushes?.filter(({ id }) => !brushes.has(id)) ?? [];
+      for (const { id } of learnt) brushes.add(id);
+      return { project: { ...project, brushes: learnt, layers }, strokes };
     },
-    forget: () => void (ids = new WeakMap()),
+    forget: () => {
+      ids = new WeakMap();
+      brushes = new Set();
+    },
   };
 };
 

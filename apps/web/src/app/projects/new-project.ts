@@ -12,7 +12,7 @@ export const newProject = (platform: Platform, variant?: string): Project => {
   const { pattern } = scheme;
   return {
     format: 'wingpainter',
-    version: 3,
+    version: 4,
     id: crypto.randomUUID(),
     platform: platform.id,
     name: '',

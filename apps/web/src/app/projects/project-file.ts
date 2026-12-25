@@ -1,4 +1,4 @@
-import { PATTERN_NAMES, PATTERNS, type Layer, type Mark, type PatternName, type Place, type Platform, type Project } from '@wingpainter/engine';
+import { brushId, coverOf, PATTERN_NAMES, PATTERNS, type Layer, type Mark, type PatternName, type Place, type Platform, type Project } from '@wingpainter/engine';
 import schema from '../../../../../schemas/project.schema.json';
 import { isFixed } from './edits';
 import { newProject } from './new-project';
@@ -15,10 +15,10 @@ export const platformOf = (json: unknown): string => {
   const old = artplane !== undefined;
   if (!old && format !== 'wingpainter') throw new ProjectFileError(NOT_ONE);
   const number = old ? artplane : version;
-  const last = old ? 1 : 3;
+  const last = old ? 1 : 4;
   if (typeof number === 'number' && number > last) throw new ProjectFileError(NEWER);
   const id = old ? aircraft : platform;
-  if ((number !== last && (old || number !== 2)) || typeof id !== 'string' || (old && !doc)) throw new ProjectFileError(DAMAGED);
+  if ((number !== last && (old || (number !== 2 && number !== 3))) || typeof id !== 'string' || (old && !doc)) throw new ProjectFileError(DAMAGED);
   return id;
 };
 
@@ -85,8 +85,9 @@ export const projectFrom = (json: unknown, platform: Platform): Project => {
   if (platformOf(json) !== platform.id) throw new Error(`The project is not for ${platform.id}.`);
   try {
     const raw = fieldsOf(json);
-    const project = readAs(schema as unknown as Schema, raw['artplane'] === undefined ? { ...raw, version: 3 } : upgrade(fieldsOf(raw['doc']), platform)) as Project;
+    const project = readAs(schema as unknown as Schema, raw['artplane'] === undefined ? { ...raw, version: 4 } : upgrade(fieldsOf(raw['doc']), platform)) as Project;
     if (!wholePaths(project.layers)) throw new Error('A stroke has half a point.');
+    if (project.brushes?.some(({ id, cover }) => !coverOf(cover) || id !== brushId(cover))) throw new Error('A tip is not whole.');
     return complete(project, platform);
   } catch (cause) {
     throw new ProjectFileError(DAMAGED, { cause });

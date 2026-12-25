@@ -33,6 +33,7 @@ import { Marks } from './marks';
 import { MarksPanel } from './marks-panel';
 import { NumbersPanel } from './numbers-panel';
 import { OpenSkin, type Origin } from './open-skin';
+import { OwnTips } from './own-tips';
 import { PaintPanel } from './paint-panel';
 import { Painting } from './painting';
 import { PanelFile } from './panel-file';
@@ -106,7 +107,7 @@ const MARKS = [
 @Component({
   selector: 'wp-editor-page',
   imports: [RouterLink, KeepFocus, LookButton, AddMenu, AircraftView, BasePanel, CamouflagePanel, DownloadDialog, FileMenu, LayerList, MarksPanel, NumbersPanel, PaintPanel, SkinPanel, SkinPicker, WeatheringPanel],
-  providers: [OpenSkin, SkinImages, SkinArt, Marks, Shapes, Painting, PanelFile, WornSkin],
+  providers: [OpenSkin, SkinImages, SkinArt, Marks, Shapes, OwnTips, Painting, PanelFile, WornSkin],
   host: { '(document:keydown)': 'onKey($event)', '(document:dragover)': 'refuse($event)', '(document:drop)': 'refuse($event)' },
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './editor-page.html',

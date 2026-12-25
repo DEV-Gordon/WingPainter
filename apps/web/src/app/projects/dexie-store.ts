@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import type { Project } from '@wingpainter/engine';
+import type { OwnBrush, Project } from '@wingpainter/engine';
 import { Dexie, type Table } from 'dexie';
 import { colorsIn, imagesOf, ProjectStore, wornBy, type PanelFileRow, type SavedSkin, type WornRow } from './project-store';
 
@@ -15,6 +15,10 @@ interface ImageRow {
   readonly blob: Blob;
 }
 
+interface BrushRow extends OwnBrush {
+  readonly added: number;
+}
+
 @Injectable()
 export class DexieProjectStore extends ProjectStore {
   readonly #db = new Dexie('wingpainter');
@@ -23,6 +27,7 @@ export class DexieProjectStore extends ProjectStore {
   readonly #panelFiles: Table<PanelFileRow, string>;
   readonly #worn: Table<WornRow, string>;
   readonly #pictures: Table<ImageRow, string>;
+  readonly #brushes: Table<BrushRow, string>;
 
   constructor() {
     super();
@@ -30,11 +35,13 @@ export class DexieProjectStore extends ProjectStore {
     this.#db.version(2).stores({ panelFiles: 'platform' });
     this.#db.version(3).stores({ worn: 'id' });
     this.#db.version(4).stores({ pictures: 'id' });
+    this.#db.version(5).stores({ brushes: 'id, added' });
     this.#skins = this.#db.table('skins');
     this.#images = this.#db.table('images');
     this.#panelFiles = this.#db.table('panelFiles');
     this.#worn = this.#db.table('worn');
     this.#pictures = this.#db.table('pictures');
+    this.#brushes = this.#db.table('brushes');
   }
 
   override async list(): Promise<readonly SavedSkin[]> {
@@ -44,8 +51,8 @@ export class DexieProjectStore extends ProjectStore {
 
   override async load(id: string): Promise<Project | null> {
     const project = (await this.#skins.get(id))?.project;
-    /* Those kept before there were shapes only differ in the number. */
-    return project ? { ...project, version: 3 } : null;
+    /* Those kept before there were shapes, or tips of the user, only differ in the number. */
+    return project ? { ...project, version: 4 } : null;
   }
 
   override async save(project: Project): Promise<void> {
@@ -109,6 +116,18 @@ export class DexieProjectStore extends ProjectStore {
       const inUse = new Set((await this.#skins.toArray()).flatMap((row) => imagesOf(row.project)));
       await this.#images.bulkDelete(ids.filter((image) => !inUse.has(image)));
     });
+  }
+
+  override async listBrushes(): Promise<readonly OwnBrush[]> {
+    return (await this.#brushes.orderBy('added').toArray()).map(({ id, name, cover }) => ({ id, name, cover }));
+  }
+
+  override async saveBrush(brush: OwnBrush): Promise<void> {
+    await this.#brushes.put({ ...brush, added: Date.now() });
+  }
+
+  override async dropBrush(id: string): Promise<void> {
+    await this.#brushes.delete(id);
   }
 
   override async saveWorn(skin: WornRow): Promise<void> {

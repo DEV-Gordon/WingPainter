@@ -10,6 +10,16 @@
 .choices { gap: 6px; }
 .choice { font-size: 11px; white-space: nowrap; }
 .choice > :first-child { height: 34px; background: #3a4245; }
+.choice .mine { overflow: hidden; text-overflow: ellipsis; }
+.add { position: relative; cursor: pointer; }
+.add .plus { display: flex; align-items: center; justify-content: center; border-style: dashed; background: transparent; }
+.add svg { fill: none; stroke: currentColor; stroke-width: 1.5; }
+.add:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 1px; }
+.add input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.add input::file-selector-button { cursor: pointer; }
+.busy { opacity: 0.6; }
+.turn { grid-template-columns: 64px minmax(0, 1fr) auto; }
+.turn .button { width: 32px; height: 28px; padding: 0; }
 .quick { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
 .quick button { height: 24px; padding: 0; border: 1px solid var(--line2); }
 .quick button[aria-pressed='true'] { border: 2px solid var(--accent); }
@@ -22,5 +32,5 @@
 
 @media (pointer: coarse) {
   .quick button { height: 36px; }
-  .acts .button { width: 40px; }
+  .acts .button, .turn .button { width: 40px; }
 }

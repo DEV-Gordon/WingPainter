@@ -4,7 +4,7 @@ import type { PatternName } from './patterns';
 import type { Axis, SpanLine } from './platform';
 import type { TipName } from './tips';
 
-/** A project, version 3. See `schemas/project.schema.json`. Percentages go from 0 to 100. */
+/** A project, version 4. See `schemas/project.schema.json`. Percentages go from 0 to 100. */
 interface Common {
   readonly id: string;
   readonly hidden?: boolean;
@@ -116,11 +116,32 @@ export interface WeatheringLayer extends Common {
   readonly seed: number;
 }
 
+/** `Along`: with the stroke. */
+export type Turn = 'Along' | 'Upright' | 'Random';
+
+export interface OwnTip {
+  /** Id of one of the `brushes` of the project. Without it there, nothing is painted. */
+  readonly brush: string;
+  /** From one drawing to the next, in parts of its size. */
+  readonly spacing: number;
+  readonly turn: Turn;
+}
+
+/** A tip that the user made from an image. */
+export interface OwnBrush {
+  readonly id: string;
+  readonly name: string;
+  /** What each point covers, 128 × 128 bytes in base 64, row by row from the top. */
+  readonly cover: string;
+}
+
 export interface PathStroke {
   readonly tool: 'brush' | 'airbrush' | 'eraser';
   readonly color?: string;
   /** Absent means round. */
   readonly tip?: TipName;
+  /** One of the user, instead of `tip`. */
+  readonly own?: OwnTip;
   readonly tipSeed?: number;
   readonly radius: number;
   readonly softness: number;
@@ -224,11 +245,13 @@ export type Layer = BaseLayer | SkinLayer | CamouflageLayer | NumbersLayer | Mar
 
 export interface Project {
   readonly format: 'wingpainter';
-  readonly version: 3;
+  readonly version: 4;
   readonly id: string;
   readonly platform: string;
   readonly name: string;
   readonly variants?: readonly string[];
+  /** The tips of the user that its strokes name. */
+  readonly brushes?: readonly OwnBrush[];
   /** From top to bottom. The last one is the base, and a skin is always right above it. */
   readonly layers: readonly Layer[];
 }

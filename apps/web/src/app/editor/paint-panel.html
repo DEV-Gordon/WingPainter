@@ -29,12 +29,29 @@
   @if (painting.hasTips()) {
     <div class="choices four" role="group" aria-label="Brush tip">
       @for (each of tips; track each.name) {
-        <button type="button" class="choice" [attr.aria-pressed]="painting.tip() === each.tip" (click)="painting.chooseTip(each.tip)">
+        <button type="button" class="choice" [attr.aria-pressed]="!painting.own() && painting.tip() === each.tip" (click)="painting.chooseTip(each.tip)">
           <wp-swatch [rgba]="each.rgba" [width]="width" />
           <span>{{ each.name }}</span>
         </button>
       }
+      @for (each of ownTips(); track each.brush.id) {
+        <button type="button" class="choice" [title]="each.brush.name" [attr.aria-pressed]="painting.own()?.id === each.brush.id" (click)="painting.chooseOwn(each.brush)">
+          <wp-swatch [rgba]="each.rgba" [width]="width" />
+          <span class="mine">{{ each.brush.name }}</span>
+        </button>
+      }
+      <label class="choice add" title="Make a tip from an image" [class.busy]="own.reading()">
+        <span class="plus"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20"><path d="M10 4v12M4 10h12" /></svg></span>
+        <span>{{ own.reading() ? 'Reading' : 'Add tip' }}</span>
+        <input #files type="file" accept="image/*" aria-label="Add tip" [disabled]="own.reading()" (change)="addTip(files)" />
+      </label>
     </div>
+    @if (own.problem()) {
+      <p class="bad" role="alert">{{ own.problem() }}</p>
+    }
+    @if (noRoom()) {
+      <p class="bad" role="alert">This skin uses {{ mostBrushes }} tips of yours, and no more fit. Choose one of those.</p>
+    }
   }
   @if (painting.tool() === 'Pick color') {
     <p class="quiet">Click the aircraft to take the color of its paint.</p>
@@ -49,7 +66,22 @@
   }
   @if (painting.draws()) {
     <wp-slider label="Size" [value]="painting.size()" [text]="sizeName()" (changed)="painting.size.set($event)" />
-    @if (painting.hasTips() && !painting.tip()) {
+    @if (painting.hasTips() && painting.own(); as brush) {
+      <wp-slider label="Spacing" [min]="5" [max]="200" [value]="painting.spacing()" (changed)="painting.spacing.set($event)" />
+      <div class="row turn">
+        <label for="tip-turn">Turn</label>
+        <select #turn id="tip-turn" class="field" (change)="setTurn(turn.value)">
+          @for (each of turns; track each.turn) {
+            <option [value]="each.turn" [selected]="painting.turn() === each.turn">{{ each.name }}</option>
+          }
+        </select>
+        @if (own.isMine(brush.id)) {
+          <button type="button" class="button" aria-label="Delete tip" title="Delete tip" (click)="removeTip(brush)">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20"><path d="M3 5h14M8 5V3h4v2M5 5l1 12h8l1-12M8.5 8v6M11.5 8v6" /></svg>
+          </button>
+        }
+      </div>
+    } @else if (painting.hasTips() && !painting.tip()) {
       <wp-slider label="Soft edge" [value]="painting.softness()" (changed)="painting.softness.set($event)" />
     }
     @if (painting.tool() === 'Airbrush') {

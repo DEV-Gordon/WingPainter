@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { TIPS, tipSwatch, type AreaName, type PaintLayer, type TipName } from '@wingpainter/engine';
+import { brushSwatch, TIPS, tipSwatch, type AreaName, type OwnBrush, type PaintLayer, type TipName, type Turn } from '@wingpainter/engine';
 import { colorsOf, findLayer, flipHidden, setOpacity } from '../projects/edits';
-import { clearPaint, MOST_PAINTS, MOST_STROKES, paintsOf, renamePaint } from '../projects/paint-edits';
+import { clearPaint, MOST_BRUSHES, MOST_PAINTS, MOST_STROKES, paintsOf, renamePaint } from '../projects/paint-edits';
 import { fingers } from '../look/fingers';
 import { ColorPicker, Slider, Swatch } from './controls';
 import { OpenSkin } from './open-skin';
+import { OwnTips } from './own-tips';
 import { Painting, type ToolName } from './painting';
 import { ShapesPanel } from './shapes-panel';
 
@@ -28,6 +29,12 @@ const tips: readonly { readonly name: string; readonly tip: TipName | null; read
   rgba: tipSwatch(tip, WIDTH, 64),
 }));
 
+const TURNS: readonly { readonly turn: Turn; readonly name: string }[] = [
+  { turn: 'Along', name: 'With the stroke' },
+  { turn: 'Upright', name: 'Always upright' },
+  { turn: 'Random', name: 'At random' },
+];
+
 const inFeet = (metres: number) => {
   const feet = metres * 3.28084;
   return feet < 1 ? `${Math.max(1, Math.round(feet * 12))} in` : `${feet.toFixed(1)} ft`;
@@ -43,7 +50,14 @@ const inFeet = (metres: number) => {
 export class PaintPanel {
   protected readonly skin = inject(OpenSkin);
   protected readonly painting = inject(Painting);
+  protected readonly own = inject(OwnTips);
   readonly layer = input.required<PaintLayer>();
+
+  protected readonly ownTips = computed(() => this.own.all().map((brush) => ({ brush, rgba: brushSwatch(brush, WIDTH, 64) })));
+  protected readonly noRoom = computed(() => {
+    const brush = this.painting.hasTips() && this.painting.own();
+    return !!brush && this.painting.noRoomFor(brush);
+  });
 
   protected readonly quick = computed(() => {
     const project = this.skin.project();
@@ -61,12 +75,31 @@ export class PaintPanel {
   protected readonly tips = tips;
   protected readonly areas = AREAS;
   protected readonly width = WIDTH;
+  protected readonly turns = TURNS;
+  protected readonly mostBrushes = MOST_BRUSHES;
   protected readonly mostPaints = MOST_PAINTS;
   protected readonly mostStrokes = MOST_STROKES;
   protected readonly clearPaint = clearPaint;
   protected readonly renamePaint = renamePaint;
   protected readonly flipHidden = flipHidden;
   protected readonly setOpacity = setOpacity;
+
+  protected async addTip(input: HTMLInputElement): Promise<void> {
+    const file = input.files?.[0];
+    /* So that the same file can be chosen again. */
+    input.value = '';
+    const brush = file && (await this.own.add(file));
+    if (brush) this.painting.chooseOwn(brush);
+  }
+
+  protected async removeTip({ id }: OwnBrush): Promise<void> {
+    await this.own.remove(id);
+    if (!this.own.all().some((brush) => brush.id === id)) this.painting.chooseTip(null);
+  }
+
+  protected setTurn(name: string): void {
+    this.painting.turn.set(name as Turn);
+  }
 
   protected setArea(name: string): void {
     this.painting.area.set(name as AreaName);

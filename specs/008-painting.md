@@ -10,7 +10,7 @@ If the camouflage shows below, a notice says so, with **Hide camouflage** and **
 ## Tools
 | Tool | Key | Notes |
 |---|---|---|
-| Brush | B | Eight tips |
+| Brush | B | Eight tips, and those that the user makes (spec 021) |
 | Airbrush | A | Soft and grainy |
 | Line | L | Straight on screen, laid on the skin. Uses the tips |
 | Eraser | E | Only this layer. Uses the tips: Chips shows the paint below |

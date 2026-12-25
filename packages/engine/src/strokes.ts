@@ -1,5 +1,6 @@
 import { rgb, type Rgb } from './maths';
 import { inArea, type PositionMap } from './map';
+import { LAID, layAlong, readerOf } from './own-brushes';
 import type { PaintLayer, PathStroke, ShapeStroke, Stroke } from './project';
 import { makeNoise, mulberry } from './random';
 import { placeShape, type PlacedShape } from './shapes';
@@ -213,7 +214,49 @@ class Coverage {
     return changed;
   }
 
-  add(stroke: PathStroke): void {
+  #cover(k: number, v: number): void {
+    this.at[k] = v;
+    if (this.#marked[k]) return;
+    this.#marked[k] = 1;
+    this.#changed.push(k);
+  }
+
+  /** The drawings of an own tip, from the one that comes after point `from` of the path. */
+  #lay(stroke: PathStroke, from: number): void {
+    const { map, at } = this;
+    const { position, normalY, normalZ, metresPerTexel } = map;
+    const r = stroke.radius;
+    const read = readerOf(stroke.own!.brush, metresPerTexel / (2 * r));
+    if (!read) return;
+    const { laid, after } = layAlong(stroke);
+    const reach = r * Math.SQRT2;
+    const side = r <= THIN ? FINE : COARSE;
+    const cells = cellsOf(map, side);
+    for (let n = Math.max(0, after.findIndex((point) => point >= from)); n < after.length; n++) {
+      if (after[n] < from) return;
+      const e = n * LAID;
+      const [cx, cy, cz, ny, nz, felt] = [laid[e], laid[e + 1], laid[e + 2], laid[e + 9], laid[e + 10], laid[e + 11]];
+      const last = [cx, cy, cz].map((v) => Math.floor((v + reach) / side));
+      for (let i = Math.floor((cx - reach) / side); i <= last[0]; i++)
+        for (let j = Math.floor((cy - reach) / side); j <= last[1]; j++)
+          for (let l = Math.floor((cz - reach) / side); l <= last[2]; l++)
+            for (const k of cells.get(keyOf(i, j, l)) ?? []) {
+              if (at[k] >= 1 || normalY[k] * ny + normalZ[k] * nz < FACES_AWAY) continue;
+              const x = position[k * 3] - cx;
+              const y = position[k * 3 + 1] - cy;
+              const z = position[k * 3 + 2] - cz;
+              const u = (x * laid[e + 3] + y * laid[e + 4] + z * laid[e + 5]) / r;
+              const v = (x * laid[e + 6] + y * laid[e + 7] + z * laid[e + 8]) / r;
+              if (Math.abs(u) >= 1 || Math.abs(v) >= 1 || Math.abs(y * ny + z * nz) > r) continue;
+              const covers = read((u + 1) / 2, (1 - v) / 2) * felt;
+              if (covers > at[k]) this.#cover(k, covers);
+            }
+    }
+  }
+
+  /** With an own tip, `from` skips what comes before that point of the path, which is already here. */
+  add(stroke: PathStroke, from = 0): void {
+    if (stroke.own) return this.#lay(stroke, from);
     const { map, at } = this;
     const { position, normalY, normalZ, metresPerTexel } = map;
     const r = stroke.radius;
@@ -255,10 +298,7 @@ class Coverage {
           if (d >= r) continue;
           const v = coverAt(stroke, metresPerTexel, d, x, y, z, across, Math.abs(ny) > Math.abs(nz) ? z : y) * pressed;
           if (v <= was) continue;
-          at[k] = v;
-          if (this.#marked[k]) continue;
-          this.#marked[k] = 1;
-          this.#changed.push(k);
+          this.#cover(k, v);
         }
     }
   }
@@ -542,7 +582,8 @@ export class LiveStroke {
     const dotGrows = was.at(-1) === 1 && added[5] === 0;
     let erased: ReadonlySet<number> | null = null;
     if (goesOn && !dotGrows) {
-      if (from * 6 < path.length) {
+      if (this.brush.own) this.#coverage.add({ ...this.brush, path, pressure }, from);
+      else if (from * 6 < path.length) {
         if (from && !path[from * 6 + 5]) from--;
         const piece = path.slice(from * 6);
         piece[5] = 1;

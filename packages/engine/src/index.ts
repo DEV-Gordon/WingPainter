@@ -3,6 +3,7 @@ export { hasLetter, textShape } from './glyphs';
 export { landerOf, type SkinPoint, type Wish } from './land';
 export { BODY, decodeMap, decodeStrip, SURFACES, TAIL, WING, type AreaName, type MapOptions, type PositionMap, type SurfaceName } from './map';
 export { markAt, reachOf, type ArtSize, type Artwork } from './marks';
+export { BRUSH_SIDE, brushId, brushSwatch, coverOf, ownBrush } from './own-brushes';
 export { outlineOf, type Extent, type Outline } from './outline';
 export { paint } from './paint';
 export { findJoints, PanelLinesError, readPanelLines, type PanelLines, type PanelLinesProblem } from './panel-lines';

@@ -7,7 +7,7 @@ import { RANGE, samePicture, SIDE, STEP, texelAt, toyMap, toyPlatform, toyStroke
 const decode = (rgba: Uint8ClampedArray) => decodeMap(rgba, SIDE, SIDE * 3, { metresPerTexel: STEP, range: RANGE });
 const map = decode(toyMap());
 const projectOf = (...strokes: Stroke[]): Project => ({
-  format: 'wingpainter', version: 3, id: 'x', platform: 'toy', name: '',
+  format: 'wingpainter', version: 4, id: 'x', platform: 'toy', name: '',
   layers: [{ kind: 'paint', id: 'p', name: 'Paint 1', strokes } satisfies PaintLayer, { kind: 'base', id: 'b', color: '#000000', underside: { on: false, color: '#ffffff', edge: 'Straight', height: 0, depth: 0, length: 100, softness: 0, seed: 1 } }],
 });
 const base = { tool: 'shape', id: 's', strength: 1, sides: 'Both', color: '#ff0000' } as const;

@@ -1,5 +1,6 @@
 import { existsSync } from 'node:fs';
 import type { Page } from '@playwright/test';
+import sharp from 'sharp';
 import { expect, keep, manyStrokes, openEditor, projectOf, test } from './site';
 
 /* The other tests draw without a graphics card, where the picture itself takes 100 ms. This one looks for a real card.
@@ -58,5 +59,63 @@ for (const [name, id] of [['the invented aircraft', 'toy'], ['the Su-25', 'su-25
       /* Without a card, only the work of the page itself says something. */
       if (real) expect(p95).toBeLessThan(33);
       else expect(tasks).toBeLessThan(frames.length * 0.05);
+    }
+  });
+
+for (const id of ['toy', 'su-25'])
+  test(`AC-021-8 an own tip follows the hand, on ${id}`, async ({ page, context }) => {
+    test.skip(id !== 'toy' && !existsSync(`public/platforms/${id}/platform.json`), 'The maps of the Su-25 are not in this copy.');
+    if (id !== 'toy') await context.unroute('**/platforms/**');
+    await page.addInitScript(() => {
+      const waits: number[] = [];
+      Object.assign(window, { waits });
+      const send = Worker.prototype.postMessage as (this: Worker, ...rest: unknown[]) => void;
+      /** When each message was sent, until its answer arrives. */
+      Worker.prototype.postMessage = function (this: Worker, ...rest: unknown[]) {
+        const { id, job } = rest[0] as { id?: number; job?: { kind: string } };
+        if (job?.kind === 'draw stroke') {
+          const start = performance.now();
+          const hear = ({ data }: MessageEvent<{ id?: number }>) => {
+            if (data.id !== id) return;
+            waits.push(performance.now() - start);
+            this.removeEventListener('message', hear);
+          };
+          this.addEventListener('message', hear);
+        }
+        send.apply(this, rest);
+      } as Worker['postMessage'];
+    });
+    await openEditor(page, id);
+    await page.getByRole('button', { name: 'Add', exact: true }).click();
+    await page.getByRole('button', { name: 'Paint layer', exact: true }).click();
+    const settings = page.getByRole('region', { name: 'Layer settings' });
+    const drawing = await sharp({ create: { width: 90, height: 90, channels: 3, background: '#ffffff' } }).composite([{ input: { create: { width: 30, height: 80, channels: 3, background: '#000000' } } }]).png().toBuffer();
+    await settings.getByLabel('Add tip').setInputFiles({ name: 'bar.png', mimeType: 'image/png', buffer: drawing });
+    await expect(settings.getByRole('button', { name: 'bar', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    for (const [size, spacing] of [[60, 25], [100, 25], [60, 5]]) {
+      await settings.getByRole('slider', { name: 'Size' }).fill(String(size));
+      await settings.getByRole('slider', { name: 'Spacing' }).fill(String(spacing));
+      await page.waitForTimeout(1500);
+      await page.evaluate(() => {
+        const seen = { longest: 0 };
+        Object.assign(window, { seen });
+        (window as unknown as { waits: number[] }).waits.length = 0;
+        new PerformanceObserver((list) => list.getEntries().forEach(({ duration }) => (seen.longest = Math.max(seen.longest, duration)))).observe({ type: 'longtask' });
+      });
+      const box = (await page.getByRole('application').first().boundingBox())!;
+      const at = (i: number) => [box.x + box.width * (0.5 + 0.3 * Math.sin(i / 14)), box.y + box.height * (0.5 + 0.2 * Math.cos(i / 9))] as const;
+      await page.mouse.move(...at(0));
+      await page.mouse.down();
+      for (let i = 1; i < 200; i++) {
+        await page.mouse.move(...at(i));
+        await page.waitForTimeout(8);
+      }
+      await page.mouse.up();
+      const { waits, longest } = await page.evaluate(() => ({ waits: (window as unknown as { waits: number[] }).waits, longest: (window as unknown as { seen: { longest: number } }).seen.longest }));
+      const sorted = [...waits].sort((a, b) => a - b);
+      console.log(`${id}, own tip of size ${size} every ${spacing} %: first piece ${waits[0]?.toFixed()} ms, median ${sorted[sorted.length >> 1]?.toFixed()} ms, worst ${sorted.at(-1)?.toFixed()} ms, longest pause of the page ${longest} ms`);
+      expect(waits[0]).toBeLessThan(100);
+      expect(longest).toBeLessThan(id === 'toy' ? 80 : 50);
+      await page.keyboard.press('Control+z');
     }
   });

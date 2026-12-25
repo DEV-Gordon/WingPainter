@@ -1,4 +1,4 @@
-import { mergePaint, type PaintLayer, type Project, type Stroke } from '@wingpainter/engine';
+import { mergePaint, type OwnBrush, type PaintLayer, type Project, type Stroke } from '@wingpainter/engine';
 import { isFixed, type Edit } from './edits';
 
 /* Changes to the paint layers. */
@@ -6,6 +6,8 @@ import { isFixed, type Edit } from './edits';
 export const MOST_PAINTS = 8;
 /** In one layer. A project file with more does not open. */
 export const MOST_STROKES = 5000;
+/** Tips of the user in a project. A file with more does not open. */
+export const MOST_BRUSHES = 32;
 /** Numbers in the path of a stroke. */
 export const LONGEST_PATH = 60_000;
 /** Layers merged inside merged layers. Real projects never get near; a file does not open much deeper. */
@@ -46,12 +48,40 @@ export const dropPaint =
   (id: string): Edit =>
   (project) => ({ ...project, layers: project.layers.filter((l) => l.id !== id || l.kind !== 'paint') });
 
+/** `brush` is the tip of the user that the stroke names, if it names one. */
 export const addStroke =
-  (id: string, stroke: Stroke): Edit =>
+  (id: string, stroke: Stroke, brush: OwnBrush | null = null): Edit =>
   (project) => {
     const layer = findPaint(project, id);
-    return !layer || layer.strokes.length >= MOST_STROKES ? project : editPaint(id, { strokes: [...layer.strokes, stroke] })(project);
+    if (!layer || layer.strokes.length >= MOST_STROKES) return project;
+    const after = editPaint(id, { strokes: [...layer.strokes, stroke] })(project);
+    if (!brush || project.brushes?.some((each) => each.id === brush.id)) return after;
+    return { ...after, brushes: [...brushesIn(project), brush] };
   };
+
+const namesIn = (strokes: readonly Stroke[], names = new Set<string>()): Set<string> => {
+  for (const stroke of strokes) {
+    if (stroke.tool === 'group') namesIn(stroke.strokes, names);
+    else if ('own' in stroke && stroke.own) names.add(stroke.own.brush);
+  }
+  return names;
+};
+
+/** The tips of the user that a project uses. One of a stroke that was taken away is not. */
+export const brushesIn = (project: Project): readonly OwnBrush[] => {
+  if (!project.brushes?.length) return [];
+  const names = namesIn(paintsOf(project).flatMap(({ strokes }) => strokes));
+  return project.brushes.filter(({ id }) => names.has(id));
+};
+
+/** A project without the tips that it no longer uses, for a file. */
+export const withoutIdleBrushes = (project: Project): Project => {
+  const used = brushesIn(project);
+  if (used.length) return { ...project, brushes: used };
+  const rest: { -readonly [Key in keyof Project]: Project[Key] } = { ...project };
+  delete rest.brushes;
+  return rest;
+};
 
 const depthOf = (strokes: readonly Stroke[]): number => Math.max(0, ...strokes.map((s) => (s.tool === 'group' ? 1 + depthOf(s.strokes) : 0)));
 

@@ -113,7 +113,7 @@ describe('AC-006-4 a file is not to be trusted', () => {
     expect(findLayer(project, 'camouflage')!.seeds).toEqual({ Woodland: 5 });
   });
   it('a newer version says what to do', () => {
-    expect(() => platformOf({ ...full(), version: 4 })).toThrow('newer version of WingPainter');
+    expect(() => platformOf({ ...full(), version: 5 })).toThrow('newer version of WingPainter');
     expect(() => platformOf({ artplane: 2, aircraft: 'toy', doc: {} })).toThrow('newer version of WingPainter');
   });
   it('the last layer is the base, and there is one of each kind', () => {
@@ -154,7 +154,7 @@ describe('version 1', () => {
 
   it('every field finds its place', () => {
     const project = read();
-    expect(project).toMatchObject({ version: 3, platform: 'toy', name: 'Old', variants: ['toy'] });
+    expect(project).toMatchObject({ version: 4, platform: 'toy', name: 'Old', variants: ['toy'] });
     expect(project.layers.map((l) => l.id)).toEqual(['numbers', 'p1', 'weathering', 'marks', 'camouflage', 'base']);
     const [numbers, paint, weathering, marks, camouflage, base] = project.layers;
     expect(numbers).toMatchObject({ hidden: true, opacity: 100, text: '07', font: 'Field', outline: 20, places: [{ id: 'Nose', rotation: 10, bothSides: true, mirrored: false }] });

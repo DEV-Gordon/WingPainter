@@ -3,6 +3,7 @@ import { AxeBuilder } from '@axe-core/playwright';
 import type { Locator, Page } from '@playwright/test';
 import type { PaintLayer, PathStroke, Project } from '@wingpainter/engine';
 import { strFromU8, unzipSync } from 'fflate';
+import sharp from 'sharp';
 import { expect, openEditor, painted, pixelsOf, showAircraft, skinMenu, test } from './site';
 
 const MAGENTA = '#ff00ff';
@@ -74,6 +75,10 @@ const walk = async (page: Page, see: (name: string) => Promise<void>) => {
   await see('the menu to add');
   await page.getByRole('button', { name: 'Paint layer', exact: true }).click();
   await see('painting');
+  const drawing = await sharp({ create: { width: 40, height: 40, channels: 3, background: '#ffffff' } }).composite([{ input: { create: { width: 9, height: 30, channels: 3, background: '#000000' } } }]).png().toBuffer();
+  await settings(page).getByLabel('Add tip').setInputFiles({ name: 'A tip with a very long name.png', mimeType: 'image/png', buffer: drawing });
+  await expect(settings(page).getByLabel('Turn')).toBeVisible();
+  await see('an own tip');
   await page.getByRole('button', { name: 'Views', exact: true }).click();
   await settings(page).getByRole('button', { name: 'Fill', exact: true }).click();
   await see('filling');
@@ -130,7 +135,9 @@ for (const viewport of TABLETS) {
             const { left, right } = e.getBoundingClientRect();
             if (right > innerWidth + 1 || left < -1) found.push(`${nameOf(e)} is outside`);
             const { display } = getComputedStyle(e);
-            if (e.clientWidth && display !== 'inline' && !e.matches('input, select') && e.scrollWidth > e.clientWidth + 1) found.push(`${nameOf(e)} is cut: ${e.scrollWidth} in ${e.clientWidth} px`);
+            /* The name of a file of the user ends in dots, and is whole in its title. */
+            const shortened = getComputedStyle(e).textOverflow === 'ellipsis' && !!e.closest('[title]');
+            if (e.clientWidth && display !== 'inline' && !shortened && !e.matches('input, select') && e.scrollWidth > e.clientWidth + 1) found.push(`${nameOf(e)} is cut: ${e.scrollWidth} in ${e.clientWidth} px`);
             if (!e.matches('a, button, input, select, textarea')) continue;
             /* An input is hit anywhere on its label. */
             const target = (e.closest('label') ?? e).getBoundingClientRect();
@@ -151,6 +158,7 @@ for (const viewport of TABLETS) {
       const wrong = await page.evaluate(() =>
         [...document.querySelectorAll<HTMLElement>('body *')]
           .filter((e) => e.checkVisibility({ visibilityProperty: true }) && getComputedStyle(e).clipPath === 'none' && getComputedStyle(e).display !== 'inline' && !e.matches('input, select'))
+          .filter((e) => getComputedStyle(e).textOverflow !== 'ellipsis' || !e.closest('[title]'))
           .filter((e) => (e.clientWidth && e.scrollWidth > e.clientWidth + 1) || e.getBoundingClientRect().right > innerWidth + 1)
           .map((e) => `${e.tagName} ${e.className} ${e.textContent.trim().slice(0, 30)}`),
       );

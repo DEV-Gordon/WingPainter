@@ -1,6 +1,7 @@
 import { rgb, type Rgb } from './maths';
 import { prepareArt, type Artwork, type PlacedMark } from './marks';
 import type { PositionMap } from './map';
+import { learnBrushes } from './own-brushes';
 import type { PanelLines } from './panel-lines';
 import { defaultSeed, patternFn, PATTERNS, type PatternFn } from './patterns';
 import type { Platform } from './platform';
@@ -133,6 +134,7 @@ export const prepare = (project: Project, platform: Platform, assets: Assets = {
   if (project.platform !== platform.id) throw new Error(`The project is for ${project.platform}, not for ${platform.id}.`);
   const base = project.layers.find((layer): layer is BaseLayer => layer.kind === 'base');
   if (!base) throw new Error('The project has no base layer.');
+  learnBrushes(project.brushes);
   const { underside } = base;
   const undersideKey = [underside.on, underside.edge, underside.height, underside.depth, underside.length, underside.softness, underside.seed].join('|');
 

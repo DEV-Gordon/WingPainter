@@ -1,5 +1,6 @@
 import type { Project } from '@wingpainter/engine';
 import { strFromU8, strToU8, unzipSync, zipSync, type Zippable } from 'fflate';
+import { withoutIdleBrushes } from './paint-edits';
 import { DAMAGED, MOST_BYTES, NOT_ONE, ProjectFileError, TOO_BIG } from './project-file-error';
 
 /* `<name>.wingpainter`: a ZIP with `project.json` and `images/<id>.png`. Whatever comes in one is not to be trusted. */
@@ -12,7 +13,7 @@ const IMAGE = /^images\/([a-z0-9-]{1,64})\.png$/;
 export type Images = ReadonlyMap<string, Uint8Array<ArrayBuffer>>;
 
 export const packProject = (project: Project, images: Images): Uint8Array<ArrayBuffer> => {
-  const files: Zippable = { 'project.json': [strToU8(JSON.stringify(project, null, 1)), { level: 6 }] };
+  const files: Zippable = { 'project.json': [strToU8(JSON.stringify(withoutIdleBrushes(project), null, 1)), { level: 6 }] };
   /* A PNG is already compressed. */
   for (const [id, png] of images) files[`images/${id}.png`] = [png, { level: 0 }];
   return zipSync(files);

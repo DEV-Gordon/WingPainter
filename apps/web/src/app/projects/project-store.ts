@@ -1,4 +1,4 @@
-import type { Project } from '@wingpainter/engine';
+import type { OwnBrush, Project } from '@wingpainter/engine';
 
 export interface SavedSkin {
   readonly id: string;
@@ -48,6 +48,12 @@ export abstract class ProjectStore {
   abstract loadImage(id: string): Promise<Blob | null>;
   /** Erases those that no skin uses. */
   abstract dropImages(ids: readonly string[]): Promise<void>;
+
+  /** The tips that the user made, the oldest first. */
+  abstract listBrushes(): Promise<readonly OwnBrush[]>;
+  abstract saveBrush(brush: OwnBrush): Promise<void>;
+  /** The skins that use it have it too. */
+  abstract dropBrush(id: string): Promise<void>;
 
   /** It never leaves this browser either. */
   abstract saveWorn(skin: WornRow): Promise<void>;

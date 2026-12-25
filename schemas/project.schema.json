@@ -1,17 +1,21 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "wingpainter-project-3",
-  "title": "WingPainter project, version 3",
+  "title": "WingPainter project, version 4",
   "description": "Version 2 is the same without shapes. Version 1 is the prototype's: see specs/006-projects.md for how to read it.",
   "type": "object",
   "required": ["format", "version", "id", "platform", "name", "layers"],
   "additionalProperties": false,
   "properties": {
     "format": { "const": "wingpainter" },
-    "version": { "const": 3 },
+    "version": { "const": 4 },
     "id": { "type": "string", "format": "uuid" },
     "platform": { "type": "string", "examples": ["su-25", "fa-18a"] },
     "name": { "type": "string", "maxLength": 40 },
+    "brushes": {
+      "type": "array", "maxItems": 32, "description": "The tips of the user that its strokes name",
+      "items": { "type": "object", "required": ["id", "name", "cover"], "properties": { "id": { "$ref": "#/$defs/brushId" }, "name": { "type": "string", "maxLength": 40 }, "cover": { "type": "string", "maxLength": 21848, "description": "What each point covers: 128 x 128 bytes in base 64, row by row from the top" } } }
+    },
     "variants": { "type": "array", "items": { "type": "string" }, "description": "Variants chosen the last time it was downloaded" },
     "layers": {
       "type": "array",
@@ -20,6 +24,7 @@
     }
   },
   "$defs": {
+    "brushId": { "type": "string", "pattern": "^[0-9a-f]{16}$" },
     "hex": { "type": "string", "pattern": "^#[0-9a-f]{6}$" },
     "percent": { "type": "number", "minimum": 0, "maximum": 100 },
     "shift": { "type": "number", "minimum": -100, "maximum": 100 },
@@ -113,6 +118,7 @@
           "properties": {
             "tool": { "enum": ["brush", "airbrush", "eraser"] }, "color": { "$ref": "#/$defs/hex" },
             "tip": { "enum": ["Dry brush", "Sponge", "Splatter", "Chips", "Scratches", "Streaks", "Grime"], "description": "Absent means Round" }, "tipSeed": { "type": "integer", "minimum": 0, "maximum": 255 },
+            "own": { "type": "object", "description": "A tip of the user, instead of tip", "required": ["brush", "spacing", "turn"], "properties": { "brush": { "$ref": "#/$defs/brushId" }, "spacing": { "type": "number", "minimum": 0.05, "maximum": 2, "description": "In parts of its size" }, "turn": { "enum": ["Along", "Upright", "Random"] } } },
             "radius": { "type": "number", "minimum": 0.005, "maximum": 1 }, "softness": { "type": "number", "minimum": 0, "maximum": 1 }, "strength": { "type": "number", "minimum": 0, "maximum": 1 }, "bothSides": { "type": "boolean" },
             "path": { "type": "array", "maxItems": 60000, "items": { "type": "number", "minimum": -32, "maximum": 32 }, "description": "Six numbers per point: x, y, z, normal y, normal z, and 1 if it starts a new line" },
             "pressure": { "type": "array", "maxItems": 10000, "items": { "type": "number", "minimum": 0, "maximum": 1 }, "description": "How hard the pen pressed at each point. Absent means 1 everywhere" }

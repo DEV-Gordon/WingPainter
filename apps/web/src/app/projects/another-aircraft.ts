@@ -229,10 +229,10 @@ export const toAnother = (project: Project, trip: Trip, land: Land): Adapted => 
         return [layer];
     }
   });
-  const { format, version, name } = project;
+  const { format, version, name, brushes } = project;
   const worn = project.layers.find((layer) => layer.kind === 'skin');
   return {
-    project: { format, version, id: newId(), platform: trip.to.id, name, layers },
+    project: { format, version, id: newId(), platform: trip.to.id, name, ...(brushes && { brushes }), layers },
     looks: [
       ...(worn ? [`The skin “${worn.name}” stayed behind, because it is a flat picture made for the ${trip.from.name}.`] : []),
       ...(hidden ? ['Your freehand paint is hidden, because it was made for another shape.'] : []),

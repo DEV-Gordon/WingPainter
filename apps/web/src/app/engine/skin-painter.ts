@@ -1,4 +1,4 @@
-import { connectEngine, emptySheet, placeRows, type Brush, type EngineClient, type Outline, type Platform, type Project, type Wish } from '@wingpainter/engine';
+import { connectEngine, emptySheet, placeRows, type Brush, type EngineClient, type Outline, type OwnBrush, type Platform, type Project, type Wish } from '@wingpainter/engine';
 import { contentOf, drawnIn, type Drawn, type Drawable } from './art';
 import { PixelReader } from './pixels';
 import { SheetReader } from './sheet-reader';
@@ -17,6 +17,8 @@ interface Live {
   readonly before: Project;
   readonly layer: string;
   readonly brush: Brush;
+  /** The tip of the user that the brush names. The project may not have it yet. */
+  readonly own: OwnBrush | null;
   begun: boolean;
   path: readonly number[];
   shown: readonly number[];
@@ -122,14 +124,14 @@ export class SkinPainter {
   }
 
   /** Begins a stroke on a layer. Until it ends, only what it changes is painted. */
-  startStroke(project: Project, layer: string, brush: Brush): void {
+  startStroke(project: Project, layer: string, brush: Brush, own: OwnBrush | null = null): void {
     if (project !== this.#last) {
       this.paint(project);
       this.#drawn = project;
     }
     this.#sharpening.abort();
     const path: readonly number[] = [];
-    this.#lives.push({ before: project, layer, brush, begun: false, path, shown: path, pressure: undefined, after: null });
+    this.#lives.push({ before: project, layer, brush, own, begun: false, path, shown: path, pressure: undefined, after: null });
     void this.#draw();
   }
 
@@ -221,7 +223,7 @@ export class SkinPainter {
           live.begun = true;
           /* They are what the stroke changes: the sharp ones go away. */
           for (const picture of this.#previews) this.show(picture);
-          await this.#engine.startStroke(live.before, live.layer, live.brush);
+          await this.#engine.startStroke(live.own ? { ...live.before, brushes: [live.own] } : live.before, live.layer, live.brush);
         } else if (live.path !== live.shown) {
           const path = (live.shown = live.path);
           const { pressure } = live;

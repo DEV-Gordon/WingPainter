@@ -110,7 +110,7 @@ export const toyStrokes: readonly Stroke[] = [
 
 export const toyProject = (): Project => ({
   format: 'wingpainter',
-  version: 3,
+  version: 4,
   id: '00000000-0000-4000-8000-000000000001',
   platform: 'toy',
   name: 'Toy',

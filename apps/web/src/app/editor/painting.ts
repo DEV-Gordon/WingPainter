@@ -1,7 +1,7 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
-import type { AreaName, Brush, FillStroke, PaintLayer, PathStroke, TipName } from '@wingpainter/engine';
+import type { AreaName, Brush, FillStroke, OwnBrush, PaintLayer, PathStroke, TipName, Turn } from '@wingpainter/engine';
 import type { SkinPainter } from '../engine/skin-painter';
-import { addPaint, addStroke, copyPaint, dropPaint, LONGEST_PATH, mergeDown, mergeTarget, MOST_PAINTS, MOST_STROKES, paintsOf } from '../projects/paint-edits';
+import { addPaint, addStroke, brushesIn, copyPaint, dropPaint, LONGEST_PATH, mergeDown, mergeTarget, MOST_BRUSHES, MOST_PAINTS, MOST_STROKES, paintsOf } from '../projects/paint-edits';
 import { StrokePath } from '../projects/stroke-path';
 import type { Held, Look, PenPoint, SkinBrush, Touch } from '../viewer/viewer';
 import { OpenSkin } from './open-skin';
@@ -26,6 +26,7 @@ const straight = ([x, y]: PenPoint, [toX, toY]: PenPoint): readonly [number, num
 interface Stroke {
   readonly layer: string;
   readonly brush: Brush;
+  readonly own: OwnBrush | null;
   readonly look: Look;
   /** Where a straight line begins. Null for the rest. */
   readonly from: PenPoint | null;
@@ -59,11 +60,25 @@ export class Painting implements SkinBrush {
   });
   readonly tooMany = computed(() => (this.layer()?.strokes.length ?? 0) >= MOST_STROKES);
 
+  /** A project holds so many tips of the user, and no more. */
+  noRoomFor(brush: OwnBrush): boolean {
+    const project = this.#skin.project();
+    const used = project ? brushesIn(project) : [];
+    return used.length >= MOST_BRUSHES && used.every(({ id }) => id !== brush.id);
+  }
+
   readonly #tool = signal<ToolName>('Brush');
   readonly tool = this.#tool.asReadonly();
   /** The one that comes back after picking a colour. */
   #before: ToolName = 'Brush';
-  readonly tip = signal<TipName | null>(null);
+  readonly #tip = signal<TipName | null>(null);
+  readonly #own = signal<OwnBrush | null>(null);
+  /** One of the app, one of the user, or neither: the round one. */
+  readonly tip = this.#tip.asReadonly();
+  readonly own = this.#own.asReadonly();
+  /** Of a tip of the user: from one drawing to the next, as a percentage of its size. */
+  readonly spacing = signal(25);
+  readonly turn = signal<Turn>('Along');
   readonly color = signal('#d3222a');
   /** Percentages, all of them. */
   readonly size = signal(34);
@@ -101,8 +116,19 @@ export class Painting implements SkinBrush {
   }
 
   chooseTip(tip: TipName | null): void {
-    if (tip && !this.tip() && this.size() < 55) this.size.set(ROOMY);
-    this.tip.set(tip);
+    if (tip) this.#makeRoomy();
+    this.#own.set(null);
+    this.#tip.set(tip);
+  }
+
+  chooseOwn(brush: OwnBrush): void {
+    this.#makeRoomy();
+    this.#tip.set(null);
+    this.#own.set(brush);
+  }
+
+  #makeRoomy(): void {
+    if (!this.tip() && !this.own() && this.size() < 55) this.size.set(ROOMY);
   }
 
   keepCamouflage(): void {
@@ -170,17 +196,21 @@ export class Painting implements SkinBrush {
       return !!this.#click;
     }
     const tip = this.hasTips() ? this.tip() : null;
+    const own = this.hasTips() ? this.own() : null;
+    if (own && this.noRoomFor(own)) return false;
     const brush: Brush = {
       tool: tool === 'Airbrush' ? 'airbrush' : tool === 'Eraser' ? 'eraser' : 'brush',
       ...(tool !== 'Eraser' && { color: this.color() }),
-      ...(tip && { tip, tipSeed: 1 + Math.floor(Math.random() * 99) }),
+      ...(tip && { tip }),
+      ...(own && { own: { brush: own.id, spacing: this.spacing() / 100, turn: this.turn() } }),
+      ...((tip || own) && { tipSeed: 1 + Math.floor(Math.random() * 99) }),
       radius: this.radius(),
       softness: this.softness() / 100,
       strength: (tool === 'Airbrush' ? this.spray() : this.strength()) / 100,
       bothSides: this.bothSides(),
     };
-    this.#stroke = { layer: layer.id, brush, look, from: tool === 'Line' ? point : null, at: point, path: new StrokePath(brush.radius), most: point[2] };
-    this.painter()?.startStroke(project, layer.id, brush);
+    this.#stroke = { layer: layer.id, brush, own, look, from: tool === 'Line' ? point : null, at: point, path: new StrokePath(brush.radius), most: point[2] };
+    this.painter()?.startStroke(project, layer.id, brush, own);
     this.#stroke.path.add(look(point[0], point[1]), 0, point[2]);
     this.#show();
     return true;
@@ -219,7 +249,7 @@ export class Painting implements SkinBrush {
     if (!stroke) return;
     const { numbers: path, pressure } = stroke.path;
     if (!path.length) return this.painter()?.cancelStroke();
-    this.#skin.edit(addStroke(stroke.layer, { ...stroke.brush, path, ...(pressure && { pressure }) } satisfies PathStroke), true);
+    this.#skin.edit(addStroke(stroke.layer, { ...stroke.brush, path, ...(pressure && { pressure }) } satisfies PathStroke, stroke.own), true);
     this.painter()?.endStroke(this.#skin.project()!);
   }
 
