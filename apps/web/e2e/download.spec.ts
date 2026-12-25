@@ -187,3 +187,21 @@ test('AC-004-6 the eight F-35A in under 12 s', async ({ page, context }) => {
   expect(Object.keys(zip)).toHaveLength(16);
   expect(seconds).toBeLessThan(12);
 });
+
+test('AC-004-1 on a slow computer, Enter right after writing the name is not lost', async ({ page }) => {
+  await withVariants(page);
+  await openEditor(page);
+  await main(page).click();
+  await dialog(page).getByLabel('Skin name').fill('');
+  await expect(go(page)).toBeDisabled();
+  /* A name without letters still downloads nothing. */
+  await page.keyboard.press('Enter');
+  const file = page.waitForEvent('download', { timeout: 20_000 });
+  /* The page is busy, so the letter and Enter arrive together. */
+  const busy = page.evaluate(() => {
+    const end = performance.now() + 1000;
+    while (performance.now() < end);
+  });
+  await Promise.all([busy, page.keyboard.press('F'), page.keyboard.press('Enter')]);
+  expect((await file).suggestedFilename()).toBe('F.zip');
+});

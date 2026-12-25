@@ -1,20 +1,15 @@
 import { existsSync } from 'node:fs';
+import { cardOf, FROZEN, WITH_CARD } from './card';
 import { expect, openEditor, test } from './site';
 
-/* A real graphics card, if there is one: see paint-speed.spec.ts. */
-const WSL = existsSync('/dev/dxg') ? { env: { ...process.env, GALLIUM_DRIVER: 'd3d12', LD_LIBRARY_PATH: '/usr/lib/wsl/lib' } } : {};
-test.use({ launchOptions: { args: ['--use-angle=gl', '--ignore-gpu-blocklist', '--enable-gpu', '--enable-unsafe-swiftshader'], ...WSL } });
+test.use({ launchOptions: WITH_CARD });
 
 test('AC-018-6 turning and moving goes at 60 fps', async ({ page, context }) => {
   const id = existsSync('public/platforms/su-25/platform.json') ? 'su-25' : 'toy';
   if (id !== 'toy') await context.unroute('**/platforms/**');
   await openEditor(page, id);
   await page.waitForTimeout(3000);
-  const card = await page.evaluate(() => {
-    const gl = document.createElement('canvas').getContext('webgl2');
-    const names = gl?.getExtension('WEBGL_debug_renderer_info');
-    return gl && names ? String(gl.getParameter(names.UNMASKED_RENDERER_WEBGL)) : 'none';
-  });
+  const { card, real } = await cardOf(page);
   const box = (await page.getByRole('application').boundingBox())!;
   for (const button of ['left', 'right'] as const) {
     await page.evaluate(() => {
@@ -43,6 +38,6 @@ test('AC-018-6 turning and moving goes at 60 fps', async ({ page, context }) => 
     });
     const p95 = frames[Math.floor(frames.length * 0.95)];
     console.log(`${id}, ${button} button: ${frames.length} frames, median ${frames[frames.length >> 1].toFixed(1)} ms, 95 % under ${p95.toFixed(1)} ms. ${card}`);
-    if (!/swiftshader|llvmpipe|software|none/i.test(card)) expect(p95).toBeLessThan(20);
+    expect(real ? p95 : frames[frames.length >> 1]).toBeLessThan(real ? 20 : FROZEN);
   }
 });

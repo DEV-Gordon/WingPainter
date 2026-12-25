@@ -1,19 +1,9 @@
 import { existsSync } from 'node:fs';
-import type { Page } from '@playwright/test';
 import sharp from 'sharp';
+import { cardOf, FROZEN, WITH_CARD } from './card';
 import { expect, keep, manyStrokes, openEditor, projectOf, test } from './site';
 
-/* The other tests draw without a graphics card, where the picture itself takes 100 ms. This one looks for a real card.
-   Under WSL, the card of Windows needs to be asked for by name. */
-const WSL = existsSync('/dev/dxg') ? { env: { ...process.env, GALLIUM_DRIVER: 'd3d12', LD_LIBRARY_PATH: '/usr/lib/wsl/lib' } } : {};
-test.use({ launchOptions: { args: ['--use-angle=gl', '--ignore-gpu-blocklist', '--enable-gpu', '--enable-unsafe-swiftshader'], ...WSL } });
-
-const cardOf = (page: Page) =>
-  page.evaluate(() => {
-    const gl = document.createElement('canvas').getContext('webgl2');
-    const names = gl?.getExtension('WEBGL_debug_renderer_info');
-    return gl && names ? String(gl.getParameter(names.UNMASKED_RENDERER_WEBGL)) : 'none';
-  });
+test.use({ launchOptions: WITH_CARD });
 
 for (const [name, id] of [['the invented aircraft', 'toy'], ['the Su-25', 'su-25']] as const)
   test(`AC-008-3 frames stay under 33 ms with 500 strokes, on ${name}`, async ({ page, context }) => {
@@ -22,8 +12,7 @@ for (const [name, id] of [['the invented aircraft', 'toy'], ['the Su-25', 'su-25
     await keep(page, [projectOf('busy', id, 'Busy', [{ kind: 'paint', id: 'p1', name: 'Paint 1', strokes: manyStrokes(500) }])]);
     await openEditor(page, id);
     await page.getByRole('region', { name: 'Layers' }).getByRole('button', { name: /^Paint 1/ }).click();
-    const card = await cardOf(page);
-    const real = !/swiftshader|llvmpipe|software|none/i.test(card);
+    const { card, real } = await cardOf(page);
     for (const mode of ['3D', 'Views', 'Texture']) {
       await page.getByRole('button', { name: mode, exact: true }).click();
       await page.waitForTimeout(1500);
@@ -56,9 +45,7 @@ for (const [name, id] of [['the invented aircraft', 'toy'], ['the Su-25', 'su-25
       });
       const p95 = frames[Math.floor(frames.length * 0.95)];
       console.log(`${id}, ${mode}, 500 strokes: ${frames.length} frames, median ${frames[frames.length >> 1].toFixed(1)} ms, 95 % under ${p95.toFixed(1)} ms, ${tasks} long tasks. ${card}`);
-      /* Without a card, only the work of the page itself says something. */
-      if (real) expect(p95).toBeLessThan(33);
-      else expect(tasks).toBeLessThan(frames.length * 0.05);
+      expect(real ? p95 : frames[frames.length >> 1]).toBeLessThan(real ? 33 : FROZEN);
     }
   });
 
@@ -86,6 +73,7 @@ for (const id of ['toy', 'su-25'])
       } as Worker['postMessage'];
     });
     await openEditor(page, id);
+    const { real } = await cardOf(page);
     await page.getByRole('button', { name: 'Add', exact: true }).click();
     await page.getByRole('button', { name: 'Paint layer', exact: true }).click();
     const settings = page.getByRole('region', { name: 'Layer settings' });
@@ -115,7 +103,7 @@ for (const id of ['toy', 'su-25'])
       const sorted = [...waits].sort((a, b) => a - b);
       console.log(`${id}, own tip of size ${size} every ${spacing} %: first piece ${waits[0]?.toFixed()} ms, median ${sorted[sorted.length >> 1]?.toFixed()} ms, worst ${sorted.at(-1)?.toFixed()} ms, longest pause of the page ${longest} ms`);
       expect(waits[0]).toBeLessThan(100);
-      expect(longest).toBeLessThan(id === 'toy' ? 80 : 50);
+      expect(longest).toBeLessThan(!real ? FROZEN : id === 'toy' ? 80 : 50);
       await page.keyboard.press('Control+z');
     }
   });

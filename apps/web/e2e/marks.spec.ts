@@ -158,10 +158,14 @@ test('AC-005-4 Cyrillic is drawn in its font the first time', async ({ page }) =
   await openEditor(page);
   await layer(page, /^Images/);
   await page.getByRole('button', { name: 'Add text' }).click();
-  await page.getByLabel('Text to paint').fill('Дон Гордон');
   const picture = () => list(page).locator('canvas').evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
   const wait = () => page.waitForTimeout(300);
-  await wait();
+  /* A slow computer takes its time for each picture, so each one is waited for. */
+  const blank = await list(page).locator('canvas').evaluate(({ width, height }: HTMLCanvasElement) => Object.assign(document.createElement('canvas'), { width, height }).toDataURL());
+  await expect.poll(picture).not.toBe(blank);
+  const before = await picture();
+  await page.getByLabel('Text to paint').fill('Дон Гордон');
+  await expect.poll(picture).not.toBe(before);
   const fallback = await picture();
   await page.getByRole('button', { name: 'Eastern' }).click();
   await wait();
@@ -173,8 +177,7 @@ test('AC-005-4 Cyrillic is drawn in its font the first time', async ({ page }) =
   await page.getByRole('slider', { name: 'Outline' }).fill('30');
   await expect.poll(picture).not.toBe(first);
   await page.getByRole('slider', { name: 'Outline' }).fill('0');
-  await wait();
-  expect(await picture()).toBe(first);
+  await expect.poll(picture).toBe(first);
   const widths = await page.evaluate(() => {
     const x = document.createElement('canvas').getContext('2d')!;
     return ["40px 'WP Russo', monospace", '40px monospace'].map((font) => ((x.font = font), x.measureText('Дон Гордон').width));

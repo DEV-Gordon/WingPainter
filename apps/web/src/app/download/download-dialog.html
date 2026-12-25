@@ -20,7 +20,7 @@
         @if (notice()) {
           <p class="notice" role="alert">{{ notice() }}</p>
         }
-        <input #name type="text" class="field" autofocus [attr.aria-label]="'Skin name' | t" aria-describedby="download-listed" [placeholder]="'Desert Shark' | t" maxlength="40" [value]="project().name" (input)="rename(name.value)" (blur)="nameAgain()" />
+        <input #name type="text" class="field" autofocus [attr.aria-label]="'Skin name' | t" aria-describedby="download-listed" [placeholder]="'Desert Shark' | t" maxlength="40" [value]="project().name" (input)="rename(name.value)" (keydown.enter)="enter($event)" (blur)="nameAgain()" />
         <p id="download-listed" class="quiet" role="status">{{ listed() }}</p>
         @if (platform().variants.length > 1) {
           <fieldset>

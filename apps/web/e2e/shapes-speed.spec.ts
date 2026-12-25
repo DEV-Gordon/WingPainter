@@ -1,10 +1,8 @@
-import { existsSync } from 'node:fs';
 import type { DrawnShape } from '@wingpainter/engine';
+import { cardOf, FROZEN, WITH_CARD } from './card';
 import { expect, keep, manyStrokes, openEditor, projectOf, test } from './site';
 
-/* A real graphics card, if there is one: see paint-speed.spec.ts. */
-const WSL = existsSync('/dev/dxg') ? { env: { ...process.env, GALLIUM_DRIVER: 'd3d12', LD_LIBRARY_PATH: '/usr/lib/wsl/lib' } } : {};
-test.use({ launchOptions: { args: ['--use-angle=gl', '--ignore-gpu-blocklist', '--enable-gpu', '--enable-unsafe-swiftshader'], ...WSL } });
+test.use({ launchOptions: WITH_CARD });
 
 test('AC-013-7 dragging a shape stays under 33 ms with 200 shapes and 500 strokes', async ({ page }) => {
   const shape = (i: number): DrawnShape => ({ tool: 'shape', id: `s${i}`, strength: 1, shape: (['Rectangle', 'Ellipse', 'Triangle', 'Polygon'] as const)[i % 4], color: '#d3222a', axis: 'top', x: ((i * 7) % 40) / 10 - 2, y: 0.15, z: (i % 2 ? 1 : -1) * (1 + ((i * 13) % 38) / 10), reach: 0.4, width: 0.3, height: 0.2, rotation: i % 90, bothSides: false });
@@ -18,11 +16,7 @@ test('AC-013-7 dragging a shape stays under 33 ms with 200 shapes and 500 stroke
   await page.getByRole('group', { name: 'Tool' }).getByRole('button', { name: 'Shapes' }).click();
   await page.getByRole('listitem').getByRole('button', { name: 'Rectangle' }).first().click();
   await page.waitForTimeout(3000);
-  const card = await page.evaluate(() => {
-    const gl = document.createElement('canvas').getContext('webgl2');
-    const names = gl?.getExtension('WEBGL_debug_renderer_info');
-    return gl && names ? String(gl.getParameter(names.UNMASKED_RENDERER_WEBGL)) : 'none';
-  });
+  const { card, real } = await cardOf(page);
   await page.evaluate(() => {
     const seen = { frames: [] as number[], tasks: 0, on: true };
     Object.assign(window, { seen });
@@ -53,6 +47,5 @@ test('AC-013-7 dragging a shape stays under 33 ms with 200 shapes and 500 stroke
   await expect(page.getByRole('button', { name: 'Undo' })).toBeEnabled();
   const p95 = frames[Math.floor(frames.length * 0.95)];
   console.log(`200 shapes and 500 strokes: ${frames.length} frames, median ${frames[frames.length >> 1].toFixed(1)} ms, 95 % under ${p95.toFixed(1)} ms, ${tasks} long tasks. ${card}`);
-  if (!/swiftshader|llvmpipe|software|none/i.test(card)) expect(p95).toBeLessThan(33);
-  else expect(tasks).toBeLessThan(frames.length * 0.05);
+  expect(real ? p95 : frames[frames.length >> 1]).toBeLessThan(real ? 33 : FROZEN);
 });

@@ -118,6 +118,13 @@ export class DownloadDialog {
     this.#skin.edit((project) => ({ ...project, name }));
   }
 
+  /** By itself, the browser ignores Enter while the button is off, and on a slow computer it is still off just after the name is written. */
+  protected enter(event: Event): void {
+    if ((event as KeyboardEvent).isComposing) return;
+    event.preventDefault();
+    void this.download();
+  }
+
   protected nameAgain(): void {
     this.#skin.nameAgain();
   }
