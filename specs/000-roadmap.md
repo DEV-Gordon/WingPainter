@@ -28,4 +28,6 @@ Each spec ends in something Carlos can try. Do not start one before the one abov
 | 023 Refine the interface | Start from the base, everything a layer can do on the layer, and a more sober look. **Before the first release** | | 2026-12-25 |
 
 ## Out of the first release
-Mask tape, images with their own colors along a stroke, turning the camouflage into paint, gloss and metal, tanks and ships, gallery, accounts, desktop app. Keep the door open; do not build them.
+Tinting with a camouflage, turning the camouflage into paint, mask tape, images with their own colors along a stroke, lower ranks, tanks, gloss and metal. The order in mind is in the [README](../README.md#roadmap); each one gets its spec, accepted by Carlos, before it is built.
+
+Ships, gallery, accounts, desktop app: keep the door open; do not build them.

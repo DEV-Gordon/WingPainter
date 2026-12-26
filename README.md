@@ -1,8 +1,17 @@
 # WingPainter
 
+<p align="center">
+  <a href="README.md"><img src="docs/images/en-on.svg" alt="English" height="32"></a>
+  <a href="README.es.md"><img src="docs/images/es.svg" alt="Español" height="32"></a>
+</p>
+
+[![CI](https://github.com/DEV-Gordon/WingPainter/actions/workflows/ci.yml/badge.svg)](https://github.com/DEV-Gordon/WingPainter/actions/workflows/ci.yml)
+
 Paint aircraft skins for War Thunder in your browser, on the aircraft itself, and download a folder ready for `UserSkins`. Free, no account, no Photoshop.
 
-> **In development.** The app works, and is built from the specs in this repository. There is no public site yet.
+> **First release on its way.** Version 0.1.0 is a beta. The site will be at https://dev-gordon.github.io/WingPainter/. Until then, you can [run it on your computer](#try-it).
+
+[How it works](#how-it-works) · [What you can do](#what-you-can-do) · [What you need](#what-you-need) · [Questions](#questions) · [Roadmap](#roadmap) · [Try it](#try-it)
 
 ![The first screen: our own Su-25 in camouflage, the button that finds the game, and the list of aircraft](docs/images/choose-aircraft.png)
 
@@ -35,11 +44,44 @@ Paint aircraft skins for War Thunder in your browser, on the aircraft itself, an
 
 A new skin has only its base, and you add the rest. Every layer can be hidden, moved, edited, shown alone or deleted at any time, and every change can be undone.
 
+### To work faster
+- **Start over a skin of your game.** The camouflage goes over it and lets it show. Click the aircraft where its underside begins, and the camouflage stops there.
+- **Choose where**: wings, fuselage and tail, in any combination, for the camouflage and for Fill.
+- **Compare**: hold <kbd>C</kbd> to see the skin without the layer in use.
+- **Click a number, an image or a text** on the aircraft to go to its settings.
+- **Double click a slider** to take it back to where it began, or write the exact value next to it.
+- **Copy the colours** of a camouflage and paste them in another skin.
+- **Take a skin to another aircraft.** Its numbers, images and shapes are placed again to fit.
+- **Save a project file** to keep a skin, or to go on with it on another computer.
+
+Press <kbd>?</kbd> in the editor for all the keys.
+
+### See it and show it
 **Look** changes how you see the aircraft, never the skin: daylight, sunset, night, or flat, with the exact colours of the file. It also marks where both sides share the same paint.
+
+**Take a picture** gives a clean picture of the skin, with the background you choose or none, or a video of the aircraft turning.
 
 ![The download window: the name of the skin and the variants to include](docs/images/download.png)
 
 The aircraft in the pictures is our own model. In the app you see the one of your game.
+
+## What you need
+- **War Thunder** installed on the same computer. The aircraft are read from it.
+- **A recent browser with WebGL 2.** It is tested in Chromium, the base of Chrome and Edge, on a computer. Firefox and Safari should work, but nobody has tried them yet. They ask for the folder of the game each time you prepare a new aircraft.
+- **A mouse is best.** Tablets work too, with fingers or a pen, but the game has to be on that same device or copied to it.
+
+## Questions
+**Can I be banned for using it?** WingPainter does not change the game. It makes a folder like the ones that anybody puts in `UserSkins`, the folder the game itself has for this. The rules of the game are Gaijin's, and what you paint has to follow them.
+
+**Do other players see my skin?** No. A skin in `UserSkins` shows only on your computer.
+
+**Why is my aircraft not there?** For now, only aircraft of rank VI and up. See the [roadmap](#roadmap).
+
+**Does it take skins from the game?** It only opens those that are already in your `UserSkins`. It never takes them out of the packs of the game. Do not use those of the market.
+
+**Where are my skins kept?** In your browser. If you clear its data, they are gone: save a project file of those you care about.
+
+**Something looks wrong in the game.** [Open an issue](https://github.com/DEV-Gordon/WingPainter/issues) with the aircraft, a screenshot of the game and, if you can, the project file.
 
 ## Why the paint has no cuts
 The game's texture is a sheet with the parts of the aircraft scattered over it. Paint on that sheet and a stripe breaks at every joint.
@@ -50,31 +92,28 @@ WingPainter paints in space instead. A map says which 3D point of the aircraft e
 There is no server. Your images, your projects and the files of your game never leave your browser. No accounts, no analytics, no trackers.
 
 ## Status
-| Step | State |
-|---|---|
-| Prototype: paints and downloads | Works. Checked in the game with the Su-25, the F/A-18A and the F-35A |
-| Specs for the app | Written |
-| Engine (`packages/engine`) | Done, checked against the prototype |
-| Choosing an aircraft and turning it any way in 3D (`apps/web`) | Done |
-| My skins: several for each aircraft, with their pictures | Done |
-| Camouflage, base and layers | Done |
-| Download, ready for `UserSkins` | Done, to be checked in the game |
-| Numbers, images and text | Done, to be checked in the game |
-| Undo, saving and project files | Done |
-| Layers that are added and deleted, ways to look, and a more sober interface | Done |
-| Weathering | Done |
-| Free painting | Done, to be checked in the game |
-| Shapes | Done, to be checked in the game |
-| Your own brush tips | Done, to be checked in the game |
-| Taking a skin to another aircraft | Done, to be checked in the game |
-| Starting from a skin that is already in `UserSkins` | Done, to be checked in the game |
-| Pictures and a video of the skin, to show it | Done |
-| English and Spanish, with a button | Done |
-| Tablets, keyboard and screen readers | Done, to be tried on a real tablet |
-| Aircraft from the user's own game (`packages/game-files`) | Done, to be checked in the game |
-| Public site | Ready to build, with nothing of the game in it |
+Everything above works. The checks run on every change: around 460 of the parts and 200 of the whole app in a browser.
 
-The order of work is in [`specs/000-roadmap.md`](specs/000-roadmap.md).
+Skins from the app have been flown in the game: camouflage, numbers and images, free painting, shapes, weathering, own brush tips, skins that start from another one, and textures of several sizes. Still to check: more kinds of aircraft, and a real tablet.
+
+## Roadmap
+What comes after the first release, in the order we have in mind. It has no dates, and it can change with what people ask for.
+
+| | What | Why |
+|---|---|---|
+| **First** | Fix what the beta finds | It is what a beta is for |
+| | Try Firefox, Safari and real tablets | Today only Chromium is tested |
+| **Next** | Tint: a camouflage that keeps the details of the skin below | The panels and markings of a skin of the game would not be lost |
+| | Turn a camouflage into paint, to retouch it with the brush | Today it changes only through its settings |
+| | Masking tape, for clean edges with the airbrush | As on a real model |
+| | Images that keep their own colours along a stroke | Today a brush tip has one color |
+| **Later** | Aircraft of lower ranks | The way to read them is the same; each kind has to be checked |
+| | Tanks | First, a short test: turrets, tracks and moving parts are another problem |
+| | Gloss and metal | It depends on what the game accepts in a user skin |
+
+Not planned: accounts, a gallery or anything that needs a server. Your files stay on your computer.
+
+What is already built, step by step, is in [`specs/000-roadmap.md`](specs/000-roadmap.md).
 
 ## The prototype
 `reference/prototype/` holds its code, to read and to port. **It does not run from a copy of this repository:** it stops at "No aircraft found". The maps of the aircraft are made from the game's models, so they are not published. Neither are its full screens and some test results, for the same reason.

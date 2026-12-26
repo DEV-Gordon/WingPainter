@@ -50,7 +50,7 @@ What is settled, and why. To change one, ask Carlos first, then edit its row.
 ## Repository
 | # | Decision | Why |
 |---|---|---|
-| D24 | Code, comments, commits and docs are in English. The interface is in English, and also in Spanish from spec 022 | Project rule. Spanish accepted by Carlos on 2026-12-25 |
+| D24 | Code, comments, commits and docs are in English. The interface is in English, and also in Spanish from spec 022. The README is in both | Project rule. Spanish accepted by Carlos on 2026-12-25 |
 | D25 | The repository is public. Game material never enters it | The code and the models are ours; the measurements belong to the game |
 | D26 | MIT for our source files. `packages/game-files` is GPL-3, because it uses the decoder of WT Skin Studio, and so is the app as it is published. Each own model carries the licence its plan asks for | There is no official decoder that can be given away, and writing one is long and uncertain. Accepted by Carlos on 2026-12-24 |
 | D27 | Carlos makes every commit and push, after reviewing the work | Nothing becomes public without his eyes on it |
