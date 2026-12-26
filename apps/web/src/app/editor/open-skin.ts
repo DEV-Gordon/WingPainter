@@ -1,4 +1,4 @@
-import { DestroyRef, inject, Injectable, linkedSignal, signal } from '@angular/core';
+import { computed, DestroyRef, inject, Injectable, linkedSignal, signal } from '@angular/core';
 import type { Platform, Project } from '@wingpainter/engine';
 import { NEW } from './address';
 import { dropLayer, mainLayer, onlyWith, type Edit } from '../projects/edits';
@@ -16,6 +16,8 @@ const SAVE_AFTER = 400;
 /** Nor longer than this after the first one that was not saved: a long drag would lose more. */
 const SAVE_BEFORE = 800;
 
+const only = (id: string): Edit => (project) => onlyWith(project, id);
+
 /** The skin in the editor. Every change goes through `edit`, and saves itself. One per editor page. */
 @Injectable()
 export class OpenSkin {
@@ -27,6 +29,10 @@ export class OpenSkin {
   readonly selected = signal('base');
   /** Only the layer whose settings show is on the aircraft. It is a way to look: the skin does not change. */
   readonly alone = linkedSignal({ source: this.selected, computation: () => false });
+  /** The aircraft shows how it is without that layer, for as long as somebody holds it. The skin does not change either. */
+  readonly without = linkedSignal({ source: this.selected, computation: () => false });
+  /** Not everything is on the aircraft. */
+  readonly partial = computed(() => this.alone() || this.without());
   /** The same skin always gives the same one, so that the painter knows what it has. */
   readonly #looks = new WeakMap<Project, { readonly layer: string; readonly project: Project }>();
   readonly note = signal<'' | 'saved' | 'not saved'>('');
@@ -75,13 +81,18 @@ export class OpenSkin {
 
   /** A project as it has to be on the aircraft. */
   seen(project: Project): Project {
-    if (!this.alone()) return project;
-    const layer = this.selected();
+    if (!this.partial()) return project;
+    const layer = `${this.without() ? 'without' : 'only'} ${this.selected()}`;
     const had = this.#looks.get(project);
     if (had?.layer === layer) return had.project;
-    const look = { layer, project: onlyWith(project, layer) };
+    const look = { layer, project: (this.without() ? dropLayer : only)(this.selected())(project) };
     this.#looks.set(project, look);
     return look.project;
+  }
+
+  showAll(): void {
+    this.alone.set(false);
+    this.without.set(false);
   }
 
   /** Adds a layer that the skin has once, and shows its settings. */
@@ -203,7 +214,7 @@ export class OpenSkin {
     this.#history.clear();
     this.#count();
     this.selected.set(mainLayer(project));
-    this.alone.set(false);
+    this.showAll();
   }
 
   #note(project: Project): void {

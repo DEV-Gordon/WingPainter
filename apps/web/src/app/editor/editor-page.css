@@ -18,31 +18,44 @@ h2 { flex: none; display: flex; align-items: center; height: 36px; padding: 0 12
 .aircraft { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px; border-top: 1px solid var(--line); }
 .aircraft strong { display: block; }
 main { min-width: 0; display: flex; flex-direction: column; }
-.modes { flex: none; display: flex; justify-content: center; height: 36px; border-bottom: 1px solid var(--line); }
+.bar { flex: none; display: flex; justify-content: space-between; gap: 8px; height: 36px; border-bottom: 1px solid var(--line); }
+.view { position: relative; min-width: 0; display: flex; align-items: center; gap: 2px; padding-left: 6px; }
+.view button { display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 8px; border: 0; border-radius: 2px; background: transparent; color: var(--ink); white-space: nowrap; }
+.view button:not(:disabled):hover { background: var(--rowsel); }
+.view hr { flex: none; width: 1px; height: 18px; margin: 0 5px; border: 0; background: var(--line2); }
+.view button:disabled { opacity: .45; }
+.view .hold { touch-action: none; user-select: none; }
+.view .hold[aria-pressed='true'], .view .hold[aria-pressed='true']:hover { background: var(--sel); color: var(--selink); }
+.view svg { flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; }
+.modes { flex: none; display: flex; }
 .modes button { min-width: 84px; padding: 0 14px; border: 0; background: var(--btn); }
 .modes button[aria-pressed='true'] { background: var(--sel); color: var(--selink); font-weight: 700; }
 .modes button:focus-visible { outline-offset: -3px; }
 .doubts { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 12px; border-bottom: 1px solid var(--line); background: var(--tint); }
 .stage { position: relative; flex: 1; min-height: 0; background: var(--view); }
 wp-aircraft-view { position: absolute; inset: 0; }
-.message { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); max-width: 90%; padding: 8px 14px; border: 1px solid var(--line2); border-radius: 2px; background: var(--panel); }
+.message { position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); max-width: 90%; padding: 8px 14px; border: 1px solid var(--line2); border-radius: 2px; background: var(--panel); }
+.without { top: 12px; bottom: auto; margin: 0; pointer-events: none; }
 .message a { color: var(--ink); }
-.status { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 18px; min-height: 28px; padding: 2px 10px; border-top: 1px solid var(--line); color: var(--muted); }
-.status strong, .status label { color: var(--ink); }
-.status label { display: flex; align-items: center; gap: 6px; }
-.status input { margin: 0; accent-color: var(--ctl); }
-.status .segments button { height: 22px; }
-.reset { display: flex; flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
-.reset button { height: 24px; padding: 0 6px; border: 0; background: transparent; color: var(--ink); }
+/* Written on the background itself. It lets every click through. */
+.hints { position: absolute; left: 12px; right: 12px; bottom: 8px; display: flex; flex-wrap: wrap; gap: 2px 16px; color: var(--viewink); text-shadow: 0 0 3px var(--view), 0 0 3px var(--view), 0 0 6px var(--view); pointer-events: none; transition: opacity .4s; }
+.hints.gone { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .hints { transition: none; } }
+.hints strong { font-weight: 700; }
+.sheet { position: absolute; left: 8px; top: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 4px 4px 4px 10px; border: 1px solid var(--line2); border-radius: 2px; background: var(--panel); }
+.sheet label { display: flex; align-items: center; gap: 6px; min-height: 24px; padding-right: 6px; }
+.sheet input { margin: 0; accent-color: var(--ctl); }
+.sheet .segments button { height: 24px; }
 
 /* The panels are still there: what was chosen in them goes on. */
 .work.wide { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
 .wide > section { display: none; }
 .wide > main { grid-area: auto; border: 0; }
-.reset svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.8; }
-
 .how svg { fill: none; stroke: currentColor; stroke-width: 1.5; }
 
+@media (max-width: 1420px) {
+  .view span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
 @media (max-width: 1180px) {
   .work { grid-template-columns: 184px minmax(0, 1fr) 244px; }
 }
@@ -56,11 +69,14 @@ wp-aircraft-view { position: absolute; inset: 0; }
 }
 @media (max-width: 559px) {
   .name [role='status'], .help { display: none; }
+  .modes button { min-width: 0; padding: 0 8px; }
 }
 @media (pointer: coarse) {
-  .brand, .how, .reset button, .status label { min-height: 36px; }
-  .reset button { min-width: 36px; }
+  .brand, .how, .view button, .sheet label { min-height: 36px; }
+  .view button { min-width: 36px; justify-content: center; }
   .photo { justify-content: center; min-width: 36px; }
-  .modes { height: 37px; }
-  .status .segments button { height: 36px; }
+  .bar { height: 37px; }
+  .view { gap: 0; padding-left: 0; }
+  .view hr { margin: 0 2px; }
+  .sheet .segments button { height: 36px; }
 }

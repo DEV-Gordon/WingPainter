@@ -74,6 +74,27 @@ describe('a skin to start from', () => {
     expect(clear).toBeGreaterThan(covered);
   });
 
+  it('AC-023-17 where the camouflage ends, the skin goes on, without the colour of the underside of the base', () => {
+    const map = openMap();
+    const camouflage = toyProject().layers.find((l): l is Extract<Layer, { kind: 'camouflage' }> => l.kind === 'camouflage')!;
+    const project = over([{ ...camouflage, coversUnderside: false, area: 'Whole aircraft', opacity: 100 }]);
+    const under = (color: string): Project => ({ ...project, layers: project.layers.map((l) => (l.kind === 'base' ? { ...l, underside: { ...l.underside, on: true, color } } : l)) });
+    const [red, blue] = ['#ff0000', '#0000ff'].map((color) => picture(map, under(color), wearing(map)));
+    expect(samePicture(red, blue)).toBe(true);
+    /* And there is something of both. */
+    const wanted = sheet();
+    let [free, painted] = [0, 0];
+    for (let k = 0; k < map.count; k++) {
+      const i = map.texel[k] * 4;
+      if (map.fixed[k]) continue;
+      if ([0, 1, 2].every((c) => Math.abs(red[i + c] - wanted[i + c]) <= 1)) free++;
+      else painted++;
+    }
+    expect(Math.min(free, painted)).toBeGreaterThan(5000);
+    /* Without a picture for this map, the base is there as always. */
+    expect(samePicture(picture(map, under('#ff0000'), { art }), picture(map, under('#0000ff'), { art }))).toBe(false);
+  });
+
   it('covers wheels, intakes and what shows no aircraft; hidden or without its picture, the base shows', () => {
     const map = openMap();
     const bare = picture(map, over([], { hidden: true }), { art });

@@ -5,7 +5,7 @@
   </div>
   <p>{{ 'Shows the joints and rivets of the aircraft over your paint.' | t }}</p>
   @if (file.name()) {
-    <wp-slider [label]="'Strength' | t" [max]="150" [value]="layer().lines" (changed)="edit({ lines: $event })" />
+    <wp-slider [label]="'Strength' | t" [max]="150" [value]="layer().lines" [start]="lines()" (changed)="edit({ lines: $event })" />
     <div class="head">
       <span class="quiet file">{{ file.name() }}</span>
       <button type="button" class="button" [attr.aria-label]="'Remove the panel lines file' | t" (click)="file.remove()">{{ 'Remove' | t }}</button>
@@ -45,7 +45,7 @@
 </div>
 @for (each of wear(); track each.key) {
   <div class="part wear">
-    <wp-slider [label]="each.name | t" [value]="each.value" (changed)="set(each.key, $event)" />
+    <wp-slider [label]="each.name | t" [value]="each.value" [start]="0" (changed)="set(each.key, $event)" />
     <span class="quiet">{{ each.about | t }}</span>
   </div>
 }

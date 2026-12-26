@@ -1,5 +1,5 @@
 @if (worn()) {
-  <ng-container [ngTemplateOutlet]="mix" />
+  <div class="part"><ng-container [ngTemplateOutlet]="opacity" /></div>
 }
 <wp-fold class="part" part="schemes" [name]="'Schemes' | t">
   <div class="aside segments" role="group" [attr.aria-label]="'Scheme origin' | t">
@@ -25,36 +25,53 @@
       </button>
     }
   </div>
+  <wp-variation [seed]="seed()" [shuffle]="'Shuffle pattern' | t" hint=" (R)" (changed)="skin.edit(setSeed($event))" />
+  <wp-slider [label]="'Size' | t" [min]="40" [max]="250" [value]="layer().size" [start]="startSize()" (changed)="skin.edit(editCamouflage({ size: $event }))" />
 </wp-fold>
 <div class="part">
-  <wp-variation [seed]="seed()" [shuffle]="'Shuffle pattern' | t" hint=" (R)" (changed)="skin.edit(setSeed($event))" />
-  <wp-slider [label]="'Size' | t" [min]="40" [max]="250" [value]="layer().size" (changed)="skin.edit(editCamouflage({ size: $event }))" />
-</div>
-<wp-fold class="part" part="colors" [name]="'Colors' | t">
-  <button type="button" class="aside button" [disabled]="original()" [title]="'Back to the original colors' | t" (click)="skin.edit(resetColors)">{{ 'Reset' | t }}</button>
+  <div class="head">
+    <h3>{{ 'Colors' | t }}</h3>
+    <span class="does">
+      <button type="button" class="button" [attr.aria-label]="'Copy the colors' | t" [title]="'Copy the colors, for this skin or another one' | t" (click)="copied.copy(colors())">
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 20 20"><path d="M7 7h10v10H7zM13 7V3H3v10h4" /></svg>
+      </button>
+      <button type="button" class="button" [disabled]="!pastes()" [attr.aria-label]="'Paste the colors' | t" [title]="(copied.colors().length ? 'Paste the colors: {}' : 'Copy those of a camouflage first') | t: copied.colors().join(', ')" (click)="skin.edit(pasteColors(copied.colors()))">
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 20 20"><path d="M7 4H4v13h12V4h-3M7 2.5h6v3H7zM10 8v6M7.5 11.5L10 14l2.5-2.5" /></svg>
+      </button>
+      <button type="button" class="button" [disabled]="original()" [title]="'Back to the original colors' | t" (click)="skin.edit(resetColors)">{{ 'Reset' | t }}</button>
+    </span>
+  </div>
   @for (color of colors(); track $index) {
     <wp-color [label]="'Color {}' | t: $index + 1" [color]="color" (changed)="skin.edit(setColor($index, $event))" />
   }
-</wp-fold>
-<div class="part">
-  <label class="check">
-    <input #cover type="checkbox" [checked]="layer().coversUnderside" [disabled]="!underside().on" (change)="skin.edit(editCamouflage({ coversUnderside: cover.checked }))" />
-    {{ 'Cover the underside too' | t }}
-  </label>
+  <span class="quiet" role="status">{{ copied.just() ? ('Copied. Paste them in this skin or in another one.' | t) : '' }}</span>
 </div>
-@if (!worn()) {
-  <ng-container [ngTemplateOutlet]="mix" />
-}
-<ng-template #mix>
-  <div class="part">
-    <label class="row">
-      {{ 'Area' | t }}
-      <select #area class="field" [value]="layer().area" (change)="setArea(area.value)">
-        @for (name of areas; track name) {
-          <option [value]="name" [selected]="layer().area === name">{{ name | t }}</option>
-        }
-      </select>
+<div class="part">
+  <h3>{{ 'Where' | t }}</h3>
+  <wp-parts [area]="layer().area" (changed)="skin.edit(editCamouflage({ area: $event }))" />
+</div>
+<div class="part">
+  @if (worn()) {
+    <label class="check">
+      <input #free type="checkbox" [checked]="leavesFree()" (change)="skin.edit(leaveUnderside(free.checked))" />
+      {{ 'Leave the underside free' | t }}
     </label>
-    <wp-slider [label]="'Opacity' | t" [value]="layer().opacity ?? 100" (changed)="skin.edit(setOpacity(layer().id, $event))" />
-  </div>
+    @if (leavesFree()) {
+      <wp-underside-edge [underside]="underside()" [above]="colors()[0]" below="var(--well)" (changed)="skin.edit(editUnderside($event))">
+        <button type="button" class="button mark" [class.armed]="mark.waiting()" [attr.aria-pressed]="mark.waiting()" [title]="'Click where the underside of the skin begins' | t" (click)="mark.flip()">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20"><circle cx="10" cy="10" r="5.5" /><path d="M10 1v6M10 13v6M1 10h6M13 10h6" /></svg>
+          {{ (mark.waiting() ? 'Click the aircraft' : 'Mark it on the aircraft') | t }}
+        </button>
+      </wp-underside-edge>
+    }
+  } @else {
+    <label class="check">
+      <input #cover type="checkbox" [checked]="layer().coversUnderside" [disabled]="!underside().on" (change)="skin.edit(editCamouflage({ coversUnderside: cover.checked }))" />
+      {{ 'Cover the underside too' | t }}
+    </label>
+    <ng-container [ngTemplateOutlet]="opacity" />
+  }
+</div>
+<ng-template #opacity>
+  <wp-slider [label]="'Opacity' | t" [value]="layer().opacity ?? 100" [start]="worn() ? over : 100" (changed)="skin.edit(setOpacity(layer().id, $event))" />
 </ng-template>

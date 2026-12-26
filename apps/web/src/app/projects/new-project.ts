@@ -1,4 +1,4 @@
-import type { Layer, Platform, Project } from '@wingpainter/engine';
+import type { Layer, Platform, Project, Underside } from '@wingpainter/engine';
 import { findLayer, type Edit } from './edits';
 import { firstZone, placeIn } from './places';
 import { SCHEMES } from './schemes';
@@ -48,6 +48,9 @@ export const newProject = (platform: Platform, variant?: string): Project => {
   const full = fullProject(platform, variant);
   return { ...full, layers: full.layers.slice(-1) };
 };
+
+/** The underside that every aircraft opens with. */
+export const firstUnderside = (platform: Platform): Underside => findLayer(newProject(platform), 'base')!.underside;
 
 /** From top to bottom, where each one goes when it is added. */
 const ORDER: readonly Layer['kind'][] = ['weathering', 'marks', 'numbers', 'paint', 'camouflage', 'skin', 'base'];

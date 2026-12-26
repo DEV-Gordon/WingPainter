@@ -1,0 +1,20 @@
+<div class="choices" role="group" [attr.aria-label]="'Underside edge' | t">
+  @for (edge of edges; track edge.name) {
+    <button type="button" class="choice" [attr.aria-pressed]="underside().edge === edge.name" (click)="changed.emit({ edge: edge.name })">
+      <svg aria-hidden="true" viewBox="0 0 72 40" preserveAspectRatio="none" [style.background]="above()"><path [attr.d]="edge.path" [style.fill]="below()" /></svg>
+      <span>{{ edge.name | t }}</span>
+    </button>
+  }
+</div>
+<wp-slider [label]="'Height' | t" [value]="underside().height" [start]="first()?.height" (changed)="changed.emit({ height: $event })" />
+<ng-content />
+@if (hasDepth()) {
+  <wp-slider [label]="'Depth' | t" [value]="underside().depth" [start]="first()?.depth" (changed)="changed.emit({ depth: $event })" />
+}
+@if (varies()) {
+  <wp-slider [label]="'Length' | t" [min]="30" [max]="300" [value]="underside().length" [start]="first()?.length" (changed)="changed.emit({ length: $event })" />
+}
+<wp-slider [label]="'Soft edge' | t" [value]="underside().softness" [start]="first()?.softness" (changed)="changed.emit({ softness: $event })" />
+@if (varies()) {
+  <wp-variation [label]="'Edge variation' | t" [seed]="underside().seed" [shuffle]="'Shuffle underside edge' | t" (changed)="changed.emit({ seed: $event })" />
+}

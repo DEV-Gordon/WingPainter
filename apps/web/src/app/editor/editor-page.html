@@ -61,10 +61,26 @@
   </section>
 
   <main>
-    <div class="modes" role="group" [attr.aria-label]="'Viewer mode' | t">
-      @for (name of modes; track name) {
-        <button type="button" [attr.aria-pressed]="mode() === name" (click)="mode.set(name)">{{ name | t }}</button>
-      }
+    <div class="bar">
+      <div class="view" role="group" [attr.aria-label]="'View' | t">
+        @if (mode() === '3D') {
+          <wp-ways-panel />
+          <hr />
+          <button type="button" [title]="'Level' | t" (click)="view()?.level()"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20"><path d="M2 10h4M14 10h4M6.5 10a3.5 3.5 0 0 0 7 0" /></svg><span>{{ 'Level' | t }}</span></button>
+        }
+        <button type="button" [attr.aria-label]="'Zoom out' | t" [title]="'Zoom out' | t" (click)="view()?.zoom(false)"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20"><path d="M4 10h12" /></svg></button>
+        <button type="button" [attr.aria-label]="'Zoom in' | t" [title]="'Zoom in' | t" (click)="view()?.zoom(true)"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20"><path d="M4 10h12M10 4v12" /></svg></button>
+        <button type="button" [title]="'Reset view' | t" (click)="view()?.resetView()"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4" /></svg><span>{{ 'Reset view' | t }}</span></button>
+        <hr />
+        <button type="button" class="hold" [disabled]="!comparable()" [attr.aria-pressed]="skin.without()" [title]="'Hold it to see the skin without this layer (C)' | t" (pointerdown)="holdCompare($event)" (pointerup)="compare(false)" (pointercancel)="compare(false)" (contextmenu)="$event.preventDefault()" (keydown.space)="compare(true); $event.preventDefault()" (keydown.enter)="compare(true); $event.preventDefault()" (keyup.space)="compare(false)" (keyup.enter)="compare(false)" (blur)="compare(false)"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20"><path d="M2.5 4h15v12h-15zM10 2v16M12.5 7l3 3M12.5 11l3 3" /></svg><span>{{ 'Compare' | t }}</span></button>
+        <hr />
+        <button type="button" [title]="'Hide or show the panels (H)' | t" (click)="panels.set(!panels())"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20"><path d="M2.5 4h15v12h-15zM7 4v12M13 4v12" /></svg><span>{{ (panels() ? 'Hide panels' : 'Show panels') | t }}</span></button>
+      </div>
+      <div class="modes" role="group" [attr.aria-label]="'Viewer mode' | t">
+        @for (name of modes; track name) {
+          <button type="button" [attr.aria-pressed]="mode() === name" (click)="mode.set(name)">{{ name | t }}</button>
+        }
+      </div>
     </div>
     @if (doubts().length) {
       <div class="doubts" role="note">
@@ -84,43 +100,40 @@
         <button type="button" class="button" (click)="skin.alone.set(false)">{{ 'Show all' | t }}</button>
       </div>
     }
-    <div class="stage" [style.--view]="backdrop()?.color" [style.--viewink]="backdrop()?.ink">
+    <div class="stage" (pointermove)="near($event)" [style.--view]="backdrop()?.color" [style.--viewink]="backdrop()?.ink">
       @if (platform(); as platform) {
-        <wp-aircraft-view [name]="platform.name" [about]="about()" [shape]="shape()" [mode]="mode()" [sheet]="sheet()" [outlines]="outlines()" [tool]="marks.layer() ? marks : null" [brush]="painting.layer() ? painting : null" [ring]="painting.ring()" [placing]="marks.placing()" [cube]="true" [frame]="frame()" (picked)="marks.click($event)" (opened)="opened.set(true)" (unsupported)="unsupported.set(true)" (failed)="fail($event)" />
+        <wp-aircraft-view [name]="platform.name" [about]="about()" [shape]="shape()" [mode]="mode()" [sheet]="sheet()" [outlines]="outlines()" [tool]="marks.layer() ? marks : null" [brush]="painting.layer() ? painting : null" [ring]="painting.ring()" [placing]="marks.placing() || cut.waiting()" [cube]="true" [frame]="frame()" (picked)="click($event)" (opened)="opened.set(true)" (unsupported)="unsupported.set(true)" (failed)="fail($event)" />
       }
       @if (problem()) {
         <p class="message" role="alert">{{ problem() }} <a routerLink="/">{{ 'Choose an aircraft' | t }}</a></p>
       }
+      @if (mode() === 'Texture') {
+        <div class="sheet">
+          <label><input #outline type="checkbox" [checked]="showOutlines()" (change)="showOutlines.set(outline.checked)" /> {{ 'Part outlines' | t }}</label>
+          @if (sheets().length > 1) {
+            <span class="segments" role="group" [attr.aria-label]="'Texture shown' | t">
+              @for (n of sheets(); track n) {
+                <button type="button" [attr.aria-pressed]="sheet() === n" (click)="sheet.set(n)">{{ 'Texture {}' | t: (n + 1) }}</button>
+              }
+            </span>
+          }
+        </div>
+      }
+      <div class="hints" [class.gone]="!helped()">
+        @for (hint of hints(); track hint.key) {
+          <span><strong>{{ hint.key | t }}</strong> {{ hint.does | t }}</span>
+        }
+      </div>
+      <div role="status">
+        @if (skin.without() && layer(); as off) {
+          <p class="message without">{{ 'Without {}' | t: titleOf(off) }}</p>
+        }
+      </div>
       <div role="status">
         @if (!problem() && !painted() && !unsupported()) {
           <p class="message quiet">{{ opening().text }}@if (opening().done) {<span aria-hidden="true">, {{ opening().done }}</span>}</p>
         }
       </div>
-    </div>
-    <div class="status">
-      @for (hint of hints(); track hint.key) {
-        <span><strong>{{ hint.key | t }}</strong> {{ hint.does | t }}</span>
-      }
-      @if (mode() === 'Texture') {
-        <label><input #outline type="checkbox" [checked]="showOutlines()" (change)="showOutlines.set(outline.checked)" /> {{ 'Part outlines' | t }}</label>
-        @if (sheets().length > 1) {
-          <span class="segments" role="group" [attr.aria-label]="'Texture shown' | t">
-            @for (n of sheets(); track n) {
-              <button type="button" [attr.aria-pressed]="sheet() === n" (click)="sheet.set(n)">{{ 'Texture {}' | t: (n + 1) }}</button>
-            }
-          </span>
-        }
-      }
-      <span class="reset">
-        @if (mode() === '3D') {
-          <wp-ways-panel />
-          <button type="button" (click)="view()?.level()">{{ 'Level' | t }}</button>
-        }
-        <button type="button" [attr.aria-label]="'Zoom out' | t" [title]="'Zoom out' | t" (click)="view()?.zoom(false)"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 20 20"><path d="M4 10h12" /></svg></button>
-        <button type="button" [attr.aria-label]="'Zoom in' | t" [title]="'Zoom in' | t" (click)="view()?.zoom(true)"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 20 20"><path d="M4 10h12M10 4v12" /></svg></button>
-        <button type="button" (click)="view()?.resetView()">{{ 'Reset view' | t }}</button>
-        <button type="button" [title]="'Hide or show the panels (H)' | t" (click)="panels.set(!panels())">{{ (panels() ? 'Hide panels' : 'Show panels') | t }}</button>
-      </span>
     </div>
   </main>
 

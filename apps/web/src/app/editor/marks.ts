@@ -17,6 +17,14 @@ const ARROWS: Readonly<Record<string, readonly [right: number, up: number]>> = {
 /** Files saved by phones and chats have names that say nothing. */
 const NO_NAME = /^[0-9a-f-]{20,}$/i;
 
+interface Found {
+  readonly layer: NumbersLayer | MarksLayer;
+  readonly owner: Drawable;
+  readonly place: Place;
+  /** It is the one of the other side. */
+  readonly copy: boolean;
+}
+
 /** Which mark and which of its places are selected, and what the mouse does to them. */
 @Injectable()
 export class Marks implements SkinTool {
@@ -144,23 +152,45 @@ export class Marks implements SkinTool {
     this.placing.set(false);
   }
 
-  press({ point, normal }: Pick): boolean {
+  /** There is one on the aircraft. */
+  readonly some = computed(() => !!this.#skin.project()?.layers.some((l) => !l.hidden && (l.kind === 'numbers' ? l.places.length : l.kind === 'marks' && l.items.some((item) => !item.hidden && item.places.length))));
+
+  /** Goes to the mark that was clicked, whatever layer it is in. One of the layer in use goes first. */
+  find(pick: Pick): void {
+    const own = this.layer();
+    const found = (own && this.#under(own, pick)) ?? this.#skin.project()?.layers.reduce<Found | null>((before, layer) => before ?? (layer.kind === 'numbers' || layer.kind === 'marks' ? this.#under(layer, pick) : null), null);
+    if (!found) return;
+    this.#skin.selected.set(found.layer.id);
+    this.#take(found);
+  }
+
+  #take({ layer, owner, place }: Found): void {
+    if (layer.kind === 'marks') this.#itemId.set(owner.id);
+    this.#choosePlace(owner.id, place.id);
+  }
+
+  press(pick: Pick): boolean {
     const layer = this.layer();
-    if (!layer || layer.hidden || this.placing()) return false;
+    const found = layer && !this.placing() && !this.#skin.without() ? this.#under(layer, pick) : null;
+    if (!found) return false;
+    this.#take(found);
+    this.#drag = { owner: found.owner.id, place: found.place, copy: found.copy, from: pick.point, moved: false };
+    return true;
+  }
+
+  /** The mark of a layer that shows at a point. */
+  #under(layer: NumbersLayer | MarksLayer, { point, normal }: Pick): Found | null {
+    if (layer.hidden) return null;
     for (const owner of layer.kind === 'numbers' ? [layer] : layer.items) {
       const art = this.#art.sizes().get(owner.id);
       if (!art || owner.hidden) continue;
       /* The last place is painted over the others. */
       for (const place of [...owner.places].reverse()) {
         const at = markAt(place, art, point, normal);
-        if (!at) continue;
-        if (layer.kind === 'marks') this.#itemId.set(owner.id);
-        this.#choosePlace(owner.id, place.id);
-        this.#drag = { owner: owner.id, place, copy: at === 'copy', from: point, moved: false };
-        return true;
+        if (at) return { layer, owner, place, copy: at === 'copy' };
       }
     }
-    return false;
+    return null;
   }
 
   move({ point, normal }: Pick): void {

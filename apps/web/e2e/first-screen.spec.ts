@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import type { Layer } from '@wingpainter/engine';
 import { chooserGives, gameFiles } from './invented-game';
-import { expect, home, keep, kept, openEditor, openNew, painted, projectOf, showAircraft, skinMenu, test, within } from './site';
+import { expect, home, keep, kept, openEditor, openNew, painted, PLAIN, projectOf, showAircraft, skinMenu, test, within } from './site';
 
 const name = (page: Page) => page.getByRole('banner').getByLabel('Skin name');
 const card = (page: Page, title: string) => page.getByRole('listitem').getByRole('button', { name: new RegExp(`^${title}`) });
@@ -185,7 +185,7 @@ test.describe('with a game', () => {
     /* Something is in the middle of the view: the aircraft, in grey. */
     await expect
       .poll(async () => {
-        const bytes = [...(await view.screenshot())];
+        const bytes = [...(await view.screenshot(PLAIN))];
         return new Set(bytes).size > 1 && bytes.length;
       })
       .toBeGreaterThan(8000);

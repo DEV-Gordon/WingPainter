@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { unzipSync } from 'fflate';
 import { chooserGives, gameFiles, onDisk, written } from './invented-game';
-import { addLayers, expect, home, keep, painted, projectOf, showAircraft, test, within } from './site';
+import { addLayers, expect, home, keep, painted, PLAIN, projectOf, showAircraft, test, within } from './site';
 
 const FIND = { name: 'Find my War Thunder' };
 const row = (name: string) => ({ name: new RegExp(`^${name}`) });
@@ -256,9 +256,9 @@ test('the first screen shows an aircraft of ours, which turns until it is touche
   const view = page.getByRole('application', { name: /^Our own Su-25/ });
   await expect(view).toBeVisible();
   const isMoving = async () => {
-    const before = await view.screenshot();
+    const before = await view.screenshot(PLAIN);
     await page.waitForTimeout(400);
-    return Buffer.compare(before, await view.screenshot()) !== 0;
+    return Buffer.compare(before, await view.screenshot(PLAIN)) !== 0;
   };
   await expect.poll(isMoving).toBe(true);
   await view.click();
@@ -270,9 +270,9 @@ test('for those who ask for less motion, it stays still', async ({ page }) => {
   const view = page.getByRole('application', { name: /^Our own Su-25/ });
   await expect(view).toBeVisible();
   await page.waitForTimeout(1500);
-  const before = await view.screenshot();
+  const before = await view.screenshot(PLAIN);
   await page.waitForTimeout(500);
-  expect(Buffer.compare(before, await view.screenshot())).toBe(0);
+  expect(Buffer.compare(before, await view.screenshot(PLAIN))).toBe(0);
 });
 
 for (const [device, agent] of [

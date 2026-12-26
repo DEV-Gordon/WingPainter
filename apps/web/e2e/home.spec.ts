@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import type { Layer } from '@wingpainter/engine';
-import { expect, keep, kept, painted, projectOf, skinMenu, test } from './site';
+import { expect, keep, kept, painted, PLAIN, projectOf, skinMenu, test } from './site';
 
 const row = (name: string) => ({ name: new RegExp(`^${name}`) });
 
@@ -10,10 +10,10 @@ test('AC-002-1 from the first screen to a turning aircraft in two clicks', async
   await page.getByRole('link', { name: 'Start painting' }).click();
   await painted(page);
   const view = page.getByRole('application');
-  const before = await view.screenshot();
+  const before = await view.screenshot(PLAIN);
   await view.dragTo(view, { sourcePosition: { x: 300, y: 300 }, targetPosition: { x: 500, y: 320 } });
   await page.waitForTimeout(200);
-  expect(Buffer.compare(before, await view.screenshot())).not.toBe(0);
+  expect(Buffer.compare(before, await view.screenshot(PLAIN))).not.toBe(0);
 });
 
 test('AC-002-7 filters and search', async ({ page }) => {

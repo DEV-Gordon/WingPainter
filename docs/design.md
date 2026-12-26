@@ -36,8 +36,8 @@ Corners of 2 px. Borders of 1 px. No shadows, no gradients. The main action is a
 ## Editor layout
 - **Header, 42 px:** WingPainter (goes home), File, undo, redo, skin name in the middle, theme, How to install, Download.
 - **Left, 212 px:** layers from top to bottom, Add, and the platform at the foot with Change.
-- **Centre:** 3D, Views, Texture. The status line under it explains the mouse for the tool in use, and has Look, the zoom, Reset view and Hide panels. In 3D, a small cube in the top right corner says which side is in front and goes to the others.
-- **Right, 256 px:** settings of the selected layer. It scrolls by itself; the page never scrolls.
+- **Centre:** one bar over the aircraft: Look, Level, the zoom, Reset view, Compare and Hide panels on the left, and 3D, Views and Texture at the right end. The help for the mouse is written on the background, at the bottom, without a bar, and goes away after eight seconds. In 3D, a small cube in the top right corner says which side is in front and goes to the others.
+- **Right, 256 px:** settings of the selected layer. It scrolls by itself; the page never scrolls. At most two of its parts fold.
 
 | Width | Layout |
 |---|---|

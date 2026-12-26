@@ -1,3 +1,4 @@
+import sharp from 'sharp';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -5,7 +6,7 @@ import type { Page, TestInfo } from '@playwright/test';
 import type { Project } from '@wingpainter/engine';
 import { strFromU8, unzipSync } from 'fflate';
 import { chooserGives, gameFiles, withLargeTextures, written, type Files } from './invented-game';
-import { expect, openEditor, painted, pixelsOf, skinMenu, test, within } from './site';
+import { enlarge, expect, openEditor, painted, pixelsOf, PLAIN, skinMenu, test, within } from './site';
 
 type Color = readonly [number, number, number];
 /** A sheet of 32 bits as the game writes them, with other colours in each texel unless it is of one. */
@@ -362,7 +363,7 @@ test('AC-017-10 deleting the skin frees the room of its picture, and so does rep
   await expect.poll(() => wornKept(page)).toBe(0);
 });
 
-test('AC-023-4 AC-017-1 a skin of the game shows as soon as it is chosen, and a camouflage over it lets it show', async ({ page }) => {
+test('AC-023-4 AC-023-17 AC-017-1 a skin of the game shows as soon as it is chosen, and a camouflage over it lets it show', async ({ page }) => {
   await accepted(page);
   await openEditor(page);
   await page.getByRole('button', { name: 'Texture', exact: true }).click();
@@ -377,8 +378,22 @@ test('AC-023-4 AC-017-1 a skin of the game shows as soon as it is chosen, and a 
   await layers(page).getByRole('button', { name: /^Camouflage/ }).click();
   const opacity = settings(page).getByRole('slider', { name: 'Opacity' });
   await expect(opacity).toHaveValue('50');
+  /* AC-023-17 Where it stops is set here, and a scheme does not move it. */
+  const free = settings(page).getByLabel('Leave the underside free');
+  await expect(free).toBeChecked();
+  const edges = settings(page).getByRole('group', { name: 'Underside edge' });
+  await edges.getByRole('button', { name: 'Zigzag' }).click();
+  await settings(page).getByRole('group', { name: 'Schemes', exact: true }).getByRole('button').nth(1).click();
+  await expect(edges.getByRole('button', { name: 'Zigzag' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(opacity).toHaveValue('50');
+  await page.screenshot({ path: test.info().outputPath('underside.png') });
+  await free.uncheck();
+  await expect(edges).toHaveCount(0);
+  for (let i = 0; i < 3; i++) await undo.click();
+  await expect(free).toBeChecked();
   /* What mixes them goes first. */
-  await expect(settings(page).getByRole('combobox', { name: 'Area' })).toBeInViewport();
+  await expect(settings(page).getByRole('slider').first()).toHaveAccessibleName('Opacity');
+  await expect(settings(page).getByRole('heading')).toHaveText(['Camouflage', 'Schemes', 'Pattern', 'Colors', 'Where']);
   await undo.click();
   await expect(opacity).toHaveValue('100');
   await expect(layers(page).getByRole('listitem')).toHaveCount(5);
@@ -396,4 +411,65 @@ test('AC-023-4 AC-017-1 a skin of the game shows as soon as it is chosen, and a 
   await undo.click();
   await expect(layers(page).getByRole('button', { name: /^Camouflage/ })).toHaveCount(0);
   await expect(layers(page).getByRole('button', { name: /^b_52h/ })).toBeVisible();
+});
+
+test('AC-023-17 a click on the aircraft puts the edge there, and the base has no underside while the skin covers it', async ({ page }) => {
+  await accepted(page);
+  await openEditor(page);
+  await wearToy(page);
+  await layers(page).getByRole('button', { name: /^Camouflage/ }).click();
+  await settings(page).getByRole('group', { name: 'Underside edge' }).getByRole('button', { name: 'Straight' }).click();
+  const height = settings(page).getByRole('slider', { name: 'Height' });
+  /* Only the skin at first, to know where the body is. */
+  const opacity = settings(page).getByRole('slider', { name: 'Opacity' });
+  await opacity.fill('0');
+  await page.getByRole('button', { name: 'Views', exact: true }).click();
+  await enlarge(page, 'left');
+  await page.waitForTimeout(600);
+  const left = page.getByRole('application', { name: /left view/ });
+  const box = (await left.boundingBox())!;
+  /* The body, and nothing of the tail over it: its first columns. */
+  const { data, info } = await sharp(await left.screenshot(PLAIN)).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const at = (pixels: Buffer, x: number, y: number) => [...pixels.subarray((y * info.width + x) * 3, (y * info.width + x) * 3 + 3)];
+  const isSkin = ([r, g, b]: readonly number[]) => r > g + 25 && r > b + 25;
+  const x = Math.round(info.width * 0.3);
+  const body = Array.from({ length: info.height }, (_, y) => y).filter((y) => isSkin(at(data, x, y)));
+  const [top, bottom] = [body[0], body.at(-1)!];
+  expect(bottom - top).toBeGreaterThan(60);
+  await opacity.fill('100');
+  const mark = settings(page).getByRole('button', { name: 'Mark it on the aircraft' });
+  const waiting = settings(page).getByRole('button', { name: 'Click the aircraft' });
+  const before = await height.inputValue();
+  await mark.click();
+  await expect(waiting).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Escape');
+  await expect(mark).toBeVisible();
+  await expect(height).toHaveValue(before);
+  const found: number[] = [];
+  for (const part of [0.45, 0.65]) {
+    const y = Math.round(top + (bottom - top) * part);
+    await mark.click();
+    /* Outside the aircraft it goes on waiting. */
+    await page.mouse.click(box.x + x, box.y + 60);
+    await expect(waiting).toBeVisible();
+    await page.mouse.click(box.x + x, box.y + y);
+    await expect(mark).toBeVisible();
+    found.push(Number(await height.inputValue()));
+    await page.waitForTimeout(700);
+    const seen = await sharp(await left.screenshot(PLAIN)).removeAlpha().raw().toBuffer();
+    const free = (row: number) => ((pixel) => pixel[0] > 3 * pixel[1])(at(seen, x, row));
+    const edge = body.find((row) => free(row))!;
+    expect(Math.abs(edge - y)).toBeLessThan(5);
+  }
+  expect(found[0]).toBeGreaterThan(found[1]);
+  await page.getByRole('button', { name: 'Undo', exact: true }).click();
+  await expect(height).toHaveValue(String(found[0]));
+
+  await layers(page).getByRole('button', { name: /^Base/ }).click();
+  const underside = settings(page).getByLabel('Underside in its own color');
+  await expect(underside).toHaveCount(0);
+  await expect(settings(page)).toContainText('The skin from your game covers the base.');
+  await layers(page).getByRole('button', { name: 'Hide b_52h' }).click();
+  await expect(underside).toBeVisible();
+  await expect(settings(page).getByRole('slider', { name: 'Height' })).toHaveValue(String(found[0]));
 });

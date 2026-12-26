@@ -1,5 +1,5 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
-import type { AreaName, Brush, FillStroke, OwnBrush, PaintLayer, PathStroke, TipName, Turn } from '@wingpainter/engine';
+import type { Areas, Brush, FillStroke, OwnBrush, PaintLayer, PathStroke, TipName, Turn } from '@wingpainter/engine';
 import type { SkinPainter } from '../engine/skin-painter';
 import { addPaint, addStroke, brushesIn, copyPaint, LONGEST_PATH, mergeDown, mergeTarget, MOST_BRUSHES, MOST_PAINTS, MOST_STROKES, paintsOf } from '../projects/paint-edits';
 import { StrokePath } from '../projects/stroke-path';
@@ -23,6 +23,9 @@ const straight = ([x, y]: PenPoint, [toX, toY]: PenPoint): readonly [number, num
   const long = Math.hypot(toX - x, toY - y);
   return [x + long * Math.cos(angle), y + long * Math.sin(angle)];
 };
+
+/** What the settings begin with. */
+export const START = { size: 34, spacing: 25, softness: 10, strength: 100, spray: 45 } as const;
 
 /** The radius of the smallest brush, in metres, and how many times that is the largest. */
 const THINNEST = 0.012;
@@ -85,16 +88,16 @@ export class Painting implements SkinBrush {
   readonly tip = this.#tip.asReadonly();
   readonly own = this.#own.asReadonly();
   /** Of a tip of the user: from one drawing to the next, as a percentage of its size. */
-  readonly spacing = signal(25);
+  readonly spacing = signal<number>(START.spacing);
   readonly turn = signal<Turn>('Along');
   readonly color = signal('#d3222a');
   /** Percentages, all of them. */
-  readonly size = signal(34);
-  readonly softness = signal(10);
-  readonly strength = signal(100);
-  readonly spray = signal(45);
+  readonly size = signal<number>(START.size);
+  readonly softness = signal<number>(START.softness);
+  readonly strength = signal<number>(START.strength);
+  readonly spray = signal<number>(START.spray);
   readonly bothSides = signal(true);
-  readonly area = signal<AreaName>('Whole aircraft');
+  readonly area = signal<Areas>('Whole aircraft');
 
   /** In metres: from an inch to six feet across. */
   readonly radius = computed(() => THINNEST * WIDEST ** (this.size() / 100));
@@ -187,7 +190,7 @@ export class Painting implements SkinBrush {
   start(look: Look, point: PenPoint): boolean {
     const layer = this.layer();
     const project = this.#skin.project();
-    if (!layer || !project) return false;
+    if (!layer || !project || this.#skin.without()) return false;
     const tool = this.tool();
     if (tool === 'Pick color') {
       const touch = look(point[0], point[1]);

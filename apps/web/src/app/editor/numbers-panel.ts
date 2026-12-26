@@ -18,10 +18,10 @@ import { T } from '../language/t';
         <input #text type="text" class="field text" autocomplete="off" [maxLength]="longest" [value]="layer().text" (input)="skin.edit(editNumbers({ text: text.value }))" />
       </label>
     </div>
-    <wp-lettering-settings [value]="layer()" [text]="layer().text" (changed)="skin.edit(editNumbers($event))" />
+    <wp-lettering-settings [value]="layer()" [text]="layer().text" [start]="skin.platform()?.start?.outline ?? 0" (changed)="skin.edit(editNumbers($event))" />
     <wp-where />
     <div class="part">
-      <wp-slider [label]="'Opacity' | t" [value]="layer().opacity ?? 100" (changed)="skin.edit(setOpacity(layer().id, $event))" />
+      <wp-slider [label]="'Opacity' | t" [value]="layer().opacity ?? 100" [start]="100" (changed)="skin.edit(setOpacity(layer().id, $event))" />
     </div>`,
   styleUrl: './panel.css',
   styles: '.row .text { height: 30px; padding: 0 8px; font-size: 14px; font-weight: 700; }',

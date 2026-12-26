@@ -1,6 +1,6 @@
 import { ESLint } from 'eslint';
 import { describe, expect, it } from 'vitest';
-import { CancelledError, decodeMap, exportSheet, findJoints, mergePaint, paint, PanelLinesError, prepare, readPanelLines, type Assets, type Layer, type PaintLayer, type PanelLinesProblem, type PositionMap, type Project } from '../src';
+import { CancelledError, decodeMap, exportSheet, findJoints, mergePaint, paint, PanelLinesError, prepare, readPanelLines, type Areas, type Assets, type Layer, type PaintLayer, type PanelLinesProblem, type PositionMap, type Project } from '../src';
 import { pathOf } from './support/files';
 import { paintWithPrototype, prototypeLines } from './support/prototype';
 import { SIDE, STEP, toyArt, toyMap, toyPlatform, toyProject, toyStrokes, toyTga, RANGE } from './support/toy';
@@ -31,6 +31,18 @@ describe('same picture as the prototype, on an invented aircraft', () => {
   };
   it('all the layers at once', () => same(toyProject()));
   it('with panel lines, and streaks that start on them', () => same(toyProject(), toyTga(1024)));
+  it('AC-023-18 camouflage on two parts: each point as with that part alone', () => {
+    const only = (area: Areas) => picture(openMap(), change(toyProject(), 'camouflage', { area }));
+    const [wings, tail, both] = [only('Wings'), only('Tail'), only(['Wings', 'Tail'])];
+    const bare = only([]);
+    let [w, t] = [0, 0];
+    for (let i = 0; i < both.length; i++) {
+      if (wings[i] !== bare[i]) w++;
+      if (tail[i] !== bare[i]) t++;
+      if (both[i] !== (wings[i] !== bare[i] ? wings[i] : tail[i])) throw new Error(`Byte ${i} differs.`);
+    }
+    expect(Math.min(w, t)).toBeGreaterThan(100);
+  });
   it('camouflage over the underside, on the wings only', () => same(change(change(toyProject(), 'camouflage', { coversUnderside: true, area: 'Wings' }), 'weathering', { hidden: false, soot: 0 })));
   it('marks that are large, small and on one side', () => {
     const place = { id: 'x', name: 'x', axis: 'side', x: -3.5, y: 1.4, z: -0.05, size: 2.5, rotation: 90, bothSides: true, mirrored: true } as const;

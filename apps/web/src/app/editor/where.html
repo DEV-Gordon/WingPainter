@@ -27,8 +27,8 @@
     @if (shared()) {
       <p class="shared" role="note">{{ (marks.kind() === 'numbers' ? 'Left and right wear the same paint here, so the number reads backwards on one side.' : 'Left and right wear the same paint here, so this looks backwards on one side.') | t }}</p>
     }
-    <wp-slider [label]="'Size' | t" [min]="smallest" [max]="largest()" [step]="0.05" [value]="place.size" [text]="inFeet(place.size)" [read]="readMetres" (changed)="marks.change({ size: $event })" />
-    <wp-slider [label]="'Rotation' | t" [min]="-180" [max]="180" [value]="place.rotation" [text]="place.rotation + '°'" (changed)="marks.change({ rotation: caught($event) })" />
+    <wp-slider [label]="'Size' | t" [min]="smallest" [max]="largest()" [step]="0.05" [value]="place.size" [text]="inFeet(place.size)" [read]="readMetres" [start]="startSize()" (changed)="marks.change({ size: $event })" />
+    <wp-slider [label]="'Rotation' | t" [min]="-180" [max]="180" [value]="place.rotation" [text]="place.rotation + '°'" [start]="0" (changed)="marks.change({ rotation: caught($event) })" />
     <label class="check"><input #both type="checkbox" [checked]="place.bothSides" (change)="marks.change({ bothSides: both.checked })" /> {{ 'Put it on both sides' | t }}</label>
     @if (place.bothSides && marks.kind() === 'marks') {
       <label class="check"><input #mirror type="checkbox" [checked]="place.mirrored" (change)="marks.change({ mirrored: mirror.checked })" /> {{ 'Mirror it on the other side' | t }}</label>

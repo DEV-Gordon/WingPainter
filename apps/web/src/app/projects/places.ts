@@ -7,6 +7,8 @@ export const ZONES = ['Nose', 'Intake', 'Rear fuselage', 'Tail', 'Wing tops', 'U
 const FREE_FIRST = ['Wing tops', 'Tail', 'Nose', 'Intake', 'Rear fuselage', 'Under wings'];
 
 export const SMALLEST = 0.2;
+/** The size of one that is out of the zones. */
+const LOOSE: Readonly<Record<MarkKind, number>> = { numbers: 0.6, marks: 0.8 };
 export const largest = (kind: MarkKind) => (kind === 'numbers' ? 2.5 : 5);
 
 export const zonesOf = (platform: Platform): string[] => ZONES.filter((zone) => zone in platform.zones);
@@ -41,13 +43,16 @@ export type Point = readonly [number, number, number];
 /** Depth of a mark on a side. Near the middle, as on a fin, what counts is the side it was put on. */
 export const depthOf = (z: number, nz: number) => (Math.abs(z) < 0.3 ? (nz < 0 ? -1 : 1) * Math.max(Math.abs(z), 0.001) : z);
 
+/** How large a mark is when it is put there. */
+export const startSize = (platform: Platform, place: string, kind: MarkKind): number => (place in platform.zones ? placeIn(platform, place, kind).size : LOOSE[kind]);
+
 /** A mark right where the aircraft was clicked. */
 export const placeAt = (point: Point, normal: Point, kind: MarkKind, places: readonly Place[]): Place => {
   const name = `Free ${1 + Math.max(0, ...places.map((place) => Number(/^Free (\d+)$/.exec(place.id)?.[1] ?? 0)))}`;
   const [x, y, z] = point;
   const [, ny, nz] = normal;
   const axis = ny > 0.6 ? 'top' : ny < -0.6 ? 'bottom' : 'side';
-  return { id: name, name, axis, x, y, z: axis === 'side' ? depthOf(z, nz) : z, size: kind === 'numbers' ? 0.6 : 0.8, rotation: 0, bothSides: true, mirrored: false };
+  return { id: name, name, axis, x, y, z: axis === 'side' ? depthOf(z, nz) : z, size: LOOSE[kind], rotation: 0, bothSides: true, mirrored: false };
 };
 
 /** Where a mark goes when it is dragged from one point of the skin to another. Null where it cannot be. */

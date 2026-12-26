@@ -25,15 +25,15 @@
   }
 </div>
 <div class="part">
-  <wp-slider [label]="'Opacity' | t" [value]="layer().opacity ?? 100" (changed)="skin.edit(setOpacity(layer().id, $event))" />
+  <wp-slider [label]="'Opacity' | t" [value]="layer().opacity ?? 100" [start]="100" (changed)="skin.edit(setOpacity(layer().id, $event))" />
   @for (each of settings(); track each.key) {
-    <wp-slider [label]="each.name | t" [min]="-100" [value]="each.value" [text]="'' + each.value" (changed)="set(each.key, $event)" />
+    <wp-slider [label]="each.name | t" [min]="-100" [value]="each.value" [text]="'' + each.value" [start]="0" (changed)="set(each.key, $event)" />
   }
 </div>
 <div class="part">
   <h3>{{ 'Tint' | t }}</h3>
   <wp-color [label]="'Tint color' | t" [color]="layer().tint.color" (changed)="tint({ color: $event, amount: layer().tint.amount || 50 })" />
-  <wp-slider [label]="'Amount' | t" [value]="layer().tint.amount" (changed)="tint({ amount: $event })" />
+  <wp-slider [label]="'Amount' | t" [value]="layer().tint.amount" [start]="0" (changed)="tint({ amount: $event })" />
 </div>
 <div class="part">
   <button type="button" class="button" (click)="reset()">{{ 'Back to the original' | t }}</button>

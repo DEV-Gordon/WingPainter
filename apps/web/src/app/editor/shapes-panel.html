@@ -58,16 +58,16 @@
     @if (fitted(); as shape) {
       @switch (shape.shape) {
         @case ('Wing tips') {
-          <wp-slider [read]="readInches" [label]="'Width' | t" [min]="1" [max]="inches(most().tips)" [value]="inches(shape.width)" [text]="inInches(shape.width)" (changed)="shapes.change({ width: metres($event) })" />
+          <wp-slider [read]="readInches" [label]="'Width' | t" [min]="1" [max]="inches(most().tips)" [value]="inches(shape.width)" [text]="inInches(shape.width)" [start]="starts().width" (changed)="shapes.change({ width: metres($event) })" />
         }
         @case ('Fin tip') {
-          <wp-slider [read]="readInches" [label]="'Width' | t" [min]="1" [max]="inches(most().tips)" [value]="inches(shape.width)" [text]="inInches(shape.width)" (changed)="shapes.change({ width: metres($event) })" />
+          <wp-slider [read]="readInches" [label]="'Width' | t" [min]="1" [max]="inches(most().tips)" [value]="inches(shape.width)" [text]="inInches(shape.width)" [start]="starts().width" (changed)="shapes.change({ width: metres($event) })" />
         }
         @case ('Nose') {
-          <wp-slider [read]="readInches" [label]="'Length' | t" [min]="1" [max]="inches(most().nose)" [value]="inches(shape.length)" [text]="inInches(shape.length)" (changed)="shapes.change({ length: metres($event) })" />
+          <wp-slider [read]="readInches" [label]="'Length' | t" [min]="1" [max]="inches(most().nose)" [value]="inches(shape.length)" [text]="inInches(shape.length)" [start]="starts().length" (changed)="shapes.change({ length: metres($event) })" />
           <label class="check"><input #top type="checkbox" [checked]="shape.topOnly" (change)="topOnly(top.checked)" /> {{ 'Top only' | t }}</label>
           @if (shape.topOnly) {
-            <wp-slider [read]="readInches" [label]="'Width' | t" [min]="4" [max]="80" [value]="inches(shape.width)" [text]="inInches(shape.width)" (changed)="shapes.change({ width: metres($event) })" />
+            <wp-slider [read]="readInches" [label]="'Width' | t" [min]="4" [max]="80" [value]="inches(shape.width)" [text]="inInches(shape.width)" [start]="starts().width" (changed)="shapes.change({ width: metres($event) })" />
           }
         }
         @case ('Band') {
@@ -81,13 +81,13 @@
               </select>
             </div>
           }
-          <wp-slider [read]="readAt" [label]="'Place|where' | t" [min]="inches(most().from)" [max]="inches(most().to)" [value]="inches(shape.at)" [text]="inInches(shape.at - most().from)" (changed)="shapes.change({ at: metres($event) })" />
-          <wp-slider [read]="readInches" [label]="'Width' | t" [min]="1" [max]="80" [value]="inches(shape.width)" [text]="inInches(shape.width)" (changed)="shapes.change({ width: metres($event) })" />
-          <wp-slider [label]="'Angle' | t" [min]="-60" [max]="60" [value]="shape.angle" [text]="shape.angle + '°'" (changed)="shapes.change({ angle: caught($event) })" />
+          <wp-slider [read]="readAt" [label]="'Place|where' | t" [min]="inches(most().from)" [max]="inches(most().to)" [value]="inches(shape.at)" [text]="inInches(shape.at - most().from)" [start]="starts().at" (changed)="shapes.change({ at: metres($event) })" />
+          <wp-slider [read]="readInches" [label]="'Width' | t" [min]="1" [max]="80" [value]="inches(shape.width)" [text]="inInches(shape.width)" [start]="starts().width" (changed)="shapes.change({ width: metres($event) })" />
+          <wp-slider [label]="'Angle' | t" [min]="-60" [max]="60" [value]="shape.angle" [text]="shape.angle + '°'" [start]="0" (changed)="shapes.change({ angle: caught($event) })" />
           <wp-slider [label]="'Stripes' | t" [min]="1" [max]="12" [value]="shape.count" [text]="'' + shape.count" (changed)="shapes.change({ count: $event })" />
         }
         @case ('Leading edges') {
-          <wp-slider [read]="readInches" [label]="'Width' | t" [min]="1" [max]="40" [value]="inches(shape.width)" [text]="inInches(shape.width)" (changed)="shapes.change({ width: metres($event) })" />
+          <wp-slider [read]="readInches" [label]="'Width' | t" [min]="1" [max]="40" [value]="inches(shape.width)" [text]="inInches(shape.width)" [start]="starts().width" (changed)="shapes.change({ width: metres($event) })" />
           @if (shapes.outline()?.wing && shapes.outline()?.fin) {
             <div class="row">
               <label for="edges-of">{{ 'Of|edges' | t }}</label>
@@ -126,18 +126,18 @@
           <wp-slider [read]="readInches" [label]="'Border' | t" [min]="1" [max]="40" [value]="inches(border.width)" [text]="inInches(border.width)" (changed)="shapes.change({ border: { color: border.color, width: metres($event) } })" />
         }
         @if (shape.shape === 'Polygon') {
-          <wp-slider [label]="'Sides|corners' | t" [min]="5" [max]="8" [value]="shape.corners ?? 6" [text]="'' + (shape.corners ?? 6)" (changed)="shapes.change({ corners: $event })" />
+          <wp-slider [label]="'Sides|corners' | t" [min]="5" [max]="8" [value]="shape.corners ?? 6" [text]="'' + (shape.corners ?? 6)" [start]="6" (changed)="shapes.change({ corners: $event })" />
         }
         @if (shape.shape === 'Rectangle') {
-          <wp-slider [label]="'Round|corners' | t" [value]="shape.round ?? 0" (changed)="shapes.change({ round: $event })" />
+          <wp-slider [label]="'Round|corners' | t" [value]="shape.round ?? 0" [start]="0" (changed)="shapes.change({ round: $event })" />
         }
-        <wp-slider [label]="'Soft edge' | t" [value]="shape.softness ?? 0" (changed)="shapes.change({ softness: $event })" />
+        <wp-slider [label]="'Soft edge' | t" [value]="shape.softness ?? 0" [start]="0" (changed)="shapes.change({ softness: $event })" />
       }
       @if (shape.shape !== 'Sign' || shape.sign !== 'Text') {
         <wp-slider [read]="readInches" [label]="'Width' | t" [min]="1" [max]="max(200, inches(shape.width))" [value]="inches(shape.width)" [text]="inInches(shape.width)" (changed)="shapes.change({ width: metres($event) })" />
         <wp-slider [read]="readInches" [label]="'Height' | t" [min]="1" [max]="max(200, inches(shape.height))" [value]="inches(shape.height)" [text]="inInches(shape.height)" (changed)="shapes.change({ height: metres($event) })" />
       }
-      <wp-slider [label]="'Angle' | t" [min]="-180" [max]="180" [value]="shape.rotation" [text]="shape.rotation + '°'" (changed)="shapes.change({ rotation: caught($event) })" />
+      <wp-slider [label]="'Angle' | t" [min]="-180" [max]="180" [value]="shape.rotation" [text]="shape.rotation + '°'" [start]="0" (changed)="shapes.change({ rotation: caught($event) })" />
       <div class="row">
         <label for="shape-to">{{ 'Move to' | t }}</label>
         <select #to id="shape-to" class="field" (change)="shapes.moveTo(to.value); to.value = ''">
@@ -149,7 +149,7 @@
       </div>
       <label class="check"><input #both type="checkbox" [checked]="shape.bothSides" (change)="shapes.change({ bothSides: both.checked })" /> {{ 'Paint both sides at once' | t }}</label>
     }
-    <wp-slider [label]="'Strength' | t" [min]="1" [value]="round(shape.strength * 100)" (changed)="shapes.change({ strength: $event / 100 })" />
+    <wp-slider [label]="'Strength' | t" [min]="1" [value]="round(shape.strength * 100)" [start]="100" (changed)="shapes.change({ strength: $event / 100 })" />
     @if (fitted(); as shape) {
       <label class="check"><input #pair type="checkbox" [checked]="shape.sides === 'Both'" (change)="setSides(pair.checked ? 'Both' : 'Right')" /> {{ 'Paint both sides at once' | t }}</label>
       @if (shape.sides !== 'Both') {

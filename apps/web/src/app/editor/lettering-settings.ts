@@ -27,7 +27,7 @@ const WIDE: Readonly<Record<string, number>> = { Cockpit: 18, Marker: 18 };
       @if (value().outline) {
         <wp-color [label]="'Outline color' | t" [color]="value().edge" (changed)="changed.emit({ edge: $event })" />
       }
-      <wp-slider [label]="'Outline' | t" [value]="value().outline" (changed)="changed.emit({ outline: $event })" />
+      <wp-slider [label]="'Outline' | t" [value]="value().outline" [start]="start()" (changed)="changed.emit({ outline: $event })" />
     </div>`,
   styleUrl: './panel.css',
   styles: '.part:last-child { border-bottom: 1px solid var(--line); } .letters { display: flex; align-items: center; justify-content: center; overflow: hidden; background: var(--view); color: #f4f4f0; paint-order: stroke fill; white-space: nowrap; }',
@@ -36,6 +36,8 @@ export class LetteringSettings {
   readonly value = input.required<Lettering>();
   /** The text being written: the fonts show how it starts. */
   readonly text = input.required<string>();
+  /** The outline that it begins with. */
+  readonly start = input(0);
   readonly changed = output<Partial<Lettering>>();
 
   protected readonly fonts = FONT_NAMES.map((name) => ({ name, css: fontOf(name, WIDE[name] ?? 24) }));

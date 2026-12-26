@@ -21,6 +21,7 @@ const PARTS: readonly { readonly name: string; readonly keys: readonly (readonly
       ['2', 'Views'],
       ['3', 'Texture'],
       ['D', 'Day or flat light'],
+      ['C', 'Hold it: without the layer in use'],
       ['H', 'Hide or show the panels'],
       ['+ −', 'Zoom'],
       ['?', 'This list'],

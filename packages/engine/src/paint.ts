@@ -85,9 +85,8 @@ interface Ink {
 /** Lays one layer on the colour of point `k`. */
 type Coat = (ink: Ink, k: number, x: number, y: number, z: number) => void;
 
-const camouflageCoat = (samples: Samples, step: CamouflageStep, recipe: Recipe): Coat => {
+const camouflageCoat = (samples: Samples, step: CamouflageStep, under: Recipe['undersideColor'] | null): Coat => {
   const { colors, opacity } = step;
-  const under = recipe.undersideColor;
   return (ink, k) => {
     const four = samples[k];
     const code = four & 255;
@@ -195,12 +194,14 @@ export const paint = (map: PositionMap, recipe: Recipe, out: Uint8ClampedArray, 
   if (out.length !== map.width * map.height * 4) throw new RangeError('The picture to paint does not match the map.');
   const kept = keptOf(map, recipe.platform);
   const underside = undersideOf(map, recipe, kept);
+  const picture = recipe.skin?.pictures.get(map.within?.map ?? map);
   /* A layer without strokes takes no memory. */
   const steps = recipe.steps.filter((step) => step.kind !== 'paint' || step.strokes.length || step.id === live?.layer);
   const coats = steps.map((step): Coat => {
     switch (step.kind) {
       case 'camouflage':
-        return camouflageCoat(camouflageOf(map, recipe, step, kept), step, recipe);
+        /* Over a skin of the game, that skin goes on where the camouflage ends. */
+        return camouflageCoat(camouflageOf(map, recipe, step, kept), step, picture ? null : recipe.undersideColor);
       case 'paint':
         return paintCoat(strokesOf(map, step, recipe.platform), step.opacity, live?.layer === step.id ? live : undefined);
       case 'marks':
@@ -214,7 +215,6 @@ export const paint = (map: PositionMap, recipe: Recipe, out: Uint8ClampedArray, 
   for (const id of painted.keys()) if (!used.has(id)) painted.delete(id);
 
   const { base, undersideColor: under, skin } = recipe;
-  const picture = skin?.pictures.get(map.within?.map ?? map);
   const worn = skin && picture ? pictureReader(map, picture, skin.adjust) : null;
   const solid = skin?.opacity ?? 0;
   const px = new Float64Array(3);

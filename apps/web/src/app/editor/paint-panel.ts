@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { brushSwatch, TIPS, tipSwatch, type AreaName, type OwnBrush, type PaintLayer, type TipName, type Turn } from '@wingpainter/engine';
+import { brushSwatch, TIPS, tipSwatch, type OwnBrush, type PaintLayer, type TipName, type Turn } from '@wingpainter/engine';
 import { colorsOf, findLayer, flipHidden, setOpacity } from '../projects/edits';
 import { clearPaint, MOST_BRUSHES, MOST_PAINTS, MOST_STROKES, paintsOf, renamePaint } from '../projects/paint-edits';
 import { fingers } from '../look/fingers';
@@ -7,7 +7,8 @@ import { readMetres } from '../projects/measures';
 import { ColorPicker, Slider, Swatch } from './controls';
 import { OpenSkin } from './open-skin';
 import { OwnTips } from './own-tips';
-import { Painting, sizeOf, type ToolName } from './painting';
+import { Parts } from './parts';
+import { Painting, sizeOf, START, type ToolName } from './painting';
 import { QuickColors } from './quick-colors';
 import { ShapesPanel } from './shapes-panel';
 import { T } from '../language/t';
@@ -26,7 +27,6 @@ const TOOLS: readonly { readonly name: ToolName; readonly key: string; readonly 
 /** After those of the skin. */
 const ALWAYS = ['#d3222a', '#f5c400', '#f4f4f0', '#26292b'];
 const MOST_COLORS = 10;
-const AREAS: readonly AreaName[] = ['Whole aircraft', 'Wings', 'Fuselage', 'Tail'];
 const tips: readonly { readonly name: string; readonly tip: TipName | null; readonly rgba: Uint8ClampedArray<ArrayBuffer> }[] = [null, ...(Object.keys(TIPS) as TipName[])].map((tip) => ({
   name: tip ?? 'Round',
   tip,
@@ -47,7 +47,7 @@ const inFeet = (metres: number) => {
 
 @Component({
   selector: 'wp-paint-panel',
-  imports: [T, ColorPicker, QuickColors, ShapesPanel, Slider, Swatch],
+  imports: [T, ColorPicker, Parts, QuickColors, ShapesPanel, Slider, Swatch],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './paint-panel.html',
   styleUrls: ['./panel.css', './paint-panel.css'],
@@ -84,7 +84,7 @@ export class PaintPanel {
 
   protected readonly tools = TOOLS;
   protected readonly tips = tips;
-  protected readonly areas = AREAS;
+  protected readonly START = START;
   protected readonly width = WIDTH;
   protected readonly turns = TURNS;
   protected readonly mostBrushes = MOST_BRUSHES;
@@ -112,7 +112,4 @@ export class PaintPanel {
     this.painting.turn.set(name as Turn);
   }
 
-  protected setArea(name: string): void {
-    this.painting.area.set(name as AreaName);
-  }
 }

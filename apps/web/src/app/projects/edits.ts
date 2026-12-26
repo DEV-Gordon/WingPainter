@@ -1,4 +1,4 @@
-import { defaultSeed, PATTERNS, type BaseLayer, type CamouflageLayer, type Layer, type PatternName, type Project, type Underside, type WeatheringLayer } from '@wingpainter/engine';
+import { defaultSeed, PARTS, partsOf, PATTERNS, type Areas, type BaseLayer, type CamouflageLayer, type Layer, type PartName, type PatternName, type Project, type Underside, type WeatheringLayer } from '@wingpainter/engine';
 import { SCHEMES, type Scheme } from './schemes';
 
 /* Changes to a project. Each one gives a new project and leaves the old one as it was. */
@@ -18,6 +18,19 @@ const editKind =
 export const editBase = (change: Partial<BaseLayer>): Edit => editKind('base', () => change);
 export const editUnderside = (change: Partial<Underside>): Edit => editKind('base', ({ underside }) => ({ underside: { ...underside, ...change } }));
 export const editCamouflage = (change: Partial<CamouflageLayer>): Edit => editKind('camouflage', () => change);
+
+/** Whether the camouflage stops where the underside begins. Over a skin of the game nothing else of the base shows. */
+export const leaveUnderside =
+  (free: boolean): Edit =>
+  (project) =>
+    (free ? editUnderside({ on: true }) : (same: Project) => same)(editCamouflage({ coversUnderside: !free })(project));
+
+/** An area with a part more, or without it. There is always one, at least. */
+export const withPart = (area: Areas, part: PartName, on: boolean): Areas => {
+  const before = partsOf(area);
+  const parts = PARTS.filter((name) => (name === part ? on : before.includes(name)));
+  return !parts.length ? area : parts.length === PARTS.length ? 'Whole aircraft' : parts.length === 1 ? parts[0] : parts;
+};
 
 export const editWeathering = (change: Partial<WeatheringLayer>): Edit => editKind('weathering', () => change);
 
@@ -71,27 +84,35 @@ export const choosePattern = (name: PatternName): Edit =>
 export const setColor = (index: number, color: string): Edit =>
   editKind('camouflage', (layer) => ({ colors: { ...layer.colors, [layer.pattern]: colorsOf(layer, layer.pattern).with(index, color) } }));
 
+/** Those of another camouflage, as far as they go: a pattern with more colours keeps the rest. */
+export const withColors = (own: readonly string[], others: readonly string[]): readonly string[] => own.map((color, i) => others[i] ?? color);
+export const pasteColors = (others: readonly string[]): Edit =>
+  editKind('camouflage', (layer) => ({ colors: { ...layer.colors, [layer.pattern]: withColors(colorsOf(layer, layer.pattern), others) } }));
+
+/** The size of the last scheme if it has this pattern. */
+export const originalSize = ({ scheme, pattern }: CamouflageLayer): number => SCHEMES.find((s) => s.name === scheme && s.pattern === pattern)?.size ?? 100;
+
 /** The colours of the last scheme if it has this pattern, or else those of the pattern. */
 export const originalColors = ({ scheme, pattern }: CamouflageLayer): readonly string[] => SCHEMES.find((s) => s.name === scheme && s.pattern === pattern)?.colors ?? PATTERNS[pattern].colors;
 
 export const resetColors: Edit = editKind('camouflage', (layer) => ({ colors: { ...layer.colors, [layer.pattern]: originalColors(layer) } }));
 
-/** Sets the camouflage and the underside together. Everything else on the aircraft stays, and over a skin of the game, also how much of it shows. */
+/** Sets the camouflage and the underside together. Everything else on the aircraft stays, and over a skin of the game, also how much of it shows and where the underside begins. */
 export const applyScheme =
   ({ name, pattern, colors, size, coversUnderside, underside }: Scheme): Edit =>
   (project) => {
-    const worn = findLayer(project, 'skin');
+    const skin = findLayer(project, 'skin');
+    const over = !!skin && !skin.hidden;
     const camouflage = editKind('camouflage', (layer) => ({
       scheme: name,
       pattern,
       seeds: { ...layer.seeds, [pattern]: seedOf(layer, pattern) },
       colors: { ...layer.colors, [pattern]: colors },
       size,
-      coversUnderside,
-      ...(worn && !worn.hidden ? {} : { area: 'Whole aircraft' as const, opacity: 100 }),
+      ...(over ? {} : { coversUnderside, area: 'Whole aircraft' as const, opacity: 100 }),
       hidden: false,
     }));
-    return editUnderside(underside)(camouflage(project));
+    return editUnderside(over ? { color: underside.color } : underside)(camouflage(project));
   };
 
 export const sameColors = (a: readonly string[], b: readonly string[]) => a.join() === b.join();

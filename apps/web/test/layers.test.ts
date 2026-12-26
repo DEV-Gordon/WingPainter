@@ -1,7 +1,7 @@
 import type { Layer, Project } from '@wingpainter/engine';
 import { describe, expect, it } from 'vitest';
 import { toyPlatform } from '../../../packages/engine/test/support/toy';
-import { applyScheme, dropLayer, editCamouflage, findLayer, mainLayer, onlyWith, setSeed } from '../src/app/projects/edits';
+import { applyScheme, colorsOf, dropLayer, editCamouflage, editUnderside, findLayer, leaveUnderside, mainLayer, onlyWith, pasteColors, setSeed, withColors, withPart } from '../src/app/projects/edits';
 import { addLayer, fullProject, newProject, SINGLES } from '../src/app/projects/new-project';
 import { addPaint } from '../src/app/projects/paint-edits';
 import { SCHEMES } from '../src/app/projects/schemes';
@@ -58,6 +58,44 @@ describe('AC-023-4 a skin of the game and a camouflage', () => {
     const wings = editCamouflage({ area: 'Wings', opacity: 40 })(strong);
     expect(camouflage(applyScheme(SCHEMES[1])(wings))).toMatchObject({ area: 'Wings', opacity: 40, scheme: SCHEMES[1].name });
     expect(camouflage(applyScheme(SCHEMES[1])(editCamouflage({ opacity: 40 })(fullProject(platform)))).opacity).toBe(100);
+  });
+});
+
+describe('AC-023-17 the underside over a skin of the game', () => {
+  const base = (project: Project) => findLayer(project, 'base')!;
+  const over = wearSkin('Mine', 'one')(fullProject(platform));
+  const other = SCHEMES.find((s) => s.underside.edge !== base(over).underside.edge)!;
+  it('a scheme does not move its edge, and without that skin it does', () => {
+    const set = leaveUnderside(true)(editUnderside({ edge: 'Zigzag', height: 61 })(over));
+    expect(base(applyScheme(other)(set)).underside).toEqual({ ...base(set).underside, color: other.underside.color });
+    const covers = leaveUnderside(false)(set);
+    expect(camouflage(applyScheme(other)(covers)).coversUnderside).toBe(true);
+    expect(base(applyScheme(other)(fullProject(platform))).underside.edge).toBe(other.underside.edge);
+  });
+  it('leaving it free works also if the base had no underside', () => {
+    const none = editCamouflage({ coversUnderside: true })(editUnderside({ on: false })(over));
+    const free = leaveUnderside(true)(none);
+    expect([base(free).underside.on, camouflage(free).coversUnderside]).toEqual([true, false]);
+  });
+});
+
+describe('AC-023-18 the parts that a paint goes on', () => {
+  it('any of them, and at least one', () => {
+    expect(withPart('Whole aircraft', 'Fuselage', false)).toEqual(['Wings', 'Tail']);
+    expect(withPart(['Wings', 'Tail'], 'Wings', false)).toBe('Tail');
+    expect(withPart('Tail', 'Tail', false)).toBe('Tail');
+    expect(withPart('Tail', 'Wings', true)).toEqual(['Wings', 'Tail']);
+    expect(withPart(['Wings', 'Tail'], 'Fuselage', true)).toBe('Whole aircraft');
+  });
+});
+
+describe('AC-023-25 colours of another camouflage', () => {
+  it('go as far as they reach, and the pattern keeps the rest', () => {
+    expect(withColors(['#1', '#2', '#3'], ['#a', '#b'])).toEqual(['#a', '#b', '#3']);
+    expect(withColors(['#1'], ['#a', '#b'])).toEqual(['#a']);
+    const before = fullProject(platform);
+    const [first, second] = colorsOf(camouflage(pasteColors(['#010203'])(before)), camouflage(before).pattern);
+    expect([first, second]).toEqual(['#010203', colorsOf(camouflage(before), camouflage(before).pattern)[1]]);
   });
 });
 

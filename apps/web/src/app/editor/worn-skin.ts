@@ -53,11 +53,17 @@ export class WornSkin {
     return project && wornIn(project);
   });
   readonly #id = computed(() => this.layer()?.picture ?? '');
-  readonly #held = signal<{ readonly id: string; readonly bytes: number; readonly picture: Uint8ClampedArray<ArrayBuffer> | null } | null>(null);
+  readonly #held = signal<{ readonly id: string; readonly bytes: number; readonly whole: boolean; readonly picture: Uint8ClampedArray<ArrayBuffer> | null } | null>(null);
   /** Of the one in use. Null while it is looked for. */
   readonly held = computed(() => (this.#held()?.id === this.#id() ? this.#held() : null));
   /** The project has a skin, and its picture is not in this browser. */
   readonly missing = computed(() => !!this.#id() && this.held()?.bytes === 0);
+
+  /** Nothing of the base shows. */
+  readonly covers = computed(() => {
+    const layer = this.layer();
+    return !!layer && !layer.hidden && (layer.opacity ?? 100) === 100 && !!this.held()?.whole;
+  });
 
   /** The skin for which the camouflage had to let it show. */
   readonly #let = signal('');
@@ -101,12 +107,12 @@ export class WornSkin {
   async #look(id: string) {
     const row = await this.#row(id);
     const sheet = row?.sheets.find((each) => each !== null);
-    if (!row || !sheet) return { id, bytes: 0, picture: null };
+    if (!row || !sheet) return { id, bytes: 0, whole: false, picture: null };
     const picture = await this.#reader.look(sheet).then(
       (look) => look.picture,
       () => null,
     );
-    return { id, bytes: sizeOf(row), picture };
+    return { id, bytes: sizeOf(row), whole: row.sheets.every((each) => each !== null), picture };
   }
 
   /** What `UserSkins` has for an aircraft: the templates first. */

@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import type { Page } from '@playwright/test';
 import sharp from 'sharp';
-import { expect, openEditor, test } from './site';
+import { expect, openEditor, PLAIN, test } from './site';
 import { toyFiles } from './toy-files';
 
 const dialog = (page: Page) => page.getByRole('dialog', { name: 'Take a picture' });
@@ -131,7 +131,7 @@ test('AC-015-5 AC-015-6 the same colors and point of view as the editor, which s
   await page.mouse.up();
   await page.mouse.move(5, 400);
   await page.waitForTimeout(1500);
-  const before = await view.screenshot();
+  const before = await view.screenshot(PLAIN);
   const undo = await page.getByRole('button', { name: 'Undo' }).isEnabled();
   await open(page);
   await label(page, false);
@@ -140,7 +140,7 @@ test('AC-015-5 AC-015-6 the same colors and point of view as the editor, which s
   expect(name).toBe('Toy_Tactical_view.png');
   await dialog(page).getByRole('button', { name: 'Close' }).click();
   await page.waitForTimeout(300);
-  expect((await view.screenshot()).equals(before)).toBe(true);
+  expect((await view.screenshot(PLAIN)).equals(before)).toBe(true);
   expect(await page.getByRole('button', { name: 'Undo' }).isEnabled()).toBe(undo);
   await expect(page.getByRole('region', { name: 'Layer settings' }).getByRole('heading', { name: 'Numbers' })).toBeVisible();
 

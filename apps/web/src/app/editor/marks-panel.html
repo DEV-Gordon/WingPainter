@@ -83,16 +83,16 @@
           <button type="button" [attr.aria-pressed]="image.shape === shape" (click)="skin.edit(editImage(item.id, { shape }))">{{ shape | t }}</button>
         }
       </div>
-      <wp-slider [label]="'Soft edge' | t" [value]="image.softness ?? 0" (changed)="skin.edit(editImage(item.id, { softness: $event }))" />
+      <wp-slider [label]="'Soft edge' | t" [value]="image.softness ?? 0" [start]="0" (changed)="skin.edit(editImage(item.id, { softness: $event }))" />
       @if (image.shape !== 'Original') {
-        <wp-slider [label]="'Border' | t" [max]="30" [value]="image.border ?? 0" (changed)="skin.edit(editImage(item.id, { border: $event }))" />
+        <wp-slider [label]="'Border' | t" [max]="30" [value]="image.border ?? 0" [start]="0" (changed)="skin.edit(editImage(item.id, { border: $event }))" />
         @if (image.border) {
           <wp-color [label]="'Border color' | t" [color]="image.borderColor ?? '#f4f4f0'" (changed)="skin.edit(editImage(item.id, { borderColor: $event }))" />
         }
       }
       <label class="check"><input #flip type="checkbox" [checked]="image.flipped ?? false" (change)="skin.edit(editImage(item.id, { flipped: flip.checked }))" /> {{ 'Flip image' | t }}</label>
     }
-    <wp-slider [label]="'Opacity' | t" [value]="item.opacity ?? 100" (changed)="skin.edit(editItem(item.id, { opacity: $event }))" />
+    <wp-slider [label]="'Opacity' | t" [value]="item.opacity ?? 100" [start]="100" (changed)="skin.edit(editItem(item.id, { opacity: $event }))" />
   </div>
   @if (item.text; as text) {
     <wp-lettering-settings [value]="text" [text]="text.value" (changed)="skin.edit(editText(item.id, $event))" />
@@ -100,6 +100,6 @@
   <wp-where />
   <div class="part">
     <h3>{{ 'Whole layer' | t }}</h3>
-    <wp-slider [label]="'Opacity' | t" [value]="layer().opacity ?? 100" (changed)="skin.edit(setOpacity(layer().id, $event))" />
+    <wp-slider [label]="'Opacity' | t" [value]="layer().opacity ?? 100" [start]="100" (changed)="skin.edit(setOpacity(layer().id, $event))" />
   </div>
 }

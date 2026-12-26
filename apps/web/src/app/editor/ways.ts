@@ -67,10 +67,12 @@ export class WaysToLook {
 
   readonly hasSun = computed(() => this.light() === 'Day' || this.light() === 'Sunset');
   readonly movedSun = computed(() => !!this.#ways().sun);
-  readonly sun = computed(() => {
+  /** Where the sun is until somebody moves it. */
+  readonly start = computed(() => {
     const light = this.light();
-    return this.#ways().sun ?? sunOf(PRESETS[light === 'Flat' ? 'Day' : light].from);
+    return sunOf(PRESETS[light === 'Flat' ? 'Day' : light].from);
   });
+  readonly sun = computed(() => this.#ways().sun ?? this.start());
   /** Null is flat. */
   readonly lighting = computed((): Lighting | null => {
     const light = this.light();

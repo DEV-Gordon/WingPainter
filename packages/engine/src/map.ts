@@ -4,8 +4,14 @@ export const WING = 1;
 export const TAIL = 2;
 
 export type AreaName = 'Whole aircraft' | 'Wings' | 'Fuselage' | 'Tail';
+/** The parts that can be painted on their own. */
+export const PARTS = ['Wings', 'Fuselage', 'Tail'] as const satisfies readonly AreaName[];
+export type PartName = (typeof PARTS)[number];
+/** One of them, all, or a list of some. */
+export type Areas = AreaName | readonly PartName[];
 const AREA_PART: Readonly<Record<AreaName, number>> = { 'Whole aircraft': -1, Wings: WING, Fuselage: BODY, Tail: TAIL };
-export const inArea = (area: AreaName, part: number) => AREA_PART[area] === -1 || AREA_PART[area] === part;
+export const inArea = (area: Areas, part: number): boolean => (typeof area === 'string' ? AREA_PART[area] === -1 || AREA_PART[area] === part : area.some((name) => AREA_PART[name] === part));
+export const partsOf = (area: Areas): readonly PartName[] => (area === 'Whole aircraft' ? PARTS : typeof area === 'string' ? [area] : area);
 
 /** What moves to steer, in the order of the numbers of the map: 0 is anything else. */
 export const SURFACES = ['Rudder', 'Elevators', 'Ailerons', 'Flaps'] as const;

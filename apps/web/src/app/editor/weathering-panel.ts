@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
 import type { Platform, WeatheringLayer } from '@wingpainter/engine';
 import { chosenOf } from '../download/skin-files';
-import { editWeathering } from '../projects/edits';
+import { editWeathering, findLayer } from '../projects/edits';
+import { fullProject } from '../projects/new-project';
 import { Slider, Variation } from './controls';
 import { OpenSkin } from './open-skin';
 import { PanelFile } from './panel-file';
@@ -25,6 +26,8 @@ export class WeatheringPanel {
   /** The variant the user is painting: its template is the one they can make. */
   protected readonly variant = computed(() => chosenOf(this.platform(), this.skin.project()?.variants)[0]);
   protected readonly wanted = computed(() => `${reliefNamesOf({ variants: [this.variant()] })[0]}.tga`);
+  /** How strong the lines are when the layer is added. */
+  protected readonly lines = computed(() => findLayer(fullProject(this.platform()), 'weathering')!.lines);
   protected readonly wear = computed(() => {
     const { soot, fading, dirt } = this.layer();
     return [

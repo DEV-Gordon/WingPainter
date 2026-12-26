@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { caught, inFeet, isShared, largest, SMALLEST, zonesOf } from '../projects/places';
+import { caught, inFeet, isShared, largest, SMALLEST, startSize, zonesOf } from '../projects/places';
 import { readMetres } from '../projects/measures';
 import { Slider } from './controls';
 import { Marks } from './marks';
@@ -28,6 +28,10 @@ export class Where {
   protected readonly shared = computed(() => {
     const [platform, place] = [this.#skin.platform(), this.marks.place()];
     return !!platform && !!place && isShared(platform, place);
+  });
+  protected readonly startSize = computed(() => {
+    const [platform, place] = [this.#skin.platform(), this.marks.place()];
+    return platform && place ? startSize(platform, place.id, this.marks.kind()) : undefined;
   });
   protected readonly smallest = SMALLEST;
   protected readonly largest = computed(() => largest(this.marks.kind()));

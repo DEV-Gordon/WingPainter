@@ -18,10 +18,8 @@
 .add input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
 .add input::file-selector-button { cursor: pointer; }
 .busy { opacity: 0.6; }
-.turn { grid-template-columns: 64px minmax(0, 1fr) auto; }
+.turn { grid-template-columns: 68px minmax(0, 1fr) auto; }
 .turn .button { width: 32px; height: 28px; padding: 0; }
-.area { grid-template-columns: 64px minmax(0, 1fr) auto; }
-.area .button { height: 28px; }
 .acts { display: flex; gap: 6px; }
 .acts .button { width: 32px; height: 28px; padding: 0; }
 .name { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }

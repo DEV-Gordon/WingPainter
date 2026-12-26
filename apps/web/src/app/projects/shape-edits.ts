@@ -70,6 +70,16 @@ export const fittedShape = (name: FittedName, outline: Outline, color: string): 
   }
 };
 
+/** The measures that a shape had when it was added, in metres. */
+export const beganAs = (shape: FittedShape, outline: Outline): { readonly width?: number; readonly length?: number; readonly at?: number } => {
+  if (shape.shape === 'Control surface') return {};
+  const began = fittedShape(shape.shape === 'Band' && shape.count > 1 ? 'Stripes' : shape.shape, outline, shape.color);
+  if (!began || began.shape === 'Control surface') return {};
+  const { width } = began;
+  if (began.shape === 'Nose') return { width, length: shape.shape === 'Nose' && shape.topOnly ? topOfNose(outline).length : began.length };
+  return began.shape === 'Band' && shape.shape === 'Band' ? { width, at: bandOn(shape.on, outline).at } : { width };
+};
+
 /* ---- Those that sit anywhere ---- */
 
 const axisOf = ([, ny]: Point) => (ny > 0.6 ? 'top' : ny < -0.6 ? 'bottom' : 'side');

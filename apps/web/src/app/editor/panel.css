@@ -18,15 +18,25 @@ h3 { font-size: 12px; }
 .paints button[aria-pressed='true'] { border: 2px solid var(--accent); }
 .check { display: flex; align-items: center; gap: 8px; cursor: pointer; }
 .check input { width: 15px; height: 15px; margin: 0; accent-color: var(--ctl); }
-.row { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: 8px; }
+.row { display: grid; grid-template-columns: 68px minmax(0, 1fr); align-items: center; gap: 8px; }
 .row .field { height: 28px; padding: 0 4px; }
 .four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 /* Four names do not fit in the narrow column. */
 @media (min-width: 900px) and (max-width: 1180px) {
   .four { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+.does .button:has(svg) { width: 28px; padding: 0; }
 @media (pointer: coarse) {
+  .does .button:has(svg) { width: 36px; }
   .check { min-height: 36px; }
   .check input { width: 20px; height: 20px; }
 }
+/* What can be done with a part, in its title. */
+.does { display: flex; gap: 4px; }
+.does .button { padding: 0 6px; }
+.head:has(.does) { gap: 6px; }
+[role='status']:empty { display: none; }
+/* Waits for a click on the aircraft. */
+.mark svg { stroke-width: 2; }
+.mark.armed { background: var(--sel); color: var(--selink); }
 .quiet { color: var(--muted); }

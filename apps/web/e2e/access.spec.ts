@@ -4,7 +4,7 @@ import type { Locator, Page } from '@playwright/test';
 import type { PaintLayer, PathStroke, Project } from '@wingpainter/engine';
 import { strFromU8, unzipSync } from 'fflate';
 import { TABLETS, walk, wrongForFingers, wrongForMouse } from './walk';
-import { enlarge, expect, openEditor, painted, pixelsOf, test } from './site';
+import { enlarge, expect, openEditor, painted, pixelsOf, PLAIN, test } from './site';
 
 const MAGENTA = '#ff00ff';
 const magenta = (r: number, g: number, b: number) => r > 110 && b > 110 && g < 90;
@@ -150,16 +150,16 @@ test('the view stops with the hand that moves it', async ({ page }) => {
   await page.waitForTimeout(1500);
   const view = page.getByRole('application');
   const at = await pointsOf(view);
-  const first = await view.screenshot();
+  const first = await view.screenshot(PLAIN);
   await page.mouse.move(at(0.5, 0.5).x, at(0.5, 0.5).y);
   await page.mouse.down();
   await page.mouse.move(at(0.7, 0.5).x, at(0.7, 0.5).y, { steps: 4 });
   await page.mouse.up();
   await page.waitForTimeout(150);
-  const after = await view.screenshot();
+  const after = await view.screenshot(PLAIN);
   expect(after.equals(first)).toBe(false);
   await page.waitForTimeout(500);
-  expect((await view.screenshot()).equals(after)).toBe(true);
+  expect((await view.screenshot(PLAIN)).equals(after)).toBe(true);
 });
 
 test.describe('fingers and pens', () => {
@@ -251,12 +251,12 @@ test.describe('fingers and pens', () => {
     const green = (x: number) => colour(x, 0.75)[1];
     expect(green(0.57)).toBeLessThan(green(0.44) - 40);
 
-    const before = await top.screenshot();
+    const before = await top.screenshot(PLAIN);
     await touch('touchStart', at(0.5, 0.6));
     for (let i = 1; i <= 5; i++) await touch('touchMove', at(0.5 + i * 0.02, 0.6));
     await touch('touchEnd');
     await page.waitForTimeout(300);
-    expect((await top.screenshot()).equals(before)).toBe(false);
+    expect((await top.screenshot(PLAIN)).equals(before)).toBe(false);
     expect(await strokes(page)).toHaveLength(1);
   });
 
@@ -267,14 +267,14 @@ test.describe('fingers and pens', () => {
     await page.waitForTimeout(1500);
     const at = await pointsOf(view);
     const { touch } = await handsOf(page);
-    const before = await view.screenshot();
+    const before = await view.screenshot(PLAIN);
     await touch('touchStart', at(0.4, 0.5));
     await touch('touchStart', at(0.4, 0.5), at(0.6, 0.5));
     await touch('touchStart', at(0.4, 0.5), at(0.6, 0.5), at(0.5, 0.4));
     for (let i = 1; i <= 6; i++) await touch('touchMove', at(0.4 + i * 0.03, 0.5), at(0.6 + i * 0.03, 0.5), at(0.5 + i * 0.03, 0.4));
     await touch('touchEnd');
     await page.waitForTimeout(300);
-    expect((await view.screenshot()).equals(before)).toBe(false);
+    expect((await view.screenshot(PLAIN)).equals(before)).toBe(false);
     expect(await strokes(page)).toHaveLength(0);
   });
 });

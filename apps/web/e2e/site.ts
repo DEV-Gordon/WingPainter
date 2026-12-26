@@ -100,8 +100,12 @@ export const enlarge = async (page: Page, view: string) => {
 };
 
 /** Colours of what an element shows, by a fraction of its width and height. */
+/** For pictures that are compared: the help over the aircraft goes away by itself. */
+export const PLAIN = { style: '.hints { visibility: hidden }' };
+
+/** What is painted there, without what is written over it. */
 export const pixelsOf = async (locator: Locator) => {
-  const { data, info } = await sharp(await locator.screenshot()).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const { data, info } = await sharp(await locator.screenshot({ style: '.hints, .sheet { visibility: hidden }' })).removeAlpha().raw().toBuffer({ resolveWithObject: true });
   const at = (x: number, y: number) => {
     const i = (Math.floor(y * info.height) * info.width + Math.floor(x * info.width)) * 3;
     return [data[i], data[i + 1], data[i + 2]] as const;

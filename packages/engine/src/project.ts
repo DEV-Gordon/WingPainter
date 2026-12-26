@@ -1,5 +1,5 @@
 import type { EdgeName } from './edge';
-import type { AreaName, SurfaceName } from './map';
+import type { Areas, SurfaceName } from './map';
 import type { PatternName } from './patterns';
 import type { Axis, SpanLine } from './platform';
 import type { TipName } from './tips';
@@ -49,7 +49,7 @@ export interface CamouflageLayer extends Common {
   readonly seeds: Readonly<Partial<Record<PatternName, number>>>;
   readonly colors: Readonly<Partial<Record<PatternName, readonly string[]>>>;
   readonly size: number;
-  readonly area: AreaName;
+  readonly area: Areas;
   readonly coversUnderside: boolean;
 }
 
@@ -156,7 +156,7 @@ export interface PathStroke {
 export interface FillStroke {
   readonly tool: 'fill';
   readonly color: string;
-  readonly area: AreaName;
+  readonly area: Areas;
   readonly strength: number;
 }
 

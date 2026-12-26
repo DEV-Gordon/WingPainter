@@ -37,7 +37,7 @@ const nextId = () => `wp-control-${++last}`;
   imports: [T],
   changeDetection: OnPush,
   template: `<label [for]="id">{{ label() }}</label>
-    <input #slider type="range" [id]="id" [min]="min()" [max]="max()" [step]="step()" [value]="value()" [attr.aria-valuetext]="shown()" (input)="changed.emit(+slider.value)" />
+    <input #slider type="range" [id]="id" [min]="min()" [max]="max()" [step]="step()" [value]="value()" [attr.aria-valuetext]="shown()" [title]="start() === undefined ? '' : ('Double click: back to the start' | t)" (input)="changed.emit(+slider.value)" (dblclick)="restart(slider)" />
     <input #exact type="text" class="exact" autocomplete="off" spellcheck="false" maxlength="12" [attr.aria-label]="'{}, exact value' | t: label()" [value]="shown()" (focus)="exact.select()" (keydown.enter)="accept(exact); exact.select()" (keydown.escape)="exact.value = shown(); exact.select()" (blur)="accept(exact)" />`,
   styleUrl: './controls.css',
 })
@@ -48,6 +48,8 @@ export class Slider {
   readonly max = input(100);
   readonly step = input(1);
   readonly text = input<string>();
+  /** The value that it begins with. A double click goes back to it. */
+  readonly start = input<number>();
   /** The value that a text says, next to what was shown. Null if it makes no sense. */
   readonly read = input<(text: string, shown: string) => number | null>((text) => {
     const value = readNumber(text);
@@ -56,6 +58,14 @@ export class Slider {
   readonly changed = output<number>();
   protected readonly shown = computed(() => this.text() ?? `${this.value()}%`);
   protected readonly id = nextId();
+
+  protected restart(slider: HTMLInputElement): void {
+    const start = this.start();
+    if (start === undefined) return;
+    /* The clicks moved it, and it may be told a value that it already had. */
+    slider.value = `${start}`;
+    this.changed.emit(start);
+  }
 
   protected accept(field: HTMLInputElement): void {
     const written = field.value;
@@ -72,7 +82,7 @@ export class Slider {
   selector: 'wp-variation',
   imports: [T],
   changeDetection: OnPush,
-  template: `<label [for]="id">{{ 'Variation' | t }}</label>
+  template: `<label [for]="id">{{ label() || ('Variation' | t) }}</label>
     <input #field type="number" class="field" [id]="id" min="0" [max]="most" [value]="seed()" (input)="read(field)" (blur)="field.value = '' + seed()" />
     <button type="button" class="button" [attr.aria-label]="shuffle()" [title]="shuffle() + hint()" (click)="changed.emit(random())">
       <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20"><path d="M2 5h3c5 0 5 10 10 10h3M2 15h3c2 0 3-1.5 4-3.5M11 8.5C12 6.5 13 5 15 5h3M15.5 2.5L18 5l-2.5 2.5M15.5 12.5L18 15l-2.5 2.5" /></svg>
@@ -81,6 +91,7 @@ export class Slider {
 })
 export class Variation {
   readonly seed = input.required<number>();
+  readonly label = input('');
   /** Name of the button. */
   readonly shuffle = input.required<string>();
   readonly hint = input('');

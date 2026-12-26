@@ -61,9 +61,9 @@
     <wp-quick-colors [colors]="quick()" [chosen]="painting.color()" (picked)="painting.color.set($event)" />
   }
   @if (painting.draws()) {
-    <wp-slider [label]="'Size' | t" [value]="painting.size()" [text]="sizeName()" [read]="readSize" (changed)="painting.size.set($event)" />
+    <wp-slider [label]="'Size' | t" [value]="painting.size()" [text]="sizeName()" [read]="readSize" [start]="START.size" (changed)="painting.size.set($event)" />
     @if (painting.hasTips() && painting.own(); as brush) {
-      <wp-slider [label]="'Spacing' | t" [min]="5" [max]="200" [value]="painting.spacing()" (changed)="painting.spacing.set($event)" />
+      <wp-slider [label]="'Spacing' | t" [min]="5" [max]="200" [value]="painting.spacing()" [start]="START.spacing" (changed)="painting.spacing.set($event)" />
       <div class="row turn">
         <label for="tip-turn">{{ 'Turn|tip' | t }}</label>
         <select #turn id="tip-turn" class="field" (change)="setTurn(turn.value)">
@@ -78,12 +78,12 @@
         }
       </div>
     } @else if (painting.hasTips() && !painting.tip()) {
-      <wp-slider [label]="'Soft edge' | t" [value]="painting.softness()" (changed)="painting.softness.set($event)" />
+      <wp-slider [label]="'Soft edge' | t" [value]="painting.softness()" [start]="START.softness" (changed)="painting.softness.set($event)" />
     }
     @if (painting.tool() === 'Airbrush') {
-      <wp-slider [label]="'Strength' | t" [min]="1" [value]="painting.spray()" (changed)="painting.spray.set($event)" />
+      <wp-slider [label]="'Strength' | t" [min]="1" [value]="painting.spray()" [start]="START.spray" (changed)="painting.spray.set($event)" />
     } @else {
-      <wp-slider [label]="'Strength' | t" [min]="1" [value]="painting.strength()" (changed)="painting.strength.set($event)" />
+      <wp-slider [label]="'Strength' | t" [min]="1" [value]="painting.strength()" [start]="START.strength" (changed)="painting.strength.set($event)" />
     }
     <label class="check">
       <input #both type="checkbox" [checked]="painting.bothSides()" (change)="painting.bothSides.set(both.checked)" />
@@ -91,16 +91,10 @@
     </label>
   }
   @if (painting.tool() === 'Fill') {
-    <wp-slider [label]="'Strength' | t" [min]="1" [value]="painting.strength()" (changed)="painting.strength.set($event)" />
-    <div class="row area">
-      <label for="fill-area">{{ 'Area' | t }}</label>
-      <select #area id="fill-area" class="field" (change)="setArea(area.value)">
-        @for (name of areas; track name) {
-          <option [value]="name" [selected]="painting.area() === name">{{ name | t }}</option>
-        }
-      </select>
-      <button type="button" class="button" [attr.aria-label]="'Fill the area' | t" [disabled]="painting.tooMany()" (click)="painting.fill()">{{ 'Fill|verb' | t }}</button>
-    </div>
+    <wp-slider [label]="'Strength' | t" [min]="1" [value]="painting.strength()" [start]="START.strength" (changed)="painting.strength.set($event)" />
+    <h3>{{ 'Where' | t }}</h3>
+    <wp-parts [area]="painting.area()" (changed)="painting.area.set($event)" />
+    <button type="button" class="button" [attr.aria-label]="'Fill the area' | t" [disabled]="painting.tooMany()" (click)="painting.fill()">{{ 'Fill|verb' | t }}</button>
   }
 </div>
 @if (painting.tool() === 'Shapes') {
@@ -128,5 +122,5 @@
     <input #name type="text" class="field" [attr.aria-label]="'Layer name' | t" maxlength="40" autocomplete="off" [value]="layerName(layer().name)" (input)="skin.edit(renamePaint(layer().id, name.value))" />
     <button type="button" class="button" [disabled]="!layer().strokes.length" (click)="skin.edit(clearPaint(layer().id), true)">{{ 'Clear|strokes' | t }}</button>
   </div>
-  <wp-slider [label]="'Opacity' | t" [value]="layer().opacity ?? 100" (changed)="skin.edit(setOpacity(layer().id, $event))" />
+  <wp-slider [label]="'Opacity' | t" [value]="layer().opacity ?? 100" [start]="100" (changed)="skin.edit(setOpacity(layer().id, $event))" />
 </div>

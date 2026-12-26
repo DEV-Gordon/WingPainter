@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import type { Layer } from '@wingpainter/engine';
-import { enlarge, expect, keep, openEditor, painted, pixelsOf, projectOf, test } from './site';
+import { enlarge, expect, keep, openEditor, painted, pixelsOf, PLAIN, projectOf, test } from './site';
 
 const isRed = (r: number, g: number, b: number) => r > 120 && r > g * 2 && r > b * 2;
 const isBlue = (r: number, _: number, b: number) => b > 120 && b > r * 2;
@@ -145,15 +145,15 @@ test('one view can be enlarged, and the view is reset', async ({ page }) => {
   await page.getByRole('button', { name: '3D' }).click();
   const view = page.getByRole('application');
   await page.waitForTimeout(3000);
-  const start = await view.screenshot();
+  const start = await view.screenshot(PLAIN);
   await view.press('ArrowUp');
   await view.press('+');
   await page.waitForTimeout(200);
-  expect(Buffer.compare(start, await view.screenshot())).not.toBe(0);
+  expect(Buffer.compare(start, await view.screenshot(PLAIN))).not.toBe(0);
   await page.getByRole('button', { name: 'Reset view' }).click();
   await view.focus();
   await page.waitForTimeout(200);
-  expect(Buffer.compare(start, await view.screenshot())).toBe(0);
+  expect(Buffer.compare(start, await view.screenshot(PLAIN))).toBe(0);
 });
 
 test('an aircraft that does not exist says so', async ({ page }) => {

@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import type { Page } from '@playwright/test';
-import { expect, kept, openEditor, painted, pixelsOf, test } from './site';
+import { expect, kept, openEditor, painted, pixelsOf, PLAIN, test } from './site';
 
 const layer = (page: Page, name: string) => page.getByRole('listitem').filter({ hasText: name });
 /** Puts a value in a slider or a colour, as dragging does. */
@@ -146,7 +146,7 @@ test('dragging a slider keeps showing pictures', async ({ page }) => {
   await page.getByRole('button', { name: 'Texture', exact: true }).click();
   await page.waitForTimeout(400);
   const view = page.getByRole('application');
-  const before = await view.screenshot();
+  const before = await view.screenshot(PLAIN);
   await page.evaluate(() => {
     const slider = [...document.querySelectorAll<HTMLInputElement>('input[type=range]')][0];
     const timer = setInterval(() => {
@@ -156,6 +156,6 @@ test('dragging a slider keeps showing pictures', async ({ page }) => {
     Object.assign(window, { stop: () => clearInterval(timer) });
   });
   /* The slider never rests meanwhile. A slow computer shows fewer pictures, but it shows them. */
-  await expect.poll(async () => Buffer.compare(before, await view.screenshot()), { timeout: 10_000 }).not.toBe(0);
+  await expect.poll(async () => Buffer.compare(before, await view.screenshot(PLAIN)), { timeout: 10_000 }).not.toBe(0);
   await page.evaluate(() => (window as unknown as { stop: () => void }).stop());
 });

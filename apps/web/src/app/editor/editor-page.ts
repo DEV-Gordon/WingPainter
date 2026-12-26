@@ -24,6 +24,7 @@ import { imagesOf, ProjectStore, renameImages } from '../projects/project-store'
 import { TakenSkin, type Taken } from '../projects/taken-skin';
 import { PictureDialog } from '../picture/picture-dialog';
 import { AircraftView, type ViewMode } from '../viewer/aircraft-view';
+import type { Pick } from '../viewer/shape';
 import { OverSkin } from '../viewer/over-skin';
 import { fileOf } from '../viewer/picture-file';
 import { NEW } from './address';
@@ -45,6 +46,7 @@ import { Shapes } from './shapes';
 import { SkinPanel } from './skin-panel';
 import { SkinPicker } from './skin-picker';
 import { WaysToLook } from './ways';
+import { UndersideMark } from './underside-mark';
 import { WaysPanel } from './ways-panel';
 import { WeatheringPanel } from './weathering-panel';
 import { WornSkin } from './worn-skin';
@@ -63,6 +65,9 @@ const TYPING = 'input, select, textarea';
 const STILL = 2500;
 /** Leaving does not wait longer than this for it. */
 const PATIENCE = 1500;
+/** How long the help over the aircraft stays, and how near the mouse has to be for it to come back. */
+const HELPED = 8000;
+const HELP_HEIGHT = 48;
 const PICTURE = { width: 320, height: 180, byDay: true };
 const MODES: readonly ViewMode[] = ['3D', 'Views', 'Texture'];
 
@@ -108,6 +113,7 @@ const PLACING = [
   { key: 'Drag', does: 'turn or move the view' },
   { key: 'Esc', does: 'cancel' },
 ];
+const CUTTING = [{ key: 'Click the aircraft', does: 'where the underside begins' }, ...PLACING.slice(1)];
 const MARKS = [
   { key: 'Click a mark', does: 'select it' },
   { key: 'Drag', does: 'move it' },
@@ -118,8 +124,8 @@ const MARKS = [
 @Component({
   selector: 'wp-editor-page',
   imports: [T, RouterLink, KeepFocus, LanguageButton, LookButton, AddMenu, AircraftView, BasePanel, CamouflagePanel, DownloadDialog, FileMenu, KeysDialog, LayerList, MarksPanel, NumbersPanel, PaintPanel, PictureDialog, SkinPanel, SkinPicker, WaysPanel, WeatheringPanel],
-  providers: [OpenSkin, SkinImages, SkinArt, Marks, Shapes, OwnTips, Painting, PanelFile, WaysToLook, WornSkin],
-  host: { '(document:keydown)': 'onKey($event)', '(document:dragover)': 'refuse($event)', '(document:drop)': 'refuse($event)' },
+  providers: [OpenSkin, SkinImages, SkinArt, Marks, Shapes, OwnTips, Painting, PanelFile, UndersideMark, WaysToLook, WornSkin],
+  host: { '(document:keydown)': 'onKey($event)', '(document:dragover)': 'refuse($event)', '(document:drop)': 'refuse($event)', '(document:keyup)': 'letGo($event)', '(window:blur)': 'compare(false)' },
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './editor-page.html',
   styleUrl: './editor-page.css',
@@ -137,9 +143,10 @@ export class EditorPage {
   protected readonly skin = inject(OpenSkin);
   protected readonly marks = inject(Marks);
   protected readonly painting = inject(Painting);
+  protected readonly cut = inject(UndersideMark);
   readonly #shapes = inject(Shapes);
   readonly #ways = inject(WaysToLook);
-  protected readonly frame = computed(() => (!this.painting.layer() ? this.marks.frame() : this.painting.tool() === 'Shapes' ? this.#shapes.frame() : null));
+  protected readonly frame = computed(() => (this.skin.without() ? null : !this.painting.layer() ? this.marks.frame() : this.painting.tool() === 'Shapes' ? this.#shapes.frame() : null));
 
   /** Id of the platform, from the address. */
   readonly id = input.required<string>();
@@ -162,6 +169,11 @@ export class EditorPage {
   protected readonly about = computed(() => {
     const shown = this.project()?.layers.filter((layer) => !layer.hidden) ?? [];
     return shown.length ? say('Painted, from top to bottom: {}.', shown.map((layer) => `${titleOf(layer)}, ${noteOf(layer, !!this.#panelFile.name())}`).join('; ')) : '';
+  });
+  /** There is something to take away. */
+  protected readonly comparable = computed(() => {
+    const layer = this.layer();
+    return !!layer && layer.kind !== 'base' && !layer.hidden;
   });
   protected readonly base = computed(() => {
     const project = this.project();
@@ -196,9 +208,17 @@ export class EditorPage {
   protected readonly backdrop = computed(() => (this.mode() === '3D' ? this.#ways.backdrop() : null));
   protected readonly titleOf = titleOf;
   protected readonly sayEach = sayEach;
+  /** A click on the aircraft, not a drag. */
+  protected click(pick: Pick | null): void {
+    if (this.cut.waiting()) this.cut.click(pick);
+    else if (this.marks.placing()) this.marks.click(pick);
+    else if (pick && !this.painting.layer() && !this.skin.partial()) this.marks.find(pick);
+  }
+
   protected readonly hints = computed(() => {
     if (fingers()) return this.#withFingers();
-    if (!this.painting.layer()) return this.#hints();
+    if (this.cut.waiting()) return CUTTING;
+    if (!this.painting.layer()) return this.#findable() ? [MARKS[0], ...this.#hints()] : this.#hints();
     const tool = this.painting.tool();
     if (tool === 'Pick color') return [{ key: 'Click the aircraft', does: 'take that color' }, ...this.#moving()];
     if (tool === 'Fill') return [{ key: 'Click the aircraft', does: 'fill it' }, ...this.#moving()];
@@ -206,6 +226,18 @@ export class EditorPage {
     if (tool === 'Line') return [{ key: 'Drag on the aircraft', does: 'paint' }, { key: 'Shift', does: 'straight angles' }, ...this.#moving()];
     return [{ key: 'Drag on the aircraft', does: tool === 'Eraser' ? 'erase' : 'paint' }, { key: '[ and ]', does: 'brush size' }, ...this.#moving()];
   });
+  /** The help over the aircraft shows. It goes away by itself, and comes back when it says something else. */
+  protected readonly helped = signal(true);
+  readonly #helps = signal(0);
+  /** Until the click comes, it says what the click is for. */
+  readonly #waiting = computed(() => this.cut.waiting() || this.marks.placing() || (this.painting.tool() === 'Shapes' && !!this.painting.layer() && !!this.#shapes.armed()));
+
+  /** The mouse goes to where the help is. */
+  protected near(event: PointerEvent): void {
+    const { bottom } = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    if (!this.helped() && bottom - event.clientY < HELP_HEIGHT) this.#helps.update((times) => times + 1);
+  }
+
   readonly #withFingers = computed(() => {
     const two = this.mode() === '3D' ? [{ key: 'Two fingers', does: 'move, zoom and roll' }, { key: 'Three fingers', does: 'turn' }] : [{ key: 'Two fingers', does: 'move and zoom' }];
     if (this.painting.layer()) {
@@ -216,6 +248,7 @@ export class EditorPage {
       return [{ key: 'One finger', does: tool === 'Eraser' ? 'erases' : 'paints' }, ...two];
     }
     const moves = WITH_FINGERS[this.mode()];
+    if (this.cut.waiting()) return [{ key: 'Tap the aircraft', does: 'where the underside begins' }, ...moves.slice(0, 2)];
     if (this.mode() === 'Texture' || !this.marks.owner()) return moves;
     if (this.marks.placing()) return [{ key: 'Tap the aircraft', does: 'to place it there' }, ...moves.slice(0, 2)];
     return this.marks.owner()?.places.length ? [{ key: 'Tap a mark', does: 'select it' }, { key: 'Drag', does: 'move it' }, moves[1]] : moves;
@@ -227,6 +260,8 @@ export class EditorPage {
   });
   /** With a brush, the left button is not for the view. */
   readonly #moving = computed(() => [...(this.mode() === '3D' ? [{ key: 'Right drag', does: 'turn' }, { key: 'Space and drag', does: 'move' }] : [{ key: 'Right drag', does: 'move the view' }]), { key: 'Wheel', does: 'zoom' }]);
+  /** Another layer is in use, and a click on a mark goes to its own. */
+  readonly #findable = computed(() => this.mode() !== 'Texture' && !this.marks.owner() && this.marks.some());
   readonly #hints = computed(() => (this.mode() === 'Texture' || !this.marks.owner() ? HINTS[this.mode()] : this.marks.placing() ? PLACING : this.marks.owner()?.places.length ? MARKS : HINTS[this.mode()]));
   protected readonly sheets = computed(() => this.platform()?.variants[0].textures.map((_, n) => n) ?? []);
 
@@ -254,7 +289,7 @@ export class EditorPage {
       if (id) untracked(() => this.#setAddress(id, kept ? id : NEW));
     });
     effect((onCleanup) => {
-      if (!this.project() || !this.painted() || this.skin.alone()) return;
+      if (!this.project() || !this.painted() || this.skin.partial()) return;
       const waiting = setTimeout(() => this.download()?.isOpen || void this.#takePicture(), STILL);
       onCleanup(() => clearTimeout(waiting));
     });
@@ -264,9 +299,18 @@ export class EditorPage {
       this.#panelFile.version();
       if (project && this.opened()) this.painter()?.paint(this.skin.seen(project));
     });
+    const help = computed(() => this.hints().map(({ key, does }) => `${key} ${does}`).join());
+    effect((onCleanup) => {
+      help();
+      this.#helps();
+      this.helped.set(true);
+      if (!this.painted() || this.#waiting()) return;
+      const fading = setTimeout(() => this.helped.set(false), HELPED);
+      onCleanup(() => clearTimeout(fading));
+    });
     /* The flat sheet is not a place to click on the aircraft. */
     effect(() => {
-      if (this.marks.placing() && untracked(this.mode) === 'Texture') this.mode.set('3D');
+      if ((this.marks.placing() || this.cut.waiting()) && untracked(this.mode) === 'Texture') this.mode.set('3D');
     });
     effect((onCleanup) => {
       const platform = this.platform();
@@ -316,8 +360,8 @@ export class EditorPage {
   /** Every layer is on the aircraft again, or on its way: who waits for the painter gets the whole skin. */
   #showAll(): void {
     const project = this.project();
-    if (!project || !this.skin.alone()) return;
-    this.skin.alone.set(false);
+    if (!project || !this.skin.partial()) return;
+    this.skin.showAll();
     this.painter()?.paint(project);
   }
 
@@ -329,10 +373,10 @@ export class EditorPage {
   /** Keeps how the skin looks, for the list of skins. */
   async #takePicture(): Promise<void> {
     const [project, painter, visit] = [this.project(), this.painter(), this.#visit];
-    if (!project || !painter || !this.painted() || !this.skin.kept() || project === this.#pictured || this.skin.alone()) return;
+    if (!project || !painter || !this.painted() || !this.skin.kept() || project === this.#pictured || this.skin.partial()) return;
     try {
       await Promise.all([painter.settled(), this.skin.save()]);
-      const pixels = visit === this.#visit && project === this.project() && !this.skin.alone() ? this.view()?.shoot(PICTURE) : null;
+      const pixels = visit === this.#visit && project === this.project() && !this.skin.partial() ? this.view()?.shoot(PICTURE) : null;
       if (!pixels) return;
       await this.#store.savePicture(project.id, await fileOf(pixels, 'image/webp'));
       this.#pictured = project;
@@ -413,6 +457,10 @@ export class EditorPage {
       return;
     }
     if (!(event.target instanceof Element && event.target.matches(WRITING)) && this.#shortcut(event, key)) return event.preventDefault();
+    if (key === 'escape' && this.cut.waiting()) {
+      this.cut.stop();
+      return event.preventDefault();
+    }
     if (!(event.target instanceof Element && event.target.matches(TYPING)) && this.marks.key(event)) return event.preventDefault();
     if (!(event.target instanceof Element && event.target.matches(WRITING)) && this.painting.key(event)) return event.preventDefault();
     if (key !== 'r' || event.ctrlKey || event.metaKey || event.altKey) return;
@@ -434,9 +482,26 @@ export class EditorPage {
     if (mode) this.mode.set(mode);
     else if (key === 'h') this.panels.update((shown) => !shown);
     else if (key === 'd' && this.mode() === '3D') this.#ways.flipLight();
+    else if (key === 'c') this.compare(true);
     else if (key === '?') this.keys()?.open();
     else return false;
     return true;
+  }
+
+  /** Shows the aircraft without the layer in use, or whole again. */
+  protected compare(on: boolean): void {
+    if (!on || (this.comparable() && !this.painting.busy)) this.skin.without.set(on);
+  }
+
+  /** It takes the pointer, so letting go counts anywhere. */
+  protected holdCompare(event: PointerEvent): void {
+    if (event.button !== 0) return;
+    (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+    this.compare(true);
+  }
+
+  protected letGo({ key }: KeyboardEvent): void {
+    if (key.toLowerCase() === 'c') this.compare(false);
   }
 
   #duplicate(): void {

@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { hasLetter, isSeated, type SignShape, type Sides } from '@wingpainter/engine';
 import { caught } from '../projects/places';
-import { bandOn, DRAWN, INCH, inInches, longOf, LONGEST_SIGN, nameOfShape, paintAs, paintOf, SIGN_NAMES, topOfNose, written, type DrawnName, type FittedName, type Paint, type ShapeChange, type SignName } from '../projects/shape-edits';
+import { bandOn, beganAs, DRAWN, INCH, inInches, longOf, LONGEST_SIGN, nameOfShape, paintAs, paintOf, SIGN_NAMES, topOfNose, written, type DrawnName, type FittedName, type Paint, type ShapeChange, type SignName } from '../projects/shape-edits';
 import { readMetres } from '../projects/measures';
 import { ColorPicker, Slider } from './controls';
 import { Fold } from './fold';
@@ -44,6 +44,12 @@ export class ShapesPanel {
   protected readonly fitted = computed(() => {
     const shape = this.shape();
     return shape && !isSeated(shape) ? shape : null;
+  });
+  /** The measures that the selected one began with, in inches. */
+  protected readonly starts = computed((): { readonly width?: number; readonly length?: number; readonly at?: number } => {
+    const [shape, outline] = [this.fitted(), this.shapes.outline()];
+    const began = shape && outline && beganAs(shape, outline);
+    return began ? Object.fromEntries(Object.entries(began).map(([name, metres]) => [name, Math.round(metres / INCH)])) : {};
   });
   protected readonly armed = computed(() => {
     const armed = this.shapes.armed();

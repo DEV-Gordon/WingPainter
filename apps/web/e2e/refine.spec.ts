@@ -3,7 +3,7 @@ import type { Locator, Page } from '@playwright/test';
 import type { PaintLayer, Project } from '@wingpainter/engine';
 import { strFromU8, unzipSync } from 'fflate';
 import { SIDE } from '../../../packages/engine/test/support/toy';
-import { enlarge, expect, home, kept, openEditor, openNew, painted, pixelsOf, test } from './site';
+import { enlarge, expect, home, kept, openEditor, openNew, painted, pixelsOf, PLAIN, test } from './site';
 import { toyFiles } from './toy-files';
 
 const layers = (page: Page) => page.getByRole('region', { name: 'Layers' });
@@ -161,19 +161,19 @@ test('AC-023-6 only one layer on the aircraft changes nothing of the skin', asyn
   /* Its frame is on the aircraft before and after. */
   await pick(page, 'Numbers').click();
   await settled(page);
-  const [before, project, whole] = [await sheets(page), await projectIn(page), await view3d(page).screenshot()];
+  const [before, project, whole] = [await sheets(page), await projectIn(page), await view3d(page).screenshot(PLAIN)];
   await menu(page, 'Numbers', 'Show only this layer');
   const line = page.getByRole('status').filter({ hasText: 'Only Numbers is shown. Your skin has not changed.' });
   await expect(line).toBeVisible();
   await settled(page);
-  expect((await view3d(page).screenshot()).equals(whole)).toBe(false);
+  expect((await view3d(page).screenshot(PLAIN)).equals(whole)).toBe(false);
   expect((await sheets(page)).equals(before)).toBe(true);
   expect(await projectIn(page)).toEqual(project);
   await press(page, 'Show all').click();
   await expect(line).toHaveCount(0);
   /* Away from the cube, which lights up. */
   await page.mouse.move(2, 2);
-  await expect.poll(async () => (await view3d(page).screenshot()).equals(whole)).toBe(true);
+  await expect.poll(async () => (await view3d(page).screenshot(PLAIN)).equals(whole)).toBe(true);
   /* Another layer, one more and one less end it. */
   await menu(page, 'Numbers', 'Show only this layer');
   await pick(page, 'Base').click();
@@ -244,6 +244,8 @@ for (const language of ['en', 'es'])
     await expect(field).toHaveValue('40%');
     /* A length, in the unit of each language. */
     await page.locator('.layers .pick').filter({ has: page.locator('strong', { hasText: /^(Numbers|Números)$/ }) }).click();
+    /* The camouflage has a size too, until its panel goes away. */
+    await expect(panel.getByRole('group', { name: language === 'en' ? 'Where' : 'Dónde' })).toBeVisible();
     const size = panel.locator('wp-slider').filter({ hasText: say('Size') }).last();
     await size.locator('.exact').fill(language === 'en' ? '2 ft' : '1,2 m');
     await page.keyboard.press('Enter');
@@ -266,12 +268,12 @@ test('AC-023-9 the last colours that painted are there the next day, without rep
   await settings(page).getByLabel('Color', { exact: true }).fill('#abcdef');
   const last = () => settings(page).getByRole('group', { name: 'Recent colors' }).getByRole('button').evaluateAll((all) => all.map((each) => each.getAttribute('aria-label')!.slice(4)));
   const wanted = [colors[3], colors[6], colors[5], colors[4], colors[2], colors[1]];
-  expect(await last()).toEqual(wanted);
+  await expect.poll(last).toEqual(wanted);
   await expect(page.getByText('Saved in this browser')).toBeVisible();
   await page.reload();
   await painted(page);
   await pick(page, 'Paint 1').click();
-  expect(await last()).toEqual(wanted);
+  await expect.poll(last).toEqual(wanted);
   await settings(page).getByRole('group', { name: 'Recent colors' }).getByRole('button').nth(1).click();
   await expect(settings(page).getByLabel('Color', { exact: true })).toHaveValue(colors[6]);
 });
@@ -374,18 +376,216 @@ test('AC-023-12 without the panels the aircraft takes their room, and the brush 
   await expect(settings(page)).toBeVisible();
 });
 
+test('AC-023-18 the camouflage goes on the parts that the user marks, and the download agrees', async ({ page }) => {
+  await openEditor(page);
+  await skinName(page).fill('Parts');
+  const where = settings(page).getByRole('group', { name: 'Where' });
+  const all = await sheets(page);
+  await where.getByLabel('Fuselage').uncheck();
+  const two = await sheets(page);
+  expect((await projectIn(page)).layers.find((l) => l.kind === 'camouflage')).toMatchObject({ area: ['Wings', 'Tail'] });
+  await where.getByLabel('Tail').uncheck();
+  await expect(where.getByLabel('Wings')).toBeDisabled();
+  const one = await sheets(page);
+  expect([two.equals(all), one.equals(two), one.equals(all)]).toEqual([false, false, false]);
+  await settled(page);
+  await expect(page.getByText('Saved in this browser', { exact: true })).toBeVisible();
+  await page.reload();
+  await painted(page);
+  await expect(where.getByLabel('Tail')).not.toBeChecked();
+  await where.getByLabel('Tail').check();
+  expect((await sheets(page)).equals(two)).toBe(true);
+  await where.getByLabel('Fuselage').check();
+  expect((await sheets(page)).equals(all)).toBe(true);
+});
+
+test('AC-023-19 no panel has more than two parts that fold, and the help over the aircraft lets the clicks through', async ({ page }) => {
+  await openEditor(page);
+  await add(page, 'Paint layer');
+  await button(page, 'Shapes').click();
+  await button(page, 'Nose').click();
+  const folds = settings(page).locator('wp-fold');
+  expect(await folds.count()).toBeLessThanOrEqual(2);
+  for (const name of ['Weathering', 'Images, text', 'Numbers', 'Camouflage', 'Base']) {
+    await pick(page, name).click();
+    expect(await folds.count(), name).toBeLessThanOrEqual(2);
+  }
+  await expect(page.locator('.hints')).toContainText('Drag turn');
+  const box = (await page.locator('.hints strong').first().boundingBox())!;
+  expect(await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.getAttribute('role'), [box.x + 4, box.y + 6])).toBe('application');
+  /* The modes end where the settings begin. */
+  const [modes, panel] = [(await page.getByRole('group', { name: 'Viewer mode' }).boundingBox())!, (await settings(page).boundingBox())!];
+  expect(Math.abs(modes.x + modes.width - panel.x)).toBeLessThanOrEqual(1);
+});
+
+test('AC-023-20 Compare shows the skin without the layer in use while it is held, and changes nothing', async ({ page }) => {
+  await openEditor(page);
+  await skinName(page).fill('Compare');
+  const all = await sheets(page);
+  const before = await projectIn(page);
+  await expect(page.locator('.hints')).toHaveClass(/gone/, { timeout: 15_000 });
+  const still = () => view3d(page).screenshot(PLAIN);
+  const whole = await still();
+  const without = page.locator('[role=status] .message', { hasText: 'Without Camouflage' });
+  const same = async () => {
+    await expect(without).toHaveCount(0);
+    await expect.poll(async () => (await still()).equals(whole)).toBe(true);
+  };
+  await pick(page, 'Camouflage').focus();
+  await page.keyboard.down('c');
+  await expect(without).toBeVisible();
+  await expect.poll(async () => (await still()).equals(whole)).toBe(false);
+  expect(await projectIn(page)).toEqual(before);
+  await page.keyboard.up('c');
+  await same();
+  await press(page, 'Compare').hover();
+  await page.mouse.down();
+  await expect(without).toBeVisible();
+  /* Letting go counts anywhere. */
+  await page.mouse.move(700, 500);
+  await page.mouse.up();
+  await expect(without).toHaveCount(0);
+  await press(page, 'Compare').focus();
+  await page.keyboard.down('Space');
+  await expect(without).toBeVisible();
+  await page.keyboard.up('Space');
+  await expect(without).toHaveCount(0);
+  /* A download in the middle has the whole skin. */
+  await pick(page, 'Camouflage').focus();
+  await page.keyboard.down('c');
+  await expect(without).toBeVisible();
+  expect((await sheets(page)).equals(all)).toBe(true);
+  await page.keyboard.up('c');
+  expect(await projectIn(page)).toEqual(before);
+  await pick(page, 'Base').click();
+  await expect(press(page, 'Compare')).toBeDisabled();
+});
+
+test('AC-023-21 Fill paints the parts that are marked, and the download agrees', async ({ page }) => {
+  await openNew(page);
+  await skinName(page).fill('Fill');
+  await add(page, 'Paint layer');
+  await button(page, 'Fill').click();
+  const where = settings(page).getByRole('group', { name: 'Where' });
+  const bare = await sheets(page);
+  await where.getByLabel('Fuselage').uncheck();
+  await button(page, 'Fill the area').click();
+  const two = await sheets(page);
+  expect(two.equals(bare)).toBe(false);
+  expect((await projectIn(page)).layers.find((l): l is PaintLayer => l.kind === 'paint')!.strokes).toMatchObject([{ tool: 'fill', area: ['Wings', 'Tail'] }]);
+  /* One after the other, they give the same. */
+  await page.keyboard.press('Control+z');
+  await where.getByLabel('Tail').uncheck();
+  await button(page, 'Fill the area').click();
+  expect((await sheets(page)).equals(two)).toBe(false);
+  await where.getByLabel('Tail').check();
+  await where.getByLabel('Wings').uncheck();
+  await button(page, 'Fill the area').click();
+  expect((await sheets(page)).equals(two)).toBe(true);
+});
+
+test('AC-023-22 a double click on a slider goes back to the start, in one step', async ({ page }) => {
+  await openEditor(page);
+  const size = settings(page).getByRole('slider', { name: 'Size' });
+  const began = await size.inputValue();
+  await size.fill('220');
+  await size.dblclick({ position: { x: 20, y: 6 } });
+  await expect(size).toHaveValue(began);
+  await settings(page).getByRole('heading', { name: 'Colors' }).click();
+  await page.keyboard.press('Control+z');
+  await expect(size).toHaveValue('220');
+  await add(page, 'Paint layer');
+  const brush = settings(page).getByRole('slider', { name: 'Size' });
+  const wide = await brush.inputValue();
+  await brush.fill('90');
+  await brush.dblclick({ position: { x: 20, y: 6 } });
+  await expect(brush).toHaveValue(wide);
+});
+
+test('AC-023-23 a click on a number of the aircraft chooses its layer, and moves nothing', async ({ page }) => {
+  await openEditor(page);
+  await pick(page, 'Numbers').click();
+  await settings(page).getByLabel('Color', { exact: true }).fill('#ff00ff');
+  await page.keyboard.press('Escape');
+  await press(page, 'Views').click();
+  await enlarge(page, 'left');
+  const left = page.getByRole('application', { name: /left view/ });
+  await settled(page);
+  const at = await pointsOf(left);
+  const { x, y, count } = (await pixelsOf(left)).where((red, green, blue) => red > 110 && blue > 110 && green < 90);
+  expect(count).toBeGreaterThan(50);
+  const before = await projectIn(page);
+  await pick(page, 'Base').click();
+  await page.mouse.click(...at(x, y));
+  await expect(pick(page, 'Numbers')).toHaveAttribute('aria-pressed', 'true');
+  expect(await projectIn(page)).toEqual(before);
+  /* A drag moves the view, and outside a mark nothing is chosen. */
+  await pick(page, 'Base').click();
+  await page.mouse.click(...at(0.02, 0.5));
+  await expect(pick(page, 'Base')).toHaveAttribute('aria-pressed', 'true');
+  /* With a brush, the click paints. */
+  await add(page, 'Paint layer');
+  await page.mouse.click(...at(x, y));
+  await expect(pick(page, 'Paint 1')).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('AC-023-24 the help goes away by itself, and comes back with another tool or with the mouse near', async ({ page }) => {
+  await openEditor(page);
+  const help = page.locator('.hints');
+  const gone = () => expect(help).toHaveClass(/gone/, { timeout: 15_000 });
+  await expect(help).not.toHaveClass(/gone/);
+  await gone();
+  const at = await pointsOf(view3d(page));
+  await page.mouse.move(...at(0.5, 0.5));
+  await expect(help).toHaveClass(/gone/);
+  await page.mouse.move(...at(0.5, 0.99));
+  await expect(help).not.toHaveClass(/gone/);
+  await page.mouse.move(...at(0.5, 0.4));
+  await gone();
+  await add(page, 'Paint layer');
+  await expect(help).not.toHaveClass(/gone/);
+  /* It stays for as long as a click is waited for. */
+  await pick(page, 'Numbers').click();
+  await button(page, 'Place freely').click();
+  await page.waitForTimeout(9500);
+  await expect(help).not.toHaveClass(/gone/);
+});
+
+test('AC-023-25 the colours of a camouflage go to another skin, also the next day', async ({ page }) => {
+  await openEditor(page);
+  await expect(button(page, 'Paste the colors')).toBeDisabled();
+  await settings(page).getByLabel('Color 1').fill('#ff8800');
+  const colors = () => settings(page).locator('wp-color input').evaluateAll((all) => all.map((each) => (each as HTMLInputElement).value));
+  const mine = await colors();
+  await button(page, 'Copy the colors').click();
+  await expect(settings(page).getByRole('status')).toContainText('Copied');
+  await expect(button(page, 'Paste the colors')).toBeDisabled();
+  await settled(page);
+  await page.reload();
+  await painted(page);
+  await press(page, 'File').click();
+  await press(page, 'New skin').click();
+  await expect(rows(page)).toHaveCount(1);
+  await add(page, 'Camouflage');
+  expect(await colors()).not.toEqual(mine);
+  await button(page, 'Paste the colors').click();
+  await expect.poll(colors).toEqual(mine);
+  await page.keyboard.press('Control+z');
+  await expect.poll(colors).not.toEqual(mine);
+});
+
 test('zoom has its buttons in the three modes, and what was folded stays folded', async ({ page }) => {
   await openEditor(page);
   for (const mode of ['3D', 'Views', 'Texture']) {
     await press(page, mode).click();
     await settled(page);
     const pane = page.getByRole('application').first();
-    const start = await pane.screenshot();
+    const start = await pane.screenshot(PLAIN);
     await press(page, 'Zoom in').click();
     await settled(page);
-    expect((await pane.screenshot()).equals(start), mode).toBe(false);
+    expect((await pane.screenshot(PLAIN)).equals(start), mode).toBe(false);
     await press(page, 'Reset view').click();
-    await expect.poll(async () => (await pane.screenshot()).equals(start), mode).toBe(true);
+    await expect.poll(async () => (await pane.screenshot(PLAIN)).equals(start), mode).toBe(true);
   }
   await expect(settings(page).getByRole('group', { name: 'Pattern' })).toBeVisible();
   await button(page, 'Pattern').click();
@@ -419,7 +619,7 @@ test('AC-023-13 no way to look changes the skin, and without light the colours a
   const alike: number[] = [];
   for (const light of ['Day', 'Sunset', 'Overcast', 'Night', 'Flat']) {
     await look(page, light);
-    seen.add((await view3d(page).screenshot()).toString('base64'));
+    seen.add((await view3d(page).screenshot(PLAIN)).toString('base64'));
     const { where } = await pixelsOf(view3d(page));
     const aircraft = where((r, _g, b) => r > b + 12).count;
     const same = where((r, g, b) => r > b + 12 && inFile.has((r << 16) | (g << 8) | b)).count;
@@ -436,13 +636,13 @@ test('AC-023-13 no way to look changes the skin, and without light the colours a
   await expect(ways.getByRole('slider')).toHaveCount(0);
   await ways.getByRole('button', { name: 'Day', exact: true }).click();
   await settled(page);
-  const day = await view3d(page).screenshot();
+  const day = await view3d(page).screenshot(PLAIN);
   await ways.getByRole('slider', { name: 'Around' }).fill('-150');
   await ways.getByRole('slider', { name: 'Height' }).fill('20');
   await settled(page);
-  expect((await view3d(page).screenshot()).equals(day)).toBe(false);
+  expect((await view3d(page).screenshot(PLAIN)).equals(day)).toBe(false);
   await ways.getByRole('button', { name: 'Reset the sun' }).click();
-  await expect.poll(async () => (await view3d(page).screenshot()).equals(day)).toBe(true);
+  await expect.poll(async () => (await view3d(page).screenshot(PLAIN)).equals(day)).toBe(true);
   await page.keyboard.press('Escape');
   for (const show of ['Shape', 'Same paint on both sides', 'Paint']) {
     await look(page, show, 'Sky blue');

@@ -1,7 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
 import type { Mark, Project } from '@wingpainter/engine';
 import sharp from 'sharp';
-import { enlarge, expect, kept, openEditor, painted, pixelsOf, test, within } from './site';
+import { enlarge, expect, kept, openEditor, painted, pixelsOf, PLAIN, test, within } from './site';
 
 const MAGENTA = '#ff00ff';
 const magenta = (r: number, g: number, b: number) => r > 110 && b > 110 && g < 90;
@@ -39,7 +39,7 @@ const numbersOf = (project: Project) => project.layers.find((l) => l.kind === 'n
 
 /** The box around the pixels that pass, and what is in it, on a grid. */
 const inkOf = async (locator: Locator) => {
-  const { data, info } = await sharp(await locator.screenshot()).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const { data, info } = await sharp(await locator.screenshot(PLAIN)).removeAlpha().raw().toBuffer({ resolveWithObject: true });
   const on = (x: number, y: number) => magenta(...([0, 1, 2].map((c) => data[(y * info.width + x) * 3 + c]) as [number, number, number]));
   let [left, top, right, bottom] = [Infinity, Infinity, -1, -1];
   for (let y = 0; y < info.height; y++)
@@ -216,7 +216,7 @@ test('on the aircraft: click, drag, arrows, Delete and Esc', async ({ page }) =>
   const box = (await top.boundingBox())!;
   /** Middle of the mark of one half of the view: z grows downwards. */
   const middle = async (lower: boolean) => {
-    const { data, info } = await sharp(await top.screenshot()).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+    const { data, info } = await sharp(await top.screenshot(PLAIN)).removeAlpha().raw().toBuffer({ resolveWithObject: true });
     let [count, x, y] = [0, 0, 0];
     for (let i = 0; i < data.length; i += 3) {
       const row = Math.floor(i / 3 / info.width);

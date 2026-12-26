@@ -1,7 +1,7 @@
 export { EDGES, type EdgeName } from './edge';
 export { hasLetter, textShape } from './glyphs';
 export { landerOf, type SkinPoint, type Wish } from './land';
-export { BODY, decodeMap, decodeStrip, SURFACES, TAIL, WING, type AreaName, type MapOptions, type PositionMap, type SurfaceName } from './map';
+export { BODY, decodeMap, decodeStrip, PARTS, partsOf, SURFACES, TAIL, WING, type AreaName, type Areas, type MapOptions, type PartName, type PositionMap, type SurfaceName } from './map';
 export { markAt, reachOf, type ArtSize, type Artwork } from './marks';
 export { BRUSH_SIDE, brushId, brushSwatch, coverOf, ownBrush } from './own-brushes';
 export { outlineOf, type Extent, type Outline } from './outline';

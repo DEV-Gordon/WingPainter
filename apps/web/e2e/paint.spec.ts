@@ -3,7 +3,7 @@ import type { Locator, Page } from '@playwright/test';
 import type { PaintLayer, PathStroke, Project } from '@wingpainter/engine';
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import { SIDE, texelAt } from '../../../packages/engine/test/support/toy';
-import { enlarge, expect, manyStrokes, openEditor, painted, pixelsOf, test } from './site';
+import { enlarge, expect, manyStrokes, openEditor, painted, pixelsOf, PLAIN, test } from './site';
 
 const MAGENTA = '#ff00ff';
 const magenta = (r: number, g: number, b: number) => r > 110 && b > 110 && g < 90;
@@ -47,7 +47,7 @@ const settled = async (on: Locator) => {
   let last = '';
   await expect
     .poll(async () => {
-      const now = (await on.screenshot()).toString('base64');
+      const now = (await on.screenshot(PLAIN)).toString('base64');
       const same = now === last;
       last = now;
       return same;
@@ -254,7 +254,7 @@ test('the mouse and the keys: outside, right button, line, eraser, colour and Es
 
   await page.keyboard.press('f');
   await color(page, '#20c040');
-  await page.getByLabel('Area', { exact: true }).selectOption('Wings');
+  for (const part of ['Fuselage', 'Tail']) await page.getByRole('group', { name: 'Where' }).getByLabel(part).uncheck();
   await drag(top(page), [[0.5, 0.75], [0.5, 0.75]]);
   await color(page, MAGENTA);
   await page.keyboard.press('i');

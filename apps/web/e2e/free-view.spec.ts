@@ -3,7 +3,7 @@ import type { Locator, Page } from '@playwright/test';
 import type { PaintLayer, Project } from '@wingpainter/engine';
 import { strFromU8, unzipSync } from 'fflate';
 import sharp from 'sharp';
-import { enlarge, expect, openEditor, pixelsOf, test } from './site';
+import { enlarge, expect, openEditor, pixelsOf, PLAIN, test } from './site';
 
 const MAGENTA = '#ff00ff';
 const magenta = (r: number, g: number, b: number) => r > 90 && b > 90 && g < 70;
@@ -33,7 +33,7 @@ const drag = async (page: Page, from: readonly [number, number], to: readonly [n
 const shot = async (page: Page) => {
   await settle(page);
   const box = (await view3d(page).boundingBox())!;
-  return page.screenshot({ clip: { ...box, y: box.y + 90, height: box.height - 90 } });
+  return page.screenshot({ ...PLAIN, clip: { ...box, y: box.y + 90, height: box.height - 90 } });
 };
 /** How much two pictures differ, from 0 to 255. */
 const differ = async (a: Buffer, b: Buffer) => {
@@ -108,14 +108,14 @@ test('the space bar moves the flat views too, and with the keyboard it presses b
   await enlarge(page, 'top');
   const top = page.getByRole('application', { name: /top view/ });
   await settle(page);
-  const before = await top.screenshot();
+  const before = await top.screenshot(PLAIN);
   const at = await pointsOf(top);
   await page.mouse.move(...at(0.5, 0.4));
   await page.keyboard.down('Space');
   await drag(page, at(0.5, 0.4), at(0.6, 0.5));
   await page.keyboard.up('Space');
   await settle(page);
-  expect(await differ(await top.screenshot(), before)).toBeGreaterThan(1);
+  expect(await differ(await top.screenshot(PLAIN), before)).toBeGreaterThan(1);
   await expect(page.getByRole('button', { name: 'Show the four views' })).toBeVisible();
   expect(await strokes(page)).toHaveLength(0);
   /* The pointer is still over the aircraft, but the hand is on the keyboard. */

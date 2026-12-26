@@ -29,7 +29,12 @@
     "percent": { "type": "number", "minimum": 0, "maximum": 100 },
     "shift": { "type": "number", "minimum": -100, "maximum": 100 },
     "seed": { "type": "integer", "minimum": 0, "maximum": 99999 },
-    "area": { "enum": ["Whole aircraft", "Wings", "Fuselage", "Tail"] },
+    "area": {
+      "anyOf": [
+        { "enum": ["Whole aircraft", "Wings", "Fuselage", "Tail"] },
+        { "type": "array", "minItems": 2, "maxItems": 2, "uniqueItems": true, "items": { "enum": ["Wings", "Fuselage", "Tail"] } }
+      ]
+    },
     "font": { "enum": ["Condensed", "Slim", "Stencil", "Field", "Angular", "Cockpit", "Marker", "Script", "Highway", "Eastern", "Poster", "Slab"] },
     "common": { "type": "object", "required": ["id"], "properties": { "id": { "type": "string" }, "hidden": { "type": "boolean", "default": false }, "opacity": { "$ref": "#/$defs/percent", "default": 100 } } },
     "lettering": { "type": "object", "required": ["font", "ink", "edge", "outline"], "properties": { "font": { "$ref": "#/$defs/font" }, "ink": { "$ref": "#/$defs/hex" }, "edge": { "$ref": "#/$defs/hex" }, "outline": { "$ref": "#/$defs/percent" } } },
