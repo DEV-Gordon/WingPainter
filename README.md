@@ -151,7 +151,7 @@ Angular 22 and TypeScript, Three.js for the viewer, and a painting engine with n
 
 ## Credits and licences
 - **Code:** MIT, see [`LICENSE`](LICENSE), except `packages/game-files`, which is GPL-3: its decompressor and readers come from [WT Skin Studio](https://github.com/Leo-romeo/WTSkinStudio), which ported the readers from Dagor Asset Explorer. The app as it is published is GPL-3, see [`public/licences/gpl-3.0.txt`](public/licences/gpl-3.0.txt).
-- **Drawings** in `public/img/` and `reference/prototype/img/`, not covered by MIT: the A-10 and F-15 are by Kaboldy, and the Su-25 is based on a drawing by Kaboldy, all CC BY-SA. The F/A-18 is by NASA. The Su-25 in the pictures of this page is our own model.
+- **Drawings** in `public/img/` and `reference/prototype/img/`, not covered by MIT: the A-10 and F-15 are by Kaboldy, and the Su-25 is based on a drawing by Kaboldy, all CC BY-SA. The F/A-18 is by NASA. The Su-25 in the pictures of this page, and in `public/img/card.png`, is our own model.
 - **Models** in `own-models/`: the Su-25 is drawn from the plan by Kaboldy, CC BY-SA 3.0. The F/A-18A, F-35A and F-84F are drawn from public domain plans. Sources in [`own-models/README.md`](own-models/README.md).
 - **Fonts:** SIL Open Font License or Apache 2.0, see `public/fonts/licenses/`.
 - **React**, in the prototype: MIT, by Facebook, Inc. and its affiliates.

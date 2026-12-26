@@ -4,6 +4,7 @@ import { type AddressInfo } from 'node:net';
 import { extname, join, normalize } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { unzipSync } from 'fflate';
+import sharp from 'sharp';
 import { addLayers, expect, openEditor, painted, showAircraft, test } from './site';
 import { toyFiles } from './toy-files';
 
@@ -62,6 +63,19 @@ test.describe('the published site', () => {
     await expect(page.getByRole('button', { name: 'Find my War Thunder' })).toBeVisible();
     expect(sent.filter(({ path }) => path.includes('platforms'))).toEqual([]);
     expect(errors).toEqual([]);
+    await stop();
+  });
+
+  test('AC-010-6 it has its icon, and the card that its page promises', async ({ page, request }) => {
+    const { site, stop } = await publish(false);
+    await page.goto(site);
+    const pictureAt = async (address: string) => sharp(await (await request.get(address)).body()).metadata();
+    const whole = (href: string | null) => new URL(href!, site).href;
+    expect((await pictureAt(whole(await page.locator('link[rel=icon]').getAttribute('href')))).format).toBe('svg');
+    expect(await pictureAt(whole(await page.locator('link[rel=apple-touch-icon]').getAttribute('href')))).toMatchObject({ width: 180, height: 180 });
+    const [home, card] = await Promise.all(['og:url', 'og:image'].map((name) => page.locator(`meta[property="${name}"]`).getAttribute('content')));
+    expect(card!.startsWith(home!)).toBe(true);
+    expect(await pictureAt(site + card!.slice(home!.length))).toMatchObject({ width: 1200, height: 630, format: 'png' });
     await stop();
   });
 

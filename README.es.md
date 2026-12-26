@@ -134,7 +134,7 @@ Angular 22 y TypeScript, Three.js para el visor y un motor de pintura sin framew
 
 ## Créditos y licencias
 - **Código:** MIT, ver [`LICENSE`](LICENSE), salvo `packages/game-files`, que es GPL-3: su descompresor y sus lectores vienen de [WT Skin Studio](https://github.com/Leo-romeo/WTSkinStudio), que portó los lectores de Dagor Asset Explorer. La aplicación publicada es GPL-3, ver [`public/licences/gpl-3.0.txt`](public/licences/gpl-3.0.txt).
-- **Dibujos** de `public/img/` y `reference/prototype/img/`, fuera de la licencia MIT: el A-10 y el F-15 son de Kaboldy, y el Su-25 está basado en un dibujo de Kaboldy, todos CC BY-SA. El F/A-18 es de la NASA. El Su-25 de las imágenes de esta página es nuestro propio modelo.
+- **Dibujos** de `public/img/` y `reference/prototype/img/`, fuera de la licencia MIT: el A-10 y el F-15 son de Kaboldy, y el Su-25 está basado en un dibujo de Kaboldy, todos CC BY-SA. El F/A-18 es de la NASA. El Su-25 de las imágenes de esta página, y el de `public/img/card.png`, es nuestro propio modelo.
 - **Modelos** de `own-models/`: el Su-25 está dibujado a partir del plano de Kaboldy, CC BY-SA 3.0. El F/A-18A, el F-35A y el F-84F, a partir de planos de dominio público. Las fuentes, en [`own-models/README.md`](own-models/README.md).
 - **Fuentes:** SIL Open Font License o Apache 2.0, ver `public/fonts/licenses/`.
 - **React**, en el prototipo: MIT, de Facebook, Inc. y sus afiliados.

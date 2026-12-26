@@ -7,6 +7,8 @@
 | Drawings in `public/img` | A-10 and F-15 by Kaboldy; Su-25 based on a drawing by Kaboldy; F/A-18 by NASA | CC BY-SA, with credit; NASA, public domain | Yes, except the F-16 until its source is known |
 | Pictures in `docs/images` | Our interface and our own models | CC BY-SA where they show the Su-25 | Yes |
 | `own-models/` | Shapes drawn by us from published plans. The texture coordinates were fitted to the layout of the game's sheet | See its README | Yes |
+| `public/img/icon.svg` and `icon-180.png` | Drawn by us | MIT | Yes |
+| `public/img/card.png` | Our own Su-25, painted by our engine, for links to the site | CC BY-SA 3.0, based on a plan by Kaboldy | Yes |
 | `public/cover/su-25.glb` | Our own Su-25, lighter and painted by our engine, for the first screen. Its sheet is laid from its shape alone, without the texture coordinates fitted to the game's | CC BY-SA 3.0, based on a plan by Kaboldy | Yes |
 | `public/licences/` | The texts of the GPL-3 and of our MIT licence | | Yes |
 | Fonts | Google Fonts | OFL or Apache 2.0 | Yes, with their licences |
