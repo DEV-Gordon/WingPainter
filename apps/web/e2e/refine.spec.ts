@@ -495,6 +495,8 @@ test('AC-023-22 a double click on a slider goes back to the start, in one step',
   await page.keyboard.press('Control+z');
   await expect(size).toHaveValue('220');
   await add(page, 'Paint layer');
+  /* The panel of before has a size too. */
+  await expect(button(page, 'Airbrush')).toBeVisible();
   const brush = settings(page).getByRole('slider', { name: 'Size' });
   const wide = await brush.inputValue();
   await brush.fill('90');
