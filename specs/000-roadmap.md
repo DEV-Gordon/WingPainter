@@ -35,7 +35,7 @@ From the first users of the beta, in this order. Accepted by Carlos on 2026-12-2
 | 024 Finding the game | A first screen with less text, and other ways to give the folder | | 2026-12-27 |
 | 033 Rank V | 132 aircraft more: the first jets | | 2026-12-27 |
 | 025 Questions | A page of short answers, each with its address | | 2026-12-27 |
-| 026 Quick guide | Where the game is, four steps in the editor, and how to install the skin | | |
+| 026 Quick guide | Where the game is, four steps in the editor, and how to install the skin | | 2026-12-27 |
 | 027 Report a problem | A report that the user sees, changes and sends | | |
 | 028 Not losing the skins | All the skins in one file, and back | | |
 | 031 Surprise me | Another camouflage with one press | | |

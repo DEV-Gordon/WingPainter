@@ -71,9 +71,9 @@
         <strong>{{ 'Unzip it into UserSkins' | t }}</strong>
         <p>
           @if (folders().length > 1) {
-            {{ 'Put the {} folders in War Thunder/UserSkins.' | t: folders().length }}
+            {{ 'Open the ZIP in your downloads and put its {} folders in UserSkins, inside War Thunder.' | t: folders().length }}
           } @else {
-            {{ 'Put the {} folder in War Thunder/UserSkins.' | t: folder() }}
+            {{ 'Open the ZIP in your downloads and put the {} folder in UserSkins, inside War Thunder.' | t: folder() }}
           }
           {{ 'Create UserSkins if it isn\'t there.' | t }}
         </p>

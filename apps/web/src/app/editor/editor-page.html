@@ -1,7 +1,7 @@
 <header>
   <h1 class="heard">{{ platform() ? ('Paint the {}' | t: platform()!.name) : 'WingPainter' }}</h1>
   <a class="brand" routerLink="/">WingPainter</a>
-  <wp-file-menu [disabled]="!project()" (started)="startNew()" (opened)="openFile($event)" (saved)="saveProject()" (taken)="takeAway()" (copied)="copySkin()" (keysAsked)="keys()?.open()" />
+  <wp-file-menu [disabled]="!project()" (started)="startNew()" (opened)="openFile($event)" (saved)="saveProject()" (taken)="takeAway()" (copied)="copySkin()" (keysAsked)="keys()?.open()" (guided)="startGuide()" />
   <button type="button" class="icon" [attr.aria-label]="'Undo' | t" [title]="'Undo (Ctrl+Z)' | t" [disabled]="!skin.canUndo()" (click)="skin.undo()">
     <svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20"><path stroke-width="2" d="M7 4L3 8l4 4M3 8h8a5 5 0 010 10H8" /></svg>
   </button>
@@ -29,7 +29,7 @@
     <span>{{ 'Take a picture' | t }}</span>
   </button>
   <button type="button" class="how help" [disabled]="!project()" (click)="download()?.help()">{{ 'How to install' | t }}</button>
-  <button type="button" class="button main" [title]="'Download (Ctrl+E)' | t" [disabled]="!project()" (click)="download()?.start()">
+  <button type="button" class="button main" [title]="'Download (Ctrl+E)' | t" [disabled]="!project()" (click)="startDownload()">
     <svg aria-hidden="true" width="14" height="14" viewBox="0 0 20 20"><path stroke-width="2.4" d="M10 2v10M5.5 8l4.5 4.5L14.5 8M3 17h14" /></svg>
     {{ 'Download' | t }}
   </button>
@@ -102,8 +102,9 @@
     }
     <div class="stage" (pointermove)="near($event)" [style.--view]="backdrop()?.color" [style.--viewink]="backdrop()?.ink">
       @if (platform(); as platform) {
-        <wp-aircraft-view [name]="platform.name" [about]="about()" [shape]="shape()" [mode]="mode()" [sheet]="sheet()" [outlines]="outlines()" [tool]="marks.layer() ? marks : null" [brush]="painting.layer() ? painting : null" [ring]="painting.ring()" [placing]="marks.placing() || cut.waiting()" [cube]="true" [frame]="frame()" (picked)="click($event)" (opened)="opened.set(true)" (unsupported)="unsupported.set(true)" (failed)="fail($event)" />
+        <wp-aircraft-view [name]="platform.name" [about]="about()" [shape]="shape()" [mode]="mode()" [sheet]="sheet()" [outlines]="outlines()" [tool]="marks.layer() ? marks : null" [brush]="painting.layer() ? painting : null" [ring]="painting.ring()" [placing]="marks.placing() || cut.waiting()" [cube]="true" [frame]="frame()" (picked)="click($event)" (turned)="guide()?.turned($event)" (opened)="opened.set(true)" (unsupported)="unsupported.set(true)" (failed)="fail($event)" />
       }
+      <wp-quick-guide [ready]="painted()" />
       @if (problem()) {
         <p class="message" role="alert">{{ problem() }} <a routerLink="/">{{ 'Choose an aircraft' | t }}</a></p>
       }

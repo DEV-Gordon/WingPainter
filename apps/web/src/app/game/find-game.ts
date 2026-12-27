@@ -1,6 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, input, linkedSignal } from '@angular/core';
 import { InstalledGame } from './installed-game';
+import { WhereGuide } from './where-guide';
 import { T } from '../language/t';
 
 type More = '' | 'where' | 'safe' | 'ways';
@@ -8,7 +9,7 @@ type More = '' | 'where' | 'safe' | 'ways';
 /** Asks for the folder of the game, and says what became of it. */
 @Component({
   selector: 'wp-find-game',
-  imports: [T, NgTemplateOutlet],
+  imports: [T, NgTemplateOutlet, WhereGuide],
   host: { '[class.main]': 'main()' },
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './find-game.html',

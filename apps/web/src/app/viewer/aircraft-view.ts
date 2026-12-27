@@ -1,5 +1,5 @@
 import { afterNextRender, ChangeDetectionStrategy, Component, DestroyRef, Directive, effect, ElementRef, inject, input, output, signal, viewChild } from '@angular/core';
-import type { Vector3 } from 'three';
+import type { Quaternion, Vector3 } from 'three';
 import type { Picture } from '../engine/skin-painter';
 import type { Frame } from './frame';
 import type { Pick } from './shape';
@@ -68,6 +68,8 @@ export class AircraftView {
   readonly frame = input<Frame | null>(null);
 
   readonly picked = output<Pick | null>();
+  /** How the 3D view is held, each time it is drawn. */
+  readonly turned = output<Quaternion>();
   /** The aircraft is on screen, still without paint. */
   readonly opened = output<void>();
   /** This browser has no WebGL 2. The view already says so. */
@@ -86,7 +88,10 @@ export class AircraftView {
       try {
         const viewer = new AircraftViewer(this.canvas().nativeElement);
         viewer.onPick = (pick) => this.picked.emit(pick);
-        viewer.onView = (held) => this.sides()?.turn(held);
+        viewer.onView = (held) => {
+          this.sides()?.turn(held);
+          this.turned.emit(held);
+        };
         this.viewer.set(viewer);
       } catch (error) {
         if (error instanceof NoWebGlError) {

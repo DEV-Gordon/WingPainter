@@ -61,6 +61,7 @@ wp-aircraft-view { position: absolute; inset: 0; }
 }
 @media (max-width: 1099px) {
   .photo span { display: none; }
+  .modes button { min-width: 0; padding: 0 10px; }
 }
 @media (max-width: 899px) {
   .work { grid-template: minmax(0, 54fr) minmax(0, 46fr) / minmax(190px, 2fr) minmax(0, 3fr); }

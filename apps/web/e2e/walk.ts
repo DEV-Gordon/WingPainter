@@ -80,6 +80,11 @@ export const walk = async (page: Page, see: (name: string) => Promise<void>, say
   await press(page, 'File').click();
   await see('the file menu');
   await page.keyboard.press('Escape');
+  await press(page, 'File').click();
+  await press(page, 'Quick guide').click();
+  await see('the quick guide');
+  await press(page, 'Skip').click();
+  await press(page, 'Texture').click();
   await press(page, 'How to install').click();
   await see('how to install');
   await page.keyboard.press('Escape');

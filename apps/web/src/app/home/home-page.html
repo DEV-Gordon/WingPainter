@@ -66,7 +66,10 @@
     }
     @if (isReady()) {
       @if (tab() === 'skins') {
-        <wp-my-skins [skin]="skin()" [(search)]="search" (chosen)="chosenSkin.set($event)" (started)="chosenTab.set('aircraft')" />
+        <!-- Who comes for the first time has none, and does not wait for this. -->
+        @defer (on immediate) {
+          <wp-my-skins [skin]="skin()" [(search)]="search" (chosen)="chosenSkin.set($event)" (started)="chosenTab.set('aircraft')" />
+        }
       } @else {
         <wp-aircraft-list [aircraft]="aircraft()" [skins]="shelf.skins()" [taken]="taken()?.from?.id ?? ''" [busy]="!!going()" (chosen)="choose($event)" (skinsWanted)="showSkins($event)" />
       }

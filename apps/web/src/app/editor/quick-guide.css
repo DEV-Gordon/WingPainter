@@ -1,0 +1,17 @@
+/* Beside what each step is about: the layers, the settings, the aircraft and Download. The thick edge is on its side. */
+.card { position: absolute; z-index: 1; width: 250px; max-width: calc(100% - 24px); padding: 10px 12px; border: 1px solid var(--line2); border-radius: 2px; background: var(--panel); color: var(--ink); }
+p { margin: 4px 0 0; }
+.ways { display: flex; justify-content: flex-end; gap: 14px; margin-top: 10px; }
+.plain { padding: 0 2px; border: 0; background: transparent; color: inherit; text-decoration: underline; }
+[data-step='1'] { left: 8px; top: 8px; border-left: 3px solid var(--ink); }
+[data-step='2'] { right: 8px; top: 98px; border-right: 3px solid var(--ink); }
+[data-step='3'] { left: 50%; bottom: 44px; transform: translateX(-50%); }
+[data-step='4'] { right: 98px; top: 8px; border-top: 3px solid var(--ink); }
+
+/* The layers and the settings are below the aircraft. */
+@media (max-width: 899px) {
+  [data-step='1'], [data-step='2'] { top: auto; bottom: 48px; border-width: 1px 1px 3px; border-color: var(--line2) var(--line2) var(--ink); }
+}
+@media (pointer: coarse) {
+  .plain, .button { min-width: 44px; min-height: 36px; }
+}

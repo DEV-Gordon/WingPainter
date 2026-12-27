@@ -39,8 +39,10 @@
   @switch (open()) {
     @case ('where') {
       <div class="more">
-        <p>{{ 'In Steam, right click War Thunder, then Manage and Browse local files. The folder that opens is the one.' | t }}</p>
-        <p class="folder">Steam / steamapps / common / War Thunder</p>
+        @defer (on immediate) {
+          <wp-where-guide />
+        }
+        <ng-container [ngTemplateOutlet]="chooser" [ngTemplateOutletContext]="{ label: 'Choose that folder' | t, main: false }" />
       </div>
     }
     @case ('safe') {

@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, type ElementRef, input, output, vie
 import { RouterLink } from '@angular/router';
 import { T } from '../language/t';
 
-/** New skin, project files, the list of keys, the questions in a tab of their own, and the way to another aircraft. The browser closes it with Escape or a click outside. */
+/** New skin, project files, the list of keys, the quick guide, the questions in a tab of their own, and the way to another aircraft. The browser closes it with Escape or a click outside. */
 @Component({
   selector: 'wp-file-menu',
   imports: [T, RouterLink],
@@ -19,6 +19,7 @@ import { T } from '../language/t';
       <button type="button" (click)="menu.hidePopover(); taken.emit()">{{ 'Use on another aircraft' | t }}</button>
       <a routerLink="/" (click)="menu.hidePopover()">{{ 'My skins' | t }}</a>
       <button type="button" (click)="menu.hidePopover(); keysAsked.emit()">{{ 'Keys' | t }} <kbd>?</kbd></button>
+      <button type="button" (click)="menu.hidePopover(); guided.emit()">{{ 'Quick guide' | t }}</button>
       <a routerLink="/questions" target="_blank" (click)="menu.hidePopover()">{{ 'Questions' | t }}</a>
     </div>`,
   styles: `
@@ -36,6 +37,7 @@ export class FileMenu {
   readonly taken = output<void>();
   readonly copied = output<void>();
   readonly keysAsked = output<void>();
+  readonly guided = output<void>();
   protected readonly menu = viewChild.required<ElementRef<HTMLElement>>('menu');
 
   protected place(button: HTMLElement): void {

@@ -49,7 +49,7 @@ test('AC-004-1 a named skin downloads at once, with both textures', async ({ pag
   expect(new TextDecoder().decode(zip[`${folder}b_52h.blk`])).toContain('from:t="toy_2_c*"\r\n  to:t="toy_2_c.tga"');
   for (const name of ['b_52h.tga', 'toy_2_c.tga']) expect(zip[folder + name]).toHaveLength(18 + 512 * 512 * 4);
   await expect(dialog(page)).toContainText('Your skin is ready');
-  await expect(dialog(page)).toContainText('Put the Tiburon_del_Desierto_1 folder in War Thunder/UserSkins.');
+  await expect(dialog(page)).toContainText('put the Tiburon_del_Desierto_1 folder in UserSkins, inside War Thunder.');
   await dialog(page).getByRole('button', { name: 'Keep painting' }).click();
   await expect(dialog(page)).toHaveCount(0);
 });

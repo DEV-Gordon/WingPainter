@@ -14,7 +14,7 @@ const read = (file: string) => readFileSync(join(APP, file), 'utf8');
 const words = (text: string) => /\p{L}{2}/u.test(text);
 
 /** Names of their own, folders and licences: the same in every language. */
-const SAME = new Set(['WingPainter', 'CC BY-SA 3.0', 'Steam / steamapps / common / War Thunder', '_n', 'template_', 'Kaboldy', 'WT Skin Studio', 'War-Thunder-Datamine', 'Ctrl+S', '.zip', 'War Thunder / UserSkins / template_']);
+const SAME = new Set(['WingPainter', 'CC BY-SA 3.0', 'Steam', '_n', 'template_', 'Kaboldy', 'WT Skin Studio', 'War-Thunder-Datamine', 'Ctrl+S', '.zip', 'War Thunder / UserSkins / template_']);
 const SPOKEN = ['aria-label', 'aria-description', 'title', 'placeholder', 'alt', 'label', 'shuffle'];
 
 /** Every template, with the file it is in. */

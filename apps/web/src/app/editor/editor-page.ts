@@ -43,6 +43,7 @@ import { PaintPanel } from './paint-panel';
 import { Painting } from './painting';
 import { PanelFile } from './panel-file';
 import { Shapes } from './shapes';
+import { QuickGuide } from './quick-guide';
 import { SkinPanel } from './skin-panel';
 import { SkinPicker } from './skin-picker';
 import { WaysToLook } from './ways';
@@ -123,7 +124,7 @@ const MARKS = [
 
 @Component({
   selector: 'wp-editor-page',
-  imports: [T, RouterLink, KeepFocus, LanguageButton, LookButton, AddMenu, AircraftView, BasePanel, CamouflagePanel, DownloadDialog, FileMenu, KeysDialog, LayerList, MarksPanel, NumbersPanel, PaintPanel, PictureDialog, SkinPanel, SkinPicker, WaysPanel, WeatheringPanel],
+  imports: [T, RouterLink, KeepFocus, LanguageButton, LookButton, AddMenu, AircraftView, BasePanel, CamouflagePanel, DownloadDialog, FileMenu, KeysDialog, LayerList, MarksPanel, NumbersPanel, PaintPanel, PictureDialog, QuickGuide, SkinPanel, SkinPicker, WaysPanel, WeatheringPanel],
   providers: [OpenSkin, SkinImages, SkinArt, Marks, Shapes, OwnTips, Painting, PanelFile, UndersideMark, WaysToLook, WornSkin],
   host: { '(document:keydown)': 'onKey($event)', '(document:dragover)': 'refuse($event)', '(document:drop)': 'refuse($event)', '(document:keyup)': 'letGo($event)', '(window:blur)': 'compare(false)' },
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -161,6 +162,7 @@ export class EditorPage {
   protected readonly picker = viewChild(SkinPicker);
   protected readonly picture = viewChild(PictureDialog);
   protected readonly keys = viewChild(KeysDialog);
+  protected readonly guide = viewChild(QuickGuide);
   protected readonly platform = this.skin.platform;
   protected readonly shape = signal<ArrayBuffer | null>(null);
   protected readonly project = this.skin.project;
@@ -365,6 +367,18 @@ export class EditorPage {
     this.painter()?.paint(project);
   }
 
+  protected startDownload(): void {
+    this.guide()?.done();
+    this.download()?.start();
+  }
+
+  /** Its steps are about the panels and the aircraft in 3D. */
+  protected startGuide(): void {
+    this.panels.set(true);
+    this.mode.set('3D');
+    this.guide()?.start();
+  }
+
   protected takePicture(): void {
     this.#showAll();
     this.picture()?.start();
@@ -442,7 +456,7 @@ export class EditorPage {
     }
     if ((event.ctrlKey || event.metaKey) && key === 'e') {
       event.preventDefault();
-      if (!this.#asking) this.download()?.start();
+      if (!this.#asking) this.startDownload();
     }
     if ((event.ctrlKey || event.metaKey) && key === 's') {
       event.preventDefault();

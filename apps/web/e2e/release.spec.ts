@@ -193,7 +193,7 @@ test.describe('the published site', () => {
     /* With Three.js and all. */
     const code = sent.filter(({ path }) => path.endsWith('.js'));
     const weight = code.reduce((sum, { body }) => sum + gzipSync(body).length, 0) / 1024;
-    console.log(`First screen: ${weight.toFixed(0)} KB of code, compressed`);
+    console.log(`First screen: ${weight.toFixed(1)} KB of code, compressed`);
     expect(weight).toBeLessThan(350);
     errors.length = 0;
     await stop();

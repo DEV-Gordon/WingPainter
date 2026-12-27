@@ -7,7 +7,9 @@ import { toy, toyFiles } from './toy-files';
 import { wholeSkin } from './whole-skin';
 
 /** Serves the invented aircraft instead of whatever `public/platforms` has, and fails on any error in the console. */
-export const test = base.extend<{ errors: string[]; toy: void }>({
+export const test = base.extend<{ errors: string[]; toy: void; guided: boolean }>({
+  /** Whether the quick guide has still not been seen. It stays out of the other tests. */
+  guided: [false, { option: true }],
   errors: [
     async ({ page }, use) => {
       const errors: string[] = [];
@@ -19,7 +21,8 @@ export const test = base.extend<{ errors: string[]; toy: void }>({
     { auto: true },
   ],
   toy: [
-    async ({ context }, use) => {
+    async ({ context, guided }, use) => {
+      if (!guided) await context.addInitScript(() => void (location.protocol.startsWith('http') && localStorage.setItem('wingpainter-guide', 'true')));
       const files = await toyFiles;
       await context.route('**/platforms/**', (route) => {
         const file = files.get(new URL(route.request().url()).pathname.split('/platforms/')[1]);

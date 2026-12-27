@@ -49,7 +49,7 @@ test('AC-024-1 AC-024-6 the first screen has one button, one line and three link
   await expect(ask.getByRole('button')).toHaveText(['Find my War Thunder', 'Where is it?', 'Is it safe?', 'Other ways']);
   await expect(ask.locator('p')).toHaveText(['Only read. Nothing leaves your computer.']);
   await ask.getByRole('button', FIND).focus();
-  for (const [name, text] of [['Where is it?', 'In Steam, right click War Thunder'], ['Is it safe?', 'The page can only read'], ['Other ways', 'Drag the folder here']]) {
+  for (const [name, text] of [['Where is it?', 'right click War Thunder'], ['Is it safe?', 'The page can only read'], ['Other ways', 'Drag the folder here']]) {
     await page.keyboard.press('Tab');
     await expect(link(page, name)).toBeFocused();
     await page.keyboard.press('Enter');
