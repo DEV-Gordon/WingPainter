@@ -184,10 +184,11 @@ test('AC-012-6 in Program Files, where the browser refuses the folder, there is 
   await page.addInitScript(() => (window.showDirectoryPicker = () => Promise.reject(new DOMException('', 'AbortError'))));
   await page.goto('');
   await page.getByRole('button', FIND).click();
-  await expect(page.getByText('Does the browser refuse the folder, as it does with Program Files?')).toBeVisible();
-  await page.getByLabel('Choose the folder another way').setInputFiles(join(folder, 'content'));
+  await expect(page.getByText('Did the browser refuse the folder? Look in Other ways.')).toBeVisible();
+  await page.getByRole('button', { name: 'Other ways' }).click();
+  await page.getByLabel('Choose it as files').setInputFiles(join(folder, 'content'));
   await expect(page.getByRole('status')).toHaveText('5 aircraft');
-  await page.getByLabel('Choose the folder another way').waitFor({ state: 'detached' });
+  await page.getByLabel('Choose it as files').waitFor({ state: 'detached' });
 });
 
 test('AC-012-1 a browser without a folder button uses the plain chooser', async ({ page }) => {
@@ -281,12 +282,13 @@ for (const [device, agent] of [
 ])
   test.describe(device, () => {
     test.use({ userAgent: agent, hasTouch: true, viewport: device === 'a phone' ? { width: 390, height: 844 } : { width: 820, height: 1180 } });
-    test('it says to open the page where the game is, and nothing is cut', async ({ page }) => {
+    test('AC-024-5 it says to open the page where the game is, next to the aircraft, and nothing is cut', async ({ page }) => {
       await page.addInitScript(() => Object.defineProperty(navigator, 'maxTouchPoints', { get: () => 5 }));
       await page.goto('');
       await expect(page.getByText('Open this page on the computer where you play.')).toBeVisible();
       await expect(page.getByText('Find my War Thunder', { exact: true })).toHaveCount(0);
       await expect(page.getByLabel('Choose the copy of the folder')).toBeInViewport();
+      await expect(page.getByRole('application', { name: /^Our own Su-25/ })).toBeInViewport({ ratio: 1 });
       expect(await page.locator('.planned').evaluate((e) => e.scrollHeight <= e.clientHeight)).toBe(true);
     });
   });

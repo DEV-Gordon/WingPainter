@@ -10,7 +10,17 @@ label { position: relative; cursor: pointer; }
 label input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
 label input::file-selector-button { cursor: pointer; }
 label:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 1px; }
+.links { display: flex; flex-wrap: wrap; gap: 4px 22px; }
+:host.main .links { justify-content: center; }
+.links button, button.other { padding: 4px 0; border: 0; background: transparent; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+.links [aria-expanded='true'] { font-weight: 700; }
 .other { text-decoration: underline; }
+.more { width: 100%; max-width: 420px; margin: 0; padding: 10px 14px; border: 1px solid var(--line2); border-radius: 2px; background: var(--panel); color: var(--ink); text-align: left; list-style: none; font-size: 13px; }
+:host.main .more .quiet { color: var(--muted); }
+.more p + p { margin-top: 6px; }
+li { display: flex; flex-direction: column; align-items: flex-start; }
+li + li { margin-top: 8px; }
+li button.other { padding: 0; }
 @media (pointer: coarse) {
-  .other { display: inline-block; padding-block: 10px; }
+  .other, .links button, button.other { display: inline-block; min-height: 36px; padding-block: 10px; }
 }

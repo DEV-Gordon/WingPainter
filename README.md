@@ -9,7 +9,7 @@
 
 Paint aircraft skins for War Thunder in your browser, on the aircraft itself, and download a folder ready for `UserSkins`. Free, no account, no Photoshop.
 
-> **First release on its way.** Version 0.1.0 is a beta. The site will be at https://dev-gordon.github.io/WingPainter/. Until then, you can [run it on your computer](#try-it).
+> **[Open WingPainter](https://dev-gordon.github.io/WingPainter/)**. Version 0.1.0 is a beta: if something looks wrong, [tell us](https://github.com/DEV-Gordon/WingPainter/issues).
 
 [How it works](#how-it-works) · [What you can do](#what-you-can-do) · [What you need](#what-you-need) · [Questions](#questions) · [Roadmap](#roadmap) · [Try it](#try-it)
 

@@ -27,6 +27,21 @@ Each spec ends in something Carlos can try. Do not start one before the one abov
 | 022 Spanish | The interface in English and in Spanish | | 2026-12-25 |
 | 023 Refine the interface | Start from the base, everything a layer can do on the layer, and a more sober look. **Before the first release** | | 2026-12-25 |
 
+## 0.1.1
+From the first users of the beta, in this order. Accepted by Carlos on 2026-12-27.
+
+| Spec | Result | Checked in the game | Done |
+|---|---|---|---|
+| 024 Finding the game | A first screen with less text, and other ways to give the folder | | 2026-12-27 |
+| 033 Rank V | 132 aircraft more: the first jets | | |
+| 025 Questions | A page of short answers, each with its address | | |
+| 026 Quick guide | Where the game is, four steps in the editor, and how to install the skin | | |
+| 027 Report a problem | A report that the user sees, changes and sends | | |
+| 028 Not losing the skins | All the skins in one file, and back | | |
+| 031 Surprise me | Another camouflage with one press | | |
+
+Later: 029 trying it without the game, 030 own camouflages to use again and share, 032 tinting.
+
 ## Out of the first release
 Tinting with a camouflage, turning the camouflage into paint, mask tape, images with their own colors along a stroke, lower ranks, tanks, gloss and metal. The order in mind is in the [README](../README.md#roadmap); each one gets its spec, accepted by Carlos, before it is built.
 

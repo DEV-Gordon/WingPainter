@@ -3,6 +3,7 @@ import type { Platform, Variant } from '@wingpainter/engine';
 import { PlatformCatalog } from '../catalogue/platform-catalog';
 import { OpenSkin } from '../editor/open-skin';
 import { WornSkin } from '../editor/worn-skin';
+import { InstalledGame } from '../game/installed-game';
 import type { SkinPainter } from '../engine/skin-painter';
 import { packSkin, saveFile } from './save';
 import { atUsualSize, chosenOf, folderName, foldersOf, isToTest, LARGE, sheetsOf, sizeNote, skinFiles } from './skin-files';
@@ -25,6 +26,7 @@ type Step = 'ask' | 'busy' | 'done' | 'help';
 export class DownloadDialog {
   readonly #skin = inject(OpenSkin);
   readonly #catalog = inject(PlatformCatalog);
+  readonly #game = inject(InstalledGame);
   protected readonly worn = inject(WornSkin);
   readonly platform = input.required<Platform>();
   readonly painter = input.required<SkinPainter>();
@@ -51,6 +53,9 @@ export class DownloadDialog {
     if (!this.softer()) return sizeNote(this.chosen());
     return say('2048 × 2048. The game has this aircraft at {}: for that size, open your War Thunder in the list of aircraft and download again.', `${LARGE} × ${LARGE}`);
   });
+  /** Only the aircraft of the game were given, so nobody looked at how large its textures are. */
+  protected readonly guessed = computed(() => this.#game.partial() && sheetsOf(this.chosen()).every(({ side }) => side !== LARGE));
+  protected readonly unsure = computed(() => say('Some aircraft are larger in the game. To know, choose the whole War Thunder folder in the list of aircraft.'));
   protected readonly doing = computed(() => say(this.readying() ? 'Preparing the large size' : 'Painting'));
   protected readonly title = computed(() => say({ ask: 'Download your skin', busy: 'Painting your skin', done: 'Your skin is ready', help: 'How to install a skin' }[this.step()]));
   protected readonly listed = computed(() => {

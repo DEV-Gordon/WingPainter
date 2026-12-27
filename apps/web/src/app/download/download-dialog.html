@@ -40,6 +40,9 @@
           }
         }
         <p class="quiet">{{ size() }}</p>
+        @if (guessed()) {
+          <p class="quiet">{{ unsure() }}</p>
+        }
       </div>
       <div class="bottom">
         <button type="button" class="button" (click)="close()">{{ 'Cancel' | t }}</button>
@@ -55,6 +58,9 @@
     }
     @if (step() !== 'help') {
       <p class="size" [class.quiet]="!softer()">{{ size() }}</p>
+      @if (guessed()) {
+        <p class="size">{{ unsure() }}</p>
+      }
     }
     <ol>
       <li>

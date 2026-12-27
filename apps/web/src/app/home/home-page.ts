@@ -26,6 +26,8 @@ const DRAWINGS: Readonly<Record<string, string | undefined>> = { 'A-10': 'img/a1
 const FIRST = 'su_25';
 /** Our own Su-25, painted. It is on the site; see `own-models/source/cover.js`. */
 const COVER = 'cover/su-25.glb';
+/** While something is over the page, the browser says so many times a second. When it stops, it has gone. In ms. */
+const HELD = 600;
 const KINDS = { fighter: 'Fighter', attacker: 'Attacker', bomber: 'Bomber' } as const;
 
 @Component({
@@ -33,6 +35,7 @@ const KINDS = { fighter: 'Fighter', attacker: 'Attacker', bomber: 'Bomber' } as 
   imports: [T, RouterLink, AircraftList, FindGame, KeptAircraftRow, KeepFocus, LanguageButton, LookButton, MySkins, AircraftView, StageView],
   providers: [SkinShelf],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '(document:dragover)': 'drag($event)', '(document:drop)': 'drop($event)' },
   templateUrl: './home-page.html',
   styleUrl: './home-page.css',
 })
@@ -99,13 +102,36 @@ export class HomePage {
   #left = false;
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => (this.#left = true));
+    inject(DestroyRef).onDestroy(() => {
+      this.#left = true;
+      clearTimeout(this.#still);
+    });
     let asked = false;
     effect(() => {
       if (asked || !this.isReady() || this.shown()) return;
       asked = true;
       void this.#readCover();
     });
+  }
+
+  /** A folder that is over the page. */
+  protected readonly dragging = signal(false);
+  #still = 0;
+
+  protected drag(event: DragEvent): void {
+    if (!event.dataTransfer?.types.includes('Files')) return;
+    event.preventDefault();
+    this.dragging.set(true);
+    clearTimeout(this.#still);
+    this.#still = setTimeout(() => this.dragging.set(false), HELD);
+  }
+
+  protected drop(event: DragEvent): void {
+    clearTimeout(this.#still);
+    this.dragging.set(false);
+    if (!event.dataTransfer?.types.includes('Files')) return;
+    event.preventDefault();
+    void this.#game.drop(event.dataTransfer);
   }
 
   protected aboutOf({ category, whose, rank }: ListedAircraft): string {

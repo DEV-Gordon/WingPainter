@@ -30,8 +30,7 @@
             }
           </div>
         }
-        <p class="pitch">{{ 'Paint any aircraft of rank VI and up, on the shape that is in your own game.' | t }}</p>
-        <wp-find-game [main]="true" />
+        <wp-find-game [main]="true" [drops]="true" />
       </div>
       @if (drawing) {
         <div class="caption">
@@ -59,7 +58,7 @@
       </div>
     }
     @if (shown()) {
-      <wp-find-game class="game" />
+      <wp-find-game class="game" [drops]="true" />
     }
     @if (fileProblem()) {
       <p class="notice bad" role="alert">{{ fileProblem() }}</p>
@@ -77,3 +76,6 @@
     </footer>
   </section>
 </main>
+@if (dragging()) {
+  <div class="dropping"><strong>{{ 'Drop the War Thunder folder' | t }}</strong></div>
+}

@@ -20,6 +20,9 @@
       @if (game.state() !== 'ready') {
         <p>{{ 'Start from a skin that is already in your UserSkins folder.' | t }}</p>
         <wp-find-game />
+      } @else if (game.partial()) {
+        <p>{{ 'You chose only the aircraft of your game. To see your skins, choose the whole War Thunder folder.' | t }}</p>
+        <wp-find-game />
       } @else if (offers(); as offers) {
         @if (offers.length) {
           <p id="skins-about">{{ 'In your UserSkins folder, for the {}:' | t: platform().name }}</p>

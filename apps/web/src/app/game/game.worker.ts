@@ -14,6 +14,9 @@ let materials: Materials | null = null;
 const answer = (message: GameAnswer, transfer: Transferable[] = []) => self.postMessage(message, { transfer });
 const bytesOf = async (file: Blob) => new Uint8Array(await file.arrayBuffer());
 
+/** Most lists of a pack fit here, so one read is enough: on a slow disk each one counts. In bytes. */
+const LIKELY = 65_536;
+
 /** Several at a time. One that is damaged costs only what it holds. */
 const eachPack = async (packs: readonly File[], work: (pack: File) => Promise<void>): Promise<void> => {
   const waiting = [...packs];
@@ -28,8 +31,9 @@ const list = async (packs: readonly File[], descriptions: File): Promise<void> =
   const described = new Materials(await bytesOf(descriptions));
   const all = new Map<string, Found>();
   await eachPack(packs, async (pack) => {
-    const size = listSize(await bytesOf(pack.slice(0, PACK_HEAD)));
-    for (const resource of listPack(await bytesOf(pack.slice(0, size)))) all.set(`${resource.kind} ${resource.name}`, { ...resource, pack });
+    const start = await bytesOf(pack.slice(0, LIKELY));
+    const size = listSize(start.subarray(0, PACK_HEAD));
+    for (const resource of listPack(size <= start.length ? start.subarray(0, size) : await bytesOf(pack.slice(0, size)))) all.set(`${resource.kind} ${resource.name}`, { ...resource, pack });
   });
   materials = described;
   found = all;

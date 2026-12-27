@@ -3,8 +3,8 @@
     <p aria-live="polite">{{ 'Looking for the aircraft in your game' | t }}</p>
   }
   @case ('ready') {
-    <p>{{ 'These are the aircraft in your game.' | t }}</p>
-    <ng-container [ngTemplateOutlet]="ways" [ngTemplateOutletContext]="{ label: 'Change folder' | t, main: false }" />
+    <p>{{ (game.partial() ? 'These are the aircraft in your game. Your UserSkins folder cannot be seen from there.' : 'These are the aircraft in your game.') | t }}</p>
+    <ng-container [ngTemplateOutlet]="chooser" [ngTemplateOutletContext]="{ label: 'Change folder' | t, main: false }" />
   }
   @case ('asleep') {
     <button type="button" class="button" [class.main]="main()" (click)="game.wake()">{{ 'Open my War Thunder' | t }}</button>
@@ -12,35 +12,70 @@
   }
   @default {
     @if (away) {
-      <p><strong>{{ 'Open this page on the computer where you play.' | t }}</strong> {{ 'The aircraft are read from your War Thunder, which is not on this device.' | t }}</p>
+      <p><strong>{{ 'Open this page on the computer where you play.' | t }}</strong></p>
       <p class="quiet">
         {{ 'Did you copy its folder here?' | t }}
         <label class="other">{{ 'Choose the copy' | t }}<input #copy type="file" webkitdirectory [attr.aria-label]="'Choose the copy of the folder' | t" (change)="choose(copy)" /></label>
       </p>
     } @else {
-      <ng-container [ngTemplateOutlet]="ways" [ngTemplateOutletContext]="{ label: 'Find my War Thunder' | t, main: main() }" />
-      <p>{{ 'The folder is only read, and nothing leaves this computer.' | t }}</p>
-      <p class="quiet">{{ 'Usually in' | t }} <span class="folder">Steam / steamapps / common / War Thunder</span></p>
+      <ng-container [ngTemplateOutlet]="chooser" [ngTemplateOutletContext]="{ label: 'Find my War Thunder' | t, main: main() }" />
+      <p>{{ (game.remembers ? 'Only read. Nothing leaves your computer.' : 'Only read. Nothing leaves your computer, even if the browser calls it an upload.') | t }}</p>
     }
   }
 }
 @if (game.problem()) {
   <p class="bad" role="alert">{{ game.problem() }}</p>
+} @else if (game.left() && game.state() !== 'ready') {
+  <p role="status">{{ 'Did the browser refuse the folder? Look in Other ways.' | t }}</p>
 }
-@if (!away && game.remembers && (game.state() === 'none' || game.state() === 'asleep' || game.problem())) {
-  <p class="quiet">
-    {{ 'Does the browser refuse the folder, as it does with Program Files?' | t }}
-    <label class="other">{{ 'Choose it another way' | t }}<input #other type="file" webkitdirectory [attr.aria-label]="'Choose the folder another way' | t" (change)="choose(other)" /></label>{{ '. It may call it an upload, but nothing is sent.' | t }}
-  </p>
+@if (!away && game.state() !== 'reading' && (game.state() !== 'ready' || game.problem())) {
+  <div class="links">
+    @if (game.state() === 'none') {
+      <button type="button" [attr.aria-expanded]="open() === 'where'" (click)="flip('where')">{{ 'Where is it?' | t }}</button>
+      <button type="button" [attr.aria-expanded]="open() === 'safe'" (click)="flip('safe')">{{ 'Is it safe?' | t }}</button>
+    }
+    <button type="button" [attr.aria-expanded]="open() === 'ways'" (click)="flip('ways')">{{ 'Other ways' | t }}</button>
+  </div>
+  @switch (open()) {
+    @case ('where') {
+      <div class="more">
+        <p>{{ 'In Steam, right click War Thunder, then Manage and Browse local files. The folder that opens is the one.' | t }}</p>
+        <p class="folder">Steam / steamapps / common / War Thunder</p>
+      </div>
+    }
+    @case ('safe') {
+      <div class="more">
+        <p>{{ 'The shape of each aircraft is in that folder, and your skin is painted on it. The page can only read: it cannot change or delete anything, and it sends nothing.' | t }}</p>
+      </div>
+    }
+    @case ('ways') {
+      <ul class="more">
+        @if (drops()) {
+          <li><strong>{{ 'Drag the folder here' | t }}</strong><span class="quiet">{{ 'If the browser does not let you choose it' | t }}</span></li>
+        }
+        @if (game.remembers) {
+          <li>
+            <label class="other">{{ 'Choose it as files' | t }}<input #other type="file" webkitdirectory (change)="choose(other)" /></label>
+            <span class="quiet">{{ 'The browser calls it an upload, but nothing is sent' | t }}</span>
+          </li>
+        }
+        <li>
+          @if (game.remembers) {
+            <button type="button" class="other" (click)="game.find()">{{ 'Choose only content' | t }}</button>
+          } @else {
+            <label class="other">{{ 'Choose only content' | t }}<input #part type="file" webkitdirectory (change)="choose(part)" /></label>
+          }
+          <span class="quiet">{{ 'A folder inside War Thunder, enough to paint' | t }}</span>
+        </li>
+      </ul>
+    }
+  }
 }
 
-<ng-template #ways let-label="label" let-main="main">
+<ng-template #chooser let-label="label" let-main="main">
   @if (game.remembers) {
     <button type="button" class="button" [class.main]="main" (click)="game.find()">{{ label }}</button>
   } @else {
     <label class="button" [class.main]="main">{{ label }}<input #files type="file" webkitdirectory [attr.aria-label]="label" (change)="choose(files)" /></label>
-    @if (game.state() === 'none') {
-      <p class="quiet">{{ 'The browser may call it an upload, but nothing is sent.' | t }}</p>
-    }
   }
 </ng-template>

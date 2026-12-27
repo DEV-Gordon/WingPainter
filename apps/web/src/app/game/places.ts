@@ -4,8 +4,8 @@ export interface Place {
   readonly name: string;
   folder(name: string): Promise<Place | null>;
   file(name: string): Promise<File | null>;
-  /** The files right inside. */
-  files(): Promise<readonly File[]>;
+  /** The files right inside, or only those whose name ends like that: opening each one takes its time. */
+  files(ending?: string): Promise<readonly File[]>;
   /** The folders right inside. */
   folders(): Promise<readonly Place[]>;
 }
@@ -31,9 +31,9 @@ export const placeOfHandle = (handle: FileSystemDirectoryHandle): Place => ({
     const found = await orNull(handle.getFileHandle(name));
     return found && found.getFile();
   },
-  files: async () => {
+  files: async (ending = '') => {
     const list: Promise<File>[] = [];
-    for await (const entry of handle.values()) if (entry.kind === 'file') list.push(entry.getFile());
+    for await (const entry of handle.values()) if (entry.kind === 'file' && entry.name.endsWith(ending)) list.push(entry.getFile());
     return Promise.all(list);
   },
   folders: async () => {
@@ -41,6 +41,34 @@ export const placeOfHandle = (handle: FileSystemDirectoryHandle): Place => ({
     for await (const entry of handle.values()) if (entry.kind === 'directory') list.push(placeOfHandle(entry));
     return list;
   },
+});
+
+const entryIn = (from: FileSystemDirectoryEntry, name: string, kind: 'getDirectory' | 'getFile') => orNull(new Promise<FileSystemEntry>((resolve, reject) => from[kind](name, {}, resolve, reject)));
+const fileOf = (entry: FileSystemFileEntry) => new Promise<File>((resolve, reject) => entry.file(resolve, reject));
+/** The browser gives them in parts, and an empty one at the end. */
+const entriesOf = async (folder: FileSystemDirectoryEntry): Promise<readonly FileSystemEntry[]> => {
+  const reader = folder.createReader();
+  const all: FileSystemEntry[] = [];
+  for (;;) {
+    const part = await new Promise<FileSystemEntry[]>((resolve, reject) => reader.readEntries(resolve, reject));
+    if (!part.length) return all;
+    all.push(...part);
+  }
+};
+
+/** From a folder that was dropped, in browsers that give no handle for it. */
+export const placeOfEntry = (entry: FileSystemDirectoryEntry): Place => ({
+  name: entry.name,
+  folder: async (name) => {
+    const found = await entryIn(entry, name, 'getDirectory');
+    return found && placeOfEntry(found as FileSystemDirectoryEntry);
+  },
+  file: async (name) => {
+    const found = await entryIn(entry, name, 'getFile');
+    return found && fileOf(found as FileSystemFileEntry);
+  },
+  files: async (ending = '') => Promise.all((await entriesOf(entry)).filter(({ isFile, name }) => isFile && name.endsWith(ending)).map((one) => fileOf(one as FileSystemFileEntry))),
+  folders: async () => (await entriesOf(entry)).filter(({ isDirectory }) => isDirectory).map((one) => placeOfEntry(one as FileSystemDirectoryEntry)),
 });
 
 interface Branch {
@@ -55,7 +83,7 @@ const placeOfBranch = (name: string, { folders, files }: Branch): Place => ({
     return found ? placeOfBranch(inside, found) : null;
   },
   file: async (inside) => files.get(inside) ?? null,
-  files: async () => [...files.values()],
+  files: async (ending = '') => [...files.values()].filter(({ name }) => name.endsWith(ending)),
   folders: async () => [...folders].map(([inside, branch]) => placeOfBranch(inside, branch)),
 });
 

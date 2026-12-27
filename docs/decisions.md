@@ -6,7 +6,7 @@ What is settled, and why. To change one, ask Carlos first, then edit its row.
 | # | Decision | Why |
 |---|---|---|
 | D01 | Free tool, static hosting, no backend and no accounts at launch | Simplest thing to run and to use |
-| D02 | For now, only aircraft of rank VI and up | A first scope, chosen by Carlos. Lower ranks may come later |
+| D02 | For now, only aircraft of rank V and up | A first scope, chosen by Carlos. From VI to V on 2026-12-27, with spec 033. Lower ranks may come later |
 | D03 | Made for the desktop, usable on tablets | It must not look like a tablet app on a PC |
 | D04 | Dark by default, light available. Sober, military look | The first look was too cartoonish |
 | D05 | Imperial units in the interface, metres inside | It is how War Thunder players measure |

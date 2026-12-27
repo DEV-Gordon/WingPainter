@@ -1,13 +1,26 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { GameReader, type LargeMaps, type ReadAircraft, type Sizes } from './game-reader';
 import { GameStore } from './game-store';
-import { findGame, FolderError, MATERIALS, placeOfFiles, placeOfHandle, type GamePlace, type Place } from './places';
+import { findGame, FolderError, MATERIALS, placeOfEntry, placeOfFiles, placeOfHandle, type GamePlace, type Place } from './places';
 import { say } from '../language/language';
 
 /** `asleep`: its folder is known, and the browser has to ask for permission again. */
 export type GameState = 'none' | 'asleep' | 'reading' | 'ready';
 
 const UNREADABLE = 'The folder could not be read. Close the game if it is updating, then choose the folder again.';
+
+/** The handle, if the folder can really be read with it. */
+const readable = async (asked: Promise<FileSystemHandle | null>): Promise<FileSystemDirectoryHandle | null> => {
+  try {
+    const handle = await asked;
+    if (!(handle instanceof FileSystemDirectoryHandle)) return null;
+    await handle.values().next();
+    return handle;
+  } catch (error) {
+    console.warn('The dropped folder has no handle.', error);
+    return null;
+  }
+};
 
 /** The game of the user, on their computer. It is only read. */
 @Injectable({ providedIn: 'root' })
@@ -21,6 +34,12 @@ export class InstalledGame {
   /** The models that are there, or null while it is not known. */
   readonly models = this.#models.asReadonly();
   readonly problem = this.#problem.asReadonly();
+  /** The window of the browser was closed without a folder. It does not say whether the browser refused one. */
+  readonly #left = signal(false);
+  readonly left = this.#left.asReadonly();
+  readonly #partial = signal(false);
+  /** Only the aircraft can be reached: neither `UserSkins` nor the size of the large textures. */
+  readonly partial = computed(() => this.#state() === 'ready' && this.#partial());
   readonly #changes = signal(false);
   /** Whether the templates that the user makes from now on can be seen: the browser lets it look at the folder again. */
   readonly seesTemplates = computed(() => this.#state() === 'asleep' || (this.#state() === 'ready' && this.#changes()));
@@ -31,14 +50,14 @@ export class InstalledGame {
   #place: GamePlace | null = null;
   #sizes: Promise<Sizes> = Promise.resolve(new Map());
   /** The last look at a folder. It never fails. */
-  #looking: Promise<void>;
+  #looking: Promise<unknown>;
 
   constructor() {
     this.#looking = this.#remember();
   }
 
   /** Waits until the folder that is being looked at has been read. */
-  settled = (): Promise<void> => this.#looking;
+  settled = (): Promise<unknown> => this.#looking;
 
   async #remember(): Promise<void> {
     try {
@@ -69,54 +88,75 @@ export class InstalledGame {
 
   async find(): Promise<void> {
     this.#problem.set('');
+    this.#left.set(false);
     let handle: FileSystemDirectoryHandle | undefined;
     try {
       handle = await window.showDirectoryPicker?.({ id: 'game', mode: 'read' });
     } catch (error) {
       if (!(error instanceof DOMException && error.name === 'AbortError')) {
         console.warn('No folder.', error);
-        this.#problem.set(say('The browser did not open that folder. Use the other way to choose it, below.'));
-      }
+        this.#problem.set(say('The browser did not open that folder. Try one of these other ways.'));
+      } else this.#left.set(true);
       return;
     }
-    if (!handle) return;
-    await (this.#looking = this.#look(placeOfHandle(handle)));
-    if (this.#state() !== 'ready') return;
+    if (handle) await this.#keep(handle);
+  }
+
+  /** A folder that was dropped on the page. What was dropped can only be asked for in the event itself. */
+  async drop({ items }: DataTransfer): Promise<void> {
+    const item = [...items].find(({ kind }) => kind === 'file');
+    const entry = item?.webkitGetAsEntry() ?? null;
+    const asked = item?.getAsFileSystemHandle?.();
+    this.#problem.set('');
+    this.#left.set(false);
+    if (!entry?.isDirectory) return this.#problem.set(say('That is not a folder. Drop the one called War Thunder.'));
+    const handle = asked ? await readable(asked) : null;
+    if (handle) await this.#keep(handle);
+    else await (this.#looking = this.#look(placeOfEntry(entry as FileSystemDirectoryEntry), false));
+  }
+
+  /** Reads it, and remembers it if it is the game. */
+  async #keep(handle: FileSystemDirectoryHandle): Promise<void> {
+    if (!(await (this.#looking = this.#look(placeOfHandle(handle))))) return;
     this.#handle = handle;
     await this.#store.saveFolder(handle).catch((error: unknown) => console.warn('The folder is not remembered.', error));
   }
 
   async use(files: Iterable<File>): Promise<void> {
     this.#problem.set('');
+    this.#left.set(false);
     await (this.#looking = this.#look(placeOfFiles(files), false));
   }
 
   /** The files of the plain chooser are those of that moment, so the folder never `changes`. */
-  async #look(chosen: Place, changes = true): Promise<void> {
+  async #look(chosen: Place, changes = true): Promise<boolean> {
     const before = this.#state();
     this.#state.set('reading');
     try {
       const place = await findGame(chosen);
       const inside = await place.resources.folder('aircrafts');
-      const packs = (await Promise.all([place.resources.files(), inside?.files() ?? []])).flat().filter(({ name }) => name.endsWith('.grp'));
+      const packs = (await Promise.all([place.resources.files('.grp'), inside?.files('.grp') ?? []])).flat();
       const materials = await place.resources.file(MATERIALS);
       if (!materials) throw new FolderError(say(UNREADABLE));
       this.#models.set(await this.#reader.list(packs, materials));
       this.#place = place;
+      this.#partial.set(!place.skins);
       this.#changes.set(changes && !!place.skins);
       this.#sizes = this.#readSizes(place);
       this.#state.set('ready');
+      return true;
     } catch (error) {
       console.warn('The game was not read.', error);
       this.#problem.set(error instanceof FolderError ? error.message : UNREADABLE);
       this.#state.set(before === 'reading' ? 'none' : before);
+      return false;
     }
   }
 
   /** Without the large textures, or if they cannot be read, every sheet is of the usual size. */
   async #readSizes({ textures }: GamePlace): Promise<Sizes> {
     try {
-      const packs = ((await textures?.files()) ?? []).filter(({ name }) => name.endsWith('.dxp.bin'));
+      const packs = (await textures?.files('.dxp.bin')) ?? [];
       return packs.length ? await this.#reader.sizes(packs) : new Map();
     } catch (error) {
       console.warn('The sizes of the textures are not known.', error);

@@ -35,7 +35,7 @@ export class SkinPicker {
 
   constructor() {
     effect(() => {
-      const ready = this.#open() && this.worn.accepted() && this.game.state() === 'ready';
+      const ready = this.#open() && this.worn.accepted() && this.game.state() === 'ready' && !this.game.partial();
       this.platform();
       if (ready) untracked(() => void this.look());
     });
