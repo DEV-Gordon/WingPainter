@@ -1,8 +1,9 @@
-import { ChangeDetectionStrategy, Component, type ElementRef, input, output, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, type ElementRef, inject, input, output, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { T } from '../language/t';
+import { Reports } from '../report/reports';
 
-/** New skin, project files, the list of keys, the quick guide, the questions in a tab of their own, and the way to another aircraft. The browser closes it with Escape or a click outside. */
+/** New skin, project files, the list of keys, the quick guide, the questions in a tab of their own, a report, and the way to another aircraft. The browser closes it with Escape or a click outside. */
 @Component({
   selector: 'wp-file-menu',
   imports: [T, RouterLink],
@@ -21,6 +22,7 @@ import { T } from '../language/t';
       <button type="button" (click)="menu.hidePopover(); keysAsked.emit()">{{ 'Keys' | t }} <kbd>?</kbd></button>
       <button type="button" (click)="menu.hidePopover(); guided.emit()">{{ 'Quick guide' | t }}</button>
       <a routerLink="/questions" target="_blank" (click)="menu.hidePopover()">{{ 'Questions' | t }}</a>
+      <button type="button" (click)="menu.hidePopover(); reports.asked.set(true)">{{ 'Report a problem' | t }}</button>
     </div>`,
   styles: `
     .file { height: 30px; padding: 0 8px; border: 0; background: transparent; }
@@ -30,6 +32,7 @@ import { T } from '../language/t';
   styleUrl: './menu.css',
 })
 export class FileMenu {
+  protected readonly reports = inject(Reports);
   readonly disabled = input(false);
   readonly started = output<void>();
   readonly opened = output<File>();

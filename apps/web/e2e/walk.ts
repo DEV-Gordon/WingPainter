@@ -81,6 +81,11 @@ export const walk = async (page: Page, see: (name: string) => Promise<void>, say
   await see('the file menu');
   await page.keyboard.press('Escape');
   await press(page, 'File').click();
+  await press(page, 'Report a problem').click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await see('a report');
+  await page.keyboard.press('Escape');
+  await press(page, 'File').click();
   await press(page, 'Quick guide').click();
   await see('the quick guide');
   await press(page, 'Skip').click();

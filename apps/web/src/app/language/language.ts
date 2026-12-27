@@ -14,9 +14,24 @@ export const speak = (spanish: Texts | null): void => texts.set(spanish);
 /** What follows a bar only tells two uses of a word apart: `Turn|tip`. */
 const plain = (text: string) => text.replace(/\|[a-z ]+$/, '');
 
+/** The last texts that were filled with values, and how each one is written. */
+const lately = new Map<string, string>();
+const LATELY = 60;
+
+/** How a text that is on the screen is written in the code, in English and without its values. Null if it is not of the app. */
+export const asWritten = (text: string): string | null => lately.get(text) ?? Object.entries(texts() ?? {}).find(([, spanish]) => spanish === text)?.[0] ?? null;
+
 const filled = (text: string, values: readonly unknown[]): string => {
   let n = 0;
   return values.length ? text.replace(/\{\}/g, () => String(values[n++])) : text;
+};
+
+const remembered = (text: string, english: string, values: readonly unknown[]): string => {
+  if (!values.length) return text;
+  lately.delete(text);
+  lately.set(text, english);
+  if (lately.size > LATELY) lately.delete(lately.keys().next().value!);
+  return text;
 };
 
 /**
@@ -25,11 +40,11 @@ const filled = (text: string, values: readonly unknown[]): string => {
  */
 export const say = (text: string, ...values: readonly unknown[]): string => {
   const spanish = texts();
-  if (!spanish) return filled(plain(text), values);
+  if (!spanish) return remembered(filled(plain(text), values), text, values);
   const found = spanish[text];
   /* A test looks for these. */
   if (found === undefined && /\p{L}{2}/u.test(text)) console.debug(`No translation: ${text}`);
-  return filled(found ?? plain(text), values);
+  return remembered(filled(found ?? plain(text), values), text, values);
 };
 
 /** A text that may be of the app or of the user, such as the name of an image. */

@@ -5,6 +5,8 @@ details[open] > summary { font-weight: 700; }
 details > p { max-width: 560px; margin: 0; padding: 0 4px 10px 20px; line-height: 1.5; }
 details > summary + p { padding-top: 6px; }
 
+.more { margin-top: 24px; }
+
 @media (pointer: coarse) {
   main details > p { line-height: 1.5; }
   details a { display: inline-block; }

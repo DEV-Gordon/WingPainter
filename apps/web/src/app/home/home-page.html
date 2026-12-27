@@ -62,7 +62,7 @@
       <wp-find-game class="game" [drops]="true" />
     }
     @if (fileProblem()) {
-      <p class="notice bad" role="alert">{{ fileProblem() }}</p>
+      <p class="notice bad"><span role="alert">{{ fileProblem() }}</span> <wp-report-button /></p>
     }
     @if (isReady()) {
       @if (tab() === 'skins') {

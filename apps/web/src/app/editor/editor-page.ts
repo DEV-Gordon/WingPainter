@@ -21,6 +21,8 @@ import { ProjectFileError, UNREADABLE } from '../projects/project-file-error';
 import { packProject } from '../projects/project-zip';
 import { ProjectFiles, type OpenedFile } from '../projects/project-files';
 import { imagesOf, ProjectStore, renameImages } from '../projects/project-store';
+import { ReportButton } from '../report/report-button';
+import { Reports } from '../report/reports';
 import { TakenSkin, type Taken } from '../projects/taken-skin';
 import { PictureDialog } from '../picture/picture-dialog';
 import { AircraftView, type ViewMode } from '../viewer/aircraft-view';
@@ -124,7 +126,7 @@ const MARKS = [
 
 @Component({
   selector: 'wp-editor-page',
-  imports: [T, RouterLink, KeepFocus, LanguageButton, LookButton, AddMenu, AircraftView, BasePanel, CamouflagePanel, DownloadDialog, FileMenu, KeysDialog, LayerList, MarksPanel, NumbersPanel, PaintPanel, PictureDialog, QuickGuide, SkinPanel, SkinPicker, WaysPanel, WeatheringPanel],
+  imports: [T, RouterLink, KeepFocus, LanguageButton, LookButton, AddMenu, AircraftView, BasePanel, CamouflagePanel, DownloadDialog, FileMenu, KeysDialog, LayerList, MarksPanel, NumbersPanel, PaintPanel, PictureDialog, QuickGuide, ReportButton, SkinPanel, SkinPicker, WaysPanel, WeatheringPanel],
   providers: [OpenSkin, SkinImages, SkinArt, Marks, Shapes, OwnTips, Painting, PanelFile, UndersideMark, WaysToLook, WornSkin],
   host: { '(document:keydown)': 'onKey($event)', '(document:dragover)': 'refuse($event)', '(document:drop)': 'refuse($event)', '(document:keyup)': 'letGo($event)', '(window:blur)': 'compare(false)' },
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -139,6 +141,7 @@ export class EditorPage {
   readonly #store = inject(ProjectStore);
   readonly #taken = inject(TakenSkin);
   readonly #router = inject(Router);
+  readonly #reports = inject(Reports);
   readonly #panelFile = inject(PanelFile);
   readonly #worn = inject(WornSkin);
   protected readonly skin = inject(OpenSkin);
@@ -285,6 +288,7 @@ export class EditorPage {
       const address = this.address();
       untracked(() => void this.#go(id, address));
     });
+    effect(() => this.#reports.aircraft.set(this.platform()?.name ? `${this.platform()!.name} (${this.id()})` : this.id()));
     const skin = computed(() => this.project()?.id);
     effect(() => {
       const [id, kept] = [skin(), this.skin.kept()];
@@ -347,6 +351,7 @@ export class EditorPage {
     });
     inject(DestroyRef).onDestroy(() => {
       this.#left = true;
+      this.#reports.aircraft.set('');
       this.#close();
       void this.skin.close();
     });
@@ -444,7 +449,7 @@ export class EditorPage {
 
   /** One of the dialogs has the keyboard. */
   get #asking(): boolean {
-    return !!(this.download()?.isOpen || this.picker()?.isOpen || this.picture()?.isOpen || this.keys()?.isOpen);
+    return !!(this.#reports.asked() || this.download()?.isOpen || this.picker()?.isOpen || this.picture()?.isOpen || this.keys()?.isOpen);
   }
 
   protected onKey(event: KeyboardEvent): void {

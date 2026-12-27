@@ -106,7 +106,7 @@
       }
       <wp-quick-guide [ready]="painted()" />
       @if (problem()) {
-        <p class="message" role="alert">{{ problem() }} <a routerLink="/">{{ 'Choose an aircraft' | t }}</a></p>
+        <p class="message"><span role="alert">{{ problem() }} <a routerLink="/">{{ 'Choose an aircraft' | t }}</a></span> <wp-report-button /></p>
       }
       @if (mode() === 'Texture') {
         <div class="sheet">

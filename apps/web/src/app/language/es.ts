@@ -751,6 +751,24 @@ export const ES: Readonly<Record<string, string>> = {
   'Open the ZIP in your downloads and put the {} folder in UserSkins, inside War Thunder.': 'Abre el ZIP en tus descargas y pon la carpeta {} en UserSkins, dentro de War Thunder.',
   'Open the ZIP in your downloads and put its {} folders in UserSkins, inside War Thunder.': 'Abre el ZIP en tus descargas y pon sus {} carpetas en UserSkins, dentro de War Thunder.',
 
+  /* Reports */
+  'Report a problem': 'Informar de un problema',
+  'The report': 'El informe',
+  'This is all the report says, and you can change it. Nothing is sent until you send it in GitHub, where anybody can read it.': 'Esto es todo lo que dice el informe, y puedes cambiarlo. No se envía nada hasta que lo envíes tú en GitHub, donde cualquiera puede leerlo.',
+  'In GitHub you can add a picture of the problem, or the project file.': 'En GitHub puedes añadir una imagen del problema o el archivo del proyecto.',
+  'Open in GitHub': 'Abrir en GitHub',
+  'Copied.': 'Copiado.',
+  'What happened, and what were you doing?': '¿Qué pasó, y qué estabas haciendo?',
+  Browser: 'Navegador',
+  'Aircraft in use': 'Avión en uso',
+  'none open': 'ninguno abierto',
+  'Last errors': 'Últimos errores',
+  none: 'ninguno',
+  'Problem in WingPainter': 'Problema en WingPainter',
+  '(The rest did not fit. Copy the report and paste it here.)': '(El resto no cabía. Copia el informe y pégalo aquí.)',
+  'It is too long for GitHub to open it whole: copy it, and paste it there.': 'Es demasiado largo para que GitHub lo abra entero: cópialo y pégalo allí.',
+  'Is something not right?': '¿Algo no va bien?',
+
   /* Questions */
   Questions: 'Preguntas',
   'Questions, WingPainter': 'Preguntas, WingPainter',

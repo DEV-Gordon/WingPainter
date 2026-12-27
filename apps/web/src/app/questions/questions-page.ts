@@ -4,11 +4,12 @@ import { LanguageButton } from '../language/language-button';
 import { say } from '../language/language';
 import { T } from '../language/t';
 import { LookButton } from '../look/look-button';
+import { ReportButton } from '../report/report-button';
 import { QUESTIONS } from './questions';
 
 @Component({
   selector: 'wp-questions-page',
-  imports: [T, RouterLink, LanguageButton, LookButton],
+  imports: [T, RouterLink, LanguageButton, LookButton, ReportButton],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './questions-page.html',
   styleUrls: ['../credits/credits-page.css', './questions-page.css'],

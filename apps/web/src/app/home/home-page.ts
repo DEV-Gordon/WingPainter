@@ -10,6 +10,7 @@ import { KeepFocus } from '../look/keep-focus';
 import { LookButton } from '../look/look-button';
 import { UNREADABLE } from '../projects/project-file-error';
 import { ProjectFiles } from '../projects/project-files';
+import { ReportButton } from '../report/report-button';
 import { TakenSkin } from '../projects/taken-skin';
 import { AircraftView } from '../viewer/aircraft-view';
 import { AircraftList } from './aircraft-list';
@@ -32,7 +33,7 @@ const KINDS = { fighter: 'Fighter', attacker: 'Attacker', bomber: 'Bomber' } as 
 
 @Component({
   selector: 'wp-home-page',
-  imports: [T, RouterLink, AircraftList, FindGame, KeptAircraftRow, KeepFocus, LanguageButton, LookButton, MySkins, AircraftView, StageView],
+  imports: [T, RouterLink, AircraftList, FindGame, KeptAircraftRow, KeepFocus, LanguageButton, LookButton, MySkins, ReportButton, AircraftView, StageView],
   providers: [SkinShelf],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(document:dragover)': 'drag($event)', '(document:drop)': 'drop($event)' },

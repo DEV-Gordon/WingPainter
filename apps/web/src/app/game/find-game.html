@@ -24,7 +24,7 @@
   }
 }
 @if (game.problem()) {
-  <p class="bad" role="alert">{{ game.problem() }}</p>
+  <p class="bad"><span role="alert">{{ game.problem() }}</span> <wp-report-button /></p>
 } @else if (game.left() && game.state() !== 'ready') {
   <p role="status">{{ 'Did the browser refuse the folder? Look in Other ways.' | t }}</p>
 }

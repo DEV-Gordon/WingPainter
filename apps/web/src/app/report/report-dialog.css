@@ -1,0 +1,10 @@
+dialog { width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 1px solid var(--line2); border-radius: 2px; background: var(--panel); color: var(--ink); }
+dialog::backdrop { background: rgb(0 0 0 / 55%); }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 13px 12px 20px; border-bottom: 1px solid var(--line); }
+h1 { font-size: 17px; }
+p { margin: 0; }
+.inside { display: flex; flex-direction: column; gap: 10px; padding: 16px 20px; }
+textarea { box-sizing: border-box; width: 100%; height: auto; padding: 8px 10px; font: inherit; line-height: 1.5; resize: vertical; }
+.quiet { color: var(--muted); }
+.none { display: none; }
+.bottom { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--line); }
