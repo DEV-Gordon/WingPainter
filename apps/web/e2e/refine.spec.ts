@@ -244,9 +244,9 @@ for (const language of ['en', 'es'])
     await expect(field).toHaveValue('40%');
     /* A length, in the unit of each language. */
     await page.locator('.layers .pick').filter({ has: page.locator('strong', { hasText: /^(Numbers|Números)$/ }) }).click();
-    /* The camouflage has a size too, until its panel goes away. */
-    await expect(panel.getByRole('group', { name: language === 'en' ? 'Where' : 'Dónde' })).toBeVisible();
     const size = panel.locator('wp-slider').filter({ hasText: say('Size') }).last();
+    /* The camouflage has a size too, in parts of a hundred, until its panel goes away. */
+    await expect(size.locator('.exact')).toHaveValue(/ (ft|in|m|cm)$/);
     await size.locator('.exact').fill(language === 'en' ? '2 ft' : '1,2 m');
     await page.keyboard.press('Enter');
     await expect(size.locator('.exact')).toHaveValue(language === 'en' ? '2.0 ft' : /^1[.,]2 m$/);
