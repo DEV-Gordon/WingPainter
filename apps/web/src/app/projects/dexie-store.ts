@@ -59,6 +59,15 @@ export class DexieProjectStore extends ProjectStore {
     await this.#skins.put({ id: project.id, platform: project.platform, updated: Date.now(), project });
   }
 
+  override add(project: Project, updated: number, images: ReadonlyMap<string, Blob>): Promise<boolean> {
+    return this.#db.transaction('rw', this.#skins, this.#images, async () => {
+      if (await this.#skins.get(project.id)) return false;
+      await this.#images.bulkPut([...images].map(([id, blob]) => ({ id, blob })));
+      await this.#skins.put({ id: project.id, platform: project.platform, updated, project });
+      return true;
+    });
+  }
+
   override async remove(id: string): Promise<void> {
     /* All or nothing: a failure in the middle erases nothing. */
     await this.#db.transaction('rw', this.#skins, this.#images, this.#worn, this.#pictures, async () => {

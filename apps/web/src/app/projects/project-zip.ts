@@ -1,13 +1,15 @@
 import type { Project } from '@wingpainter/engine';
 import { strFromU8, strToU8, unzipSync, zipSync, type Zippable } from 'fflate';
 import { withoutIdleBrushes } from './paint-edits';
-import { DAMAGED, MOST_BYTES, NOT_ONE, ProjectFileError, TOO_BIG } from './project-file-error';
+import { DAMAGED, MANY, MOST_BYTES, NOT_ONE, ProjectFileError, TOO_BIG } from './project-file-error';
 
 /* `<name>.wingpainter`: a ZIP with `project.json` and `images/<id>.png`. Whatever comes in one is not to be trusted. */
 
 const MOST_ENTRIES = 200;
 /** Long side of an image, in pixels. Nothing larger is ever saved. */
 const LONGEST_SIDE = 768;
+/** Only the file of many skins has it. */
+export const SKINS = 'skins.json';
 const IMAGE = /^images\/([a-z0-9-]{1,64})\.png$/;
 
 export type Images = ReadonlyMap<string, Uint8Array<ArrayBuffer>>;
@@ -36,6 +38,7 @@ export const unpackProject = (file: Uint8Array): { readonly json: unknown; reado
   try {
     files = unzipSync(file, {
       filter: ({ name, originalSize }) => {
+        if (name === SKINS) throw new ProjectFileError(MANY);
         /* A small ZIP can hold gigabytes: they are counted before they are opened. */
         bytes += originalSize;
         if (++entries > MOST_ENTRIES || bytes > MOST_BYTES) throw new ProjectFileError(TOO_BIG);

@@ -33,6 +33,8 @@ export abstract class ProjectStore {
   abstract list(): Promise<readonly SavedSkin[]>;
   abstract load(id: string): Promise<Project | null>;
   abstract save(project: Project): Promise<void>;
+  /** Puts a skin with its images, all or nothing. Does nothing, and says so, if there is one with its id. */
+  abstract add(project: Project, updated: number, images: ReadonlyMap<string, Blob>): Promise<boolean>;
   /** Erases a skin, and the images and the skin below it that only it used. */
   abstract remove(id: string): Promise<void>;
   /** Changes only its name, not when it was painted. */

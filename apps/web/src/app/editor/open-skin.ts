@@ -6,6 +6,7 @@ import { Gestures } from '../projects/gestures';
 import { History } from '../projects/history';
 import { freeName, isAutomatic, isTaken, nameAfter } from '../projects/names';
 import { addLayer, newProject, type SingleKind } from '../projects/new-project';
+import { askToKeep } from '../projects/last-copy';
 import { imagesOf, ProjectStore, wornBy } from '../projects/project-store';
 
 /** A new skin is kept from its first change on, and one from outside at once. */
@@ -199,6 +200,7 @@ export class OpenSkin {
     try {
       await this.#store.save(project);
       this.note.set('saved');
+      void askToKeep();
     } catch (error) {
       console.warn('Not saved.', error);
       this.#unsaved ??= project;

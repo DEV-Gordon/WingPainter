@@ -1,7 +1,7 @@
 import { ProjectFileError } from './project-file-error';
 import { unpackProject } from './project-zip';
 
-self.addEventListener('message', async ({ data }: MessageEvent<File>) => {
+self.addEventListener('message', async ({ data }: MessageEvent<Blob>) => {
   try {
     self.postMessage(unpackProject(new Uint8Array(await data.arrayBuffer())));
   } catch (error) {

@@ -4,6 +4,7 @@ import { plain } from '../catalogue/catalogue';
 import { PlatformCatalog } from '../catalogue/platform-catalog';
 import { InstalledGame } from '../game/installed-game';
 import type { SavedSkin } from '../projects/project-store';
+import { KeepSkins } from './keep-skins';
 import { SkinMenu } from './skin-menu';
 import { SkinPicture } from './skin-picture';
 import { SkinShelf } from './skin-shelf';
@@ -14,7 +15,7 @@ import { say } from '../language/language';
 /** The skins of the user, to go on with one. */
 @Component({
   selector: 'wp-my-skins',
-  imports: [T, RouterLink, SkinMenu, SkinPicture],
+  imports: [T, RouterLink, KeepSkins, SkinMenu, SkinPicture],
   host: { '(document:keydown.escape)': 'keepIt()' },
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './my-skins.html',

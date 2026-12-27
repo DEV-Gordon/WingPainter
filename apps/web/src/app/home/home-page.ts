@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, Injector, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { roman, type ListedAircraft } from '../catalogue/catalogue';
 import { AircraftError, PlatformCatalog } from '../catalogue/platform-catalog';
@@ -45,6 +45,7 @@ export class HomePage {
   readonly #game = inject(InstalledGame);
   readonly #files = inject(ProjectFiles);
   readonly #router = inject(Router);
+  readonly #injector = inject(Injector);
   readonly #taken = inject(TakenSkin);
   protected readonly shelf = inject(SkinShelf);
 
@@ -174,7 +175,7 @@ export class HomePage {
     }
   }
 
-  /** Goes to the editor of the aircraft that the project is for. */
+  /** Goes to the editor of the aircraft that the project is for. A file with many skins stays here. */
   protected async openFile(input: HTMLInputElement): Promise<void> {
     const file = input.files?.[0];
     input.value = '';
@@ -182,6 +183,16 @@ export class HomePage {
     this.fileProblem.set('');
     this.opening.set(true);
     try {
+      const { AllSkins } = await import('../projects/all-skins');
+      const all = this.#injector.get(AllSkins);
+      if (await all.isOne(file)) {
+        await all.recover(file);
+        await this.shelf.read();
+        this.chosenTab.set('skins');
+        /* Without any skin, the list that says it is not there. */
+        if (!this.shelf.skins().length) this.fileProblem.set(all.problem());
+        return;
+      }
       const opened = await this.#files.read(file);
       this.#files.leave(opened);
       await this.#router.navigate(['/editor', opened.project.platform], { queryParams: { skin: NEW } });

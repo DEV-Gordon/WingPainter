@@ -14,7 +14,7 @@ export interface OpenedFile {
 type Answer = { readonly json: unknown; readonly images: Images } | { readonly problem: string; readonly why: string };
 
 /** Away from the page: a file can hold a lot, or be made to hurt. */
-const unpack = async (file: File) => {
+export const unpack = async (file: Blob) => {
   const worker = new Worker(new URL('./unpack.worker', import.meta.url), { type: 'module' });
   try {
     const answer = await new Promise<Answer>((resolve, reject) => {

@@ -56,7 +56,7 @@ export const QUESTIONS: readonly { readonly name: string; readonly questions: re
       {
         id: 'kept',
         question: 'Where are my skins kept?',
-        answer: ['In this browser, on this computer. Another browser does not have them, and they are gone if you clear its data.', 'For those you care about, use File, Save project file.'],
+        answer: ['In this browser, on this computer. Another browser does not have them, and they are gone if you clear its data.', 'In My skins, on the first screen, Save all my skins gives you one file with all of them, and Recover skins brings them back.'],
       },
     ],
   },

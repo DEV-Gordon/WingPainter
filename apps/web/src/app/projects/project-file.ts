@@ -37,7 +37,7 @@ const withOwnPlaces = (places: readonly Place[]) => withOwnIds(places, new Set()
 const ONCE: readonly Layer['kind'][] = [...SINGLES, 'skin', 'base'];
 
 /** What the schema cannot say: which layers there are, and in what order. */
-const complete = (project: Project, platform: Platform): Project => {
+const complete = (project: Project, platform: Platform | null): Project => {
   const { layers } = project;
   const of = (kind: Layer['kind']) => layers.filter((l) => l.kind === kind).length;
   if (layers.at(-1)?.kind !== 'base' || of('paint') > MOST_PAINTS || ONCE.some((kind) => of(kind) > 1)) throw new Error('The layers are not those of a project.');
@@ -68,7 +68,7 @@ const complete = (project: Project, platform: Platform): Project => {
   const { variants } = project;
   return {
     ...project,
-    ...(variants && { variants: variants.filter((id) => platform.variants.some((v) => v.id === id)) }),
+    ...(variants && platform && { variants: variants.filter((id) => platform.variants.some((v) => v.id === id)) }),
     layers: [...mine.filter((l) => !isFixed(l)), ...mine.filter((l) => l.kind === 'skin'), mine.at(-1)!],
   };
 };
@@ -78,12 +78,17 @@ const wholePaths = (layers: readonly Layer[]): boolean => {
   return layers.every((l) => l.kind !== 'paint' || whole(l.strokes));
 };
 
-/** The project of a file, of any version, checked. */
-export const projectFrom = (json: unknown, platform: Platform): Project => {
-  if (platformOf(json) !== platform.id) throw new Error(`The project is not for ${platform.id}.`);
+/** Whatever a platform can be called. */
+const PLATFORM = /^[\w.-]{1,64}$/;
+
+/** The project of a file, of any version, checked. Without its platform, which may not be here yet, only those of now. */
+export const projectFrom = (json: unknown, platform: Platform | null): Project => {
+  const id = platformOf(json);
+  if (platform ? id !== platform.id : !PLATFORM.test(id)) throw new Error(`The project is not for ${platform?.id ?? 'any aircraft'}.`);
   try {
     const raw = fieldsOf(json);
-    const project = readAs(schema as unknown as Schema, raw['artplane'] === undefined ? { ...raw, version: 4 } : upgrade(fieldsOf(raw['doc']), platform)) as Project;
+    if (!platform && raw['artplane'] !== undefined) throw new Error('It is of a version that had no skins to recover.');
+    const project = readAs(schema as unknown as Schema, raw['artplane'] === undefined ? { ...raw, version: 4 } : upgrade(fieldsOf(raw['doc']), platform!)) as Project;
     if (!wholePaths(project.layers)) throw new Error('A stroke has half a point.');
     if (project.brushes?.some(({ id, cover }) => !coverOf(cover) || id !== brushId(cover))) throw new Error('A tip is not whole.');
     return complete(project, platform);

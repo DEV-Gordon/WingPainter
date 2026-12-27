@@ -37,7 +37,7 @@ From the first users of the beta, in this order. Accepted by Carlos on 2026-12-2
 | 025 Questions | A page of short answers, each with its address | | 2026-12-27 |
 | 026 Quick guide | Where the game is, four steps in the editor, and how to install the skin | | 2026-12-27 |
 | 027 Report a problem | A report that the user sees, changes and sends | | 2026-12-27 |
-| 028 Not losing the skins | All the skins in one file, and back | | |
+| 028 Not losing the skins | All the skins in one file, and back | | 2026-12-27 |
 | 031 Surprise me | Another camouflage with one press | | |
 
 Later: 029 trying it without the game, 030 own camouflages to use again and share, 032 tinting.

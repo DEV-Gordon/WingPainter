@@ -1,0 +1,12 @@
+:host { flex: none; display: flex; flex-direction: column; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--line); }
+p { margin: 0; overflow-wrap: anywhere; }
+.none { display: none; }
+.offer { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.does { display: flex; flex-wrap: wrap; gap: 8px; }
+.does > * { flex: 1; justify-content: center; text-align: center; white-space: nowrap; }
+.file { position: relative; cursor: pointer; }
+.file input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.file input::file-selector-button { cursor: pointer; }
+.file:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 1px; }
+.off { opacity: 0.45; }
+.bad { color: var(--bad); }
