@@ -9,7 +9,7 @@
 
 Pinta skins de aviones para War Thunder en tu navegador, sobre el propio avión, y descarga una carpeta lista para `UserSkins`. Gratis, sin cuenta y sin Photoshop.
 
-> **[Abrir WingPainter](https://dev-gordon.github.io/WingPainter/)**. La versión 0.1.0 es una beta: si algo se ve mal, [cuéntanoslo](https://github.com/DEV-Gordon/WingPainter/issues).
+> **[Abrir WingPainter](https://dev-gordon.github.io/WingPainter/)**. La versión 0.1.1 es una beta: si algo se ve mal, usa **Informar de un problema** en la aplicación, o [cuéntanoslo](https://github.com/DEV-Gordon/WingPainter/issues).
 
 [Cómo funciona](#cómo-funciona) · [Qué puedes hacer](#qué-puedes-hacer) · [Qué necesitas](#qué-necesitas) · [Preguntas](#preguntas) · [Hoja de ruta](#hoja-de-ruta) · [Pruébala](#pruébala)
 
@@ -35,7 +35,7 @@ La aplicación está en inglés y en español: se cambia con un botón. Las imá
 
 | Capa | Qué hace |
 |---|---|
-| **Camuflaje** | Doce esquemas, del Este y occidentales, y doce patrones: bosque, astillas, digital, tigre y más. Cambia los colores, el tamaño y la variación |
+| **Camuflaje** | Doce esquemas, del Este y occidentales, y doce patrones: bosque, astillas, digital, tigre y más. Cambia los colores, el tamaño y la variación, o pulsa **Sorpréndeme** |
 | **Base** | El color que hay debajo de todo, con la parte inferior en su propio color y seis tipos de borde |
 | **Números** | Hasta seis caracteres en doce fuentes, en el morro, la cola, las alas o donde hagas clic |
 | **Imágenes y texto** | Tus propias imágenes y letras, que pasan de una parte del avión a la siguiente |
@@ -54,7 +54,8 @@ Una skin nueva solo tiene su base, y tú añades el resto. Todas las capas se pu
 - **Doble clic en un deslizador** para volver a su valor inicial, o escribe el valor exacto al lado.
 - **Copia los colores** de un camuflaje y pégalos en otra skin.
 - **Lleva una skin a otro avión.** Sus números, imágenes y formas se colocan de nuevo para que encajen.
-- **Guarda un archivo de proyecto** para conservar una skin, o para seguir con ella en otro ordenador.
+- **Guarda un archivo de proyecto** para seguir con una skin en otro ordenador.
+- **Guardar todas mis skins** en un archivo, desde la primera pantalla, y **Recuperar skins** si el navegador las pierde.
 
 Pulsa <kbd>?</kbd> en el editor para ver todas las teclas.
 
@@ -83,9 +84,9 @@ La aplicación responde a más: [Preguntas](https://dev-gordon.github.io/WingPai
 
 **¿Saca skins del juego?** Solo abre las que ya están en tu `UserSkins`. Nunca las saca de los paquetes del juego. No uses las del mercado.
 
-**¿Dónde se guardan mis skins?** En tu navegador. Si borras sus datos, se pierden: guarda un archivo de proyecto de las que te importen.
+**¿Dónde se guardan mis skins?** En tu navegador. Si borras sus datos, se pierden: usa **Guardar todas mis skins** de vez en cuando.
 
-**Algo se ve mal en el juego.** [Abre una incidencia](https://github.com/DEV-Gordon/WingPainter/issues) con el avión, una captura del juego y, si puedes, el archivo del proyecto.
+**Algo se ve mal.** Usa **Informar de un problema**, en el menú Archivo: escribe el informe, y lo lees antes de enviarlo en GitHub. Añade el avión, una captura del juego y, si puedes, el archivo del proyecto.
 
 ## Por qué la pintura no tiene cortes
 La textura del juego es una hoja con las partes del avión repartidas por ella. Si pintas en esa hoja, una franja se rompe en cada unión.
@@ -96,7 +97,7 @@ WingPainter pinta en el espacio. Un mapa dice a qué punto del avión en 3D pert
 No hay servidor. Tus imágenes, tus proyectos y los archivos de tu juego nunca salen de tu navegador. Sin cuentas, sin analíticas y sin rastreadores.
 
 ## Estado
-Todo lo de arriba funciona. Las comprobaciones se ejecutan con cada cambio: unas 460 de las piezas y 200 de la aplicación entera en un navegador.
+Todo lo de arriba funciona. Las comprobaciones se ejecutan con cada cambio: unas 480 de las piezas y 230 de la aplicación entera en un navegador.
 
 Se han volado en el juego skins hechas con la aplicación: camuflaje, números e imágenes, pintura libre, formas, desgaste, puntas de pincel propias, skins que parten de otra y texturas de varios tamaños. Falta comprobar más tipos de avión y una tableta de verdad.
 

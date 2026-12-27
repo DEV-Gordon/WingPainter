@@ -9,7 +9,7 @@
 
 Paint aircraft skins for War Thunder in your browser, on the aircraft itself, and download a folder ready for `UserSkins`. Free, no account, no Photoshop.
 
-> **[Open WingPainter](https://dev-gordon.github.io/WingPainter/)**. Version 0.1.0 is a beta: if something looks wrong, [tell us](https://github.com/DEV-Gordon/WingPainter/issues).
+> **[Open WingPainter](https://dev-gordon.github.io/WingPainter/)**. Version 0.1.1 is a beta: if something looks wrong, use **Report a problem** in the app, or [tell us](https://github.com/DEV-Gordon/WingPainter/issues).
 
 [How it works](#how-it-works) · [What you can do](#what-you-can-do) · [What you need](#what-you-need) · [Questions](#questions) · [Roadmap](#roadmap) · [Try it](#try-it)
 
@@ -33,7 +33,7 @@ Paint aircraft skins for War Thunder in your browser, on the aircraft itself, an
 
 | Layer | What it does |
 |---|---|
-| **Camouflage** | Twelve schemes, Eastern and Western, and twelve patterns: woodland, splinter, digital, tiger and more. Change the colours, the size and the variation |
+| **Camouflage** | Twelve schemes, Eastern and Western, and twelve patterns: woodland, splinter, digital, tiger and more. Change the colours, the size and the variation, or press **Surprise me** |
 | **Base** | The colour below everything, with the underside in its own colour and six kinds of edge |
 | **Numbers** | Up to six characters in twelve fonts, on the nose, tail, wings or anywhere you click |
 | **Images and text** | Your own pictures and lettering, which cross from one part of the aircraft to the next |
@@ -52,7 +52,8 @@ A new skin has only its base, and you add the rest. Every layer can be hidden, m
 - **Double click a slider** to take it back to where it began, or write the exact value next to it.
 - **Copy the colours** of a camouflage and paste them in another skin.
 - **Take a skin to another aircraft.** Its numbers, images and shapes are placed again to fit.
-- **Save a project file** to keep a skin, or to go on with it on another computer.
+- **Save a project file** to go on with a skin on another computer.
+- **Save all my skins** in one file, from the first screen, and **Recover skins** if the browser loses them.
 
 Press <kbd>?</kbd> in the editor for all the keys.
 
@@ -81,9 +82,9 @@ The app answers more of them: [Questions](https://dev-gordon.github.io/WingPaint
 
 **Does it take skins from the game?** It only opens those that are already in your `UserSkins`. It never takes them out of the packs of the game. Do not use those of the market.
 
-**Where are my skins kept?** In your browser. If you clear its data, they are gone: save a project file of those you care about.
+**Where are my skins kept?** In your browser. If you clear its data, they are gone: use **Save all my skins** now and then.
 
-**Something looks wrong in the game.** [Open an issue](https://github.com/DEV-Gordon/WingPainter/issues) with the aircraft, a screenshot of the game and, if you can, the project file.
+**Something looks wrong.** Use **Report a problem**, in the File menu: it writes the report, and you read it before you send it in GitHub. Add the aircraft, a screenshot of the game and, if you can, the project file.
 
 ## Why the paint has no cuts
 The game's texture is a sheet with the parts of the aircraft scattered over it. Paint on that sheet and a stripe breaks at every joint.
@@ -94,7 +95,7 @@ WingPainter paints in space instead. A map says which 3D point of the aircraft e
 There is no server. Your images, your projects and the files of your game never leave your browser. No accounts, no analytics, no trackers.
 
 ## Status
-Everything above works. The checks run on every change: around 460 of the parts and 200 of the whole app in a browser.
+Everything above works. The checks run on every change: around 480 of the parts and 230 of the whole app in a browser.
 
 Skins from the app have been flown in the game: camouflage, numbers and images, free painting, shapes, weathering, own brush tips, skins that start from another one, and textures of several sizes. Still to check: more kinds of aircraft, and a real tablet.
 
