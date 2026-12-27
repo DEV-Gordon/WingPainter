@@ -18,7 +18,7 @@ test('AC-002-1 from the first screen to a turning aircraft in two clicks', async
 
 test('AC-002-7 filters and search', async ({ page }) => {
   await page.goto('');
-  await expect(page.getByRole('status')).toHaveText('405 aircraft');
+  await expect(page.getByRole('status')).toHaveText('537 aircraft');
   const catalog = JSON.parse(readFileSync('data/catalog.json', 'utf8')) as { platforms: { aircraft: { country: string; rank: number }[] }[] };
   const matches = catalog.platforms.flatMap((p) => p.aircraft.filter((a) => a.country === 'USA' && a.rank === 8));
   await page.getByLabel('Country').selectOption('USA');
@@ -28,7 +28,7 @@ test('AC-002-7 filters and search', async ({ page }) => {
   await expect(page.getByRole('button', row('F/A-18C Late'))).toBeVisible();
   await page.getByLabel('Search aircraft').fill('zeppelin');
   await page.getByRole('button', { name: 'Clear filters' }).click();
-  await expect(page.getByRole('status')).toHaveText('405 aircraft');
+  await expect(page.getByRole('status')).toHaveText('537 aircraft');
 });
 
 test('an aircraft that is not there asks for the game, and cannot be painted', async ({ page }) => {
@@ -41,7 +41,7 @@ test('an aircraft that is not there asks for the game, and cannot be painted', a
 test('without aircraft, the catalogue still opens', async ({ page, context, errors }) => {
   await context.route('**/platforms/index.json', (route) => route.fulfill({ status: 404, body: '' }));
   await page.goto('');
-  await expect(page.getByRole('status')).toHaveText('405 aircraft');
+  await expect(page.getByRole('status')).toHaveText('537 aircraft');
   /* The browser itself reports the missing file. */
   expect(errors.splice(0).every((error) => error.includes('404'))).toBe(true);
 });

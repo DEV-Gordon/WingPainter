@@ -68,7 +68,7 @@ for (const [what, inside] of [['the game', ''], ['the folder above it', '..'], [
     test(`AC-024-2 a dropped folder is read: ${what}${handles ? '' : ', in a browser that gives no handle'}`, async ({ page }) => {
       if (!handles) await page.addInitScript(() => delete (DataTransferItem.prototype as { getAsFileSystemHandle?: unknown }).getAsFileSystemHandle);
       await page.goto('');
-      await expect(aircraft(page)).toHaveText('405 aircraft');
+      await expect(aircraft(page)).toHaveText('537 aircraft');
       await drop(page, join(onDisk(files), inside), () => expect(page.getByText('Drop the War Thunder folder')).toBeVisible());
       await expect(page.getByText('Drop the War Thunder folder')).toHaveCount(0);
       await expect(aircraft(page)).toHaveText('5 aircraft');
@@ -85,7 +85,7 @@ test('AC-024-2 if the browser refuses the handle of a dropped folder, it is read
 test('AC-024-2 AC-024-4 a dropped file, or another folder, says what to do and opens the other ways', async ({ page }) => {
   const folder = onDisk({ 'Holiday/beach.txt': new Uint8Array(4) });
   await page.goto('');
-  await expect(aircraft(page)).toHaveText('405 aircraft');
+  await expect(aircraft(page)).toHaveText('537 aircraft');
   await drop(page, join(folder, 'Holiday/beach.txt'));
   await expect(page.getByRole('alert')).toHaveText('That is not a folder. Drop the one called War Thunder.');
   await expect(link(page, 'Other ways')).toHaveAttribute('aria-expanded', 'true');
@@ -96,11 +96,11 @@ test('AC-024-2 AC-024-4 a dropped file, or another folder, says what to do and o
 
 test('AC-024-2 a folder that is taken away again leaves nothing on the page', async ({ page }) => {
   await page.goto('');
-  await expect(aircraft(page)).toHaveText('405 aircraft');
+  await expect(aircraft(page)).toHaveText('537 aircraft');
   const browser = await page.context().newCDPSession(page);
   for (const type of ['dragEnter', 'dragOver'] as const) await browser.send('Input.dispatchDragEvent', { type, x: 300, y: 300, data: { items: [], files: [onDisk(files)], dragOperationsMask: 1 } });
   await expect(page.getByText('Drop the War Thunder folder')).toHaveCount(0);
-  await expect(aircraft(page)).toHaveText('405 aircraft');
+  await expect(aircraft(page)).toHaveText('537 aircraft');
 });
 
 test('AC-024-4 closing the window of the browser only points to the other ways', async ({ page }) => {

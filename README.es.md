@@ -23,7 +23,7 @@ La aplicación está en inglés y en español: se cambia con un botón. Las imá
 
 ## Cómo funciona
 1. **Busca tu War Thunder.** Elige la carpeta de tu juego. Solo se lee, y nada sale de tu ordenador.
-2. **Elige un avión.** La lista tiene 405 aviones de rango VI en adelante y muestra la forma de cada uno en cuanto lo eliges. Prepararlo para pintar tarda unos segundos, solo la primera vez.
+2. **Elige un avión.** La lista tiene 537 aviones de rango V en adelante y muestra la forma de cada uno en cuanto lo eliges. Prepararlo para pintar tarda unos segundos, solo la primera vez.
 3. **Empieza con lo que quieras**: un camuflaje, una skin de tu juego o pintura libre. Añade el resto cuando lo necesites.
 4. **Ponle nombre y descarga.** Recibes un ZIP con una carpeta por variante.
 5. **Descomprímelo** en `War Thunder/UserSkins`, actualiza la lista en Personalización y elige tu skin.
@@ -77,7 +77,7 @@ El avión de las imágenes es nuestro propio modelo. En la aplicación ves el de
 
 **¿Los demás jugadores ven mi skin?** No. Una skin de `UserSkins` solo se ve en tu ordenador.
 
-**¿Por qué no está mi avión?** De momento, solo aviones de rango VI en adelante. Mira la [hoja de ruta](#hoja-de-ruta).
+**¿Por qué no está mi avión?** De momento, solo aviones de rango V en adelante. Mira la [hoja de ruta](#hoja-de-ruta).
 
 **¿Saca skins del juego?** Solo abre las que ya están en tu `UserSkins`. Nunca las saca de los paquetes del juego. No uses las del mercado.
 

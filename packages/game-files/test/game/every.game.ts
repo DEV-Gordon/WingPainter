@@ -6,13 +6,13 @@ import { aircraft, isInstalled, openGame } from './installed';
 const STEERING = [['Rudder', /^rudder/], ['Elevators', /^elevator/], ['Ailerons', /^(aileron(?!_interceptor)|flaperon|elevon)/], ['Flaps', /^flap(?!eron)/]] as const;
 
 /** The only ones of the catalogue with propellers. */
-const PROPELLERS = ['tu_95m'];
+const PROPELLERS = ['tu_95m', 'tu_4', 'washington_b1'];
 
 describe.skipIf(!isInstalled)('Every aircraft of the installed game', () => {
-  test('AC-012-5 AC-012-12 AC-013-9 All are read, and all but the ones with propellers have a nozzle', () => {
+  test('AC-012-5 AC-012-12 AC-013-9 AC-033-2 All are read, and all but the ones with propellers have a nozzle', () => {
     const [share, shares] = (process.env['SHARE'] ?? '0/1').split('/').map(Number);
     const models = [...new Set(aircraft.map(({ model }) => model))];
-    expect(aircraft).toHaveLength(405);
+    expect(aircraft).toHaveLength(537);
     const measure = openGame();
     const wrong: string[] = [];
     models.forEach((model, i) => {

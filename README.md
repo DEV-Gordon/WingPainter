@@ -21,7 +21,7 @@ Paint aircraft skins for War Thunder in your browser, on the aircraft itself, an
 
 ## How it works
 1. **Find your War Thunder.** Choose the folder of your game. It is only read, and nothing leaves your computer.
-2. **Choose an aircraft.** The list has 405 aircraft of rank VI and up, and shows the shape of each one as soon as you choose it. Getting one ready to paint takes a few seconds, only the first time.
+2. **Choose an aircraft.** The list has 537 aircraft of rank V and up, and shows the shape of each one as soon as you choose it. Getting one ready to paint takes a few seconds, only the first time.
 3. **Start with what you like**: a camouflage, a skin from your game or free paint. Add the rest when you need it.
 4. **Name it and download.** You get a ZIP with one folder per variant.
 5. **Unzip it** into `War Thunder/UserSkins`, refresh the list in Customization and pick your skin.
@@ -75,7 +75,7 @@ The aircraft in the pictures is our own model. In the app you see the one of you
 
 **Do other players see my skin?** No. A skin in `UserSkins` shows only on your computer.
 
-**Why is my aircraft not there?** For now, only aircraft of rank VI and up. See the [roadmap](#roadmap).
+**Why is my aircraft not there?** For now, only aircraft of rank V and up. See the [roadmap](#roadmap).
 
 **Does it take skins from the game?** It only opens those that are already in your `UserSkins`. It never takes them out of the packs of the game. Do not use those of the market.
 

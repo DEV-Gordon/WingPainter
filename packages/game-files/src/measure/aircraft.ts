@@ -20,6 +20,8 @@ const BLADE = 0.3;
 const GLASS = 0.13;
 const WHEEL = 0.17;
 const WELL = 0.62;
+/** The blades of a propeller reach further than this from their axis, in metres. Those of a fan in an intake do not. */
+const PROPELLER = 1;
 
 /** Parts that keep their paint although much of them is hidden. */
 const OUTSIDE = /^(wing|flap|slat|aileron|flaperon|elevon|elevator|rudder|stab|airbrake|fuse|gear|wheel|nozzle|hatch|pylon|tail)/;
@@ -102,6 +104,12 @@ export const measureAircraft = (model: Model, materials: readonly Material[], on
   /* What has no paint, by its part. The moving ramps in the intakes of an F-15 are called nozzles too. */
   const nozzles = findNozzles(sorted.flames, model.origins, solid);
   const isByEngine = (t: number) => nozzles.some(({ x }) => Math.abs(corners[t * 9] - x) < 2.5);
+  const propellers = new Set(
+    skinParts.filter(({ name, corners: its }) => {
+      const origin = model.origins.get(name);
+      return /^prop/i.test(name) && origin && its.some((y, i) => i % 3 === 1 && Math.hypot(y - origin[1], its[i + 1] - origin[2]) > PROPELLER);
+    }).map(({ name }) => name.toLowerCase()),
+  );
   const shade = new Float32Array(count);
   for (let t = 0; t < count; t++) {
     const name = names[part[t]];
@@ -142,6 +150,7 @@ export const measureAircraft = (model: Model, materials: readonly Material[], on
     if (under > 2 * up && open > 0.02) down[t] = 1;
     const name = names[part[t]];
     if (name.startsWith('optic')) shade[t] = GLASS;
+    else if (propellers.has(name)) shade[t] = BLADE;
     else if (OUTSIDE.test(name) || load[t]) continue;
     else if (name.startsWith('prop') && intakes.list.length) shade[t] = open < 0.3 ? BLADE : shade[t];
     else if (!shade[t] && !seen[t] && weigh[part[t]].seen < 0.5 * weigh[part[t]].all) shade[t] = STOWED;

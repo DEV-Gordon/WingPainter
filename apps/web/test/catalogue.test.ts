@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest';
 import catalog from '../../../data/catalog.json';
 import schemes from '../../../data/schemes.json';
 import { toyPlatform } from '../../../packages/engine/test/support/toy';
-import { countriesOf, findAircraft, listAircraft, NO_FILTERS, type CatalogueFile, type Filters } from '../src/app/catalogue/catalogue';
+import { countriesOf, findAircraft, listAircraft, NO_FILTERS, openCatalogue, RANKS, type CatalogueFile, type Filters } from '../src/app/catalogue/catalogue';
 import { fullProject } from '../src/app/projects/new-project';
 
-const file = catalog as CatalogueFile;
+const file = openCatalogue(catalog);
 const variant = toyPlatform.variants[0];
 const platform = { ...toyPlatform, variants: [{ ...variant, file: 'fa_18a' }, { ...variant, file: 'fa_18c_late' }] };
 const all = listAircraft(file, [platform]);
@@ -14,8 +14,8 @@ const inFile = (test: (a: CatalogueFile['platforms'][number]['aircraft'][number]
 
 describe('AC-002-7 AC-019-5 the list matches the catalogue', () => {
   it('without filters, each aircraft once', () => {
-    expect(files({})).toHaveLength(405);
-    expect(new Set(files({})).size).toBe(405);
+    expect(files({})).toHaveLength(537);
+    expect(new Set(files({})).size).toBe(537);
   });
   it('USA and rank VIII', () => {
     const wanted = inFile((a) => a.country === 'USA' && a.rank === 8);
@@ -33,10 +33,17 @@ describe('AC-002-7 AC-019-5 the list matches the catalogue', () => {
   });
 });
 
+it('what the catalogue leaves out is put back', () => {
+  const one = (name: string) => file.platforms.flatMap((p) => p.aircraft).find((a) => a.file === name);
+  expect(one('fa_18a')).toEqual({ name: 'F/A-18A', country: 'USA', operator: null, rank: 8, file: 'fa_18a', model: 'fa_18a', textures: ['fa_18a_c*', 'fa_18a_n*'] });
+  expect(one('mig-15bis_nr23_hungary')).toMatchObject({ operator: 'Hungary', model: 'mig_15bis_nr23' });
+  expect(one('ariete')!.textures).toEqual(['sagittario_2_c*', 'sagittario_2_n*']);
+});
+
 describe('AC-019-5 each row', () => {
   const named = (order: Filters['order']) => findAircraft(all, { ...NO_FILTERS, order });
   it('says what tells it apart from the others with its name', () => {
-    expect(new Set(all.map(({ name, whose }) => `${name}, ${whose}`)).size).toBe(405);
+    expect(new Set(all.map(({ name, whose }) => `${name}, ${whose}`)).size).toBe(537);
     expect(all.find((a) => a.file === 'f_4e_event')!.whose).toBe('USA, f_4e_event');
     expect(countriesOf(all)).toContain('Israel');
   });
@@ -53,12 +60,14 @@ describe('AC-012-2 with the game, only what it has', () => {
     const found = listAircraft(file, [platform], { installed: new Set(['fa_18a', 'fa_18c_late', 'spitfire_ix']), kept: new Set<string>() });
     expect(found.map(({ file, paintedOn }) => [file, paintedOn])).toEqual([['fa_18a', 'fa-18a'], ['fa_18c_late', 'fa-18c-late']]);
   });
-  it('every rank of the catalogue is VI or more', () => {
-    expect(Math.min(...all.map((a) => a.rank))).toBe(6);
+  it('AC-033-1 every rank of the catalogue is V or more, and each one can be filtered', () => {
+    expect([...new Set(all.map((a) => a.rank))].sort()).toEqual(RANKS);
+    expect(files({ rank: 5 })).toEqual(inFile((a) => a.rank === 5));
+    expect(files({ rank: 5 })).toHaveLength(132);
   });
   it('without the game, what was read before can be painted, and the rest is still listed', () => {
     const some = listAircraft(file, [], { installed: null, kept: new Set(['su-25']) });
-    expect(some).toHaveLength(405);
+    expect(some).toHaveLength(537);
     expect(some.filter((a) => a.paintedOn).map((a) => a.file)).toEqual(['su_25']);
   });
 });

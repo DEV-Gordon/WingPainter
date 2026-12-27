@@ -4,7 +4,7 @@ How the app gets, from the model in the user's game, everything the editor needs
 
 **The idea: ask the model first, measure second, guess last.** The game names its parts, because it needs to know where to draw a flame or a flash. Where a name says it, the app does not guess from the shape.
 
-Tried on 2026-12-24 with the 356 models that the 405 aircraft of the catalogue share. All were read without an error; each took 3.4 s in the middle case and 8.3 s in the worst (a B-52H), in Node, on one thread, without the last step (the maps).
+Tried on 2026-12-24 with the 356 models that the 405 aircraft of the catalogue share. All were read without an error; each took 3.4 s in the middle case and 8.3 s in the worst (a B-52H), in Node, on one thread, without the last step (the maps). On 2026-12-27 rank V joined them: 463 models for 537 aircraft. The table counts the first 356.
 
 ## What the model says
 | Sign in the model | What it gives | Models that have it |
@@ -12,6 +12,8 @@ Tried on 2026-12-24 with the 356 models that the 405 aircraft of the catalogue s
 | Part `jet_flame…` | Axis of each engine | 355 of 356. The Tu-95M has propellers |
 | Part `flare…` with the material of a weapon's fire | Muzzle of each gun | 356, counting those of gun pods |
 | Part `prop01…` on a jet | Fan of the engine: the bottom of an intake | Some |
+| Part `prop01…` whose blades reach more than 1 m from their axis | A propeller. Drawn dark, never painted | Tu-95M, Tu-4, Washington B.1 and A2D |
+| Name that ends in `_dmg` | What takes the place of a part once it is hit. Left out | The propellers |
 | Parts `wing`, `flap`, `slat`, `aileron`, `elevon`, `rudder`, `elevator`, `stab` | Areas, hinges and edges | Wing and rudder, 356. Slats, 207 |
 | Parts `gear`, `wheel` | Wheels, for mud | 356 |
 | Material of glass | Canopy and sensors | 356 |

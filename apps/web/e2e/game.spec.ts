@@ -77,7 +77,7 @@ test('AC-012-7 an aircraft that was opened opens without the folder, with its sk
   await page.goto('');
   await page.reload();
   await showAircraft(page);
-  await expect(page.getByRole('status')).toHaveText('405 aircraft');
+  await expect(page.getByRole('status')).toHaveText('537 aircraft');
   await page.getByRole('button', { name: 'My skins' }).click();
   await page.getByRole('link', { name: 'Continue Warthog' }).click();
   await painted(page);

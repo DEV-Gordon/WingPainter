@@ -150,3 +150,13 @@ test('AC-013-9 The map says what each control surface is: the rudder, up to its 
   expect(at(named('elevator_r'), [9, 3], 0.5, 0.4).surface).toBe(0);
   for (const [name, surface] of [['elevator_r', elevators], ['flaperon_r', ailerons], ['elevon1_r', ailerons], ['aileron_interceptor_r', 0]] as const) expect(at(named(name), CELL.stab, 0.5, 0.4).surface, name).toBe(surface);
 });
+
+test('AC-033-3 The blades of a propeller are not painted, and the broken ones the game keeps beside them are left out', () => {
+  const blade = (name: string, cell: Cell) => box(name, cell, [6.2, -1.8, -0.1], [6.3, 1.8, 0.1], SKIN, [6.2, 0, 0]);
+  const plane = measure([...jet({ intake: false }).filter(({ name }) => name !== 'jet_flame01'), blade('prop01_1', [10, 6]), blade('prop01_1_dmg', [10, 8])]);
+  expect(plane.measures.jet).toEqual([]);
+  expect(at(plane, [10, 6], 0.5, 0.9)).toMatchObject({ fixed: true, shade: 0.3 });
+  /* Nothing of the aircraft is there. */
+  expect(at(plane, [10, 8], 0.5, 0.9).shade).toBe(at(plane, [11, 8], 0.5, 0.9).shade);
+  expect(at(plane, CELL.body, 0.5, 0.4)).toMatchObject({ fixed: false, area: BODY });
+});

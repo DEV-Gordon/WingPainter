@@ -72,7 +72,7 @@ export const ES: Readonly<Record<string, string>> = {
   'Find your War Thunder to paint it.': 'Busca tu War Thunder para pintarlo.',
   'No aircraft matches these filters.': 'Ningún avión cumple estos filtros.',
   'Clear filters': 'Quitar filtros',
-  'That War Thunder has no aircraft of rank VI and up. Choose its folder again, once the game is up to date.': 'Ese War Thunder no tiene aviones de rango VI o superior. Vuelve a elegir su carpeta cuando el juego esté actualizado.',
+  'That War Thunder has no aircraft of rank V and up. Choose its folder again, once the game is up to date.': 'Ese War Thunder no tiene aviones de rango V o superior. Vuelve a elegir su carpeta cuando el juego esté actualizado.',
 
   /* My skins */
   'Search skins': 'Buscar skins',
@@ -597,6 +597,7 @@ export const ES: Readonly<Record<string, string>> = {
 
   /* Weathering and panel lines */
   Soot: 'Hollín',
+  'Behind the gun': 'Detrás del cañón',
   'Behind the engines and the gun': 'Detrás de los motores y del cañón',
   Fading: 'Desteñido',
   'Sun-bleached paint, stronger on top': 'Pintura gastada por el sol, más por arriba',

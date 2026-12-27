@@ -59,7 +59,7 @@ test.describe('the published site', () => {
   test('AC-010-1 AC-012-9 it holds no aircraft, and still opens with the whole catalogue', async ({ page, errors }) => {
     const { site, sent, stop } = await publish(false);
     await page.goto(site);
-    await expect(page.getByRole('status')).toHaveText('405 aircraft');
+    await expect(page.getByRole('status')).toHaveText('537 aircraft');
     await expect(page.getByRole('button', { name: 'Find my War Thunder' })).toBeVisible();
     expect(sent.filter(({ path }) => path.includes('platforms'))).toEqual([]);
     expect(errors).toEqual([]);
@@ -130,7 +130,7 @@ test.describe('the published site', () => {
     await page.goto(site);
     await expect(page.getByRole('button', { name: /^No network/ })).toBeVisible();
     await showAircraft(page);
-    await expect(page.getByRole('status')).toHaveText('405 aircraft');
+    await expect(page.getByRole('status')).toHaveText('537 aircraft');
     /* The aircraft are not part of the site. */
     errors.length = 0;
   });

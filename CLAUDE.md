@@ -36,7 +36,7 @@ Carlos talks in Spanish; answer him in Spanish. Everything in the repository is 
 ## Commands
 `npm run dev` (the app, at http://localhost:4200) · `npm run test` · `npm run lint` · `npm run typecheck` · `npm run build` (the public site, in `dist/web`, without aircraft; it fails if it holds anything of the game) · `npm run test:e2e` · `npm run ci` (all but `dev` and `test:game`)
 
-`WAR_THUNDER="…/War Thunder" npm run test:game` measures the 356 models of an installed game. It takes several minutes; run it after any change in `packages/game-files`.
+`WAR_THUNDER="…/War Thunder" npm run test:game` measures the 463 models of an installed game. It takes several minutes; run it after any change in `packages/game-files`.
 
 The browser tests need `npx playwright install chromium` once. They paint an invented aircraft, so they also run without `public/platforms/`.
 

@@ -23,6 +23,11 @@ Not checked yet: how they look, and the game.
 
 Rank IV and below stay for later: most have propellers, and their noses and exhausts have to be measured first.
 
+## Found on the way
+- The game keeps the broken blades of each propeller beside the good ones, and both were drawn and painted. Now the broken ones are left out, and the blades and their hub are drawn dark. It also happened on the Tu-95M, which is read again by itself.
+- The catalogue is part of the first screen, which went over its 350 KB. The catalogue now leaves out what follows from the rest, such as a model with the name of its file.
+- The BI and the Ki-200 have a rocket, so they have no air intake. The app still says that it could not find it.
+
 ## Acceptance
 - **AC-033-1** The list has every aircraft of rank V and up that is in the installation, and the filter offers rank V.
 - **AC-033-2** On the installed game, every model of the catalogue is read, with its map, its wing and its fin.

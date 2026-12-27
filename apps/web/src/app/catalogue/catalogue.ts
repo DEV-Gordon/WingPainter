@@ -1,7 +1,7 @@
 import type { Platform } from '@wingpainter/engine';
 import { platformIdOf } from '../game/game-platform';
 
-/** `data/catalog.json`: every aircraft in scope, grouped by shape. */
+/** Every aircraft in scope, grouped by shape. */
 export interface CatalogueFile {
   readonly platforms: readonly CatalogueEntry[];
 }
@@ -20,9 +20,29 @@ export interface CatalogueAircraft {
   readonly file: string;
   /** Its shape in the game. Several aircraft can have the same. */
   readonly model: string;
-  /** What the game calls its textures, ending in `*`: the colour of the skin first. Empty if it is the one of the model. */
+  /** What the game calls the colour of its skin, and then its relief, ending in `*`. Empty if they are the ones of the model. */
   readonly textures: readonly string[];
 }
+
+/** `data/catalog.json`. The first screen downloads it, so it leaves out what follows from the rest. */
+export interface WrittenCatalogue {
+  readonly platforms: readonly (Omit<CatalogueEntry, 'category' | 'aircraft'> & {
+    readonly category: string;
+    readonly aircraft: readonly (Omit<CatalogueAircraft, 'operator' | 'model' | 'textures'> & Partial<CatalogueAircraft>)[];
+  })[];
+}
+
+/** Puts back what was left out: no operator, a model with the name of the file, and textures with the name of the model. */
+export const openCatalogue = ({ platforms }: WrittenCatalogue): CatalogueFile => ({
+  platforms: platforms.map((entry) => ({
+    ...entry,
+    category: entry.category as Category,
+    aircraft: entry.aircraft.map(({ operator = null, model, textures, ...aircraft }) => {
+      const shape = model ?? aircraft.file;
+      return { ...aircraft, operator, model: shape, textures: textures ?? [`${shape}_c*`, `${shape}_n*`] };
+    }),
+  })),
+});
 
 export type Category = 'fighter' | 'attacker' | 'bomber';
 export type Order = 'name' | 'rank';
@@ -47,7 +67,7 @@ export interface Filters {
 }
 
 export const NO_FILTERS: Filters = { search: '', category: '', country: '', rank: 0, order: 'name' };
-export const RANKS = [6, 7, 8, 9];
+export const RANKS = [5, 6, 7, 8, 9];
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 export const roman = (rank: number) => ROMAN[rank];
 

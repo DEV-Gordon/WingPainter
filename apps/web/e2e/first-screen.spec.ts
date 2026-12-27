@@ -225,7 +225,7 @@ test.describe('with a game', () => {
   });
 });
 
-test('AC-019-9 the lists answer in under 100 ms, with 405 aircraft and 100 skins', async ({ page }) => {
+test('AC-019-9 AC-033-4 the lists answer in under 100 ms, with 537 aircraft and 100 skins', async ({ page }) => {
   await keep(page, Array.from({ length: 100 }, (_, i) => projectOf(`s${i}`, 'toy', `Skin ${i}`)));
   await page.waitForTimeout(3000);
   const typing = (label: string, text: string) =>

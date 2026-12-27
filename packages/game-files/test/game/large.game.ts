@@ -1,4 +1,4 @@
-import { closeSync, existsSync, openSync, readdirSync, readFileSync, readSync } from 'node:fs';
+import { closeSync, existsSync, openSync, readdirSync, readSync } from 'node:fs';
 import { join } from 'node:path';
 import { prepare, type Platform, type Project } from '@wingpainter/engine';
 import { describe, expect, test } from 'vitest';
@@ -6,7 +6,7 @@ import { fullProject } from '../../../../apps/web/src/app/projects/new-project';
 import { toyProject } from '../../../engine/test/support/toy';
 import { listTextures, nameAtFullSize, TEXTURES_HEAD, texturesSize } from '../../src/index';
 import { compare, paintLarge, paintUsual } from '../support/large';
-import { isInstalled, openGame } from './installed';
+import { aircraft, isInstalled, openGame } from './installed';
 
 const game = process.env['WAR_THUNDER'] ?? '';
 const textures = join(game, 'content.hq/hq_tex/res/hq_tex_aircrafts');
@@ -33,20 +33,15 @@ const sizesOfGame = (): Map<string, number> => {
   return sizes;
 };
 
-interface Catalogue {
-  readonly platforms: readonly { readonly aircraft: readonly { readonly file: string; readonly model: string; readonly textures: readonly string[] }[] }[];
-}
-const aircraft = (JSON.parse(readFileSync(new URL('../../../../data/catalog.json', import.meta.url), 'utf8')) as Catalogue).platforms.flatMap((entry) => entry.aircraft);
-
 describe.skipIf(!isInstalled || !existsSync(textures))('The large textures of the installed game', () => {
   const game = isInstalled ? openGame() : null;
 
-  test('AC-016-2 At least 400 of the 405 aircraft give a size, and the templates have it', () => {
+  test('AC-016-2 At least 530 of the 537 aircraft give a size, and the templates have it', () => {
     const sizes = sizesOfGame();
     const sideOf = ({ model, textures: [main] }: (typeof aircraft)[number]) => sizes.get((main ?? game!.texturesOf(model)[0] ?? '').toLowerCase());
     const unknown = aircraft.filter((one) => !sideOf(one)).map(({ file }) => file);
     console.log(`Without a size: ${unknown.join(', ')}`);
-    expect(aircraft.length - unknown.length).toBeGreaterThanOrEqual(400);
+    expect(aircraft.length - unknown.length).toBeGreaterThanOrEqual(530);
     for (const name of existsSync(skins) ? readdirSync(skins).filter((folder) => folder.startsWith('template_')) : []) {
       const one = aircraft.find(({ file }) => `template_${file}` === name);
       const sheet = readdirSync(join(skins, name)).find((file) => /_c\.tga$/i.test(file));

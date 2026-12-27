@@ -33,7 +33,7 @@ From the first users of the beta, in this order. Accepted by Carlos on 2026-12-2
 | Spec | Result | Checked in the game | Done |
 |---|---|---|---|
 | 024 Finding the game | A first screen with less text, and other ways to give the folder | | 2026-12-27 |
-| 033 Rank V | 132 aircraft more: the first jets | | |
+| 033 Rank V | 132 aircraft more: the first jets | | 2026-12-27 |
 | 025 Questions | A page of short answers, each with its address | | |
 | 026 Quick guide | Where the game is, four steps in the editor, and how to install the skin | | |
 | 027 Report a problem | A report that the user sees, changes and sends | | |

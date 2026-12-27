@@ -40,7 +40,10 @@ export const openGame = () => {
   return Object.assign(measure, { shapeOf, partsOf, texturesOf });
 };
 
+/** The catalogue leaves out what follows from the rest: a model with the name of the file, and textures with the name of the model. */
 interface Catalogue {
-  readonly platforms: readonly { readonly aircraft: readonly { readonly name: string; readonly model: string }[] }[];
+  readonly platforms: readonly { readonly aircraft: readonly { readonly name: string; readonly file: string; readonly model?: string; readonly textures?: readonly string[] }[] }[];
 }
-export const aircraft = (JSON.parse(readFileSync(new URL('../../../../data/catalog.json', import.meta.url), 'utf8')) as Catalogue).platforms.flatMap((entry) => entry.aircraft);
+export const aircraft = (JSON.parse(readFileSync(new URL('../../../../data/catalog.json', import.meta.url), 'utf8')) as Catalogue).platforms
+  .flatMap((entry) => entry.aircraft)
+  .map(({ model, textures, ...one }) => ({ ...one, model: model ?? one.file, textures: textures ?? [`${model ?? one.file}_c*`] }));

@@ -12,6 +12,8 @@ const PART = /^(fuse|tail|wing|elev|aileron|flap|slat|spoiler|rudder|stab|bliste
 const LOAD_TEXTURE = /pod|pylon|missile|tank|bomb|rocket|sppu|launcher|(^|_)(lau|apu|aku|mbd|bdz)_/;
 /** Sights and sensors. They belong to the aircraft only when their housing wears its skin; the others are in a pod that is not shown. */
 const SIGHT = /^(optic|an_aaq|atlis|delta_ng|boz|su_hod|su_mercury|ch_jdc|terma|us_aim)/;
+/** What takes the place of a part once it is hit: the game shows one or the other. */
+const BROKEN = /_dmg$/i;
 const EFFECT = /fire|null|propeller|alpha/;
 /** A texture with one of these in its name is never a second sheet of the skin. */
 const NOT_SKIN = /inside|interior|cockpit|bay|pylon|pod|nozzle|sppu|missile|tank|bomb|gun|glass/;
@@ -41,7 +43,7 @@ export const sortParts = (model: Model, materials: readonly Material[]): Sorted 
   const of = ({ material }: Part) => materials[material] ?? { surface: '', texture: '', relief: '' };
   const isEffect = (part: Part) => EFFECT.test(of(part).surface);
   const isGlass = (part: Part) => of(part).surface.includes('glass');
-  const [fine, coarse = fine] = model.levels;
+  const [fine, coarse = fine] = model.levels.map((level) => level.filter(({ name }) => !BROKEN.test(name)));
   /* Marks of the places that can be hit, without a shape. */
   const isHelper = ({ name, corners }: Part) => /^(tail|stab)$/i.test(name) && corners.length < 60 * 9;
   const parts = fine.filter((part) => !isEffect(part) && !isHelper(part));

@@ -12,15 +12,15 @@ const pack = (aircraft: Readonly<Record<string, readonly InventedPart[]>>) =>
 
 export type Files = Readonly<Record<string, Uint8Array>>;
 const RESOURCES = 'content/base/res/';
+const NAMES = ['su_25', 'a_10a_late', 'a_10c', 'f_15a', 'f_4c', 'spitfire_ix'];
 
 /** The Su-25, two A-10 with a shape each, an F-15A without an intake and with the same paint on both wings, an F-86 that is damaged and one of rank IV. */
 export const gameFiles = (): Files => {
   const su25 = [...jet(), flash('flare01', 4.5, 0.62, 0.25)];
   const damaged = pack({ f_4c: jet() });
   damaged.fill(0xee, damaged.length - 60_000);
-  const names = ['su_25', 'a_10a_late', 'a_10c', 'f_15a', 'f_4c', 'spitfire_ix'];
   return {
-    [`${RESOURCES}dynModelDesc.bin`]: materialsFile(new Map(names.map((name) => [name, materialsOf(name)]))),
+    [`${RESOURCES}dynModelDesc.bin`]: materialsFile(new Map(NAMES.map((name) => [name, materialsOf(name)]))),
     [`${RESOURCES}aircrafts/su_25.grp`]: pack({ su_25: su25 }),
     [`${RESOURCES}aircrafts/a_10.grp`]: pack({ a_10a_late: jet(), a_10c: jet({ tail: false }) }),
     [`${RESOURCES}aircrafts/f_15a.grp`]: pack({ f_15a: jet({ intake: false, sameWings: true }) }),
@@ -31,6 +31,13 @@ export const gameFiles = (): Files => {
     'win64/aces.exe': new Uint8Array(4),
   };
 };
+
+/** The same game with a bomber that has propellers: neither a nozzle nor a gun. */
+export const withPropellers = (files: Files): Files => ({
+  ...files,
+  [`${RESOURCES}dynModelDesc.bin`]: materialsFile(new Map([...NAMES, 'tu_4'].map((name) => [name, materialsOf(name)]))),
+  [`${RESOURCES}aircrafts/tu_4.grp`]: pack({ tu_4: jet().filter(({ name }) => name !== 'jet_flame01') }),
+});
 
 /** The same game with its large textures: the Su-25 wears 4096, and a pack is damaged. */
 export const withLargeTextures = (files: Files): Files => ({

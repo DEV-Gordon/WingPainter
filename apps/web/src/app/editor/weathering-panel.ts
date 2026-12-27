@@ -30,8 +30,11 @@ export class WeatheringPanel {
   protected readonly lines = computed(() => findLayer(fullProject(this.platform()), 'weathering')!.lines);
   protected readonly wear = computed(() => {
     const { soot, fading, dirt } = this.layer();
+    const { jet, gun } = this.platform();
+    /* An aircraft with propellers has no nozzle, and one without a gun either has nothing that makes soot. */
+    const burns = jet.length > 0 || !!(gun && [gun].flat().length);
     return [
-      { key: 'soot', name: 'Soot', value: soot, about: 'Behind the engines and the gun' },
+      ...(burns ? [{ key: 'soot', name: 'Soot', value: soot, about: jet.length ? 'Behind the engines and the gun' : 'Behind the gun' } as const] : []),
       { key: 'fading', name: 'Fading', value: fading, about: 'Sun-bleached paint, stronger on top' },
       { key: 'dirt', name: 'Dirt', value: dirt, about: this.file.name() ? 'Streaks, and grime in the joints' : 'Streaks along the airflow' },
     ];

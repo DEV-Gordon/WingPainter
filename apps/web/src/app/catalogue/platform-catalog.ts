@@ -3,7 +3,7 @@ import type { Platform } from '@wingpainter/engine';
 import { platformIdOf, platformOf, withSizes } from '../game/game-platform';
 import { GameStore, type KeptAircraft } from '../game/game-store';
 import { InstalledGame } from '../game/installed-game';
-import { listAircraft, type CatalogueFile, type ListedAircraft } from './catalogue';
+import { listAircraft, openCatalogue, type CatalogueFile, type ListedAircraft } from './catalogue';
 import { StaticPlatforms } from './static-platforms';
 import { say } from '../language/language';
 
@@ -50,7 +50,7 @@ export abstract class PlatformCatalog {
 }
 
 /** Grows when the measuring gives other results, so that what was kept is read again when the game is there. */
-const MADE = 3;
+const MADE = 4;
 
 interface Held extends KeptAircraft {
   readonly addresses: ReadonlyMap<string, string>;
@@ -98,7 +98,7 @@ export class GamePlatformCatalog extends PlatformCatalog {
     const [file, platforms, ids] = await Promise.all([import('../../../../../data/catalog.json'), this.#static.all(), kept]);
     this.#platforms.set(platforms);
     this.#kept.set(new Set(ids));
-    this.#file.set(file.default as CatalogueFile);
+    this.#file.set(openCatalogue(file.default));
   }
 
   override async platform(id: string): Promise<Platform | null> {
