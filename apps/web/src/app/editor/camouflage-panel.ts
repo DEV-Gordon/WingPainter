@@ -4,6 +4,7 @@ import { PATTERN_NAMES, patternSwatch, schemeSwatch, type CamouflageLayer, type 
 import { applyScheme, choosePattern, colorsOf, editCamouflage, editUnderside, findLayer, leaveUnderside, originalColors, originalSize, pasteColors, resetColors, sameColors, seedOf, setColor, setOpacity, setSeed, wearsScheme, withColors } from '../projects/edits';
 import { OVER_A_SKIN } from '../projects/new-project';
 import { SCHEMES } from '../projects/schemes';
+import { surprise } from '../projects/surprise';
 import { ColorPicker, Slider, Swatch, Variation } from './controls';
 import { CopiedColors } from './copied-colors';
 import { Fold } from './fold';
@@ -71,5 +72,6 @@ export class CamouflagePanel {
   protected readonly setColor = setColor;
   protected readonly setOpacity = setOpacity;
   protected readonly setSeed = setSeed;
+  protected readonly surprise = surprise;
   protected readonly wearsScheme = wearsScheme;
 }

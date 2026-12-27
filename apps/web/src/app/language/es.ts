@@ -316,6 +316,8 @@ export const ES: Readonly<Record<string, string>> = {
   Eastern: 'Del Este',
   Western: 'Occidental',
   Pattern: 'Patrón',
+  'Surprise me': 'Sorpréndeme',
+  'Another pattern, with its colors and size. Undo brings back what you had.': 'Otro patrón, con sus colores y su tamaño. Deshacer te devuelve lo que tenías.',
   'Shuffle pattern': 'Cambiar el patrón al azar',
   'One color': 'Un solo color',
   'Click again for another one': 'Haz clic otra vez para ver otro',

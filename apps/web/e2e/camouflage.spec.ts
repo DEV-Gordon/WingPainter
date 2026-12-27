@@ -1,5 +1,6 @@
 import { existsSync } from 'node:fs';
 import type { Page } from '@playwright/test';
+import type { Project } from '@wingpainter/engine';
 import { expect, kept, openEditor, painted, pixelsOf, PLAIN, test } from './site';
 
 const layer = (page: Page, name: string) => page.getByRole('listitem').filter({ hasText: name });
@@ -97,9 +98,10 @@ test('layers move with the arrows and by dragging', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Hide Base' })).toHaveCount(0);
 });
 
-test('AC-003-6 a colour shows in 100 ms; pattern, seed and size in 400 ms', async ({ page, context }) => {
+test('AC-003-6 AC-031-4 a colour shows in 100 ms; pattern, seed, size and a surprise in 400 ms', async ({ page, context }) => {
   test.skip(!existsSync('public/platforms/su-25'), 'public/platforms is not in the public repository. See docs/legal.md.');
   test.skip(!!process.env['CI'], 'A shared machine says nothing about speed.');
+  test.slow();
   await context.unrouteAll();
   await page.addInitScript(() => {
     const shown: number[] = [];
@@ -120,12 +122,15 @@ test('AC-003-6 a colour shows in 100 ms; pattern, seed and size in 400 ms', asyn
       /* The full sheet comes half a second later, and takes its time. */
       await page.waitForTimeout(6000);
       times.push(
-        await page.getByLabel(label, { exact: true }).evaluate(async (input: HTMLInputElement, value) => {
+        await page.getByLabel(label, { exact: true }).or(page.getByRole('button', { name: label, exact: true })).evaluate(async (input: HTMLInputElement | HTMLButtonElement, value) => {
           const { shown } = window as unknown as { shown: number[] };
           shown.length = 0;
           const start = performance.now();
-          input.value = value;
-          input.dispatchEvent(new Event('input', { bubbles: true }));
+          if (input instanceof HTMLButtonElement) input.click();
+          else {
+            input.value = value;
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+          }
           while (!shown.length) await new Promise((resolve) => setTimeout(resolve, 2));
           return shown[0] - start;
         }, value),
@@ -138,6 +143,47 @@ test('AC-003-6 a colour shows in 100 ms; pattern, seed and size in 400 ms', asyn
   expect(await time('Color 1', ['#ff0000', '#00ff00', '#0000ff'])).toBeLessThan(100);
   expect(await time('Variation', ['11', '12', '13'])).toBeLessThan(400);
   expect(await time('Size', ['90', '120', '180'])).toBeLessThan(400);
+  /* AC-031-4: a button, which has no value. */
+  expect(await time('Surprise me', ['', '', ''])).toBeLessThan(400);
+});
+
+test('AC-031-1 AC-031-3 each surprise is another one, and one undo brings back what there was', async ({ page }) => {
+  await openEditor(page);
+  await page.getByRole('group', { name: 'Where' }).getByRole('checkbox', { name: 'Tail' }).click();
+  const button = page.getByRole('button', { name: 'Surprise me' });
+  const project = async () => {
+    await page.waitForTimeout(600);
+    return page.evaluate(async () => {
+      const db = await new Promise<IDBDatabase>((resolve) => {
+        const request = indexedDB.open('wingpainter');
+        request.onsuccess = () => resolve(request.result);
+      });
+      const rows = await new Promise<{ project: Project }[]>((resolve) => {
+        const request = db.transaction('skins').objectStore('skins').getAll();
+        request.onsuccess = () => resolve(request.result as { project: Project }[]);
+      });
+      db.close();
+      return rows[0].project;
+    });
+  };
+  const of = (from: Project, kind: string) => from.layers.find((l) => l.kind === kind);
+  const all = [await project()];
+  /* As fast as a hand can. Each press is a step of its own. */
+  await button.click({ clickCount: 2, delay: 20 });
+  await button.click();
+  await expect(page.getByRole('button', { name: 'Undo' })).toBeEnabled();
+  all.push(await project());
+  const [before, after] = all;
+  expect(of(after, 'camouflage')).not.toEqual(of(before, 'camouflage'));
+  expect(of(after, 'numbers')).toEqual(of(before, 'numbers'));
+  expect(of(after, 'camouflage')).toMatchObject({ area: (of(before, 'camouflage') as { area: unknown }).area });
+  for (let n = 0; n < 2; n++) {
+    await page.getByRole('button', { name: 'Undo' }).click();
+    expect(await project()).not.toEqual(before);
+  }
+  await page.getByRole('button', { name: 'Undo' }).click();
+  expect(await project()).toEqual(before);
+  expect(before).not.toEqual(after);
 });
 
 test('dragging a slider keeps showing pictures', async ({ page }) => {

@@ -1,6 +1,12 @@
 @if (worn()) {
   <div class="part"><ng-container [ngTemplateOutlet]="opacity" /></div>
 }
+<div class="part">
+  <button type="button" class="button" [title]="'Another pattern, with its colors and size. Undo brings back what you had.' | t" (click)="skin.edit(surprise())">
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20"><path d="M3.5 3.5h13v13h-13z" /><path d="M7 7h.01M13 7h.01M10 10h.01M7 13h.01M13 13h.01" stroke-width="2.4" stroke-linecap="round" /></svg>
+    {{ 'Surprise me' | t }}
+  </button>
+</div>
 <wp-fold class="part" part="schemes" [name]="'Schemes' | t">
   <div class="aside segments" role="group" [attr.aria-label]="'Scheme origin' | t">
     @for (each of sides; track each.id) {
