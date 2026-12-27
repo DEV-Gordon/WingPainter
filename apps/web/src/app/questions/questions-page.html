@@ -1,0 +1,24 @@
+<header>
+  <a class="brand" routerLink="/">WingPainter</a>
+  <wp-language-button />
+  <wp-look-button />
+</header>
+<main>
+  <h1>{{ 'Questions' | t }}</h1>
+  @for (group of groups; track group.name) {
+    <section>
+      <h2>{{ group.name | t }}</h2>
+      @for (each of group.questions; track each.id) {
+        <details #question [id]="each.id" (toggle)="follow(each.id, question.open)">
+          <summary>{{ each.question | t }}</summary>
+          @for (text of each.answer; track text) {
+            <p>{{ text | t }}</p>
+          }
+          @if (each.link; as link) {
+            <p><a [href]="link.href" rel="noopener">{{ link.text | t }}</a></p>
+          }
+        </details>
+      }
+    </section>
+  }
+</main>

@@ -71,6 +71,8 @@ The aircraft in the pictures is our own model. In the app you see the one of you
 - **A mouse is best.** Tablets work too, with fingers or a pen, but the game has to be on that same device or copied to it.
 
 ## Questions
+The app answers more of them: [Questions](https://dev-gordon.github.io/WingPainter/#/questions).
+
 **Can I be banned for using it?** WingPainter does not change the game. It makes a folder like the ones that anybody puts in `UserSkins`, the folder the game itself has for this. The rules of the game are Gaijin's, and what you paint has to follow them.
 
 **Do other players see my skin?** No. A skin in `UserSkins` shows only on your computer.

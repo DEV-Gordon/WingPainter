@@ -73,6 +73,8 @@ El avión de las imágenes es nuestro propio modelo. En la aplicación ves el de
 - **Mejor con ratón.** En tabletas también funciona, con los dedos o con un lápiz, pero el juego tiene que estar en ese mismo dispositivo o copiado en él.
 
 ## Preguntas
+La aplicación responde a más: [Preguntas](https://dev-gordon.github.io/WingPainter/#/questions).
+
 **¿Me pueden banear por usarla?** WingPainter no cambia el juego. Hace una carpeta como las que cualquiera pone en `UserSkins`, la que el propio juego tiene para esto. Las normas del juego son de Gaijin, y lo que pintes tiene que cumplirlas.
 
 **¿Los demás jugadores ven mi skin?** No. Una skin de `UserSkins` solo se ve en tu ordenador.

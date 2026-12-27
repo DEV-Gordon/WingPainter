@@ -95,6 +95,9 @@
         <p>{{ 'Choose {} from the User skin menu. Only you will see it.' | t: (folders().length === 1 ? folder() : ('your skin' | t)) }}</p>
       </li>
     </ol>
+    @if (step() !== 'busy') {
+      <p class="lost"><a routerLink="/questions/not-in-game" target="_blank">{{ 'Is it not in the game?' | t }}</a></p>
+    }
     <div class="bottom">
       <span class="quiet">{{ step() === 'busy' ? ('You will find it with your downloads.' | t) : step() === 'done' ? ('{}.zip is with your downloads. Your project stays saved in this browser.' | t: folder()) : '' }}</span>
       @if (step() === 'busy') {

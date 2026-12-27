@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, type ElementRef, inject, input, signal, viewChild } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import type { Platform, Variant } from '@wingpainter/engine';
 import { PlatformCatalog } from '../catalogue/platform-catalog';
 import { OpenSkin } from '../editor/open-skin';
@@ -18,7 +19,7 @@ type Step = 'ask' | 'busy' | 'done' | 'help';
 /** Names the skin, paints it at full size, saves the ZIP and says how to install it. */
 @Component({
   selector: 'wp-download-dialog',
-  imports: [T],
+  imports: [T, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './download-dialog.html',
   styleUrl: './download-dialog.css',

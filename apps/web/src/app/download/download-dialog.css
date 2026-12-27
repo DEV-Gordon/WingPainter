@@ -22,6 +22,11 @@ p.size { padding: 10px 20px; border-bottom: 1px solid var(--line); }
 progress { flex: 1; height: 8px; accent-color: var(--accent); }
 .progress span { min-width: 90px; text-align: right; }
 ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
+.lost { padding: 0 18px 12px; }
+.lost a { color: inherit; }
+@media (pointer: coarse) {
+  .lost a { display: inline-block; padding-block: 11px; }
+}
 li { padding: 12px 18px 20px; }
 li + li { border-left: 1px solid var(--line); }
 li strong { display: block; margin: 8px 0 4px; font-size: 14px; }

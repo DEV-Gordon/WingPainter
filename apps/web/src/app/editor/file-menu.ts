@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, type ElementRef, input, output, vie
 import { RouterLink } from '@angular/router';
 import { T } from '../language/t';
 
-/** New skin, project files, the list of keys, and the way to another aircraft. The browser closes it with Escape or a click outside. */
+/** New skin, project files, the list of keys, the questions in a tab of their own, and the way to another aircraft. The browser closes it with Escape or a click outside. */
 @Component({
   selector: 'wp-file-menu',
   imports: [T, RouterLink],
@@ -19,6 +19,7 @@ import { T } from '../language/t';
       <button type="button" (click)="menu.hidePopover(); taken.emit()">{{ 'Use on another aircraft' | t }}</button>
       <a routerLink="/" (click)="menu.hidePopover()">{{ 'My skins' | t }}</a>
       <button type="button" (click)="menu.hidePopover(); keysAsked.emit()">{{ 'Keys' | t }} <kbd>?</kbd></button>
+      <a routerLink="/questions" target="_blank" (click)="menu.hidePopover()">{{ 'Questions' | t }}</a>
     </div>`,
   styles: `
     .file { height: 30px; padding: 0 8px; border: 0; background: transparent; }

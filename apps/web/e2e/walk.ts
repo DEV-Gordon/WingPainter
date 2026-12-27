@@ -102,6 +102,9 @@ export const walk = async (page: Page, see: (name: string) => Promise<void>, say
   await press(page.getByRole('group', { name: say('List') }), 'Aircraft').click();
   await expect(page.getByRole('heading', { name: say('Choose an aircraft') })).toBeVisible();
   await see('aircraft with skins');
+  await page.goto('#/questions/aircraft');
+  await expect(page.locator('details[open]')).toHaveCount(1);
+  await see('questions');
 };
 
 /** What a finger could not hit, or does not fit. */
